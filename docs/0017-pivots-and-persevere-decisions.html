@@ -469,58 +469,68 @@
 </aside>
 <main><article><h1 id="pivots-and-persevere-decisions">pivots and persevere decisions</h1>
 <blockquote>A1. Product fundamentals and discovery [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>pivots and persevere decisions is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>pivots and persevere decisions — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state pivots and persevere decisions in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break pivots and persevere decisions into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply pivots and persevere decisions under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether pivots and persevere decisions is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>A pivot is a structured course correction that keeps one foot rooted in validated learning while changing a fundamental element of strategy: target segment, problem, solution, channel, revenue model, or technology. Eric Ries catalogues pivot types in <em>The Lean Startup</em> — zoom-in (one feature becomes the product), zoom-out (product becomes a feature), customer-segment, customer-need, platform, business-architecture, value-capture, engine-of-growth, channel and technology pivots. To persevere is the deliberate decision that evidence supports continuing the current strategy, with optimisation rather than redirection.</p>
+<p>The decision is the output of build–measure–learn cycles: are the driver metrics moving toward a viable business fast enough, given remaining runway and opportunity cost?</p>
+<h2 id="intuition">Intuition</h2>
+<p>A pivot is changing tack while sailing: the destination (a viable business serving a real need) stays, the heading changes because the wind — evidence — demands it. Random tacking every week gets you nowhere; refusing to tack sails you onto rocks with great consistency. The skill is reading instruments honestly: speed through water, not how busy the crew feels.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Set the decision up before emotions attach: define the hypothesis, the driver metric, the threshold that counts as working, and the review date or cycle count. Track innovation accounting: baseline metric, improvements per iteration, and the gap to viability. If iterations move the metric but too slowly to reach viability before resources end, that is pivot evidence even though "things are improving."</p>
+<pre><code>Viability gap = target driver metric - current driver metric
+Required improvement per cycle = gap / cycles remaining (runway)
+If observed improvement per cycle &lt;&lt; required, persevering is slow failure.</code></pre>
+<p>Decision inputs: cohort retention shape (flattening or decaying to zero), Ellis-style disappointment score by segment, unit economics trend (payback, LTV/CAC), qualitative pull (customers dragging the product to new uses — often the pivot direction), and market movement. Famous pivots followed pull: Slack from a game company's internal chat tool, Instagram from Burbn's photo feature (zoom-in), YouTube from a video-dating concept. In each case a behaviour users already exhibited pointed the way.</p>
+<p>Run pivot reviews as a formal meeting: evidence pack, options (persevere with changes, pivot variants, stop), decision owner, and what would need to be true. Pre-mortem the persevere option: "it is 12 months later and we failed — why?"</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Driver metric vs target]
+            |
+            v
+        [Gap / cycles of runway]
+            |
+            v
+        [Evidence trend improving?]
+            |
+            v
+        &lt; Persevere + optimise &gt;
+            |
+            v
+        [Pivot segment/problem/model]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a B2B tool helps clinics send payment reminders. After 5 cycles, activation is 38%, month-3 retention 21% and falling, Ellis score 17% among clinics. But segmenting reveals dental chains retain at 47% with Ellis 44%, and interviews show their pain is not reminders but reconciling insurer payments. Driver maths: blended retention must reach ~40% at month 3 for payback inside 9 months; observed improvement is +1 point per cycle with 6 cycles of runway — insufficient (hypothetical). Decision: customer-segment plus customer-need pivot to dental chains and insurer reconciliation, keeping the payments infrastructure and reminder feature as a component. Clinics are served by the existing product with no new investment. The pivot is announced with the evidence pack, not as a failure confession.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Option</th><th>When it fits</th><th>Cost/risk</th></tr></thead><tbody>
+<tr><td>Persevere</td><td>Metrics moving toward viability at required rate; retained core segment exists</td><td>Opportunity cost if read is wrong</td></tr>
+<tr><td>Zoom-in pivot</td><td>One feature gets disproportionate love and retention</td><td>Narrower market, rebuild around feature</td></tr>
+<tr><td>Segment pivot</td><td>Another segment shows fit the original lacks</td><td>New GTM, references, pricing</td></tr>
+<tr><td>Need pivot</td><td>Same customers, different problem is stronger</td><td>Roadmap reset, team morale</td></tr>
+<tr><td>Channel/engine pivot</td><td>Product valued, distribution or growth model broken</td><td>CAC reset, partnership dependence</td></tr>
+<tr><td>Stop</td><td>No segment/problem shows pull; runway better spent elsewhere</td><td>Sunk-cost pain, team redeployment</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Persevering too long burns runway and morale; pivoting too often burns learning — each reset discards compounding knowledge about a segment.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain pivots and persevere decisions in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Zombie persevere: metrics flat for quarters, strategy defended by anecdotes and sunk cost.</li>
+<li>Pivot as fashion: changing direction because a competitor raised money or a trend appeared, without evidence about your customers.</li>
+<li>Pivot without keeping learning: new segment, new problem, new product simultaneously — that is a restart, not a pivot, and should be judged as one.</li>
+<li>Blended metrics hiding the segment that loves you; always segment before deciding.</li>
+<li>No pre-set thresholds, so every review rationalises one more cycle.</li>
+<li>Demoralising the team by framing pivots as failure; frame as evidence doing its job, and credit the learning.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: How do you decide pivot vs persevere?</strong> A: Pre-set driver metric, viability threshold and review point; compare observed improvement rate against required rate given runway; segment retention and disappointment scores; look for customer pull indicating direction.</p>
+<p><strong>Q2: Tell me about a pivot you would defend.</strong> A: Present evidence before and after, what learning was retained, what was abandoned, and the metric that justified the change. (Use your real example; structure beats drama.)</p>
+<p><strong>Q3: Metrics improving slowly. Persevere?</strong> A: Only if the improvement rate reaches viability within runway with margin. Slow improvement toward an unreachable target is still failure, just later.</p>
+<p><strong>Q4: How do you bring stakeholders along?</strong> A: Evidence pack shared early, options with costs, a clear recommendation, and the decision criteria agreed before results arrived. No surprise pivots.</p>
+<p><strong>Q5: When do you kill a product outright?</strong> A: No segment shows retention or willingness to pay after honest cycles, unit economics cannot close, or the opportunity cost clearly beats the expected value. Kill cleanly and redeploy people fast.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Pivot = change strategy element, keep validated learning; types include zoom-in, segment, need, channel, engine.</li>
+<li>Decide with driver metric vs viability threshold and required improvement rate.</li>
+<li>Segment retention/Ellis before deciding; follow customer pull.</li>
+<li>Pre-set review points; zombie persevere and fashion pivots both kill.</li>
 </ul></article><nav class='pager'><a href='0016-build-measure-learn.html'>&larr; build-measure-learn</a><a class='next' href='0018-product-lifecycle-stages.html'>product lifecycle stages &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

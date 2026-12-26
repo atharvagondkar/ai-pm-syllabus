@@ -469,58 +469,61 @@
 </aside>
 <main><article><h1 id="information-architecture">information architecture</h1>
 <blockquote>A2. Product sense, design and UX [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>information architecture is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>information architecture — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state information architecture in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break information architecture into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply information architecture under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether information architecture is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Information architecture (IA) is how content and functionality are organised, labelled and navigated so users can find what they need and understand where they are. The term comes from Rosenfeld and Morville's <em>Information Architecture for the World Wide Web</em> (1998): organisation systems (how items are grouped), labelling systems (what things are called), navigation systems (how users move), and search systems. IA is the skeleton beneath visual design; a beautiful interface over a confusing structure still fails, because users cannot find the feature that exists.</p>
+<p>For a PM, IA decisions are product decisions: what gets top-level prominence is a statement of strategy, and every added feature taxes findability of everything else.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A supermarket's IA is its aisle signs and layout: milk at the back, snacks at the checkout, "world foods" as a category. Shoppers succeed when the store's mental model matches theirs; they fail when an item is shelved by supplier logic instead of meal logic. Apps fail identically when navigation mirrors the org chart — "Cards", "Loans", "Wealth" as departments — instead of user jobs like "Pay", "Borrow", "Grow".</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Methods: <strong>card sorting</strong> (open: users group items and name groups; closed: users place items into given categories) reveals mental models; <strong>tree testing</strong> validates findability of a proposed hierarchy without visual design — give tasks, measure success rate, directness and time; <strong>first-click testing</strong> checks whether the first navigation choice is right, which strongly predicts eventual success. Analytics (search terms with zero results, navigation paths, feature discovery rates) show IA failure in production.</p>
+<pre><code>Findability = f(label clarity, grouping match to mental model,
+                depth vs breadth, search quality)
+Rules of thumb: breadth beats depth for findability;
+  top level ~4-7 items for primary nav (mobile often 4-5 tabs);
+  labels in user language, tested, not internal jargon</code></pre>
+<p>Structure types: hierarchical (tree), sequential (wizard/checkout), matrix (faceted browse, e-commerce filters), and hub-and-spoke. Cross-linking, breadcrumbs, consistent placement and search as a safety net complete the system. IA must also handle growth: a structure that works for 20 features collapses at 200 unless grouping principles and governance (who may add a top-level item?) are explicit.</p>
+<p>In fintech, IA carries trust and compliance load: statements, fees, grievance redressal and regulatory disclosures must be findable, not buried; burying them is both a dark pattern and a regulatory risk.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Top-level sections (strategy)]
+  +-- [Grouped tasks / content]
+  +-- [Labels in user language]
+  +-- [Navigation + search]
+  +-- [Findability tested]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a banking app's features grew to 140; support tickets show "where is my statement?" and feature adoption is low. Card sorting with 24 customers produces groups named "My money", "Pay someone", "Borrow", "Help" — not the bank's department names. A proposed tree is tree-tested: task "download last month's statement" success rises from 41% (current structure) to 86% (new), median time from 52s to 18s (hypothetical). Navigation shrinks from 9 top-level items to 5, search gets synonym handling ("statement", "passbook", "history"), and rarely used features move under contextual entry points. Post-launch, statement-related tickets fall 57% and two buried features (auto-pay, tax reports) see adoption double without any feature change.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Strength</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>Job-based IA ("Pay, Borrow, Grow")</td><td>Matches mental models, cross-sells naturally</td><td>Harder ownership across product silos</td></tr>
+<tr><td>Org-chart IA (department tabs)</td><td>Clear internal ownership</td><td>Users must know your structure to succeed</td></tr>
+<tr><td>Search-first IA</td><td>Scales to huge catalogues</td><td>Fails users who cannot name what they need</td></tr>
+<tr><td>Flat/broad structure</td><td>Fewer clicks, scannable</td><td>Overwhelming if labels are weak</td></tr>
+<tr><td>Deep hierarchy</td><td>Tidy, scales content volume</td><td>Buried features, lost users</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-off: prominence is zero-sum. Every stakeholder's feature cannot be top-level; IA governance is prioritisation by another name.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain information architecture in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Org-chart navigation that exports internal structure to users.</li>
+<li>Jargon labels ("Value-added services", "Relationship summary") users cannot decode; test labels, do not debate them.</li>
+<li>Feature dumping: each release adds a menu item, none are ever removed or regrouped.</li>
+<li>Burying fees, statements, cancellation or grievance paths — trust and compliance damage.</li>
+<li>Designing IA in a workshop of employees who already know where everything is; card-sort and tree-test with real users.</li>
+<li>Search as an excuse for broken structure, with zero-result queries unmonitored.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: How would you improve findability in our app?</strong> A: Audit analytics and support tickets for failed finding, card-sort with users to learn mental models, tree-test alternatives, fix labels and top-level grouping, and strengthen search synonyms. Measure task success before and after.</p>
+<p><strong>Q2: How many top-level nav items?</strong> A: As few as the jobs allow — typically 4–5 tabs on mobile, up to about 7 on desktop — because each addition taxes scanning and dilutes prominence. Test, do not recite a magic number.</p>
+<p><strong>Q3: Stakeholder demands top-level placement. Response?</strong> A: Show findability data and the zero-sum cost, offer contextual placement where the job arises, and agree the metric that would earn promotion.</p>
+<p><strong>Q4: Card sort vs tree test?</strong> A: Card sorting discovers how users group and label; tree testing validates whether a proposed hierarchy lets them find things. Sequence: sort, design, tree-test.</p>
+<p><strong>Q5: IA for a product that will grow 10x in features?</strong> A: Group by stable user jobs, set governance for new items, invest in search and cross-linking, and review analytics quarterly for dead ends.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>IA = organisation + labelling + navigation + search (Rosenfeld &amp; Morville).</li>
+<li>Group by user jobs, label in user language, govern top-level prominence.</li>
+<li>Card sort to discover, tree test to validate, analytics to monitor.</li>
+<li>Breadth over depth; search is a safety net, not a structure.</li>
 </ul></article><nav class='pager'><a href='0020-api-products-and-developer-experience-basics.html'>&larr; API products and developer experience basics</a><a class='next' href='0022-user-journeys-and-service-blueprints.html'>user journeys and service blueprints &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

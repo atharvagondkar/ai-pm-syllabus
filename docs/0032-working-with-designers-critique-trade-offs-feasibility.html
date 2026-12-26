@@ -469,58 +469,78 @@
 </aside>
 <main><article><h1 id="working-with-designers-critique-trade-offs-feasibility">working with designers (critique, trade-offs, feasibility)</h1>
 <blockquote>A2. Product sense, design and UX [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>working with designers (critique, trade-offs, feasibility) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>working with designers (critique, trade-offs, feasibility) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
+<h2 id="definition">Definition</h2>
+<p>Working with designers is the PM–designer partnership inside the product triad: the PM brings customer evidence, business constraints and priorities; the designer brings interaction, visual and systems craft; together they discover solutions neither would reach alone. Critique is the structured practice of evaluating design work against goals and evidence — not taste. Trade-offs (usability vs conversion, consistency vs novelty, polish vs speed) and feasibility (what engineering can build, at what cost, with what performance) are negotiated in the open, early, with prototypes and data rather than opinions and deadlines.</p>
+<p>The relationship fails in two directions: PM as art director issuing pixel instructions, or PM as absentee who throws requirements over the wall and approves whatever returns.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A film director and cinematographer: the director owns story and audience, the cinematographer owns how light and framing serve it. A director who dictates lens choices shot by shot gets worse film and a resentful crew; one who never discusses the story gets beautiful footage of the wrong scene. Product work is identical — align on the scene's purpose, then respect the craft that achieves it.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Operating habits that work:</p>
 <ul>
-<li><strong>Definition</strong> — state working with designers (critique, trade-offs, feasibility) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
+<li><strong>Start from the problem brief, not the screen:</strong> segment, job, evidence, constraints, success metric, non-goals. Designers given problems produce options; designers given wireframes from the PM produce resentment and one option.</li>
+<li><strong>Diverge then converge:</strong> multiple concepts at low fidelity, critique against criteria, then refine one. Premature convergence on the first polished mockup is the commonest waste.</li>
+<li><strong>Critique protocol:</strong> presenter states goal and feedback wanted; critics ask questions first, tie comments to goals/evidence/principles ("the fee hierarchy buries total cost, which our trust research says drives abandonment"), separate must-fix from taste, and end with decisions and owners.</li>
+<li><strong>Feasibility early:</strong> tech lead in design reviews before polish; spike risky interactions; know platform constraints (iOS/Android patterns, web performance budgets, design-system components) so designs are buildable without a redesign in sprint.</li>
+<li><strong>Test, don't debate:</strong> when PM and designer disagree on a consequential choice, prototype both and watch users; five users settle most arguments in a day.</li>
 </ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break working with designers (critique, trade-offs, feasibility) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply working with designers (critique, trade-offs, feasibility) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether working with designers (critique, trade-offs, feasibility) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<pre><code>Critique quality = comments tied to (goal + evidence + principle)
+                   / total comments  -&gt; aim high; taste comments -&gt; low
+Trade-off frame: option, user impact, business impact, build cost,
+                 reversibility, evidence strength -&gt; decide, record why</code></pre>
+<p>PM craft contributions: customer access (bring designers to interviews), data fluency, stakeholder shielding (protect design time from drive-by requests), and decision speed — designers blocked awaiting PM feedback is a silent velocity killer.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [PM: problem + evidence]
+            |
+            v
+        [Designer: options + trade-offs]
+            |
+            v
+        [Critique vs goal/principles]
+            |
+            v
+        [Feasibility check with eng]
+            |
+            v
+        [Decide, test, iterate]
+            ^
+            +---- repeat (with updated evidence/state)</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: redesigning merchant onboarding, the PM's brief specifies the outcome (completion 52% → 65%), evidence (drop-off at document upload, anxiety about rejection), constraints (KYC regulation, design system, 6-week window) — and no screens. The designer returns three concepts: wizard, single-page with sections, and assisted/chat-style. Critique against criteria plus a 6-user prototype test shows the wizard wins on completion but the single-page wins on perceived speed for repeat users; the team ships the wizard with a progress indicator borrowed from concept two. Feasibility check with the tech lead kills an animated document-scanning effect that would cost 3 weeks, replaced by a system component. Completion reaches 63% in the first month (hypothetical), and the decision log prevents relitigating the chat concept next quarter.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>PM behaviour</th><th>Effect on design quality</th><th>Effect on team</th></tr></thead><tbody>
+<tr><td>Problem brief + evidence + criteria</td><td>Options, craft applied to real problem</td><td>Ownership, motivation</td></tr>
+<tr><td>Pixel instructions / own wireframes</td><td>One mediocre option, craft bypassed</td><td>Resentment, attrition</td></tr>
+<tr><td>Absent, approve anything</td><td>Unchecked assumptions ship</td><td>Drift, late surprises</td></tr>
+<tr><td>Critique by taste ("make it pop")</td><td>Random walk</td><td>Defensiveness</td></tr>
+<tr><td>Critique by goal/evidence/principle</td><td>Converges on user value</td><td>Trust, faster decisions</td></tr>
+<tr><td>Feasibility at the end</td><td>Redesign in sprint</td><td>Conflict, delay</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-off: designer autonomy vs consistency and speed — the design system is the negotiated boundary that lets both win.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain working with designers (critique, trade-offs, feasibility) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>PM-designed wireframes handed over as requirements, reducing the designer to a colouring service.</li>
+<li>Critique as taste contest, loudest voice wins, no criteria or evidence.</li>
+<li>Single concept, polished early, defended by sunk cost.</li>
+<li>Feasibility discovered in estimation; engineering and design blame each other while the PM mediates late.</li>
+<li>Designers excluded from customer contact, designing from PM summaries of summaries.</li>
+<li>Endless revision loops from stakeholder drive-bys; PM fails to shield or decide.</li>
+<li>Feedback latency: designs wait days for PM comments, sprint planning slips.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: How do you give design feedback?</strong> A: Against the agreed goal, evidence and principles, as questions and problems first — "users missed the fee; how might we raise its hierarchy?" — not pixel prescriptions. Must-fix separated from taste.</p>
+<p><strong>Q2: Designer disagrees with your direction. Resolution?</strong> A: Restate the outcome and constraints, examine evidence together, prototype and test if consequential, decide once, record rationale, commit jointly.</p>
+<p><strong>Q3: How do you handle feasibility trade-offs?</strong> A: Tech lead involved before polish, spikes for risky interactions, options priced in build time, and scope cut by user impact — never by quietly degrading trust or accessibility.</p>
+<p><strong>Q4: What do you bring to the partnership?</strong> A: Customer evidence and access, business constraints, prioritisation, stakeholder management and fast decisions — so design craft is spent on the right problem.</p>
+<p><strong>Q5: Sign of a healthy PM–designer relationship?</strong> A: Early rough work shared without fear, critique that changes designs, joint presence in user sessions, and disagreements settled by evidence rather than hierarchy.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Brief the problem, evidence and constraints — not the screen.</li>
+<li>Diverge with options, critique by goal/evidence/principle, converge once.</li>
+<li>Feasibility early with tech lead; test disagreements with users.</li>
+<li>Shield design time, decide fast, record why.</li>
 </ul></article><nav class='pager'><a href='0031-design-systems-awareness.html'>&larr; design systems awareness</a><a class='next' href='0033-full-syllabus.html'>Full syllabus &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

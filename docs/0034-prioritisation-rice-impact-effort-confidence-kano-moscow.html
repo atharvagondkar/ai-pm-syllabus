@@ -469,57 +469,71 @@
 </aside>
 <main><article><h1 id="prioritisation-rice-impact-effort-confidence-kano-moscow">Prioritisation (RICE, impact/effort/confidence, Kano, MoSCoW</h1>
 <blockquote>A4. Execution and delivery [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Prioritisation (RICE, impact/effort/confidence, Kano, MoSCoW is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Prioritisation (RICE, impact/effort/confidence, Kano, MoSCoW — and judgement over formulas)</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Prioritisation (RICE</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Impact/effort/confidence, Kano, MoSCoW — and judgement over formulas)</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Prioritisation (RICE, impact/effort/confidence, Kano, MoSCoW into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Prioritisation (RICE, impact/effort/confidence, Kano, MoSCoW under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Prioritisation (RICE, impact/effort/confidence, Kano, MoSCoW is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Prioritisation is deciding the order in which limited team capacity is spent, and — the harder half — what will not be done. Frameworks structure the judgement: <strong>RICE</strong> (Reach, Impact, Confidence, Effort) from Intercom scores initiatives; <strong>impact/effort</strong> (with confidence added in ICE) plots quick wins against big bets; <strong>Kano</strong> classifies features by how they affect satisfaction (must-be, performance, attractive, indifferent, reverse); <strong>MoSCoW</strong> sorts scope into Must have, Should have, Could have, Won't have (this time), common in fixed-date delivery. None replaces judgement; each forces assumptions into the open where they can be argued with evidence.</p>
+<p>The detail in the syllabus title is the point: RICE, impact/effort/confidence, Kano, MoSCoW — and judgement over formulas.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A triage nurse does not treat patients in arrival order or by who shouts loudest; she scores severity, survivability and resources, then treats in that order and re-scores as conditions change. Roadmaps need the same discipline. Frameworks are the triage chart — they make the reasoning inspectable — but a nurse who follows the chart while a patient crashes in front of her has misunderstood the job.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<pre><code>RICE score = (Reach x Impact x Confidence) / Effort
+Reach: users/transactions affected per period (e.g. per quarter)
+Impact: 3=massive, 2=high, 1=medium, 0.5=low, 0.25=minimal (Intercom scale)
+Confidence: 100% high, 80% medium, 50% low (evidence-based)
+Effort: person-months, whole team cost
+ICE = Impact x Confidence x Ease (each 1-10) - faster, coarser</code></pre>
+<p>Impact/effort matrix: quick wins (high/low) do now, big bets (high/high) plan and de-risk, fill-ins (low/low) delegate or batch, time sinks (low/high) refuse. Kano surveys ask functional/dysfunctional question pairs ("how would you feel if present/absent?") to classify features; must-be features (security, basic reliability) cause outrage when absent and no delight when present, so they never win impact scoring yet must be funded — Kano exists to catch exactly that. MoSCoW fits constrained releases: Must = launch fails without it (regulatory, core job), Should = important but survivable, Could = nice if capacity remains, Won't = explicitly out, which protects the team from scope creep.</p>
+<p>Good practice: score with the triad, expose inputs, sensitivity-check (does ranking flip if impact halves?), reserve capacity buckets (e.g. roughly 60% core outcome work, 20% platform/tech health, 10% compliance, 10% exploration — proportions vary), and revisit quarterly as evidence changes.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Candidates + evidence]
+            |
+            v
+        [RICE / ICE scoring]
+            |
+            v
+        [Kano must-be check]
+            |
+            v
+        [MoSCoW for fixed scope]
+            |
+            v
+        [Ranked roadmap + capacity]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: three candidates for one quarter. (A) One-click repeat payment: reach 400,000 users/quarter, impact 1, confidence 80%, effort 2 person-months → RICE = 400,000×1×0.8/2 = 160,000. (B) AI expense insights: reach 60,000, impact 2, confidence 50%, effort 4 → 60,000×2×0.5/4 = 15,000. (C) Settlement-status transparency: reach 250,000, impact 0.5, confidence 100% (support data), effort 1 → 125,000. Ranking A &gt; C &gt; B. Kano check: status transparency is a must-be for merchants (absence drives tickets and churn), reinforcing C despite lower impact score. MoSCoW for the quarter: A and C Must/Should, B Could pending a discovery test to raise confidence. The formula ordered the discussion; Kano and judgement adjusted it (numbers hypothetical).</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Framework</th><th>Best for</th><th>Strength</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>RICE</td><td>Comparing initiatives at roadmap level</td><td>Reach and confidence explicit</td><td>False precision; impact guesses</td></tr>
+<tr><td>Impact/effort (+confidence)</td><td>Fast team-level sorting</td><td>Visual, quick</td><td>Coarse, gaming-prone</td></tr>
+<tr><td>Kano</td><td>Feature/satisfaction strategy</td><td>Catches must-bes and delighters</td><td>Survey effort; categories drift over time</td></tr>
+<tr><td>MoSCoW</td><td>Fixed-date scope negotiation</td><td>Clear in/out, protects launch</td><td>No ordering within Must</td></tr>
+<tr><td>Opportunity scoring / OST</td><td>Problem selection</td><td>Evidence-led, customer-first</td><td>Slower, needs research habit</td></tr>
+<tr><td>Cost of delay / WSJF</td><td>Sequencing with time value</td><td>Penalises waiting</td><td>Needs credible delay estimates</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-off: scoring everything costs time and manufactures precision; score the consequential few, use judgement and buckets for the rest.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Prioritisation (RICE, impact/effort/confidence, Kano, MoSCoW in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Formula worship: defending a ranking because "RICE says so" while inputs are invented.</li>
+<li>Confidence inflation: every initiative 100% confident; demand evidence links per score.</li>
+<li>Effort underestimation ignoring design, QA, compliance, support and migration.</li>
+<li>Must-be starvation: reliability, security and accessibility never win impact scores and rot until an incident prioritises them.</li>
+<li>HiPPO override without record: executive pet project jumps the queue silently; log the trade-off and what slipped.</li>
+<li>Prioritising once a year; evidence and markets move quarterly.</li>
+<li>No capacity buckets, so exploration and platform health get zero every quarter.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: How do you prioritise a roadmap?</strong> A: Start from strategy and outcome, generate options from customer evidence, score with RICE exposing reach/impact/confidence/effort, Kano-check must-bes, bucket capacity, then apply judgement and state what is not being done.</p>
+<p><strong>Q2: Two initiatives tie on RICE. Tie-break?</strong> A: Strategic fit, cost of delay, risk retired, dependency unlocking, and confidence quality. Prefer the one that teaches more or unblocks more.</p>
+<p><strong>Q3: Stakeholder insists their feature is top priority. Response?</strong> A: Score it transparently with them, show what it displaces, and agree the evidence that would raise its confidence. Make the trade-off theirs to own jointly.</p>
+<p><strong>Q4: When is MoSCoW better than RICE?</strong> A: Fixed-date, fixed-scope negotiation — regulatory launches, contractual releases — where in/out clarity matters more than fine ordering.</p>
+<p><strong>Q5: How do you protect platform/tech-debt work?</strong> A: Capacity buckets agreed with leadership, justified by lead-time, incident and cost data; reviewed quarterly like any investment.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>RICE = Reach × Impact × Confidence / Effort; expose every input.</li>
+<li>Kano catches must-bes that impact scoring starves; delighters decay into must-bes.</li>
+<li>MoSCoW for fixed-date scope; Won't-have protects the team.</li>
+<li>Buckets for core/platform/compliance/exploration; judgement over formulas.</li>
 </ul></article><nav class='pager'><a href='0033-full-syllabus.html'>&larr; Full syllabus</a><a class='next' href='0035-roadmapping-outcome-based-now-next-later-theme-based-communicating-uncertainty.html'>roadmapping (outcome-based, Now/Next/Later, theme-based, communicating uncertainty) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

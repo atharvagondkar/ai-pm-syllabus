@@ -469,58 +469,67 @@
 </aside>
 <main><article><h1 id="design-systems-awareness">design systems awareness</h1>
 <blockquote>A2. Product sense, design and UX [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>design systems awareness is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>design systems awareness — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state design systems awareness in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break design systems awareness into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply design systems awareness under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether design systems awareness is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>A design system is the shared library of reusable components, design tokens (colour, typography, spacing values), patterns, guidelines and code that lets teams build consistent interfaces fast. Brad Frost's Atomic Design (2013) organises it from atoms (buttons, inputs) through molecules (search box) and organisms (header) to templates and pages. Mature public examples: Google's Material Design, Apple's Human Interface Guidelines, Atlassian, Shopify Polaris, IBM Carbon. The system exists in two synced forms: design assets (Figma libraries) and production code components, governed by versioning and contribution rules.</p>
+<p>For a PM, the design system is leverage and constraint: features built from system components ship faster, look coherent, inherit accessibility and localisation fixes — and requests that break the system carry a visible cost that must be justified.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A design system is a well-run kitchen's mise en place plus its recipe book: prepped ingredients, standard portions, plating rules. Any cook can produce a consistent dish quickly; a new dish reuses most components. Without it, every cook chops their own onions, seasons differently, and the restaurant's food varies by who is on shift — which is exactly how products with five button styles and three date pickers happen.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Layers: <strong>tokens</strong> (named values: color.primary, spacing.4, font.body — the single source that makes rebranding or dark mode a token swap), <strong>components</strong> (button, input, card, modal with states and variants), <strong>patterns</strong> (form layout, empty state, confirmation flow), <strong>guidelines</strong> (voice, accessibility, motion, content rules), and <strong>governance</strong> (who contributes, review, versioning, deprecation, adoption metrics).</p>
+<pre><code>Value = (screens built from components / total screens)  [adoption]
+        x speed + consistency + inherited a11y/l10n fixes
+Cost  = system team + governance + occasional constraint friction
+Snowflake rule: a one-off component must justify its lifetime
+  maintenance, or be contributed back to the system properly</code></pre>
+<p>PM responsibilities: prioritise system investment against feature work with evidence (design/engineering hours saved, defect and inconsistency reduction), enforce usage in reviews, plan migrations when the system versions, and treat system gaps discovered in feature work as backlog items, not silent one-offs. Adoption is the health metric; a beautiful unused system is a museum.</p>
+<p>Accessibility and localisation compound through the system: fix contrast or focus behaviour in the button component once, every screen improves; tokenised spacing and flexible components absorb text expansion and RTL.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+---------------+
+| Design tokens |
+  +-----------------------+
+  | Components + patterns |
+    +---------------------------+
+    | Guidelines + code library |
+      +-------------------------+
+      | Product screens inherit |
+        +-------------------------------+
+        | Governance + adoption metrics |
+        +-------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a fintech with four products audits its UI and finds 17 button styles, 6 date pickers and 3 shades of brand blue; a new screen takes design 3 days and engineering 5, largely reconciling inconsistencies. The company funds a two-person design-system pod for two quarters: tokens, 28 core components in Figma and code, form and empty-state patterns, contribution guide. Adoption reaches 82% of new screens within six months; new-screen design time falls to 1 day, engineering to 2.5; an accessibility fix to focus states ships once and covers 140 screens; the rebrand the following year is a token change plus QA, not a redesign (all hypothetical). Feature teams initially resist two constraints (one modal pattern, one table component) until their own delivery speed becomes the argument.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Speed (later)</th><th>Consistency</th><th>Cost/risk</th></tr></thead><tbody>
+<tr><td>No system, per-team UI</td><td>Slow, rework</td><td>Poor, drifts</td><td>Hidden tax on every feature</td></tr>
+<tr><td>Style guide only (docs, no code)</td><td>Medium</td><td>Visual only</td><td>Design/code drift</td></tr>
+<tr><td>Full design system (tokens+components+code)</td><td>Fast</td><td>High</td><td>Upfront investment, governance</td></tr>
+<tr><td>Adopt Material/Apple/platform system</td><td>Fast start</td><td>Platform-native feel</td><td>Brand differentiation limits</td></tr>
+<tr><td>Multi-brand system (theming via tokens)</td><td>Fast across brands</td><td>High per brand</td><td>Token discipline required</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-off: systems constrain novelty; genuinely new interaction models may need to break patterns — do it deliberately, then feed the learning back as a new pattern.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain design systems awareness in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Building the system in isolation for a year with no consuming product; adoption never arrives.</li>
+<li>Figma-only system with no code components: designs look consistent, production drifts.</li>
+<li>Snowflake components per feature, quietly forking the system into incoherence.</li>
+<li>No versioning or migration path, so teams pin old versions forever.</li>
+<li>Treating the system team as a ticket queue for one-off requests instead of a product with adoption metrics.</li>
+<li>PMs approving off-system designs for speed, then paying the inconsistency tax with interest.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: Why invest in a design system?</strong> A: Speed, consistency, inherited accessibility/localisation, cheaper rebrands. Evidence: audit inconsistency, measure screen build time before/after, track adoption.</p>
+<p><strong>Q2: How do you measure system health?</strong> A: Component adoption rate in new screens, design-to-dev cycle time, inconsistency defects, version spread across products, contributor count.</p>
+<p><strong>Q3: A feature needs an off-system component. Decision?</strong> A: Check if the pattern generalises — then contribute it properly; if truly one-off, time-box it, log the debt, and price its maintenance. Never silently fork.</p>
+<p><strong>Q4: Build or adopt Material/Apple?</strong> A: Adopt platform systems for speed and native feel unless brand differentiation or multi-platform consistency justifies a custom layer, often tokens over platform components.</p>
+<p><strong>Q5: PM role in the system?</strong> A: Fund it with evidence, enforce usage in reviews, prioritise gaps from feature work, plan migrations, and report adoption like any product metric.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Tokens → components → patterns → guidelines → governance (Atomic Design lineage).</li>
+<li>Adoption is the health metric; unused system = museum.</li>
+<li>Accessibility, localisation and rebrand fixes compound through components.</li>
+<li>Snowflakes must justify lifetime cost or be contributed back.</li>
 </ul></article><nav class='pager'><a href='0030-dark-patterns-and-ethical-design.html'>&larr; dark patterns and ethical design</a><a class='next' href='0032-working-with-designers-critique-trade-offs-feasibility.html'>working with designers (critique, trade-offs, feasibility) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

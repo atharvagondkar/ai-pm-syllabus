@@ -469,58 +469,72 @@
 </aside>
 <main><article><h1 id="prototyping-fidelity-ladder">prototyping fidelity ladder</h1>
 <blockquote>A1. Product fundamentals and discovery [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>prototyping fidelity ladder is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>prototyping fidelity ladder — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
+<h2 id="definition">Definition</h2>
+<p>Prototyping is building a representation of a solution to learn before committing to the real thing. The fidelity ladder describes increasing realism — and cost — across dimensions: visual polish, interactivity, data realism, breadth of flows covered, and technical depth. Low-fidelity prototypes (sketches, paper, wireframes) test concepts and comprehension; mid-fidelity (clickable Figma flows) test usability and task completion; high-fidelity (coded front-end, functional prototype with real data) tests desirability, performance and feasibility. Marty Cagan distinguishes user prototypes, live-data prototypes and feasibility prototypes by the risk they retire.</p>
+<p>Fidelity is not a quality score. The right fidelity is the minimum that makes the test valid for the assumption being examined — no more, because polish invites feedback on polish and makes teams reluctant to throw work away.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Architects build cardboard massing models before structural drawings, and structural drawings before pouring concrete. Nobody critiques the cardboard model's paint colour. Product teams err in both directions: presenting pixel-perfect mockups for a concept test (users comment on colours, executives fall in love, changing direction feels like waste) or testing a trust-critical payments flow with grey boxes (users cannot judge credibility, so the test tells you nothing).</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Match fidelity to the risk:</p>
 <ul>
-<li><strong>Definition</strong> — state prototyping fidelity ladder in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
+<li><strong>Value/desirability:</strong> concept test, landing page, storyboard, or a realistic-looking prototype if credibility drives the judgement (finance, health). Measure comprehension, intent, willingness to act.</li>
+<li><strong>Usability:</strong> clickable mid-fidelity with realistic content and data; 5 users per round find the majority of task-blocking issues (Nielsen). Measure task success, time, errors, confusion points.</li>
+<li><strong>Feasibility:</strong> technical spike or live-data prototype — real API, real volumes, ugly UI acceptable. Measure latency, accuracy, cost per call.</li>
+<li><strong>Viability:</strong> pricing page test, concierge delivery, sales pilot with a prototype in the room.</li>
 </ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break prototyping fidelity ladder into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply prototyping fidelity ladder under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether prototyping fidelity ladder is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<pre><code>Cost of learning rises steeply with fidelity; validity rises only
+where the assumption needs realism.
+Rule: prototype the riskiest assumption, at the lowest fidelity
+that makes user behaviour in the test resemble real behaviour.</code></pre>
+<p>Practical ladder: (1) narrative/storyboard — minutes; (2) sketch/paper — an hour; (3) wireframe flow — hours; (4) clickable Figma with real copy/data — a day or two; (5) coded prototype with live data — days to weeks; (6) thin production slice behind a flag — the real thing, limited audience. Each rung should answer a question the previous rung could not.</p>
+<p>Test protocol matters as much as fidelity: give tasks, not tours ("you need to pay this supplier before Friday — show me how"), stay silent, probe expectations ("what do you expect to happen?"), and record behaviour before opinions.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+-------------------------+
+| Sketch / paper: concept |
+  +--------------------------+
+  | Wireframe: comprehension |
+    +----------------------------+
+    | Clickable Figma: usability |
+      +--------------------------------+
+      | Coded + live data: feasibility |
+        +------------------+
+        | Production build |
+        +------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a team designing invoice financing for small suppliers. Rung 1, storyboard test with 6 suppliers: concept understood, but "who sees my invoices?" emerges as the trust blocker. Rung 2, clickable Figma with realistic invoice data and a data-sharing consent screen: 5 of 6 complete the flow, two hesitate at consent wording. Rung 3, feasibility prototype pulling real (consented) accounting data: 18% of invoices lack buyer GST details needed for underwriting (hypothetical), changing the data model. Rung 4, concierge pilot: manual underwriting for 15 suppliers, real disbursals, measuring acceptance rate and repayment. Each rung killed or reshaped something cheaply; total elapsed time five weeks, versus an estimated four months to build the full product blind.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Fidelity</th><th>Typical form</th><th>Tests well</th><th>Blind spot</th><th>Cost</th></tr></thead><tbody>
+<tr><td>Low</td><td>Sketch, storyboard, paper</td><td>Concept, flow logic, comprehension</td><td>Trust, emotion, real data mess</td><td>Minutes–hours</td></tr>
+<tr><td>Mid</td><td>Clickable Figma, real copy</td><td>Usability, task success, IA</td><td>Performance, edge cases, scale</td><td>Hours–days</td></tr>
+<tr><td>High (UX)</td><td>Polished interactive prototype</td><td>Desirability, credibility, stakeholder buy-in</td><td>Feasibility, unit economics</td><td>Days</td></tr>
+<tr><td>Live-data / coded</td><td>Working slice, real APIs</td><td>Feasibility, accuracy, latency, cost</td><td>Full UX breadth</td><td>Days–weeks</td></tr>
+<tr><td>Production pilot</td><td>Flagged release, small cohort</td><td>Real behaviour, retention, ops load</td><td>Slow, reputational exposure</td><td>Weeks</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-off: higher fidelity buys realism and stakeholder confidence at the price of speed and attachment. Name the assumption before choosing the rung.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain prototyping fidelity ladder in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Polishing before validating: weeks in Figma, then users reject the concept and the team defends the artefact.</li>
+<li>Testing trust with grey boxes: in finance, credibility cues are the product; unreal prototypes produce unreal answers.</li>
+<li>Demo-mode testing: walking users through the happy path and asking if they like it.</li>
+<li>Fake data that is too clean: "John Doe, ₹100" hides truncation, rounding, empty states and the 18% missing-field reality.</li>
+<li>Prototype becoming the spec: engineering builds the mockup literally, including its unexamined assumptions.</li>
+<li>One giant prototype for every question instead of small tests per assumption.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: How do you choose fidelity?</strong> A: By the riskiest assumption and the behaviour I need to observe. Comprehension needs low fidelity; trust and willingness to pay need realism; feasibility needs real data and code.</p>
+<p><strong>Q2: How many users for a prototype test?</strong> A: Around five per segment per round for usability — most blocking issues surface — then iterate and test again rather than running one large study.</p>
+<p><strong>Q3: Stakeholders want a polished prototype for a board demo. Risk?</strong> A: It creates commitment to an unvalidated solution. I label it clearly as a concept, pair it with evidence and open assumptions, and keep a lower-fidelity version for actual testing.</p>
+<p><strong>Q4: When do you skip prototyping and just build?</strong> A: When the change is small, reversible, well-understood and cheaper to ship behind a flag than to simulate — then the release itself is the test, with guardrail metrics.</p>
+<p><strong>Q5: What makes a prototype test invalid?</strong> A: Wrong segment, leading facilitation, unrealistic data or stakes, and asking opinions instead of observing task behaviour.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Fidelity dimensions: visual, interactive, data, breadth, technical.</li>
+<li>Minimum fidelity that makes behaviour in the test realistic.</li>
+<li>~5 users per round for usability; iterate rungs, kill cheaply.</li>
+<li>Finance/trust flows need realistic credibility cues even in prototypes.</li>
 </ul></article><nav class='pager'><a href='0012-discovery-vs-delivery-dual-track.html'>&larr; discovery vs delivery (dual track)</a><a class='next' href='0014-mvp-vs-mlp-vs-pilot.html'>MVP vs MLP vs pilot &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

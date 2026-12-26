@@ -469,58 +469,69 @@
 </aside>
 <main><article><h1 id="mvp-vs-mlp-vs-pilot">MVP vs MLP vs pilot</h1>
 <blockquote>A1. Product fundamentals and discovery [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>MVP vs MLP vs pilot is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>MVP vs MLP vs pilot — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state MVP vs MLP vs pilot in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break MVP vs MLP vs pilot into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply MVP vs MLP vs pilot under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether MVP vs MLP vs pilot is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>A <strong>minimum viable product (MVP)</strong>, in Eric Ries's sense, is the smallest version of a product that lets a team collect the maximum validated learning about customers with the least effort. "Viable" is the operative word: it must actually deliver the core value to real users, not be a broken subset. A <strong>minimum lovable product (MLP)</strong> raises the bar: the smallest version users will love enough to adopt, retain and recommend — recognising that in crowded markets, merely viable loses to incumbents. A <strong>pilot</strong> is a time-boxed, limited deployment to a defined set of customers (often B2B) with agreed success criteria, support arrangements and an exit or scale decision at the end.</p>
+<p>These answer different questions: MVP asks "is the core hypothesis true?", MLP asks "is it good enough to win love in this market?", pilot asks "does it work in this customer's real environment, at acceptable risk?"</p>
+<h2 id="intuition">Intuition</h2>
+<p>An MVP restaurant is a food truck with one excellent dish: real customers, real money, fast learning about demand. An MLP adds the things that make people queue and post photos — still a truck, but the dish, packaging and service delight. A pilot is catering one office's lunch for a month under contract, with agreed metrics, before signing a lease. Confusing them means either opening a full restaurant to test a recipe, or running a "pilot" with no criteria that quietly becomes permanent.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Scope an MVP by the riskiest assumption and the core job: one segment, one end-to-end journey that delivers the promised outcome, instrumentation from day one, and manual backstage allowed. Cut breadth (fewer segments, fewer edge cases, fewer integrations), never cut the core value or trust essentials — in fintech, security, accuracy and reversibility are part of viable.</p>
+<pre><code>MVP scope = core job end-to-end for one segment
+          + measurement + trust/compliance essentials
+          - breadth, polish beyond comprehension, scale features
+Learning per rupee = validated assumptions retired / cost and time spent</code></pre>
+<p>MLP adds an emotional/quality threshold: where competitors set a high bar (consumer apps), users judge against the best experience they know, so the minimum must include the delight drivers discovery identified — speed, clarity, one signature moment. Pilots add commercial and operational structure: named customer(s), duration (often 4–12 weeks in B2B), success metrics agreed upfront, data and exit terms, support model, and a decision meeting scheduled before the pilot starts. Paid pilots signal stronger intent than free ones.</p>
+<p>Sequencing is common: concierge test → MVP with a narrow cohort → pilot with design partners → MLP-quality general launch.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Core job end-to-end?]
+            |
+            v
+        [MVP: learn viability]
+            |
+            v
+        [MLP: learn delight]
+            |
+            v
+        &lt; Pilot: learn operations &gt;
+            |
+            v
+        [Scale only on evidence]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a team building GST reconciliation for accountants. MVP: upload two CSVs (books vs portal), get a mismatch report; no integrations, no multi-client management; 40 accountants recruited; success = 60% run a second reconciliation within a month. Result: 68% repeat, but interviews show the report's unexplained mismatches erode trust. MLP iteration: every mismatch carries a reason category and suggested fix, one-click client-ready summary; repeat rate rises to 79% and referrals appear (hypothetical). Pilot: three mid-size CA firms, 8 weeks, success criteria — reconciliation time per client down 40%, zero data incidents, at least two firms convert to paid annual plans. Two convert; the third reveals a multi-branch requirement that shapes the enterprise tier. Each stage answered a different question with escalating commitment.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Dimension</th><th>MVP</th><th>MLP</th><th>Pilot</th></tr></thead><tbody>
+<tr><td>Core question</td><td>Is the hypothesis true?</td><td>Will users love/choose it?</td><td>Does it work here, safely?</td></tr>
+<tr><td>Audience</td><td>Narrow early segment</td><td>Target market at launch quality</td><td>Named customer(s), contracted</td></tr>
+<tr><td>Quality bar</td><td>Core value works, trust intact</td><td>Delight drivers present</td><td>Operational + compliance readiness</td></tr>
+<tr><td>Duration</td><td>Until learning goal met</td><td>Launch milestone</td><td>Fixed term, decision date</td></tr>
+<tr><td>Success metric</td><td>Behaviour proving value (repeat use, pay)</td><td>Retention, referral, rating</td><td>Agreed criteria, conversion</td></tr>
+<tr><td>Main risk</td><td>Too thin to judge fairly</td><td>Over-polishing before validation</td><td>Pilot purgatory, customisation creep</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-off: thinner MVPs learn faster but risk false negatives if quality or trust falls below the threshold where users engage at all.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain MVP vs MLP vs pilot in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>MVP as excuse for shoddy: broken core flow, no support, then concluding "no demand" from a product nobody could use.</li>
+<li>Feature-stuffed "MVP" that takes nine months; if everything is minimum, nothing is.</li>
+<li>MLP as gold-plating: delight features before the core job is validated.</li>
+<li>Free, criteria-less pilots that drift for quarters, consume support, and never convert; insist on term, metrics and decision date.</li>
+<li>Pilot customisation: building one client's bespoke workflow and calling it product validation.</li>
+<li>No instrumentation: launching an MVP without the metrics that would prove or kill the hypothesis.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: How do you scope an MVP?</strong> A: One segment, one core job end-to-end, riskiest assumption front and centre, trust essentials intact, breadth cut ruthlessly, instrumentation and a kill/persevere threshold agreed upfront.</p>
+<p><strong>Q2: When is MLP the right bar instead?</strong> A: When users compare against polished incumbents and switching costs are low — consumer and prosumer products. Viable-but-unlovable gets tried once and abandoned.</p>
+<p><strong>Q3: A pilot customer demands custom features. Response?</strong> A: Check against pilot success criteria and generalisability. Configuration yes, bespoke code rarely; if paid and strategic, contract it explicitly as services, not product.</p>
+<p><strong>Q4: MVP metrics are mediocre. Kill or iterate?</strong> A: Segment the data first — a retained core segment may hide inside a weak average. Then check whether the core job failed or onboarding/trust blocked users from reaching it.</p>
+<p><strong>Q5: Paid vs free pilot?</strong> A: Paid, even nominally, tests willingness to pay and secures customer effort. Free pilots attract tourists and weak feedback.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>MVP = smallest thing that delivers core value and maximises validated learning.</li>
+<li>MLP = smallest thing users will love against incumbent alternatives.</li>
+<li>Pilot = contracted, time-boxed, criteria-led deployment with a decision date.</li>
+<li>Cut breadth, never core value, trust or measurement.</li>
 </ul></article><nav class='pager'><a href='0013-prototyping-fidelity-ladder.html'>&larr; prototyping fidelity ladder</a><a class='next' href='0015-concierge-wizard-of-oz-tests.html'>concierge/Wizard-of-Oz tests &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

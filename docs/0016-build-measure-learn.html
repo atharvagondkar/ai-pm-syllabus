@@ -469,58 +469,70 @@
 </aside>
 <main><article><h1 id="build-measure-learn">build-measure-learn</h1>
 <blockquote>A1. Product fundamentals and discovery [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>build-measure-learn is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>build-measure-learn — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state build-measure-learn in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break build-measure-learn into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply build-measure-learn under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether build-measure-learn is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Build–measure–learn is the feedback loop at the heart of Eric Ries's <em>The Lean Startup</em> (2011): turn ideas into products (build), measure how customers respond (measure), and learn whether to persevere, pivot or stop (learn) — then repeat. The loop's purpose is validated learning: evidence about what customers actually do, obtained as fast and cheaply as possible. Although drawn as build first, Ries insists the planning runs in reverse: decide what you need to learn, then what to measure, then what to build.</p>
+<p>It applies beyond startups: any team facing uncertainty — new segment, new pricing, AI feature — can run the loop, with "build" often meaning a prototype, concierge test or flagged release rather than a full product.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A thermostat is build–measure–learn in hardware: act, sense, adjust, continuously. A team that builds for six months before measuring is a house with the heating on full and no thermometer — energy spent, comfort unknown, correction late and expensive. The loop's speed, not its size, is the advantage: small cycles, honest measurement, decisions that compound.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Each cycle starts with a falsifiable hypothesis tied to a metric and threshold: "For first-time merchants, showing settlement ETA at checkout will raise 7-day repeat transactions from 31% to at least 36% within four weeks" (hypothetical). Build the minimum artefact that can test it. Measure with instrumentation defined before launch — event taxonomy, cohort definition, guardrail metrics (complaints, error rates, cost). Learn: compare against the threshold, segment the result, and record the decision and reasoning where the team can find it later.</p>
+<pre><code>Cycle time = time to build + time to measure + time to decide
+Learning rate = validated assumptions retired per unit time and cost
+Hypothesis: [segment] + [change] -&gt; [metric] moves [from -&gt; to] by [date],
+            without breaking [guardrail]</code></pre>
+<p>Measurement quality decides loop quality. Vanity metrics (total signups, page views) always rise and teach nothing; actionable metrics are cohort-based, per-unit and tied to the hypothesis (activation rate of this week's cohort, revenue per active merchant). Innovation accounting (Ries) tracks whether iterations move the drivers of the business model toward viability, rather than celebrating activity. Statistical discipline matters when running A/B tests: predefine sample size and duration, avoid peeking-and-stopping, and remember that small samples only detect large effects.</p>
+<p>The loop also has a direction: learning accumulates into strategy. Repeated cycles either strengthen conviction (persevere, invest more) or reveal the model is wrong (pivot — change segment, problem, channel or revenue model while keeping what was learned).</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Build smallest test]
+            |
+            v
+        [Measure customer behaviour]
+            |
+            v
+        [Learn: persevere/pivot/stop]
+            |
+            v
+        [Update riskiest assumption]
+            |
+            v
+        [Build next cycle]
+            ^
+            +---- repeat (with updated evidence/state)</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a savings app hypothesises that round-up investing prompts after each UPI payment will activate dormant users. Build: flagged release to 5% of dormant users, prompt after payments above ₹200. Measure: 14 days, activation defined as first investment; guardrails — prompt dismissal rate, app uninstalls, support complaints. Result: activation 4.8% in test vs 1.9% control; dismissal 71% by the third prompt; uninstalls flat. Learn: the mechanic works but frequency fatigues. Next cycle: cap prompts at two per week, test amounts (₹10 vs round-up), and segment by payment frequency. Each cycle is two to three weeks; after three cycles activation reaches 6.1% with dismissal under 40% (all hypothetical). Contrast with building a full gamified savings suite for a quarter on the same untested belief.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Cycle length</th><th>Evidence</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Build–measure–learn (small cycles)</td><td>Days–weeks</td><td>Behavioural, per hypothesis</td><td>Local optimisation, metric gaming</td></tr>
+<tr><td>Big-bang launch</td><td>Quarters</td><td>One noisy data point</td><td>Expensive wrongness, sunk-cost defence</td></tr>
+<tr><td>Research-only discovery</td><td>Weeks</td><td>Stated preference, comprehension</td><td>No real behaviour or payment</td></tr>
+<tr><td>A/B testing programme</td><td>Weeks per test</td><td>Causal, quantified</td><td>Needs traffic; small effects undetectable</td></tr>
+<tr><td>Gut-led roadmap</td><td>Continuous</td><td>Executive opinion</td><td>Unfalsifiable, politics decides</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-off: tight loops favour incremental, measurable changes and can underinvest in step-change bets whose payoff is slower; balance the portfolio with explicit exploration time.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain build-measure-learn in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Build-first literalism: shipping features, then hunting for a metric that moved. Plan backwards from learning.</li>
+<li>Vanity metrics and cumulative charts that cannot go down, so every cycle "succeeds".</li>
+<li>No threshold or decision attached: data reviewed, nothing changes, loop becomes reporting.</li>
+<li>Measuring too early or with tiny samples, then overreacting to noise; or peeking at A/B tests until significance appears.</li>
+<li>Local maxima: endless micro-optimisation of a funnel whose core proposition is weak; periodically test bigger hypotheses.</li>
+<li>Learning not recorded: decisions relitigated every quarter because nobody wrote down what was tested and found.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: Walk me through a build–measure–learn cycle you ran.</strong> A: State hypothesis, segment, metric and threshold, the minimum build, the result with numbers, the decision, and what the next cycle changed. Interviewers listen for thresholds set before results.</p>
+<p><strong>Q2: How do you pick the metric for a cycle?</strong> A: The behaviour closest to the value hypothesis that moves within the cycle window, cohort-based, with guardrails for harm (errors, complaints, cost, risk).</p>
+<p><strong>Q3: Result is inconclusive. Next step?</strong> A: Check power and segment mix; either extend with a pre-agreed rule, sharpen the intervention, or accept the effect is too small to matter and move on.</p>
+<p><strong>Q4: How does this differ from A/B testing?</strong> A: A/B testing is one measurement tool inside the loop. The loop also covers prototypes, concierge tests and pricing pilots — any build that produces validated learning.</p>
+<p><strong>Q5: When do you stop iterating and pivot?</strong> A: When repeated cycles fail to move the driver metric toward viability despite competent execution, or learning shows a different segment/problem is stronger. Set the review point in advance.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Plan backwards: learn → measure → build; hypothesis with metric and threshold.</li>
+<li>Actionable metrics: cohort-based, per-unit, tied to the hypothesis; vanity metrics banned.</li>
+<li>Speed of loop beats size of build; record every decision and result.</li>
+<li>Persevere, pivot or stop is the output of each cycle — not a status update.</li>
 </ul></article><nav class='pager'><a href='0015-concierge-wizard-of-oz-tests.html'>&larr; concierge/Wizard-of-Oz tests</a><a class='next' href='0017-pivots-and-persevere-decisions.html'>pivots and persevere decisions &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

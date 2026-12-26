@@ -469,58 +469,79 @@
 </aside>
 <main><article><h1 id="dark-patterns-and-ethical-design">dark patterns and ethical design</h1>
 <blockquote>A2. Product sense, design and UX [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>dark patterns and ethical design is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>dark patterns and ethical design — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
+<h2 id="definition">Definition</h2>
+<p>Dark patterns (Harry Brignull, 2010; now often "deceptive patterns") are interface designs that trick or manipulate users into actions they would not choose with clear information: subscribing, paying more, surrendering data, or failing to cancel. Ethical design is the opposite discipline: informed consent, honest pricing, symmetric choices, and respect for user autonomy, even when manipulation would lift short-term metrics. Regulators have moved from guidance to enforcement: the EU Digital Services Act bans dark patterns, the US FTC has fined companies over deceptive subscriptions, and India's consumer-protection and DPDP frameworks address misleading design and consent.</p>
+<p>For a PM, this is risk management as much as ethics: dark patterns create regulatory exposure, refund and chargeback costs, app-store rejection, press damage and churn that outlasts the conversion they bought.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A good shopkeeper puts prices on shelves and lets you leave. A dark-pattern shop hides prices until the till, makes the exit door look like a wall, and signs you up for a subscription when you thought you bought one item. It works once per customer. Products, unlike tourist traps, need the same customer to return monthly — manipulation is a loan taken against retention at a punishing rate.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Brignull's taxonomy, with finance-flavoured examples:</p>
 <ul>
-<li><strong>Definition</strong> — state dark patterns and ethical design in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
+<li><strong>Sneaking:</strong> hidden costs at checkout, drip pricing, pre-ticked add-ons (insurance, priority service) in a loan flow.</li>
+<li><strong>Urgency/scarcity:</strong> fake countdown timers, "only 2 left" that resets, pressure to accept a credit offer before reading terms.</li>
+<li><strong>Misdirection:</strong> confirm-shaming ("No, I hate saving money"), visual hierarchy hiding the decline option, disguised ads.</li>
+<li><strong>Obstruction:</strong> roach motel — easy to subscribe, cancellation requires calling during office hours; buried grievance paths.</li>
+<li><strong>Forced action:</strong> creating an account or granting contacts permission to see a price; consent bundled with unrelated purposes.</li>
+<li><strong>Trick wording:</strong> double negatives in consent toggles, "uncheck to not receive" constructions.</li>
+<li><strong>Bait and switch:</strong> advertising one rate, delivering another with conditions in fine print.</li>
 </ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break dark patterns and ethical design into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply dark patterns and ethical design under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether dark patterns and ethical design is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<pre><code>Ethical test (apply before shipping):
+1. Would users choose this if the design were fully transparent?
+2. Is declining as easy as accepting (symmetry of clicks/effort)?
+3. Is total cost visible before commitment?
+4. Can users undo/cancel as easily as they joined?
+5. Would we defend this screen to a regulator and a journalist?</code></pre>
+<p>Consent quality under DPDP/GDPR-style rules: freely given, specific, informed, unambiguous — pre-ticked boxes and bundled consent fail. A/B tests that "win" via confusion show up later as refunds, complaints and churn; extend measurement windows before declaring victory.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Design nudges a choice]
+            |
+            v
+        [Clear info + easy refusal?]
+            |
+            v
+        [Consent specific + unticked?]
+            |
+            v
+        &lt; Cancel as easy as join? &gt;
+            |
+            v
+        [Ethical design / dark pattern]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a lending app pre-ticks a ₹499 "credit protection" add-on, shows EMI prominently but total repayment in grey small print, and requires a phone call to cancel the add-on. Conversion to disbursed loans rises 6% in a two-week test. Over 90 days, however: add-on refund requests reach 18% of borrowers, app ratings drop from 4.3 to 3.8, complaint volume triples, and a regulator's advertising review flags the total-cost presentation (hypothetical). Redesign: add-on unticked with plain-language explanation, total repayment beside EMI in equal size, one-tap cancellation. Conversion settles 2% below the dark version but 8% above the original honest baseline once trust copy is added, refunds fall below 2%, and ratings recover. The dark pattern bought six points for a fortnight and billed the company for a year.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Tactic</th><th>Short-term gain</th><th>Long-term cost</th></tr></thead><tbody>
+<tr><td>Pre-ticked add-ons</td><td>Attach-rate lift</td><td>Refunds, complaints, regulatory action</td></tr>
+<tr><td>Drip pricing</td><td>Checkout starts</td><td>Abandonment, distrust, price-comparison loss</td></tr>
+<tr><td>Roach-motel cancellation</td><td>Retained subscribers</td><td>Chargebacks, FTC/regulator fines, press</td></tr>
+<tr><td>Confirm-shaming</td><td>Opt-in lift</td><td>Brand damage, screenshots that travel</td></tr>
+<tr><td>Fake urgency</td><td>Faster decisions</td><td>Learned distrust of all your timers</td></tr>
+<tr><td>Honest design</td><td>Slower initial conversion</td><td>Retention, referrals, regulatory safety</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-off is real: ethical design can cost measurable short-term conversion. The PM's job is to price the full horizon — churn, refunds, support, fines, reputation — not the two-week test window.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain dark patterns and ethical design in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>"Everyone does it" as justification; enforcement and press select visible offenders.</li>
+<li>A/B test windows too short to see refunds and churn; declare wins that reverse.</li>
+<li>Dark patterns by accident: inherited templates, growth-team experiments nobody reviewed for consent quality.</li>
+<li>Asymmetric effort: one tap to buy, five screens and a call to cancel.</li>
+<li>Fine-print honesty: technically disclosed, practically hidden — regulators judge the overall impression.</li>
+<li>Targeting vulnerability: pressure tactics on financially stressed users, the fastest route to sanctions and headlines.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: A growth experiment using pre-ticked add-ons wins. Ship it?</strong> A: No — check consent validity, refund and complaint impact over a longer window, and regulatory exposure. Redesign honestly and test whether clear value presentation recovers conversion.</p>
+<p><strong>Q2: How do you spot dark patterns in a teardown?</strong> A: Walk the taxonomy: sneaking, urgency, misdirection, obstruction, forced action, trick wording; test symmetry of accept vs decline and total-cost visibility.</p>
+<p><strong>Q3: Persuasion vs manipulation line?</strong> A: Persuasion informs and respects refusal; manipulation hides, pressures or obstructs. If transparency would kill the tactic, it is manipulation.</p>
+<p><strong>Q4: Stakeholder demands a roach-motel cancellation. Response?</strong> A: Price the full cost — chargebacks, complaints, regulatory risk, rating damage — propose honest retention offers at cancellation instead, and escalate with evidence if pressed.</p>
+<p><strong>Q5: Ethical design in AI products?</strong> A: Disclose AI involvement where material, honest capability claims, consent for data use, easy opt-outs, and no anthropomorphic pressure to keep users engaged or spending.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Dark patterns: sneaking, fake urgency, misdirection, obstruction, forced action, trick wording.</li>
+<li>Tests: transparency, symmetry of decline, total cost upfront, easy undo.</li>
+<li>Short-term conversion bought with trust repays as churn, refunds, fines.</li>
+<li>Consent must be free, specific, informed, unambiguous — no pre-ticked boxes.</li>
 </ul></article><nav class='pager'><a href='0029-trust-design-in-finance-confirmations-receipts-reversibility.html'>&larr; trust design in finance (confirmations, receipts, reversibility)</a><a class='next' href='0031-design-systems-awareness.html'>design systems awareness &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -469,58 +469,74 @@
 </aside>
 <main><article><h1 id="localisation-internationalisation-language-currency-date-rtl-awareness">localisation/internationalisation (language, currency, date, RTL awareness)</h1>
 <blockquote>A2. Product sense, design and UX [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>localisation/internationalisation (language, currency, date, RTL awareness) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>localisation/internationalisation (language, currency, date, RTL awareness) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
+<h2 id="definition">Definition</h2>
+<p>Internationalisation (i18n) is engineering a product so it <em>can</em> adapt to different languages and regions without code changes: externalised strings, Unicode, locale-aware formatting. Localisation (l10n) is the actual adaptation for a specific locale: translation, currency, date/number formats, imagery, legal terms, payment methods, support. The abbreviations count the letters between first and last (i + 18 + n). A locale is language plus region — en-IN, hi-IN, ar-AE, pt-BR — because formats and vocabulary differ within one language.</p>
+<p>For fintech, localisation is deeper than translation: currency and rounding rules, tax fields, identity documents, address formats, banking rails, disclosures and grievance processes all vary by jurisdiction.</p>
+<h2 id="intuition">Intuition</h2>
+<p>i18n is building a house with plumbing and wiring that accept any country's fixtures; l10n is fitting the actual fixtures for one country. Teams that hard-code strings, dates and currency symbols pour concrete over the pipes — every new market becomes demolition. Teams that internationalise early pay a modest upfront tax and then enter markets by configuration and translation.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Core mechanics:</p>
 <ul>
-<li><strong>Definition</strong> — state localisation/internationalisation (language, currency, date, RTL awareness) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
+<li><strong>Strings:</strong> externalise all user-facing text into resource files with keys; never concatenate sentence fragments (word order differs); use ICU MessageFormat for plurals and gender — English has 2 cardinal plural categories, Arabic has 6, Russian has 4 (one/few/many/other) per Unicode CLDR (https://www.unicode.org/reports/tr35/tr35-59/tr35-numbers.html). Budget text expansion: German/Finnish run ~30% longer than English; buttons and tables must flex.</li>
+<li><strong>Formatting:</strong> dates (03/04/2026 is 3 April in India/UK, March 4 in the US — use unambiguous formats in finance), numbers (Indian digit grouping 1,00,000 vs 100,000), currency placement and symbols (₹1,000 vs 1,000 €), decimals, time zones, calendars, units, name and address order, phone formats. Libraries: ICU/CLDR data underlies platform formatters; use them, never hand-roll.</li>
+<li><strong>RTL:</strong> Arabic, Hebrew, Urdu and Persian read right-to-left; layouts mirror (navigation, progress, icons with direction), while numbers, charts and media controls often do not. Use logical CSS properties (margin-inline-start) instead of left/right.</li>
+<li><strong>Fonts and scripts:</strong> Devanagari, Tamil, Bengali etc. need font support, line-height headroom and correct shaping; test with real text, not transliteration.</li>
+<li><strong>Pseudo-localisation:</strong> automatically transform strings (accented, lengthened) in development to catch hard-coding and truncation before translators are involved.</li>
 </ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break localisation/internationalisation (language, currency, date, RTL awareness) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply localisation/internationalisation (language, currency, date, RTL awareness) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether localisation/internationalisation (language, currency, date, RTL awareness) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<pre><code>Expansion budget: +30% for many European languages; CJK often shorter
+Plural forms (CLDR cardinal): en=2, ru=4, ar=6  -&gt; ICU MessageFormat, not if/else
+Money: store minor units + currency code (ISO 4217); format per locale
+Dates in finance: show month names (03 Apr 2026) to kill ambiguity</code></pre>
+<p>Market-entry localisation beyond language: payment methods (UPI in India, Pix in Brazil, iDEAL/Wero in Netherlands — verify current scheme status), KYC documents, tax IDs, consumer-protection disclosures, support hours and channels, and pricing psychology per market.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [i18n: externalise strings]
+            |
+            v
+        [ICU plurals + formatters]
+            |
+            v
+        [RTL + layout flex]
+            |
+            v
+        [Pseudo-localise in CI]
+            |
+            v
+        [l10n per market + payments]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a B2B invoicing product expands from India to UAE and Germany. i18n audit finds 340 hard-coded strings, dates formatted MM/DD/YYYY, amounts with commas assumed Western grouping, and a fixed-width sidebar. Fixes before translation: string externalisation with ICU plurals, locale formatters, flexible layout, pseudo-localisation in CI. Localisation then: ar-AE with full RTL mirroring (navigation flips, invoice tables keep numeric alignment), de-DE with 30% longer labels accommodated, EUR formatting 1.234,56 €, German tax fields and Impressum requirements, UAE VAT fields and Arabic-English bilingual invoices. Launch slips by two weeks for the audit but the second and third markets each take under a month; a competitor's literal translation with broken RTL and US dates loses the first enterprise deal on trust (hypothetical).</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Speed to first market</th><th>Cost per added market</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Hard-code, translate later</td><td>Fastest</td><td>High, rework each time</td><td>Truncation, format bugs, trust loss</td></tr>
+<tr><td>i18n from start, localise selectively</td><td>Slightly slower</td><td>Low, mostly translation/legal</td><td>Upfront discipline needed</td></tr>
+<tr><td>Machine translation only</td><td>Very fast</td><td>Very low</td><td>Tone/legal errors, especially finance</td></tr>
+<tr><td>Full local team + product adaptation</td><td>Slowest</td><td>Highest</td><td>Over-investment before PMF in market</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-off: localise depth follows market value — language and formats for entry, deep adaptation (payments, support, compliance) as revenue justifies.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain localisation/internationalisation (language, currency, date, RTL awareness) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Concatenated strings that cannot be reordered grammatically in other languages.</li>
+<li>Ambiguous dates and number formats in financial documents — a correctness bug, not a cosmetic one.</li>
+<li>Flags as language selectors (languages span countries; flags offend and confuse).</li>
+<li>RTL treated as text alignment only, leaving navigation, progress bars and icons unmirrored.</li>
+<li>Translating marketing while leaving errors, emails and legal terms in English.</li>
+<li>Assuming one language per country (India, Switzerland, Canada) or one format per language (en-US vs en-IN grouping).</li>
+<li>Currency conversion without rounding/tax rules, producing invoices that do not reconcile.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: i18n vs l10n?</strong> A: i18n is the engineering readiness — externalised strings, Unicode, locale formatters, flexible layouts. l10n is adapting content, formats, payments and legal for a specific locale.</p>
+<p><strong>Q2: How do you enter a new language market?</strong> A: Audit i18n readiness, pseudo-localise, translate with context screenshots, adapt formats/payments/legal, test with native users including RTL if relevant, and instrument adoption by locale.</p>
+<p><strong>Q3: What breaks first in localisation?</strong> A: Hard-coded strings, concatenated sentences, fixed-width UI under text expansion, date/number assumptions, and plural rules. ICU MessageFormat and CLDR formatters prevent most.</p>
+<p><strong>Q4: RTL specifics?</strong> A: Mirror layout and directional icons, keep numbers/charts/media controls unmirrored, use logical properties, test with real Arabic/Hebrew content and mixed-direction text like emails and amounts.</p>
+<p><strong>Q5: Fintech localisation beyond language?</strong> A: Currency and rounding, tax/KYC fields, payment rails, disclosures, grievance process, data residency — regulated substance, not just words.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>i18n = readiness; l10n = per-locale adaptation; locale = language + region.</li>
+<li>Externalise strings, ICU plurals, CLDR formats, +30% expansion budget.</li>
+<li>Unambiguous finance dates (03 Apr 2026); Indian grouping 1,00,000.</li>
+<li>RTL mirrors layout, not numbers; localise payments/legal, not only text.</li>
 </ul></article><nav class='pager'><a href='0025-accessibility-wcag-basics.html'>&larr; accessibility (WCAG basics)</a><a class='next' href='0027-mobile-vs-web-vs-embedded-api-experiences.html'>mobile vs web vs embedded/API experiences &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -469,58 +469,72 @@
 </aside>
 <main><article><h1 id="empty-error-loading-states">empty/error/loading states</h1>
 <blockquote>A2. Product sense, design and UX [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>empty/error/loading states is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>empty/error/loading states — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state empty/error/loading states in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break empty/error/loading states into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply empty/error/loading states under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether empty/error/loading states is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Empty, error and loading states are the non-happy-path screens every product shows constantly: no data yet (empty), something failed (error), or work is in progress (loading). They are where trust is built or destroyed, especially in finance, because they answer the user's anxious questions: Did it work? Where is my money? What do I do now? A state is well designed when it explains what happened in plain language, preserves the user's work and context, and offers a clear next action.</p>
+<p>There are distinct empty types — first-use (nothing created yet), no-results (search/filter found nothing), and cleared/completed (inbox zero) — each needing different copy and actions. Errors split into user errors (invalid input), system errors (server/network), and permission/business errors (limit exceeded, KYC pending).</p>
+<h2 id="intuition">Intuition</h2>
+<p>These states are the product's bedside manner. A doctor who says "something's wrong, figure it out" loses the patient; one who says "this test failed because the sample was insufficient; here is the retest, it takes two minutes" keeps trust. A blank screen with a spinner is the shrug; a specific explanation with a recovery path is the professional.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p><strong>Loading:</strong> perceived performance rules — respond to input within ~100ms, show progress for waits beyond ~1 second, skeleton screens for content layouts, determinate progress bars when duration is known, honest status text for multi-step processes ("Verifying with your bank…"). Never block the whole screen for a partial update; never show a spinner with no timeout or escape. Optimistic UI (showing success before server confirmation) suits low-risk actions, never money movement without clear pending states.</p>
+<p><strong>Empty:</strong> first-use empties are onboarding — explain the value, show a sample or template, one primary action ("Create your first invoice"). No-results empties help broaden the search: show active filters, suggest corrections, offer to clear. Completed empties can celebrate briefly and suggest the next job.</p>
+<p><strong>Error:</strong> message anatomy — what happened, why (if known and safe), what it means for the user's money/data, and what to do next, with a reference ID for support. Preserve entered data; place errors inline at the field plus a summary for long forms; make retry safe (idempotent) and obvious.</p>
+<pre><code>State design checklist:
+Empty:  why empty + value of filling it + one clear action (+ sample)
+Loading: feedback &lt;100ms, progress &gt;1s, skeleton for content,
+         status text for steps, timeout with recovery
+Error:  what + why + impact on money/data + next action + reference ID
+        + preserved input + safe retry</code></pre>
+<p>Instrument states: how often each error occurs, retry success rate, empty-state conversion to first action. A frequent error state is a product bug with good manners.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [State: empty / loading / error]
+            |
+            v
+        [Explain what + why]
+            |
+            v
+        [Offer next action / retry]
+            |
+            v
+        &lt; Preserve user input &gt;
+            |
+            v
+        [Recover to success state]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a payout dashboard shows new merchants a blank table and the word "No data." Activation stalls: merchants do not know whether payouts are broken or simply absent. Redesign: first-use empty explains "Your first payout will appear here after a customer pays you," with a sample payout row greyed as an example, a "Share payment link" action, and expected settlement timing. Separately, payout failures previously showed "Error 500"; now they show reason categories — "Beneficiary bank rejected: account closed" — with next action and reference ID, and a safe retry for transient failures. Loading a 400-row report gets a skeleton plus progress text instead of a frozen screen. First-payout activation rises 11 points, "where is my money" tickets fall 38% (hypothetical).</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>State</th><th>User question</th><th>Good response</th><th>Bad response</th></tr></thead><tbody>
+<tr><td>First-use empty</td><td>Is this broken or new?</td><td>Value explanation, sample, first action</td><td>Blank screen, "No data"</td></tr>
+<tr><td>No-results empty</td><td>Did I search wrong?</td><td>Show filters, suggestions, clear action</td><td>Dead end</td></tr>
+<tr><td>Loading</td><td>Is it working? How long?</td><td>Skeleton/progress, status text</td><td>Frozen screen, endless spinner</td></tr>
+<tr><td>User error</td><td>What did I do wrong?</td><td>Inline, specific, preserved input</td><td>"Invalid input", cleared form</td></tr>
+<tr><td>System error</td><td>Is my money safe?</td><td>Impact statement, retry, reference ID</td><td>"Error 500", no recourse</td></tr>
+<tr><td>Permission/limit</td><td>Why blocked?</td><td>Reason, limit, path to raise/verify</td><td>Generic failure</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-off: detailed error reasons help users and attackers; reveal enough to act, never security internals (e.g. do not confirm whether an account exists on password reset).</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain empty/error/loading states in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Blank empties that read as bugs and kill first-use activation.</li>
+<li>Spinners without timeout, status or cancel; users force-quit and retry, creating duplicates in money flows.</li>
+<li>Error messages with codes only, cleared forms, and no reference ID for support.</li>
+<li>Optimistic success on payments that later fail silently — trust-destroying.</li>
+<li>Same generic error for every failure, so users cannot self-recover and support cannot triage.</li>
+<li>Designing states last, after happy-path launch, when they are most of what new users see.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: Why do empty states matter commercially?</strong> A: They are the first screen most new users see; a guiding empty converts to first action, a blank one reads as broken and churns. Measure empty-to-action conversion.</p>
+<p><strong>Q2: Design an error for a failed payment.</strong> A: State what happened, whether money moved, reason category in plain language, next action (retry safely, fix details, contact bank), reference ID, and preserved context. Never leave money status ambiguous.</p>
+<p><strong>Q3: Skeleton vs spinner?</strong> A: Skeleton for content-shaped waits (lists, dashboards) to reduce perceived time; spinner/progress for actions and indeterminate short waits; status text for multi-step processes.</p>
+<p><strong>Q4: How much error detail is safe?</strong> A: Enough to act, not enough to exploit: no security internals, no account-existence leaks, but specific field-level guidance for input errors.</p>
+<p><strong>Q5: How do you prioritise state improvements?</strong> A: Instrument frequency and impact: most-seen errors and empties on activation paths first, weighted by support-ticket volume.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Empty = onboarding: why, value, sample, one action.</li>
+<li>Loading: feedback &lt;100ms, progress &gt;1s, skeleton for content, timeouts with recovery.</li>
+<li>Error = what + why + money/data impact + next action + reference ID + preserved input.</li>
+<li>Instrument states; frequent errors are bugs, not copy problems.</li>
 </ul></article><nav class='pager'><a href='0027-mobile-vs-web-vs-embedded-api-experiences.html'>&larr; mobile vs web vs embedded/API experiences</a><a class='next' href='0029-trust-design-in-finance-confirmations-receipts-reversibility.html'>trust design in finance (confirmations, receipts, reversibility) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

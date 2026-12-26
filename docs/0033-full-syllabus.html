@@ -469,62 +469,68 @@
 </aside>
 <main><article><h1 id="full-syllabus">Full syllabus</h1>
 <blockquote>A3. Metrics, analytics, statistics, experimentation, SQL [P0/L2–L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Full syllabus is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Full syllabus: see <code>week-02-metrics-analytics-experimentation-sql-deep-syllabus.md</code>. Covers metric systems, North Star, funnels/cohorts/segmentation, diagnosis, fintech and AI metrics, statistics/Bayes, A/B testing and alternatives (shadow, champion–challenger, switchback, geo, diff-in-diff), instrumentation, dashboards, SQL pattern library, estimation</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Full syllabus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>See <code>week-02-metrics-analytics-experimentation-sql-deep-syllabus.md</code>. Covers metric systems, North Star</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Funnels/cohorts/segmentation</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Fintech and AI metrics, statistics/Bayes, A/B testing and alternatives (shadow, champion–challenger</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Switchback, geo, diff-in-diff)</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Instrumentation</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Dashboards, SQL pattern library</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Full syllabus into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Full syllabus under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Full syllabus is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>This page is the map of the metrics, analytics, statistics, experimentation and SQL track: the quantitative core of product management. It covers metric systems and North Star design; funnels, cohorts and segmentation; metric diagnosis; fintech and AI product metrics; descriptive and inferential statistics including Bayesian reasoning; A/B testing and its alternatives (shadow mode, champion–challenger, switchback, geo experiments, difference-in-differences); instrumentation and dashboards; a SQL pattern library for product questions; and estimation under uncertainty. Each area below names what mastery looks like, so the track can be studied and self-tested topic by topic.</p>
+<p>The unifying idea: a PM who cannot define, measure and interrogate numbers is negotiating blind — with engineering on impact, with leadership on strategy, and with themselves on whether the product works.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Think of the product as an aircraft and metrics as its instrument panel. A North Star is the destination bearing; input metrics are altitude, speed and fuel; guardrails are warning lights. Statistics is knowing how much the gauges wobble in turbulence before you yank the controls. Experimentation is test-flying one change at a time. SQL is being able to open the panel and inspect the wiring yourself instead of waiting for a mechanic.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p><strong>Metric systems.</strong> North Star metric (the single measure of customer value delivered, e.g. weekly transacting merchants), input/driver tree beneath it, guardrail metrics (fraud rate, latency, complaints), and the discipline of pairing every growth metric with a quality counterweight. Vanity vs actionable metrics; ratios vs counts; leading vs lagging indicators.</p>
+<p><strong>Funnels, cohorts, segmentation.</strong> Conversion funnels with step-level drop-off; cohort retention curves and their shapes; segmentation by acquisition channel, segment, platform; Simpson's paradox as the standing warning against blended averages.</p>
+<p><strong>Diagnosis.</strong> When a metric moves: check instrumentation first, then segment decomposition, mix shift vs rate change, external events, and release correlation — a repeatable playbook instead of panic.</p>
+<p><strong>Fintech and AI metrics.</strong> Fintech: approval rate, fraud basis points (1 bp = 0.01%), chargeback rate, cost per successful transaction, KYC pass rate, delinquency buckets. AI: task success rate, precision/recall and their trade-off, hallucination/error rate, latency, cost per query, human-override rate, evaluation-set design.</p>
+<p><strong>Statistics and Bayes.</strong> Distributions, mean vs median, variance, sampling error, confidence intervals, p-values and their misreading, statistical power, and Bayesian updating with priors — essential for small samples and sequential decisions.</p>
+<pre><code>Margin of error ≈ 1.96 x sqrt(p(1-p)/n)        (95% confidence)
+Bayes: P(H|data) ∝ P(data|H) x P(H)
+Fraud rate in bps = fraud value / total value x 10,000
+Precision = TP/(TP+FP);  Recall = TP/(TP+FN)</code></pre>
+<p><strong>Experimentation.</strong> A/B test design: hypothesis, primary metric, sample size and duration from minimum detectable effect, randomisation unit, guardrails, peeking discipline. Alternatives when A/B is impossible: shadow mode (AI models scoring silently), champion–challenger (credit/risk policies), switchback (marketplaces, time-based), geo experiments (regional rollouts), difference-in-differences (policy changes with a control group).</p>
+<p><strong>Instrumentation, dashboards, SQL.</strong> Event taxonomy, tracking plans, data-quality checks; dashboards that answer decisions, not decorate walls; SQL patterns — joins, aggregation, window functions, cohort queries, funnel queries, deduplication — sufficient to answer product questions without a data-team ticket for every slice. Estimation: Fermi decomposition, ranges with stated assumptions, sanity checks against known anchors.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Metrics: North Star + drivers]
+  +-- [Funnels / cohorts / segments]
+  +-- [Statistics + Bayes]
+  +-- [Experiments: A/B + alternatives]
+  +-- [Instrumentation + SQL]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: checkout conversion falls from 61% to 57% in a week. Diagnosis playbook: instrumentation check finds no tracking change; segmentation shows mobile web down 9 points, app and desktop flat; mix analysis shows a new ad campaign doubled low-intent mobile traffic (mix shift) and, within existing traffic, a payment-method outage cut one bank's success rate. Cohort view confirms new users drive the drop. The PM reports two causes with sizes — mix shift ≈2.6 points, bank outage ≈1.4 points — instead of "conversion is down, redesign checkout." Follow-up experiment: a simplified mobile checkout tested with precomputed sample size (detect 2-point lift at 80% power needs roughly 9,500 users per arm at this baseline, hypothetical), guardrails on payment success and fraud bps.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Method</th><th>Use when</th><th>Watch out</th></tr></thead><tbody>
+<tr><td>A/B test</td><td>Traffic sufficient, user-level randomisation clean</td><td>Peeking, underpowered tests, novelty effects</td></tr>
+<tr><td>Shadow mode</td><td>AI/model changes, risk of user harm</td><td>No user-behaviour feedback</td></tr>
+<tr><td>Champion–challenger</td><td>Credit, pricing, risk policies</td><td>Small challenger samples, selection bias</td></tr>
+<tr><td>Switchback</td><td>Marketplaces, network interference</td><td>Time confounds, carryover effects</td></tr>
+<tr><td>Geo experiment</td><td>Regional media, pricing, rollouts</td><td>Few units, regional differences</td></tr>
+<tr><td>Diff-in-diff</td><td>Policy change, no randomisation</td><td>Parallel-trends assumption</td></tr>
+<tr><td>Cohort analysis</td><td>Retention quality over time</td><td>Slow signal, survivorship in late cohorts</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-off across the track: rigour vs speed. Match method to decision stakes — a button colour needs less statistics than a credit-policy change.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Full syllabus in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>North Star chosen as revenue alone, so teams game monetisation against customer value; pair with input and guardrail metrics.</li>
+<li>Blended averages hiding segment reversals (Simpson's paradox).</li>
+<li>Underpowered A/B tests declared "no effect", or peeked until significance appears.</li>
+<li>p-value worship: statistically significant but commercially trivial effects shipped; large effects dismissed for missing 0.05.</li>
+<li>Instrumentation debt: events unnamed, unversioned, untested — analysis built on sand.</li>
+<li>Dashboard sprawl: forty charts, no decision attached to any.</li>
+<li>SQL without sanity checks: join fan-out double-counting revenue, timezone and deduplication errors.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: Define a North Star for a payments product.</strong> A: Weekly successful transactions by retained merchants (value delivered), with inputs — activation, payment success rate, repeat rate — and guardrails: fraud bps, latency, complaint rate. Revenue follows value; it is not the star itself.</p>
+<p><strong>Q2: Conversion dropped 4 points overnight. Walk me through diagnosis.</strong> A: Instrumentation and releases first, then segment by platform/channel/segment, decompose mix vs rate, check external events and partner outages, size each cause before proposing fixes.</p>
+<p><strong>Q3: How do you size an A/B test?</strong> A: Baseline rate, minimum detectable effect worth acting on, power 80%, significance 5% → sample per arm → duration from traffic, avoiding weekly-cycle bias. Pre-register and do not peek.</p>
+<p><strong>Q4: When is A/B testing the wrong tool?</strong> A: Network interference, tiny traffic, irreversible or regulated changes, model risk — then shadow, switchback, geo or diff-in-diff as appropriate.</p>
+<p><strong>Q5: Fraud rate definition in bps?</strong> A: Fraud value divided by total processed value, times 10,000. State numerator (confirmed fraud vs chargebacks), denominator and window, or the number is meaningless.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>North Star = customer value; inputs drive it, guardrails constrain it.</li>
+<li>Diagnose: instrumentation → segment → mix vs rate → external → size causes.</li>
+<li>MoE ≈ 1.96·√(p(1−p)/n); power and MDE size every test.</li>
+<li>Alternatives: shadow, champion–challenger, switchback, geo, diff-in-diff.</li>
+<li>SQL fluency plus sanity checks; estimation with ranges and anchors.</li>
 </ul></article><nav class='pager'><a href='0032-working-with-designers-critique-trade-offs-feasibility.html'>&larr; working with designers (critique, trade-offs, feasibility)</a><a class='next' href='0034-prioritisation-rice-impact-effort-confidence-kano-moscow.html'>Prioritisation (RICE, impact/effort/confidence, Kano, MoSCoW &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

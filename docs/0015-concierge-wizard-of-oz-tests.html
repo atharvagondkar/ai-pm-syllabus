@@ -469,58 +469,69 @@
 </aside>
 <main><article><h1 id="concierge-wizard-of-oz-tests">concierge/Wizard-of-Oz tests</h1>
 <blockquote>A1. Product fundamentals and discovery [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>concierge/Wizard-of-Oz tests is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>concierge/Wizard-of-Oz tests — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state concierge/Wizard-of-Oz tests in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break concierge/Wizard-of-Oz tests into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply concierge/Wizard-of-Oz tests under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether concierge/Wizard-of-Oz tests is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>A <strong>concierge test</strong> delivers the product's value manually and transparently: the customer knows a human is helping, and the team performs the service by hand to learn what the product must do. A <strong>Wizard-of-Oz test</strong> hides the human: the customer believes they are using an automated system, while people behind the curtain simulate its behaviour — named for the man behind the curtain in <em>The Wizard of Oz</em>. Both are assumption tests that trade scalability for learning speed, validating desirability and operational reality before automation is built.</p>
+<p>Classic examples: Food on the Table's founders manually creating meal plans for early customers (concierge, from <em>The Lean Startup</em>); early voice-interface and chatbot tests where humans typed the "AI" responses (Wizard of Oz). In AI products today, Wizard-of-Oz is how teams test whether users value an assistant's answers before training or integrating a model.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Before building a vending machine, stand next to the spot where it would go and hand people drinks in exchange for money. You learn whether anyone is thirsty, what they choose, what they pay, and what goes wrong — this week, with a cooler box. The concierge version says "I'm testing a drinks service"; the Wizard version puts a cardboard machine front around you. Either way, thirst is measured with real behaviour, not a survey about thirst.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Design the test around the riskiest assumption, usually desirability or willingness to pay, sometimes operational feasibility. Steps: define segment and value promise; recruit a small cohort (often 10–50 for concierge, enough for patterns, small enough to serve manually); deliver with humans, spreadsheets and existing tools; charge real money if payment is the assumption; instrument everything — requests, edge cases, time per task, failure modes, repeat rate; run a fixed period (2–6 weeks typical); decide against pre-set thresholds.</p>
+<pre><code>Manual cost per user  -&gt;  reveals automation priorities and unit economics
+Repeat rate / payment -&gt;  desirability evidence with skin in the game
+Edge-case log         -&gt;  the real requirements document
+Break-even check: price users paid vs projected automated cost to serve</code></pre>
+<p>Wizard-of-Oz adds an ethics and validity layer: participants should be debriefed, no real harm or financial commitment should rest on the deception, and in regulated finance you must never simulate a licensed capability (advice, credit approval, insurance cover) as if it were real. Concierge tests, being transparent, suit trust-heavy contexts; Wizard tests suit interface and AI-behaviour questions where knowing a human is present would change behaviour.</p>
+<p>Watch the Hawthorne effect: concierge users may stay for the lovely human service, not the product concept. Test whether they remain when service becomes self-serve, and track which manual touches users actually valued.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [User sees real offer]
+            |
+            v
+        [Human runs backstage]
+            |
+            v
+        [Measure demand + willingness]
+            |
+            v
+        [Log manual cost per case]
+            |
+            v
+        [Automate what repeats]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a team wants to offer AI-assisted expense categorisation for small firms. Wizard-of-Oz test: 30 firms upload receipts through a simple web form believing an AI categorises them; two analysts categorise manually within 2 hours, mimicking plausible AI errors by flagging low-confidence items for review. Over 4 weeks, firms upload 1,140 receipts; 87% of categorisations accepted without edit; 24 of 30 firms upload again in week 4; 19 agree to pay ₹999/month when offered continuation (all hypothetical). The edge-case log shows handwritten bills and fuel receipts cause most corrections — exactly where model investment should go. Manual cost was ₹210 per firm per month at pilot scale, comfortably under price, suggesting viable automation economics. Decision: build, starting with the two problem categories.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Dimension</th><th>Concierge</th><th>Wizard of Oz</th></tr></thead><tbody>
+<tr><td>User knows human involved?</td><td>Yes</td><td>No (debrief after)</td></tr>
+<tr><td>Best for</td><td>Service value, willingness to pay, operations</td><td>Interface/AI behaviour, automation demand</td></tr>
+<tr><td>Trust contexts</td><td>Suitable, transparency helps</td><td>Risky; avoid regulated promises</td></tr>
+<tr><td>Bias risk</td><td>Politeness, human-service attachment</td><td>Deception ethics, unrealistic perfection</td></tr>
+<tr><td>Cost driver</td><td>Staff time per user</td><td>Staff time + simulation tooling</td></tr>
+<tr><td>Typical cohort</td><td>10–50</td><td>20–200 depending on channel</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Both trade scale for truth: results generalise to the segment tested, not the whole market, and manual quality may exceed what automation first achieves.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain concierge/Wizard-of-Oz tests in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Concierge forever: manual service that never automates becomes an unscalable agency with product-team salaries.</li>
+<li>Testing with friends or free users: no skin in the game, inflated repeat rates.</li>
+<li>Wizard too perfect: humans outperform any feasible model, validating demand for a product you cannot build. Simulate realistic latency and error rates.</li>
+<li>No edge-case log: the richest output — what actually breaks — evaporates.</li>
+<li>Deception without debrief, or simulating regulated financial outcomes; reputational and legal risk.</li>
+<li>Scaling the pilot cohort beyond manual capacity, so service quality collapses and you measure your staffing, not demand.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: Concierge vs Wizard of Oz — how choose?</strong> A: If knowing a human helps would change behaviour or the question is about automation/AI quality, Wizard; if trust, service design or willingness to pay is the question, concierge. In regulated finance, default to transparent concierge.</p>
+<p><strong>Q2: How do you know the test validated demand?</strong> A: Pre-set thresholds on repeat behaviour and payment, not satisfaction scores. People returning weekly and paying real money is the signal.</p>
+<p><strong>Q3: What do you do with manual-cost data?</strong> A: It sets the automation business case: cost per task today, projected automated cost, and which steps to automate first by volume × cost × error rate.</p>
+<p><strong>Q4: Users love the concierge but churn on self-serve. Lesson?</strong> A: The human touch was the value. Either productise the touch (proactive messages, reviews) or reposition as a service with service economics.</p>
+<p><strong>Q5: Ethical limits of Wizard tests?</strong> A: Minimal deception, no financial or safety harm, debrief participants, never fake regulated capabilities or take money under false pretences.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Concierge = transparent manual delivery; Wizard = hidden human simulating automation.</li>
+<li>Charge real money when payment is the assumption; set thresholds first.</li>
+<li>Log edge cases and manual cost per user — that is the requirements doc.</li>
+<li>Simulate realistic errors/latency; debrief; never fake regulated promises.</li>
 </ul></article><nav class='pager'><a href='0014-mvp-vs-mlp-vs-pilot.html'>&larr; MVP vs MLP vs pilot</a><a class='next' href='0016-build-measure-learn.html'>build-measure-learn &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

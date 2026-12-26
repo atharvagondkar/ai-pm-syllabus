@@ -469,58 +469,80 @@
 </aside>
 <main><article><h1 id="prds-and-product-specs-problem-users-scope-non-scope-requirements-acceptance-criteria-metrics-risks-rollout">PRDs and product specs (problem, users, scope/non-scope, requirements, acceptance criteria, metrics, risks, rollout)</h1>
 <blockquote>A4. Execution and delivery [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>PRDs and product specs (problem, users, scope/non-scope, requirements, acceptance criteria, metrics, risks, rollout) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>PRDs and product specs (problem, users, scope/non-scope, requirements, acceptance criteria, metrics, risks, rollout) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state PRDs and product specs (problem, users, scope/non-scope, requirements, acceptance criteria, metrics, risks, rollout) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
+<h2 id="definition">Definition</h2>
+<p>A product requirements document (PRD) or product spec is the written agreement on what is being built and why: problem, target users, goals and metrics, scope and explicit non-scope, functional and non-functional requirements, acceptance criteria, design links, dependencies, risks, rollout and measurement plan. Length follows risk and complexity — a one-pager for a small, reversible change; a fuller spec for regulated, multi-team or irreversible work. Amazon's PR/FAQ (press release plus FAQ, written before building) and the one-page decision memo are cousins optimised for alignment.</p>
+<p>A PRD is not a substitute for conversation or discovery evidence; it records decisions so a team of ten, across time zones and months, builds the same product.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A PRD is a building contract plus the architect's notes on why the house is shaped this way. Without it, every trade interprets the sketch differently and the staircase lands in the bathroom. With a bloated, unread contract, nobody checks it and the same thing happens. The craft is the minimum document that makes misalignment visible before concrete is poured.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>A strong spec structure:</p>
 <ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break PRDs and product specs (problem, users, scope/non-scope, requirements, acceptance criteria, metrics, risks, rollout) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
+<li><strong>Problem and evidence:</strong> segment, job, pain, data/interview evidence, cost of inaction.</li>
+<li><strong>Goals and metrics:</strong> primary outcome metric with target, guardrails, instrumentation events.</li>
+<li><strong>Users and use cases:</strong> personas/roles, key journeys, edge-case users (admin, auditor, support).</li>
+<li><strong>Scope and non-scope:</strong> explicit exclusions prevent the commonest disputes; "not in v1" list with reasons.</li>
+<li><strong>Requirements:</strong> functional (behaviour, business rules, calculations with examples), non-functional (latency, availability, security, accessibility, localisation, data retention), each testable.</li>
+<li><strong>Acceptance criteria:</strong> Given/When/Then per requirement, including error and empty states.</li>
+<li><strong>Design and flows:</strong> linked Figma frames per requirement, state coverage.</li>
+<li><strong>Dependencies and risks:</strong> teams, vendors, compliance, assumptions, open questions with owners and dates.</li>
+<li><strong>Rollout:</strong> flags, phased exposure, migration, support readiness, rollback criteria.</li>
+<li><strong>Measurement and review:</strong> dashboard, experiment design if any, review date, kill/iterate thresholds.</li>
 </ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply PRDs and product specs (problem, users, scope/non-scope, requirements, acceptance criteria, metrics, risks, rollout) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether PRDs and product specs (problem, users, scope/non-scope, requirements, acceptance criteria, metrics, risks, rollout) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<pre><code>Requirement quality test: testable? unambiguous? traced to problem?
+Acceptance: Given [context] When [action] Then [observable result]
+Money example in spec: fee = 1.5% capped at Rs 500;
+  Rs 10,000 -&gt; Rs 150; Rs 50,000 -&gt; Rs 500 (cap applies)</code></pre>
+<p>Write with examples and numbers, especially calculations, rounding, limits and error behaviour. Version the document; changes after engineering starts are logged with impact, not silently edited.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Problem + users + evidence]
+            |
+            v
+        [Scope / non-scope]
+            |
+            v
+        [Requirements + acceptance]
+            |
+            v
+        [Metrics, risks, rollout]
+            |
+            v
+        [Build -&gt; verify vs spec]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: PRD for payee name verification. Problem: wrong-payee transfers cause 0.8% of transactions to need reversal support; evidence from tickets and interviews. Metric: wrong-payee rate down 50%, guardrails — checkout completion not down more than 1 point, p95 verification latency under 800ms. Scope: domestic bank transfers, name-match display, mismatch warning; non-scope: international, wallet-to-wallet, fuzzy matching beyond defined rules. Requirements: lookup on account+IFSC entry, display registered name masked appropriately, match score thresholds (exact/partial/no match) with copy per state, timeout behaviour (proceed with warning after 2s), audit log. Acceptance criteria cover each match state, timeout, and vendor-down fallback. Rollout: 5% flag, monitor completion and mismatch-override rate, then 25/50/100% with rollback trigger. Review at 4 weeks against targets (numbers hypothetical).</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Artefact</th><th>Length</th><th>Best for</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>One-pager / decision memo</td><td>1 page</td><td>Alignment, small-medium changes</td><td>Thin on edge cases</td></tr>
+<tr><td>PR/FAQ</td><td>2–6 pages</td><td>New products, customer-backwards clarity</td><td>Less implementation detail</td></tr>
+<tr><td>Full PRD</td><td>5–15 pages</td><td>Regulated, multi-team, complex rules</td><td>Writing/reading cost, staleness</td></tr>
+<tr><td>User stories + acceptance criteria</td><td>Per story</td><td>Sprint-level delivery</td><td>Fragmented whole-picture</td></tr>
+<tr><td>Prototype + spec hybrid</td><td>Visual + notes</td><td>UX-heavy flows</td><td>Rules hidden in screens</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-off: spec depth vs speed. Match to reversibility and blast radius: irreversible money movement and compliance earn pages; a copy change earns a paragraph.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain PRDs and product specs (problem, users, scope/non-scope, requirements, acceptance criteria, metrics, risks, rollout) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Solution-only PRD: screens and features with no problem, evidence or metric — unchallengeable and unmeasurable.</li>
+<li>Missing non-scope, so every stakeholder assumes their case is included.</li>
+<li>Untestable requirements ("fast", "user-friendly", "secure") with no numbers.</li>
+<li>Calculations without worked examples; rounding and caps discovered in QA.</li>
+<li>No error/empty/timeout behaviour specified; engineers invent it under deadline.</li>
+<li>Spec written once, never updated; team builds v1 of the document while decisions moved on.</li>
+<li>No rollout, instrumentation or review plan; launch is the end of thinking.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: What goes in your PRD?</strong> A: Problem with evidence, users, goals/metrics, scope and non-scope, testable requirements with examples, acceptance criteria, design links, dependencies/risks, rollout and measurement with a review date.</p>
+<p><strong>Q2: How long should a PRD be?</strong> A: Proportional to risk, complexity and irreversibility — one page for reversible changes, fuller for regulated or multi-team work. Unread length is waste.</p>
+<p><strong>Q3: Engineering disputes a requirement mid-build. Process?</strong> A: Return to problem and metric, price the change in time and risk, decide with the triad, log the change and its impact in the spec version history.</p>
+<p><strong>Q4: How do you handle open questions?</strong> A: Listed explicitly with owner and due date; blocking questions gate the relevant build slice, non-blocking ones get assumptions with expiry.</p>
+<p><strong>Q5: PRD vs user stories?</strong> A: PRD holds the whole — why, scope, rules, rollout; stories slice delivery with acceptance criteria. They complement, not compete.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Problem/evidence → users → metrics → scope/non-scope → requirements → acceptance criteria → risks → rollout → review.</li>
+<li>Testable requirements, worked numeric examples, error states specified.</li>
+<li>Depth ∝ risk and irreversibility; version changes, log decisions.</li>
+<li>Non-scope and instrumentation are not optional sections.</li>
 </ul></article><nav class='pager'><a href='0035-roadmapping-outcome-based-now-next-later-theme-based-communicating-uncertainty.html'>&larr; roadmapping (outcome-based, Now/Next/Later, theme-based, communicating uncertainty)</a><a class='next' href='0037-user-stories-epics-backlog-refinement.html'>user stories, epics, backlog refinement &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

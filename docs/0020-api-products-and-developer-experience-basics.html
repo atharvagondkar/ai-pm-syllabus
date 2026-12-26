@@ -469,58 +469,74 @@
 </aside>
 <main><article><h1 id="api-products-and-developer-experience-basics">API products and developer experience basics</h1>
 <blockquote>A1. Product fundamentals and discovery [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>API products and developer experience basics is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>API products and developer experience basics — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
+<h2 id="definition">Definition</h2>
+<p>An API product is a capability exposed through an application programming interface that other developers integrate into their own software — payments, KYC verification, messaging, maps, credit scoring. The customer is a developer (and the business behind them); the "user interface" is endpoints, authentication, documentation, SDKs, sandbox, error messages, pricing and support. Developer experience (DX) is the total quality of that journey: time to first successful call, clarity of docs, predictability of behaviour, and trust that the API will not break them in production.</p>
+<p>Stripe's rise is the canonical case: payments existed before, but seven lines of code, excellent docs and a test mode made integration a delight instead of a quarter-long project. Twilio did the same for telephony.</p>
+<h2 id="intuition">Intuition</h2>
+<p>An API is a product whose packaging is documentation and whose shopfront is a developer portal. A confusing error code is a broken button; a breaking change without notice is demolishing a customer's shopfront overnight. Developers are unforgiving evaluators with alternatives one search away, and they become your champions or your detractors inside their companies.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Core design and product elements:</p>
 <ul>
-<li><strong>Definition</strong> — state API products and developer experience basics in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
+<li><strong>Resources and verbs:</strong> REST conventions — nouns as resources (/payments), HTTP methods (POST create, GET read), status codes used honestly (201 created, 400 bad request, 401 auth, 409 conflict, 429 rate limit, 5xx server). Idempotency keys so retries do not double-charge — critical in payments.</li>
+<li><strong>Authentication:</strong> API keys for server-to-server, OAuth 2.0 for delegated access, scoped permissions, key rotation, separate test/live keys.</li>
+<li><strong>Versioning:</strong> never break existing integrations silently; version in URL or header, deprecate with long notice (12+ months common for mature APIs), maintain changelogs.</li>
+<li><strong>Reliability:</strong> uptime SLA (99.9% ≈ 43 minutes downtime/month; 99.95% ≈ 22 minutes), latency percentiles (p50/p95/p99), rate limits with clear headers, webhooks with retries and signature verification, status page.</li>
+<li><strong>DX funnel:</strong> discover → sign up → sandbox keys → first call → integration complete → go live → scale. Measure time-to-first-call (minutes is the bar set by leaders), activation rate, and integration drop-off by step.</li>
+<li><strong>Pricing:</strong> per-call, per-transaction, tiered volume, or platform fee plus usage; align price with customer value and your cost drivers.</li>
 </ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break API products and developer experience basics into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply API products and developer experience basics under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether API products and developer experience basics is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<pre><code>Time to first successful call: target minutes, not days
+Availability: 99.9% = ~8.8 h downtime/year; 99.99% = ~53 min/year
+Error budget thinking: reliability is a feature with a price
+Idempotency: same key + same request =&gt; same result, no duplicate charge</code></pre>
+<p>Security and compliance in fintech APIs: PCI DSS scope reduction via tokenisation, PII handling, audit logs, IP allowlisting, webhook signature verification (HMAC), and data-residency options.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>    \------------------- Discover docs / portal -------------------/    
+                                   v                                    
+          \------------- Sign up + sandbox keys -------------/          
+                                   v                                    
+                \------- First successful call --------/                
+                                   v                                    
+                      \-- Integration complete --/                      
+                                   v                                    
+                          \ Go live -&gt; scale /                          </code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a payouts API has 1,800 signups a month but only 11% make a first successful call; median time-to-first-call is 3.2 days. Funnel analysis shows drop-off at KYC-for-sandbox (requiring full business documents before any test call) and cryptic errors ("ERR_1042"). Fixes: instant sandbox with test money and no documents, live-mode KYC parallel-tracked; human-readable errors with docs links and request IDs; copy-paste quickstart in 4 languages; Postman collection. Within a quarter, first-call rate reaches 34%, median time-to-first-call 26 minutes, and go-live conversion doubles (all hypothetical). No new endpoint was built; DX was the product work.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Dimension</th><th>API product</th><th>GUI product</th></tr></thead><tbody>
+<tr><td>Primary user</td><td>Developer integrating</td><td>End user tasking</td></tr>
+<tr><td>Interface</td><td>Endpoints, docs, SDKs, errors</td><td>Screens, flows, visuals</td></tr>
+<tr><td>Switching cost</td><td>High once integrated</td><td>Low to moderate</td></tr>
+<tr><td>Feedback loop</td><td>Error rates, latency, support tickets, GitHub issues</td><td>Analytics, usability tests</td></tr>
+<tr><td>Breaking change</td><td>Catastrophic, contractual</td><td>Annoying, recoverable</td></tr>
+<tr><td>Pricing</td><td>Usage-based common</td><td>Seat/subscription common</td></tr>
+<tr><td>Trust signal</td><td>Uptime, versioning discipline, status page</td><td>Brand, reviews, design</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-offs: flexibility vs simplicity (expose raw power or opinionated workflows), backwards compatibility vs clean design, and rate limits protecting the platform vs frustrating legitimate scale.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain API products and developer experience basics in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Docs as afterthought: endpoints shipped, examples wrong, no quickstart; developers churn silently.</li>
+<li>Breaking changes without versioning or notice — the fastest way to destroy developer trust permanently.</li>
+<li>No sandbox or sandbox unlike production: integration succeeds in test, fails live.</li>
+<li>Useless errors: codes without messages, no request ID, support unable to trace.</li>
+<li>Webhooks without retries/signatures, so customers miss payment events and blame you.</li>
+<li>Pricing surprises: opaque tiers, bills that spike without alerts; developers need usage dashboards and caps.</li>
+<li>Treating DX as marketing: hackathons cannot compensate for a painful first hour.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: How do you measure API product success?</strong> A: Activation funnel (signup → first call → go-live), time-to-first-call, active integrating accounts, call volume and success rate, retention of integrations, revenue per account, support tickets per integration.</p>
+<p><strong>Q2: A customer needs a breaking change. Process?</strong> A: Additive change or new version, migration guide, long deprecation window, usage telemetry to find affected integrators, direct outreach. Never break silently.</p>
+<p><strong>Q3: How do you prioritise DX vs new endpoints?</strong> A: Funnel data: if activation leaks at first call, DX work outranks endpoints nobody reaches. Revenue per engineering week usually favours fixing the funnel top.</p>
+<p><strong>Q4: Idempotency — why does it matter in payments?</strong> A: Networks retry; without idempotency keys a retried charge can double-debit. Keys make retries safe and are a trust feature.</p>
+<p><strong>Q5: How do you price an API?</strong> A: Align with value unit and cost driver (per successful verification, per transaction), volume tiers, free sandbox, alerts before bill shock.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>DX funnel: signup → sandbox → first call (minutes) → go-live → scale.</li>
+<li>Honest status codes, readable errors with request IDs, idempotency for money movement.</li>
+<li>Version, deprecate slowly, never break silently; publish SLA and status.</li>
+<li>Docs, SDKs, sandbox and webhooks are the product, not accessories.</li>
 </ul></article><nav class='pager'><a href='0019-platform-vs-feature-vs-product-thinking.html'>&larr; platform vs feature vs product thinking</a><a class='next' href='0021-information-architecture.html'>information architecture &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
