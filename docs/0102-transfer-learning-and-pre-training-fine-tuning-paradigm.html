@@ -1,9 +1,12 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>transfer learning and pre-training/fine-tuning paradigm · AI PM Syllabus</title>
+<title>Transfer Learning &amp; Pre-Training/Fine-Tuning Paradigm — Complete Deep Dive · AI PM Syllabus</title>
 <meta name="description" content="AI Product Manager syllabus: product sense, ML/LLM fluency, evals, agents, strategy and forward-deployed PM — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -224,9 +227,9 @@
 <li><a href='0054-moats-network-effects-data-distribution-switching-costs-brand-trust-regulatory-c.html'>moats (network effects, data, distribution, switching costs, brand/trust, regulatory, cost)</a></li>
 <li><a href='0055-business-models-saas-transaction-take-rate-interchange-lending-spread-marketplac.html'>business models (SaaS, transaction/take-rate, interchange, lending spread, marketplace, platform/API monetisation)</a></li>
 <li><a href='0056-unit-economics-cac-ltv-payback-gross-contribution-margin.html'>unit economics (CAC, LTV, payback, gross/contribution margin)</a></li>
-<li><a href='0057-pricing-and-packaging-value-based-usage-seat-outcome-based.html'>pricing and packaging (value-based, usage, seat, outcome-based</a></li>
+<li><a href='0057-pricing-and-packaging-value-based-usage-seat-outcome-based.html'>pricing and packaging (value-based, usage, seat, outcome-based)</a></li>
 <li><a href='0058-price-elasticity-awareness.html'>price elasticity awareness</a></li>
-<li><a href='0059-willingness-to-pay-research.html'>willingness-to-pay research)</a></li>
+<li><a href='0059-willingness-to-pay-research.html'>willingness-to-pay research</a></li>
 <li><a href='0060-growth-loops-vs-funnels.html'>growth loops vs funnels</a></li>
 <li><a href='0061-acquisition-channels.html'>acquisition channels</a></li>
 <li><a href='0062-retention-as-growth.html'>retention as growth</a></li>
@@ -247,152 +250,225 @@
 <li><a href='0077-cross-cultural-communication-for-singapore-apac-europe-australia-workplaces.html'>cross-cultural communication for Singapore/APAC, Europe, Australia workplaces</a></li>
 <li><a href='0078-remote-async-collaboration.html'>remote/async collaboration</a></li>
 <li><a href='0079-giving-and-receiving-feedback.html'>giving and receiving feedback</a></li>
-<li><a href='0080-hiring-and-mentoring-awareness.html'>hiring and mentoring awareness. ---</a></li>
+<li><a href='0080-hiring-and-mentoring-awareness.html'>hiring and mentoring awareness</a></li>
 </ul></details>
-<details class='nav-group' open><summary>TRACK B — AI Product Management (core to frontier)<span class='count'>143</span></summary><ul>
-<li><a href='0081-ai-vs-ml-vs-deep-learning-vs-genai.html'>AI vs ML vs deep learning vs GenAI</a></li>
-<li><a href='0082-supervised-unsupervised-reinforcement-learning.html'>supervised/unsupervised/reinforcement learning</a></li>
-<li><a href='0083-classification-regression-ranking-clustering-forecasting-recommendation-anomaly.html'>classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection</a></li>
-<li><a href='0084-training-validation-test-overfitting-underfitting-bias-variance.html'>training/validation/test, overfitting/underfitting, bias–variance</a></li>
-<li><a href='0085-features-feature-engineering-leakage.html'>features, feature engineering, leakage</a></li>
-<li><a href='0086-labels-and-label-delay-quality.html'>labels and label delay/quality</a></li>
-<li><a href='0087-precision-recall-f1-roc-pr-curves-auc-calibration-threshold-tuning.html'>precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning</a></li>
-<li><a href='0088-confusion-matrices-in-fraud-credit-terms.html'>confusion matrices in fraud/credit terms</a></li>
-<li><a href='0089-linear-logistic-regression-decision-trees-random-forests-gradient-boosting-xgboo.html'>linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM</a></li>
-<li><a href='0090-embeddings-concept.html'>embeddings concept</a></li>
-<li><a href='0091-neural-networks-concept-layers-weights-training-loss-gradient-descent-intuition.html'>neural networks concept (layers, weights, training, loss, gradient descent intuition)</a></li>
-<li><a href='0092-data-pipelines-feature-stores-training-vs-serving-batch-vs-real-time-inference.html'>data pipelines, feature stores, training vs serving, batch vs real-time inference</a></li>
-<li><a href='0093-drift-data-concept-monitoring-retraining.html'>drift (data/concept), monitoring, retraining</a></li>
-<li><a href='0094-champion-challenger.html'>champion–challenger</a></li>
-<li><a href='0095-offline-vs-online-performance-gaps.html'>offline vs online performance gaps</a></li>
-<li><a href='0096-working-with-data-scientists-ml-engineers-framing-target-variables-feasibility-t.html'>working with data scientists/ML engineers (framing target variables, feasibility, timelines)</a></li>
-<li><a href='0097-ml-project-lifecycle-and-failure-modes.html'>ML project lifecycle and failure modes</a></li>
-<li><a href='0098-tokenisation-bpe-word-embeddings-to-contextual-embeddings.html'>Tokenisation (BPE), word embeddings to contextual embeddings</a></li>
-<li><a href='0099-rnn-lstm-to-transformers-why-attention-won.html'>RNN/LSTM to Transformers (why attention won)</a></li>
-<li><a href='0100-attention-and-self-attention-intuition.html'>attention and self-attention intuition</a></li>
-<li><a href='0101-encoder-vs-decoder-vs-encoder-decoder-models.html'>encoder vs decoder vs encoder–decoder models</a></li>
-<li><a class='active' href='0102-transfer-learning-and-pre-training-fine-tuning-paradigm.html'>transfer learning and pre-training/fine-tuning paradigm</a></li>
-<li><a href='0103-nlp-tasks-classification-ner-extraction-summarisation-translation-sentiment.html'>NLP tasks (classification, NER, extraction, summarisation, translation, sentiment)</a></li>
-<li><a href='0104-computer-vision-tasks-classification-detection-ocr-document-ai-face-liveness-for.html'>computer vision tasks (classification, detection, OCR/document AI, face/liveness for KYC</a></li>
-<li><a href='0105-speech-asr-tts-speaker-diarisation-wake-word.html'>speech (ASR, TTS, speaker diarisation, wake word)</a></li>
-<li><a href='0106-diffusion-models-for-image-generation-at-concept-level.html'>diffusion models for image generation at concept level</a></li>
-<li><a href='0107-recommender-systems-collaborative-content-based-ranking-cold-start.html'>recommender systems (collaborative/content-based, ranking, cold start)</a></li>
+<details class='nav-group' open><summary>TRACK B — AI Product Management (core to frontier)<span class='count'>216</span></summary><ul>
+<li><a href='0081-ai-vs-ml-vs-deep-learning-vs-genai.html'>AI vs ML vs Deep Learning vs GenAI — Complete Deep Dive</a></li>
+<li><a href='0082-supervised-unsupervised-reinforcement-learning.html'>Supervised, Unsupervised &amp; Reinforcement Learning — Overview &amp; Map</a></li>
+<li><a href='0082a-supervised-learning.html'>Supervised Learning — Complete Deep Dive</a></li>
+<li><a href='0082b-unsupervised-and-self-supervised-learning.html'>Unsupervised &amp; Self-Supervised Learning — Complete Deep Dive</a></li>
+<li><a href='0082c-reinforcement-learning-and-bandits.html'>Reinforcement Learning &amp; Bandits — Complete Deep Dive</a></li>
+<li><a href='0083-classification-regression-ranking-clustering-forecasting-recommendation-anomaly.html'>ML Task Taxonomy — Overview &amp; Map</a></li>
+<li><a href='0083a-classification.html'>Classification — Complete Deep Dive</a></li>
+<li><a href='0083b-regression-and-forecasting.html'>Regression &amp; Forecasting — Complete Deep Dive</a></li>
+<li><a href='0083c-ranking.html'>Ranking — Complete Deep Dive</a></li>
+<li><a href='0083d-clustering-and-anomaly-detection.html'>Clustering &amp; Anomaly Detection — Complete Deep Dive</a></li>
+<li><a href='0084-training-validation-test-overfitting-underfitting-bias-variance.html'>Validation, Overfitting &amp; Bias–Variance — Overview &amp; Map</a></li>
+<li><a href='0084a-train-validation-test-and-cross-validation.html'>Train / Validation / Test &amp; Cross-Validation — Complete Deep Dive</a></li>
+<li><a href='0084b-overfitting-underfitting-bias-variance.html'>Overfitting, Underfitting &amp; Bias–Variance — Complete Deep Dive</a></li>
+<li><a href='0085-features-feature-engineering-leakage.html'>Features, Feature Engineering &amp; Leakage — Overview &amp; Map</a></li>
+<li><a href='0085a-features-and-feature-engineering.html'>Features &amp; Feature Engineering — Complete Deep Dive</a></li>
+<li><a href='0085b-data-leakage.html'>Data Leakage — Complete Deep Dive</a></li>
+<li><a href='0086-labels-and-label-delay-quality.html'>Labels, Label Delay &amp; Label Quality — Complete Deep Dive</a></li>
+<li><a href='0087-precision-recall-f1-roc-pr-curves-auc-calibration-threshold-tuning.html'>Classification Metrics — Overview &amp; Map</a></li>
+<li><a href='0087a-precision-recall-f1.html'>Precision, Recall &amp; F1 — Complete Deep Dive</a></li>
+<li><a href='0087b-roc-pr-curves-and-auc.html'>ROC / PR Curves &amp; AUC — Complete Deep Dive</a></li>
+<li><a href='0087c-calibration.html'>Calibration — Complete Deep Dive</a></li>
+<li><a href='0087d-threshold-tuning-and-cost-curves.html'>Threshold Tuning &amp; Cost Curves — Complete Deep Dive</a></li>
+<li><a href='0088-confusion-matrices-in-fraud-credit-terms.html'>Confusion Matrices in Fraud &amp; Credit Terms — Complete Deep Dive</a></li>
+<li><a href='0089-linear-logistic-regression-decision-trees-random-forests-gradient-boosting-xgboo.html'>Classical ML Algorithms — Overview &amp; Map</a></li>
+<li><a href='0089a-linear-regression.html'>Linear Regression — Complete Deep Dive</a></li>
+<li><a href='0089b-logistic-regression.html'>Logistic Regression — Complete Deep Dive</a></li>
+<li><a href='0089c-decision-trees.html'>Decision Trees — Complete Deep Dive</a></li>
+<li><a href='0089d-random-forests.html'>Random Forests — Complete Deep Dive</a></li>
+<li><a href='0089e-gradient-boosting.html'>Gradient Boosting — Complete Deep Dive</a></li>
+<li><a href='0089f-xgboost.html'>XGBoost — Complete Deep Dive</a></li>
+<li><a href='0089g-lightgbm.html'>LightGBM — Complete Deep Dive</a></li>
+<li><a href='0090-embeddings-concept.html'>Embeddings — Overview &amp; Map</a></li>
+<li><a href='0090a-embeddings-geometry-and-similarity.html'>Embeddings: Geometry &amp; Similarity — Complete Deep Dive</a></li>
+<li><a href='0090b-learning-embeddings.html'>Learning Embeddings — Complete Deep Dive</a></li>
+<li><a href='0091-neural-networks-concept-layers-weights-training-loss-gradient-descent-intuition.html'>Neural Networks — Overview &amp; Map</a></li>
+<li><a href='0091a-neural-networks-forward-pass-and-architectures.html'>Neural Networks: Forward Pass &amp; Architectures — Complete Deep Dive</a></li>
+<li><a href='0091b-neural-network-training-backpropagation-optimisation.html'>Neural Network Training: Loss, Backpropagation &amp; Optimisation — Complete Deep Dive</a></li>
+<li><a href='0092-data-pipelines-feature-stores-training-vs-serving-batch-vs-real-time-inference.html'>ML Systems: Pipelines, Feature Stores &amp; Serving — Overview &amp; Map</a></li>
+<li><a href='0092a-data-pipelines-and-feature-stores.html'>Data Pipelines &amp; Feature Stores — Complete Deep Dive</a></li>
+<li><a href='0092b-training-vs-serving-batch-vs-real-time-inference.html'>Training vs Serving; Batch vs Real-Time Inference — Complete Deep Dive</a></li>
+<li><a href='0093-drift-data-concept-monitoring-retraining.html'>Drift, Monitoring &amp; Retraining — Overview &amp; Map</a></li>
+<li><a href='0093a-data-and-concept-drift.html'>Data &amp; Concept Drift — Complete Deep Dive</a></li>
+<li><a href='0093b-monitoring-and-retraining.html'>Monitoring &amp; Retraining — Complete Deep Dive</a></li>
+<li><a href='0094-champion-challenger.html'>Champion–Challenger — Complete Deep Dive</a></li>
+<li><a href='0095-offline-vs-online-performance-gaps.html'>Offline vs Online Performance Gaps — Complete Deep Dive</a></li>
+<li><a href='0096-working-with-data-scientists-ml-engineers-framing-target-variables-feasibility-t.html'>Working with Data Scientists &amp; ML Engineers — Complete Deep Dive</a></li>
+<li><a href='0097-ml-project-lifecycle-and-failure-modes.html'>ML Project Lifecycle &amp; Failure Modes — Complete Deep Dive</a></li>
+<li><a href='0098-tokenisation-bpe-word-embeddings-to-contextual-embeddings.html'>Tokenisation &amp; Contextual Embeddings — Overview &amp; Map</a></li>
+<li><a href='0098a-tokenisation-and-bpe.html'>Tokenisation &amp; BPE — Complete Deep Dive</a></li>
+<li><a href='0098b-word-to-contextual-embeddings.html'>Word Embeddings to Contextual Embeddings — Complete Deep Dive</a></li>
+<li><a href='0099-rnn-lstm-to-transformers-why-attention-won.html'>RNN/LSTM to Transformers: Why Attention Won — Complete Deep Dive</a></li>
+<li><a href='0100-attention-and-self-attention-intuition.html'>Attention &amp; Self-Attention Intuition — Complete Deep Dive</a></li>
+<li><a href='0100a-how-transformers-work.html'>How Transformers Work — Complete Deep Dive</a></li>
+<li><a href='0101-encoder-vs-decoder-vs-encoder-decoder-models.html'>Encoder vs Decoder vs Encoder–Decoder Models — Complete Deep Dive</a></li>
+<li><a class='active' href='0102-transfer-learning-and-pre-training-fine-tuning-paradigm.html'>Transfer Learning &amp; Pre-Training/Fine-Tuning Paradigm — Complete Deep Dive</a></li>
+<li><a href='0103-nlp-tasks-classification-ner-extraction-summarisation-translation-sentiment.html'>NLP Tasks — Overview &amp; Map</a></li>
+<li><a href='0103a-nlp-classification-ner-extraction-sentiment.html'>NLP Tasks: Classification, NER, Extraction &amp; Sentiment — Complete Deep Dive</a></li>
+<li><a href='0103b-nlp-summarisation-and-translation.html'>NLP Tasks: Summarisation &amp; Translation — Complete Deep Dive</a></li>
+<li><a href='0104-computer-vision-tasks-classification-detection-ocr-document-ai-face-liveness-for.html'>Computer Vision Tasks — Overview &amp; Map</a></li>
+<li><a href='0104a-computer-vision-classification-detection-segmentation.html'>Computer Vision: Classification, Detection &amp; Segmentation — Complete Deep Dive</a></li>
+<li><a href='0104b-ocr-and-document-ai.html'>OCR &amp; Document AI — Complete Deep Dive</a></li>
+<li><a href='0104c-face-recognition-liveness-kyc.html'>Face Recognition, Liveness &amp; KYC — Complete Deep Dive</a></li>
+<li><a href='0105-speech-asr-tts-speaker-diarisation-wake-word.html'>Speech: ASR, TTS, Diarisation &amp; Wake Word — Overview &amp; Map</a></li>
+<li><a href='0105a-speech-asr.html'>Speech Recognition (ASR) — Complete Deep Dive</a></li>
+<li><a href='0105b-tts-diarisation-and-wake-word.html'>Speech: TTS, Speaker Diarisation &amp; Wake Word — Complete Deep Dive</a></li>
+<li><a href='0106-diffusion-models-for-image-generation-at-concept-level.html'>Diffusion Models for Image Generation — Complete Deep Dive</a></li>
+<li><a href='0107-recommender-systems-collaborative-content-based-ranking-cold-start.html'>Recommender Systems — Overview &amp; Map</a></li>
+<li><a href='0107a-recommender-systems-collaborative-content-hybrid.html'>Recommender Systems: Collaborative, Content-Based &amp; Hybrid — Complete Deep Dive</a></li>
+<li><a href='0107b-recommender-ranking-cold-start-evaluation.html'>Recommender Ranking, Cold Start &amp; Evaluation — Complete Deep Dive</a></li>
 <li><a href='0108-how-llms-work.html'>How LLMs work</a></li>
-<li><a href='0109-pre-training-instruction-tuning-rlhf-rlaif-constitutional-ai-at-concept-level.html'>pre-training, instruction tuning, RLHF/RLAIF, constitutional AI at concept level</a></li>
-<li><a href='0110-reasoning-models-and-test-time-compute-thinking-budgets-when-reasoning-helps-hur.html'>reasoning models and test-time compute (thinking budgets, when reasoning helps/hurts cost/latency)</a></li>
-<li><a href='0111-model-families-and-selection-criteria-capability-context-latency-cost-modality-d.html'>model families and selection criteria (capability, context, latency, cost, modality, data residency, licence)</a></li>
-<li><a href='0112-closed-vs-open-weight-models.html'>closed vs open-weight models</a></li>
-<li><a href='0113-small-language-models-and-specialised-decision-models.html'>small language models and specialised/decision models</a></li>
-<li><a href='0114-mixture-of-experts-awareness.html'>mixture-of-experts awareness</a></li>
-<li><a href='0115-long-context-models-and-context-rot.html'>long-context models and context rot</a></li>
-<li><a href='0116-structured-outputs-and-json-mode.html'>structured outputs and JSON mode</a></li>
-<li><a href='0117-function-tool-calling.html'>function/tool calling</a></li>
-<li><a href='0118-guardrail-classifier-models.html'>guardrail/classifier models</a></li>
-<li><a href='0119-model-cards-benchmarks-and-why-public-benchmarks-mislead.html'>model cards, benchmarks (and why public benchmarks mislead</a></li>
-<li><a href='0120-vendor-evaluation-and-bake-offs.html'>vendor evaluation and bake-offs</a></li>
+<li><a href='0109-pre-training-instruction-tuning-rlhf-rlaif-constitutional-ai-at-concept-level.html'>Pre-training, instruction tuning, RLHF/RLAIF, constitutional AI</a></li>
+<li><a href='0109a-pre-training-data-scaling-laws.html'>Pre-training deep dive: data, scaling laws, capability</a></li>
+<li><a href='0109b-instruction-tuning-sft.html'>Instruction tuning (SFT) deep dive</a></li>
+<li><a href='0109c-rlhf-rlaif-dpo-preference-optimisation.html'>RLHF, RLAIF, DPO: preference optimisation deep dive</a></li>
+<li><a href='0109d-constitutional-ai-principle-guided-alignment.html'>Constitutional AI deep dive</a></li>
+<li><a href='0110-reasoning-models-and-test-time-compute-thinking-budgets-when-reasoning-helps-hur.html'>Reasoning models and test-time compute</a></li>
+<li><a href='0111-model-families-and-selection-criteria-capability-context-latency-cost-modality-d.html'>Model families and selection criteria</a></li>
+<li><a href='0112-closed-vs-open-weight-models.html'>Closed vs open-weight models</a></li>
+<li><a href='0113-small-language-models-and-specialised-decision-models.html'>Small language models and specialised decision models</a></li>
+<li><a href='0114-mixture-of-experts-awareness.html'>Mixture-of-experts (MoE) awareness</a></li>
+<li><a href='0115-long-context-models-and-context-rot.html'>Long-context models and context rot</a></li>
+<li><a href='0116-structured-outputs-and-json-mode.html'>Structured outputs and JSON mode</a></li>
+<li><a href='0117-function-tool-calling.html'>Function / tool calling</a></li>
+<li><a href='0118-guardrail-classifier-models.html'>Guardrail / classifier models</a></li>
+<li><a href='0119-model-cards-benchmarks-and-why-public-benchmarks-mislead.html'>Model cards, benchmarks, and why public benchmarks mislead</a></li>
+<li><a href='0120-vendor-evaluation-and-bake-offs.html'>Vendor evaluation and bake-offs</a></li>
 <li><a href='0121-prompt-design.html'>Prompt design</a></li>
-<li><a href='0122-output-formatting-and-schema-enforcement.html'>output formatting and schema enforcement</a></li>
-<li><a href='0123-prompt-versioning-and-regression-testing.html'>prompt versioning and regression testing</a></li>
-<li><a href='0124-context-engineering-as-the-broader-discipline.html'>context engineering as the broader discipline</a></li>
-<li><a href='0125-context-compression-summarisation.html'>context compression/summarisation</a></li>
-<li><a href='0126-memory-short-term-long-term-episodic-user-profile.html'>memory (short-term, long-term, episodic, user profile</a></li>
-<li><a href='0127-personalisation-with-privacy-controls.html'>personalisation with privacy controls</a></li>
-<li><a href='0128-prompt-context-failure-modes-lost-in-the-middle-distraction-instruction-hierarch.html'>prompt/context failure modes (lost-in-the-middle, distraction, instruction hierarchy conflicts)</a></li>
-<li><a href='0129-token-budgeting-and-token-economics-yield-per-token.html'>token budgeting and token economics (yield per token)</a></li>
+<li><a href='0122-output-formatting-and-schema-enforcement.html'>Output formatting and schema enforcement</a></li>
+<li><a href='0123-prompt-versioning-and-regression-testing.html'>Prompt versioning and regression testing</a></li>
+<li><a href='0124-context-engineering-as-the-broader-discipline.html'>Context engineering as the broader discipline</a></li>
+<li><a href='0125-context-compression-summarisation.html'>Context compression / summarisation</a></li>
+<li><a href='0126-memory-short-term-long-term-episodic-user-profile.html'>Memory: short-term, long-term, episodic, user profile</a></li>
+<li><a href='0126a-short-term-working-memory-session-state.html'>Short-term / working memory and session state</a></li>
+<li><a href='0126b-long-term-episodic-profile-memory.html'>Long-term, episodic, and profile memory</a></li>
+<li><a href='0127-personalisation-with-privacy-controls.html'>Personalisation with privacy controls</a></li>
+<li><a href='0128-prompt-context-failure-modes-lost-in-the-middle-distraction-instruction-hierarch.html'>Prompt/context failure modes</a></li>
+<li><a href='0128a-lost-in-the-middle-position-effects.html'>Lost-in-the-middle and position effects deep dive</a></li>
+<li><a href='0128b-instruction-hierarchy-prompt-injection.html'>Instruction hierarchy and prompt injection deep dive</a></li>
+<li><a href='0129-token-budgeting-and-token-economics-yield-per-token.html'>Token budgeting and token economics (yield per token)</a></li>
 <li><a href='0130-search-fundamentals.html'>Search fundamentals</a></li>
-<li><a href='0131-embeddings-deep-dive-dimensions-similarity-metrics-matryoshka-awareness.html'>embeddings deep-dive (dimensions, similarity metrics, Matryoshka awareness)</a></li>
-<li><a href='0132-chunking-strategies-fixed-semantic-structure-aware-parent-child.html'>chunking strategies (fixed, semantic, structure-aware, parent–child)</a></li>
-<li><a href='0133-ingestion-pipelines-parsing-pdfs-docs-tables-ocr-metadata-deduplication-freshnes.html'>ingestion pipelines (parsing PDFs/docs/tables, OCR, metadata, deduplication, freshness/updates, deletions)</a></li>
-<li><a href='0134-query-rewriting-hyde-awareness-reranking-contextual-retrieval-compression.html'>query rewriting, HyDE awareness, reranking, contextual retrieval/compression</a></li>
-<li><a href='0135-citations-and-groundedness.html'>citations and groundedness</a></li>
-<li><a href='0136-access-control-in-retrieval-permission-aware-search.html'>access control in retrieval (permission-aware search</a></li>
-<li><a href='0137-multi-source-enterprise-search.html'>multi-source/enterprise search</a></li>
-<li><a href='0138-knowledge-graphs-and-graphrag.html'>knowledge graphs and GraphRAG</a></li>
-<li><a href='0139-structured-data-llm-text-to-sql-semantic-layers-metrics-stores.html'>structured data + LLM (text-to-SQL, semantic layers, metrics stores)</a></li>
-<li><a href='0140-rag-failure-taxonomy-retrieval-failure-vs-generation-failure-vs-stale-unauthoris.html'>RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content</a></li>
-<li><a href='0141-when-rag-is-wrong-small-static-knowledge-context-stuffing.html'>when RAG is wrong (small static knowledge → context stuffing</a></li>
-<li><a href='0142-behaviour-change-fine-tuning.html'>behaviour change → fine-tuning</a></li>
-<li><a href='0143-live-data-tools-apis.html'>live data → tools/APIs)</a></li>
-<li><a href='0144-rag-evaluation-recall-k-faithfulness-answer-relevance.html'>RAG evaluation (recall@k, faithfulness, answer relevance</a></li>
-<li><a href='0145-workflow-vs-agent-deterministic-steps-vs-model-directed-loops.html'>Workflow vs agent (deterministic steps vs model-directed loops</a></li>
-<li><a href='0146-agent-loop-anatomy-perceive-plan-act-observe.html'>agent loop anatomy (perceive–plan–act–observe)</a></li>
-<li><a href='0147-planning-and-task-decomposition.html'>planning and task decomposition</a></li>
-<li><a href='0148-tool-design-contracts-schemas-idempotency-error-handling-least-privilege.html'>tool design (contracts, schemas, idempotency, error handling, least privilege)</a></li>
-<li><a href='0149-function-calling-in-depth.html'>function calling in depth</a></li>
+<li><a href='0131-embeddings-deep-dive-dimensions-similarity-metrics-matryoshka-awareness.html'>Embeddings deep dive</a></li>
+<li><a href='0132-chunking-strategies-fixed-semantic-structure-aware-parent-child.html'>Chunking strategies</a></li>
+<li><a href='0133-ingestion-pipelines-parsing-pdfs-docs-tables-ocr-metadata-deduplication-freshnes.html'>Ingestion pipelines for RAG</a></li>
+<li><a href='0134-query-rewriting-hyde-awareness-reranking-contextual-retrieval-compression.html'>Query rewriting, HyDE, reranking, contextual retrieval</a></li>
+<li><a href='0134a-query-rewriting-hyde.html'>Query rewriting and HyDE deep dive</a></li>
+<li><a href='0134b-reranking-cross-encoders.html'>Reranking and cross-encoders deep dive</a></li>
+<li><a href='0134c-contextual-retrieval-compression.html'>Contextual retrieval and compression deep dive</a></li>
+<li><a href='0135-citations-and-groundedness.html'>Citations and groundedness</a></li>
+<li><a href='0136-access-control-in-retrieval-permission-aware-search.html'>Access control in retrieval (permission-aware search)</a></li>
+<li><a href='0137-multi-source-enterprise-search.html'>Multi-source / enterprise search</a></li>
+<li><a href='0138-knowledge-graphs-and-graphrag.html'>Knowledge graphs and GraphRAG</a></li>
+<li><a href='0139-structured-data-llm-text-to-sql-semantic-layers-metrics-stores.html'>Structured data + LLM: text-to-SQL, semantic layers</a></li>
+<li><a href='0140-rag-failure-taxonomy-retrieval-failure-vs-generation-failure-vs-stale-unauthoris.html'>RAG failure taxonomy</a></li>
+<li><a href='0140a-retrieval-failure-diagnosis.html'>Retrieval failure diagnosis deep dive</a></li>
+<li><a href='0140b-generation-failure-groundedness.html'>Generation failure and groundedness deep dive</a></li>
+<li><a href='0140c-stale-unauthorised-content.html'>Stale and unauthorised content deep dive</a></li>
+<li><a href='0141-when-rag-is-wrong-small-static-knowledge-context-stuffing.html'>When RAG is wrong: context stuffing and alternatives</a></li>
+<li><a href='0142-behaviour-change-fine-tuning.html'>Behaviour change: fine-tuning</a></li>
+<li><a href='0143-live-data-tools-apis.html'>Live data: tools and APIs</a></li>
+<li><a href='0144-rag-evaluation-recall-k-faithfulness-answer-relevance.html'>RAG evaluation: recall@k, faithfulness, answer relevance</a></li>
+<li><a href='0144a-retrieval-metrics-recall-precision-ranking.html'>Retrieval metrics deep dive: recall, precision, ranking</a></li>
+<li><a href='0144b-faithfulness-evaluation.html'>Faithfulness evaluation deep dive</a></li>
+<li><a href='0144c-answer-relevance-end-to-end-evaluation.html'>Answer relevance and end-to-end RAG evaluation</a></li>
+<li><a href='0145-workflow-vs-agent-deterministic-steps-vs-model-directed-loops.html'>Workflow vs agent</a></li>
+<li><a href='0146-agent-loop-anatomy-perceive-plan-act-observe.html'>Agent loop anatomy</a></li>
+<li><a href='0147-planning-and-task-decomposition.html'>Planning and task decomposition</a></li>
+<li><a href='0148-tool-design-contracts-schemas-idempotency-error-handling-least-privilege.html'>Tool design: contracts, schemas, idempotency, least privilege</a></li>
+<li><a href='0148a-tool-contracts-schemas.html'>Tool contracts and schemas deep dive</a></li>
+<li><a href='0148b-idempotency-errors-least-privilege.html'>Idempotency, error handling, least privilege deep dive</a></li>
+<li><a href='0149-function-calling-in-depth.html'>Function calling in depth</a></li>
 <li><a href='0150-mcp-model-context-protocol.html'>MCP (Model Context Protocol)</a></li>
 <li><a href='0151-a2a-and-agent-to-agent-protocols-awareness.html'>A2A and agent-to-agent protocols awareness</a></li>
-<li><a href='0152-multi-agent-patterns-orchestrator-worker-subagents-critic-reflection-debate.html'>multi-agent patterns (orchestrator–worker, subagents, critic/reflection, debate</a></li>
-<li><a href='0153-agent-memory-and-state-checkpointing-resumability.html'>agent memory and state, checkpointing, resumability</a></li>
-<li><a href='0154-human-in-the-loop-and-approval-gates.html'>human-in-the-loop and approval gates</a></li>
-<li><a href='0155-autonomy-envelope-permissions-budgets-approval-thresholds-escalation.html'>autonomy envelope (permissions, budgets, approval thresholds, escalation)</a></li>
-<li><a href='0156-agent-harness-engineering-runtime-state-tool-execution-checks-recovery.html'>agent harness engineering (runtime, state, tool execution, checks, recovery)</a></li>
-<li><a href='0157-computer-browser-use-agents.html'>computer/browser use agents</a></li>
-<li><a href='0158-coding-agents-and-what-they-change-for-pms-spec-quality-review-prototyping-veloc.html'>coding agents and what they change for PMs (spec quality, review, prototyping velocity)</a></li>
-<li><a href='0159-voice-agents-and-real-time-agents.html'>voice agents and real-time agents</a></li>
-<li><a href='0160-proactive-background-agents.html'>proactive/background agents</a></li>
-<li><a href='0161-agent-failure-modes-loops-tool-misuse-compounding-errors-runaway-cost.html'>agent failure modes (loops, tool misuse, compounding errors, runaway cost</a></li>
-<li><a href='0162-agent-supervision-design-and-trust-architecture.html'>agent supervision design and trust architecture</a></li>
-<li><a href='0163-agent-evaluation-trajectory-evaluation-task-completion-tool-call-correctness-cos.html'>agent evaluation (trajectory evaluation, task completion, tool-call correctness, cost/time per task)</a></li>
+<li><a href='0152-multi-agent-patterns-orchestrator-worker-subagents-critic-reflection-debate.html'>Multi-agent patterns (orchestrator–worker, subagents, critic/reflection, debate)</a></li>
+<li><a href='0152a-orchestrator-worker-and-subagents.html'>Orchestrator-worker and subagents</a></li>
+<li><a href='0152b-critic-and-reflection-patterns.html'>Critic and reflection patterns</a></li>
+<li><a href='0152c-debate-patterns.html'>Debate patterns</a></li>
+<li><a href='0153-agent-memory-and-state-checkpointing-resumability.html'>Agent memory and state, checkpointing, resumability</a></li>
+<li><a href='0154-human-in-the-loop-and-approval-gates.html'>Human-in-the-loop and approval gates</a></li>
+<li><a href='0155-autonomy-envelope-permissions-budgets-approval-thresholds-escalation.html'>Autonomy envelope (permissions, budgets, approval thresholds, escalation)</a></li>
+<li><a href='0156-agent-harness-engineering-runtime-state-tool-execution-checks-recovery.html'>Agent harness engineering (runtime, state, tool execution, checks, recovery)</a></li>
+<li><a href='0157-computer-browser-use-agents.html'>Computer/browser use agents</a></li>
+<li><a href='0158-coding-agents-and-what-they-change-for-pms-spec-quality-review-prototyping-veloc.html'>Coding agents and what they change for PMs (spec quality, review, prototyping velocity)</a></li>
+<li><a href='0159-voice-agents-and-real-time-agents.html'>Voice agents and real-time agents</a></li>
+<li><a href='0160-proactive-background-agents.html'>Proactive/background agents</a></li>
+<li><a href='0161-agent-failure-modes-loops-tool-misuse-compounding-errors-runaway-cost.html'>Agent failure modes (loops, tool misuse, compounding errors, runaway cost)</a></li>
+<li><a href='0162-agent-supervision-design-and-trust-architecture.html'>Agent supervision design and trust architecture</a></li>
+<li><a href='0163-agent-evaluation-trajectory-evaluation-task-completion-tool-call-correctness-cos.html'>Agent evaluation (trajectory evaluation, task completion, tool-call correctness, cost/time per task)</a></li>
 <li><a href='0164-why-evals-are-now-a-core-pm-skill.html'>Why evals are now a core PM skill</a></li>
-<li><a href='0165-defining-quality-and-failure-taxonomies.html'>defining quality and failure taxonomies</a></li>
-<li><a href='0166-golden-datasets-representative-edge-adversarial.html'>golden datasets (representative, edge, adversarial</a></li>
-<li><a href='0167-sourcing-from-production.html'>sourcing from production</a></li>
-<li><a href='0168-inter-rater-agreement.html'>inter-rater agreement</a></li>
-<li><a href='0169-refresh-discipline.html'>refresh discipline)</a></li>
-<li><a href='0170-offline-evals-exact-match-rubric-scoring-pairwise-comparison.html'>offline evals (exact match, rubric scoring, pairwise comparison)</a></li>
-<li><a href='0171-llm-as-judge-design-calibration-against-human-labels-biases.html'>LLM-as-judge (design, calibration against human labels, biases</a></li>
-<li><a href='0172-human-evaluation-operations-annotation-workflows-quality-control-cost.html'>human evaluation operations (annotation workflows, quality control, cost)</a></li>
+<li><a href='0165-defining-quality-and-failure-taxonomies.html'>Defining quality and failure taxonomies</a></li>
+<li><a href='0166-golden-datasets-representative-edge-adversarial.html'>Golden datasets (representative, edge, adversarial)</a></li>
+<li><a href='0167-sourcing-from-production.html'>Sourcing from production</a></li>
+<li><a href='0168-inter-rater-agreement.html'>Inter-rater agreement</a></li>
+<li><a href='0169-refresh-discipline.html'>Refresh discipline (eval sets)</a></li>
+<li><a href='0170-offline-evals-exact-match-rubric-scoring-pairwise-comparison.html'>Offline evals (exact match, rubric scoring, pairwise comparison)</a></li>
+<li><a href='0170a-exact-match-and-programmatic-evals.html'>Exact match and programmatic evals</a></li>
+<li><a href='0170b-rubric-scoring-evals.html'>Rubric scoring evals</a></li>
+<li><a href='0170c-pairwise-comparison-evals.html'>Pairwise comparison evals</a></li>
+<li><a href='0171-llm-as-judge-design-calibration-against-human-labels-biases.html'>LLM-as-judge (design, calibration against human labels, biases)</a></li>
+<li><a href='0172-human-evaluation-operations-annotation-workflows-quality-control-cost.html'>Human evaluation operations (annotation workflows, quality control, cost)</a></li>
 <li><a href='0173-rag-evals-agent-trajectory-evals-multimodal-evals.html'>RAG evals, agent/trajectory evals, multimodal evals</a></li>
-<li><a href='0174-regression-suites-and-ci-quality-gates.html'>regression suites and CI quality gates</a></li>
-<li><a href='0175-shadow-mode-canary-phased-rollout-with-quality-gates.html'>shadow mode, canary, phased rollout with quality gates</a></li>
-<li><a href='0176-online-metrics-task-success-acceptance-edit-override-rates-escalation-csat-busin.html'>online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome)</a></li>
-<li><a href='0177-observability-and-tracing-prompt-response-tool-traces-latency-cost-errors.html'>observability and tracing (prompt/response/tool traces, latency, cost, errors</a></li>
-<li><a href='0178-drift-and-quality-monitoring.html'>drift and quality monitoring</a></li>
-<li><a href='0179-feedback-loops-explicit-implicit.html'>feedback loops (explicit/implicit</a></li>
-<li><a href='0180-error-analysis-method-sample-failures-cluster-fix-biggest-cluster-re-eval.html'>error analysis method (sample failures, cluster, fix biggest cluster, re-eval)</a></li>
-<li><a href='0181-launch-go-no-go-thresholds-and-rollback-triggers.html'>launch go/no-go thresholds and rollback triggers</a></li>
-<li><a href='0182-continuous-calibration-development-loop.html'>continuous calibration/development loop</a></li>
-<li><a href='0183-eval-cost-management.html'>eval cost management</a></li>
+<li><a href='0173a-rag-evals.html'>RAG evals</a></li>
+<li><a href='0173b-agent-trajectory-evals.html'>Agent trajectory evals</a></li>
+<li><a href='0173c-multimodal-evals.html'>Multimodal evals</a></li>
+<li><a href='0174-regression-suites-and-ci-quality-gates.html'>Regression suites and CI quality gates</a></li>
+<li><a href='0175-shadow-mode-canary-phased-rollout-with-quality-gates.html'>Shadow mode, canary, phased rollout with quality gates</a></li>
+<li><a href='0176-online-metrics-task-success-acceptance-edit-override-rates-escalation-csat-busin.html'>Online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome)</a></li>
+<li><a href='0177-observability-and-tracing-prompt-response-tool-traces-latency-cost-errors.html'>Observability and tracing (prompt/response/tool traces, latency, cost, errors)</a></li>
+<li><a href='0178-drift-and-quality-monitoring.html'>Drift and quality monitoring</a></li>
+<li><a href='0179-feedback-loops-explicit-implicit.html'>Feedback loops (explicit/implicit)</a></li>
+<li><a href='0180-error-analysis-method-sample-failures-cluster-fix-biggest-cluster-re-eval.html'>Error analysis method (sample failures, cluster, fix biggest cluster, re-eval)</a></li>
+<li><a href='0181-launch-go-no-go-thresholds-and-rollback-triggers.html'>Launch go/no-go thresholds and rollback triggers</a></li>
+<li><a href='0182-continuous-calibration-development-loop.html'>Continuous calibration/development loop</a></li>
+<li><a href='0183-eval-cost-management.html'>Eval cost management</a></li>
 <li><a href='0184-copilot-vs-autopilot-vs-agent-ux.html'>Copilot vs autopilot vs agent UX</a></li>
-<li><a href='0185-confidence-communication.html'>confidence communication</a></li>
-<li><a href='0186-undo-and-reversibility.html'>undo and reversibility</a></li>
-<li><a href='0187-progressive-disclosure-of-ai-reasoning-actions.html'>progressive disclosure of AI reasoning/actions</a></li>
-<li><a href='0188-approval-and-intervention-ux.html'>approval and intervention UX</a></li>
-<li><a href='0189-expectation-setting-and-capability-communication.html'>expectation setting and capability communication</a></li>
-<li><a href='0190-error-recovery-and-graceful-degradation.html'>error recovery and graceful degradation</a></li>
-<li><a href='0191-feedback-capture-ux.html'>feedback capture UX</a></li>
-<li><a href='0192-personalisation-controls-and-memory-transparency.html'>personalisation controls and memory transparency</a></li>
-<li><a href='0193-voice-ux-turn-taking-interruption-latency.html'>voice UX (turn-taking, interruption, latency)</a></li>
-<li><a href='0194-multimodal-input-ux-image-document-upload.html'>multimodal input UX (image/document upload)</a></li>
-<li><a href='0195-accessibility-of-ai-features.html'>accessibility of AI features</a></li>
-<li><a href='0196-trust-calibration-avoiding-both-distrust-and-automation-bias-over-reliance.html'>trust calibration (avoiding both distrust and automation bias/over-reliance)</a></li>
+<li><a href='0185-confidence-communication.html'>Confidence communication</a></li>
+<li><a href='0186-undo-and-reversibility.html'>Undo and reversibility</a></li>
+<li><a href='0187-progressive-disclosure-of-ai-reasoning-actions.html'>Progressive disclosure of AI reasoning/actions</a></li>
+<li><a href='0188-approval-and-intervention-ux.html'>Approval and intervention UX</a></li>
+<li><a href='0189-expectation-setting-and-capability-communication.html'>Expectation setting and capability communication</a></li>
+<li><a href='0190-error-recovery-and-graceful-degradation.html'>Error recovery and graceful degradation</a></li>
+<li><a href='0191-feedback-capture-ux.html'>Feedback capture UX</a></li>
+<li><a href='0192-personalisation-controls-and-memory-transparency.html'>Personalisation controls and memory transparency</a></li>
+<li><a href='0193-voice-ux-turn-taking-interruption-latency.html'>Voice UX (turn-taking, interruption, latency)</a></li>
+<li><a href='0194-multimodal-input-ux-image-document-upload.html'>Multimodal input UX (image/document upload)</a></li>
+<li><a href='0195-accessibility-of-ai-features.html'>Accessibility of AI features</a></li>
+<li><a href='0196-trust-calibration-avoiding-both-distrust-and-automation-bias-over-reliance.html'>Trust calibration (avoiding both distrust and automation bias/over-reliance)</a></li>
 <li><a href='0197-ai-feature-onboarding.html'>AI feature onboarding</a></li>
-<li><a href='0198-designing-for-the-wrong-answer-case-in-finance.html'>designing for the wrong-answer case in finance</a></li>
+<li><a href='0198-designing-for-the-wrong-answer-case-in-finance.html'>Designing for the wrong-answer case in finance</a></li>
 <li><a href='0199-ai-product-strategy.html'>AI product strategy</a></li>
-<li><a href='0200-ai-moats-when-models-are-commodities-proprietary-data-feedback-loops-workflow-em.html'>AI moats when models are commodities (proprietary data/feedback loops, workflow embedding, distribution, trust/regulator</a></li>
-<li><a href='0201-build-buy-partner-for-models-and-platforms.html'>build/buy/partner for models and platforms</a></li>
-<li><a href='0202-model-orchestration-and-routing-frontier-vs-small-vs-specialised-cascades.html'>model orchestration and routing (frontier vs small vs specialised, cascades)</a></li>
-<li><a href='0203-inference-economics.html'>inference economics</a></li>
+<li><a href='0200-ai-moats-when-models-are-commodities-proprietary-data-feedback-loops-workflow-em.html'>AI moats when models are commodities (proprietary data/feedback loops, workflow embedding, distribution, trust/regulator)</a></li>
+<li><a href='0201-build-buy-partner-for-models-and-platforms.html'>Build/buy/partner for models and platforms</a></li>
+<li><a href='0202-model-orchestration-and-routing-frontier-vs-small-vs-specialised-cascades.html'>Model orchestration and routing (frontier vs small vs specialised, cascades)</a></li>
+<li><a href='0203-inference-economics.html'>Inference economics</a></li>
 <li><a href='0204-ai-pricing-models-seat-usage-outcome-resolution-based.html'>AI pricing models (seat, usage, outcome/resolution-based)</a></li>
+<li><a href='0204a-seat-pricing-for-ai.html'>Seat pricing for AI</a></li>
+<li><a href='0204b-usage-pricing-for-ai.html'>Usage pricing for AI</a></li>
+<li><a href='0204c-outcome-pricing-for-ai.html'>Outcome and resolution pricing for AI</a></li>
 <li><a href='0205-ai-gateways-as-product-strategy.html'>AI gateways as product strategy</a></li>
-<li><a href='0206-platform-vs-point-solutions.html'>platform vs point solutions</a></li>
+<li><a href='0206-platform-vs-point-solutions.html'>Platform vs point solutions</a></li>
 <li><a href='0207-ai-roadmap-under-model-uncertainty-capability-overhang-planning-for-next-model-g.html'>AI roadmap under model uncertainty (capability overhang, planning for next model generation)</a></li>
-<li><a href='0208-make-vs-wait-decisions.html'>make-vs-wait decisions</a></li>
-<li><a href='0209-organisational-ai-transformation-workflow-redesign-vs-feature-sprinkling-change.html'>organisational AI transformation (workflow redesign vs feature sprinkling, change management, AI literacy, new roles)</a></li>
-<li><a href='0210-vendor-risk-lock-in-exit-plans.html'>vendor risk, lock-in, exit plans</a></li>
-<li><a href='0211-measuring-ai-roi-honestly-attribution-counterfactuals.html'>measuring AI ROI honestly (attribution, counterfactuals)</a></li>
+<li><a href='0208-make-vs-wait-decisions.html'>Make-vs-wait decisions</a></li>
+<li><a href='0209-organisational-ai-transformation-workflow-redesign-vs-feature-sprinkling-change.html'>Organisational AI transformation (workflow redesign vs feature sprinkling, change management, AI literacy, new roles)</a></li>
+<li><a href='0210-vendor-risk-lock-in-exit-plans.html'>Vendor risk, lock-in, exit plans</a></li>
+<li><a href='0211-measuring-ai-roi-honestly-attribution-counterfactuals.html'>Measuring AI ROI honestly (attribution, counterfactuals)</a></li>
 <li><a href='0212-ai-harms-taxonomy-bias-fairness-hallucination-harm-privacy-security-misinformati.html'>AI harms taxonomy (bias/fairness, hallucination harm, privacy, security, misinformation, over-reliance, exclusion)</a></li>
-<li><a href='0213-fairness-in-credit-fraud-disparate-impact-explainability-adverse-action-reasons.html'>fairness in credit/fraud (disparate impact, explainability, adverse-action reasons, appeal paths)</a></li>
-<li><a href='0214-human-oversight-design.html'>human oversight design</a></li>
-<li><a href='0215-audit-trails-and-record-keeping.html'>audit trails and record-keeping</a></li>
-<li><a href='0216-model-risk-management-validation-documentation-monitoring-governance-committees.html'>model risk management (validation, documentation, monitoring, governance committees)</a></li>
-<li><a href='0217-privacy-pii-data-minimisation-consent-retention-data-residency-pdpa-gdpr-basics.html'>privacy (PII, data minimisation, consent, retention, data residency, PDPA/GDPR basics, training-data use by vendors)</a></li>
-<li><a href='0218-ai-security-at-pm-level-prompt-injection-direct-indirect-jailbreaks-data-exfiltr.html'>AI security at PM level (prompt injection direct/indirect, jailbreaks, data exfiltration via tools, excessive agency, OW</a></li>
-<li><a href='0219-content-and-advice-boundaries-financial-advice-limits.html'>content and advice boundaries (financial advice limits)</a></li>
-<li><a href='0220-regulation-awareness.html'>regulation awareness</a></li>
+<li><a href='0213-fairness-in-credit-fraud-disparate-impact-explainability-adverse-action-reasons.html'>Fairness in credit/fraud (disparate impact, explainability, adverse-action reasons, appeal paths)</a></li>
+<li><a href='0214-human-oversight-design.html'>Human oversight design</a></li>
+<li><a href='0215-audit-trails-and-record-keeping.html'>Audit trails and record-keeping</a></li>
+<li><a href='0216-model-risk-management-validation-documentation-monitoring-governance-committees.html'>Model risk management (validation, documentation, monitoring, governance committees)</a></li>
+<li><a href='0217-privacy-pii-data-minimisation-consent-retention-data-residency-pdpa-gdpr-basics.html'>Privacy (PII, data minimisation, consent, retention, data residency, PDPA/GDPR basics, training-data use by vendors)</a></li>
+<li><a href='0218-ai-security-at-pm-level-prompt-injection-direct-indirect-jailbreaks-data-exfiltr.html'>AI security at PM level (prompt injection direct/indirect, jailbreaks, data exfiltration via tools, excessive agency, OW)</a></li>
+<li><a href='0219-content-and-advice-boundaries-financial-advice-limits.html'>Content and advice boundaries (financial advice limits)</a></li>
+<li><a href='0220-regulation-awareness.html'>Regulation awareness</a></li>
 <li><a href='0221-ai-governance-operating-models-policies-risk-tiers-approval-workflows-model-inve.html'>AI governance operating models (policies, risk tiers, approval workflows, model inventory)</a></li>
-<li><a href='0222-incident-response-for-ai-failures.html'>incident response for AI failures</a></li>
-<li><a href='0223-environmental-cost-awareness.html'>environmental/cost awareness. --</a></li>
+<li><a href='0222-incident-response-for-ai-failures.html'>Incident response for AI failures</a></li>
+<li><a href='0223-environmental-cost-awareness.html'>Environmental and cost awareness</a></li>
 </ul></details>
 <details class='nav-group'><summary>TRACK C — AI Engineering (builder track: your technical stand-out)<span class='count'>3</span></summary><ul>
 <li><a href='0224-1-structured-extraction-service.html'>1. Structured extraction service</a></li>
@@ -467,64 +543,168 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="transfer-learning-and-pre-training-fine-tuning-paradigm">transfer learning and pre-training/fine-tuning paradigm</h1>
-<blockquote>B2. Deep learning, NLP, vision, speech foundations [P1/L1–L2]</blockquote>
-<h2 id="definition">Definition</h2>
-<p>Transfer learning reuses knowledge from a model trained on one task/domain to improve performance on another, typically with far less labelled data. The dominant paradigm: pre-train a large model on broad self-supervised objectives (next-token prediction, masked modelling, image-text contrastive learning), then adapt it via prompting (no weight updates), parameter-efficient fine-tuning (LoRA adapters), full fine-tuning on task data, or retrieval augmentation. Foundation models are pre-trained models intended as bases for many downstream adaptations.</p>
-<h2 id="intuition">Intuition</h2>
-<p>Nobody teaches a new analyst language, arithmetic and world knowledge before their first task; you hire for general capability and train on your specifics. Pre-training is the general education — expensive, done once by labs with huge compute — and adaptation is onboarding. This inverted ML economics: capability is bought/rented via APIs or open weights, and the PM's scarce resources move to evaluation data, workflow integration and guardrails. The risk also inverts: you inherit the base model's biases, gaps and licence terms, and your differentiation must live in data, workflow and distribution rather than the model itself.</p>
-<h2 id="how-it-works">How it works</h2>
-<p>Adaptation ladder, cheapest first. Prompting/few-shot: instructions plus examples in context; zero training, instant iteration, per-request token cost, behaviour can drift with model version changes. Retrieval augmentation: inject relevant documents at inference; updates knowledge without training. LoRA/PEFT: train small adapter matrices (often &lt;1% of parameters) on task data; cheap, swappable per customer/task, base model frozen. Full fine-tuning: update all weights; maximum task fit and style control, highest cost and catastrophic-forgetting risk. Continued pre-training: train further on domain corpus (legal, medical, code) before fine-tuning; justified only with large domain data and budget.</p>
-<p>Decision factors: labelled data volume/quality, latency/cost targets (fine-tuned small model often beats prompted giant on both), behaviour stability requirements, data privacy (fine-tuning on sensitive data vs sending prompts to an API), update frequency (knowledge that changes daily belongs in retrieval, not weights), and evaluation rigour — every adaptation needs a golden dataset to prove improvement over the prompted baseline.</p>
-<p>Catastrophic forgetting and alignment tax: aggressive fine-tuning can degrade general capability and safety behaviour; evaluate broadly, not only on the target task. Licence and data-provenance terms for open-weight models constrain commercial use and distillation; read them before building on a base.</p>
-<h2 id="diagram">Diagram</h2>
-<pre><code>        [Pre-train on broad data]
-            |
-            v
-        [Adapt: prompt / fine-tune]
-            |
-            v
-        [Evaluate on target task]
-            |
-            v
-        [Guardrails + monitoring]
-            |
-            v
-        [Update base model carefully]</code></pre>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Hypothetical: a bank wants compliant drafting of customer letters. Baseline: frontier LLM with a detailed prompt and retrieved policy clauses — hypothetical quality score 82/100 on a 500-case golden set, cost $0.045/letter, occasional tone/format slips. LoRA fine-tune of an open 8B model on 20,000 approved historical letters: quality 88/100, cost $0.004/letter self-hosted, format compliance near-perfect, but knowledge of new policy must come via retrieval since weights freeze at training date. Full fine-tune of a larger model: quality 89/100 at 6× training cost — marginal gain, rejected. Decision: LoRA + retrieval + guardrail classifier, golden-set regression tests on every adapter or base-model change. The ladder was climbed only as far as evidence justified.</p>
-<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
-<div class='table-wrap'><table><thead><tr><th>Adaptation</th><th>Cost to adopt</th><th>Per-request cost</th><th>Knowledge freshness</th><th>Behaviour control</th></tr></thead><tbody>
-<tr><td>Prompting</td><td>Minutes</td><td>Highest (long prompts)</td><td>Via retrieval</td><td>Moderate; version-sensitive</td></tr>
-<tr><td>RAG</td><td>Days (index pipeline)</td><td>Medium</td><td>Excellent</td><td>Grounded, citable</td></tr>
-<tr><td>LoRA fine-tune</td><td>Days + labelled data</td><td>Low (small model possible)</td><td>Frozen at training</td><td>High for style/format</td></tr>
-<tr><td>Full fine-tune</td><td>Weeks, GPU budget</td><td>Low–medium</td><td>Frozen</td><td>Highest; forgetting risk</td></tr>
-<tr><td>Continued pre-training</td><td>Large compute + corpus</td><td>Low–medium</td><td>Frozen</td><td>Domain depth</td></tr>
-</tbody></table></div>
-<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Transfer Learning &amp; Pre-Training/Fine-Tuning Paradigm — Complete Deep Dive</span></nav><article><h1 id="transfer-learning-pre-training-fine-tuning-paradigm-complete-deep-dive">Transfer Learning &amp; Pre-Training/Fine-Tuning Paradigm — Complete Deep Dive</h1>
+<p>Transfer learning reuses representations learned on broad data for downstream tasks with far less labelled data: pretrain once (language, vision, audio, multimodal), adapt via fine-tuning, adapters/LoRA, prompting or frozen features. This paradigm — pretrain/fine-tune, then pretrain/prompt/instruct — is economic foundation of modern AI: foundation model cost amortised across tasks, domain adaptation cheap, capability jumps from scale. Risks: negative transfer, catastrophic forgetting, bias import, licensing/data provenance, evaluation contamination. This lesson derives adaptation methods, data/compute trade-offs, parameter-efficient fine-tuning, domain-adaptive pretraining, catastrophic forgetting mitigation, and PM build/buy/adapt decisions.</p>
+<p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
+<h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
+<p>Hiring experienced graduate versus training from infancy: pretraining gives general language/world/visual competence; fine-tuning is job-specific training. Frozen features = use graduate's knowledge as-is with small task head; full fine-tuning = retrain whole person, powerful but forgetting/cost; LoRA adapters = targeted coaching modules. Prompting/in-context learning = instructions/examples without weight change. Transfer succeeds when source/target share structure; fails negative transfer when domains/objectives conflict. Data efficiency gains orders magnitude: hundreds labels fine-tuned vs millions scratch.</p>
+<svg viewBox="0 0 640 170" width="100%" height="auto" role="img" aria-label="Flow diagram: Pretrain broad data to Adapt task data to Evaluate &amp; guard forgetting to Deploy specialised model" style="max-width:640px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="130" height="70" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="85" y="70" text-anchor="middle" fill="currentColor" font-size="13"><tspan x="85" dy="0">Pretrain broad</tspan><tspan x="85" dy="16">data</tspan></text>
+<line x1="152" y1="80" x2="171" y2="80" stroke="currentColor" stroke-width="1.8" marker-end="url(#arr)"/>
+<rect x="175" y="45" width="130" height="70" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="240" y="78" text-anchor="middle" fill="currentColor" font-size="13"><tspan x="240" dy="0">Adapt task data</tspan></text>
+<line x1="307" y1="80" x2="326" y2="80" stroke="currentColor" stroke-width="1.8" marker-end="url(#arr)"/>
+<rect x="330" y="45" width="130" height="70" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="395" y="70" text-anchor="middle" fill="currentColor" font-size="13"><tspan x="395" dy="0">Evaluate &amp; guard</tspan><tspan x="395" dy="16">forgetting</tspan></text>
+<line x1="462" y1="80" x2="481" y2="80" stroke="currentColor" stroke-width="1.8" marker-end="url(#arr)"/>
+<rect x="485" y="45" width="130" height="70" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="550" y="62" text-anchor="middle" fill="currentColor" font-size="13"><tspan x="550" dy="0">Deploy</tspan><tspan x="550" dy="16">specialised</tspan><tspan x="550" dy="16">model</tspan></text>
+</svg>
+<p><em>Figure 1: The working flow for transfer learning and pre-training/fine-tuning — Pretrain broad data → Adapt task data → Evaluate &amp; guard forgetting → Deploy specialised model. Keep this chain in mind: most production failures are a break in one link, not a mysterious property of the model.</em></p>
+<h2 id="2-formal-core-and-derivations">2. Formal core and derivations</h2>
+<div class="math-display">\[\theta_{\text{pre}}=\arg\min_\theta \mathcal{L}_{\text{pre}}(\mathcal{D}_{\text{broad}}), \qquad \theta_{\text{ft}}=\arg\min_\theta \mathcal{L}_{\text{task}}(\mathcal{D}_{\text{task}};\theta_{\text{pre}})\]</div>
+<p>Pretrain broad self-supervised objective, fine-tune task objective initialised pretrained. Lower LR, fewer epochs, regularisation prevent destroying representations.</p>
+<div class="math-display">\[\Delta W=BA,\quad B\in\mathbb{R}^{d\times r}, A\in\mathbb{R}^{r\times k}, r\ll\min(d,k) \quad\text{(LoRA)}\]</div>
+<p>Low-rank adaptation: freeze base weights, train small rank-r update matrices. Parameter/memory efficient, modular adapters per task, mergeable at inference.</p>
+<div class="math-display">\[\text{Data efficiency: } n_{\text{ft}}\ll n_{\text{scratch}} \text{ for same quality if transfer positive}\]</div>
+<p>Learning-curve shift: pretrained initialisation reduces labelled data/compute needed; magnitude domain/task dependent, measure with data fractions.</p>
+<div class="math-display">\[\mathcal{L}=\mathcal{L}_{\text{task}}+\lambda\mathcal{L}_{\text{replay/reg}} \quad\text{(forgetting mitigation)}\]</div>
+<p>Catastrophic forgetting countered replay general data, regularisation toward pretrained weights (EWC/L2-SP), adapters freezing base, multi-task training.</p>
+<div class="math-display">\[\text{Adaptation cost}=\text{data labelling}+\text{compute}+\text{evaluation}+\text{re-embedding/redeploy}+\text{governance}\]</div>
+<p>Total adaptation economics beyond GPU: labels, eval sets, safety/fairness validation, deployment migration, licence compliance.</p>
+<h3 id="derivation-step-by-step-reasoning">Derivation / step-by-step reasoning</h3>
+<ol>
+<li>Pretraining objectives create transferable representations: MLM/CLM language, contrastive vision-language, masked image modelling, ASR seq2seq.</li>
+<li>Fine-tuning dynamics: lower layers general features change less, upper task-specific; discriminative LR/layer freezing strategies.</li>
+<li>PEFT derivation: LoRA low-rank update hypothesis intrinsic dimensionality low; adapters bottleneck modules; prompt/prefix tuning learned soft prompts.</li>
+<li>Negative transfer diagnosis: target performance worse than scratch/baseline, domain/objective mismatch, fine-tune hyperparams destroying features.</li>
+<li>Evaluation: held-out task, general capability regression, segment/fairness, contamination check pretraining data overlap test set.</li>
+</ol>
+<p>Notice what the derivation buys you as a PM. It tells you which quantities are estimated from data, which are chosen by you (thresholds, costs, hyperparameters, label definitions), and which are assumptions you are silently making about the world. In model reviews, separate those three buckets explicitly: arguments about data are settled with diagnostics, arguments about choices are settled with costs and strategy, and arguments about assumptions are settled with experiments or monitoring. Conflating them is how teams talk past each other for weeks.</p>
+<h2 id="3-mechanism-in-depth">3. Mechanism in depth</h2>
+<h3 id="pretraining-scale-and-data">Pretraining scale and data</h3>
+<p>Corpus size/quality/diversity, deduplication, filtering, licensing/provenance, contamination. Foundation capability/bias largely baked pretraining.</p>
+<p><strong>Product implication.</strong> Vendor diligence data provenance/licence/contamination/eval methodology.</p>
+<p><strong>Watch out.</strong> Scale marketing without data quality/provenance evidence.</p>
+<h3 id="full-fine-tuning">Full fine-tuning</h3>
+<p>All weights update: max adaptation, compute/memory, forgetting, many task copies. Small encoder models routine; LLM full FT expensive/governance heavy.</p>
+<p><strong>Product implication.</strong> Data size/quality justify full FT vs PEFT/prompting bake-off.</p>
+<p><strong>Watch out.</strong> Full FT tiny noisy dataset, catastrophic forgetting/overfit.</p>
+<h3 id="peft-lora-adapters-prompt-tuning">PEFT: LoRA/adapters/prompt tuning</h3>
+<p>Train small parameter subset, freeze base: cheap, modular, less forgetting, multiple task adapters one base serving. Rank/capacity limits complex adaptation.</p>
+<p><strong>Product implication.</strong> Adapter portfolio governance/versioning per task/customer.</p>
+<p><strong>Watch out.</strong> LoRA rank/capacity insufficient domain shift; quality gap unmeasured.</p>
+<h3 id="prompting-in-context-learning">Prompting / in-context learning</h3>
+<p>No weight update: instructions/few-shot examples condition decoder. Fast iteration, inference token cost, prompt sensitivity, context limits. RAG complements knowledge.</p>
+<p><strong>Product implication.</strong> Prompt versioning/evaluation regression like code/model changes.</p>
+<p><strong>Watch out.</strong> Prompt tweaks untested production, silent quality drift.</p>
+<h3 id="domain-adaptive-pretraining">Domain-adaptive pretraining</h3>
+<p>Continue pretraining on domain corpus (finance/legal/medical/code) before task FT. Vocabulary/knowledge adaptation, cost, forgetting, data rights.</p>
+<p><strong>Product implication.</strong> Domain corpus rights/quality/PII review before DAPT.</p>
+<p><strong>Watch out.</strong> DAPT on scraped proprietary/PII text without rights/governance.</p>
+<h3 id="negative-transfer-and-forgetting">Negative transfer and forgetting</h3>
+<p>Source bias/objective harms target; fine-tuning destroys general capability/safety alignment. Regression suites general+task+fairness/safety.</p>
+<p><strong>Product implication.</strong> Pre/post adaptation capability/safety evaluation gates.</p>
+<p><strong>Watch out.</strong> Task metric up, safety/general quality collapsed unnoticed.</p>
+<h2 id="4-worked-numerical-example">4. Worked numerical example</h2>
+<p>Intent classification: scratch model needs 50k labels for 90% accuracy. Pretrained encoder fine-tune: 2k labels 89%, 5k labels 91%. LLM prompting zero-shot 84%, few-shot 87%, cost/query 20x encoder.</p>
+<ol>
+<li>Data efficiency: fine-tune reaches scratch quality ~10x fewer labels. Labelling cost at USD 2/label: scratch 100k vs FT 10k + compute/eval — transfer economics decisive.</li>
+<li>Volume 10M/day: encoder FT inference cheap batch; LLM prompting cost/latency 20x, quality lower — specialised FT wins production, LLM useful labelling/bootstrap/fallback long tail.</li>
+<li>LoRA LLM adaptation: rank16 adapters train &lt;1% params, quality near full FT on task, base frozen safety/general regression smaller; adapter versioning per task.</li>
+<li>Forgetting check: FT model general benchmark/safety suite drop &gt;threshold triggers replay/regularisation/PEFT alternative despite task gain.</li>
+</ol>
+<p><strong>Interpretation.</strong> Transfer paradigm portfolio: prompt prototype, PEFT adapt, full FT specialised scale, encoder/decoder family matched task — measured data/cost/quality trade-offs.</p>
+<p>Redo this calculation with the numbers changed by roughly twenty percent in each direction. If your decision flips under small perturbations, the honest output is not a point answer but a sensitivity statement: here is the range over which the decision holds, and here is the measurement that would narrow it. That habit — reporting the stability of a conclusion, not just the conclusion — is what separates expert product judgment from dashboard reading.</p>
+<h2 id="5-code">5. Code</h2>
+<pre><code># LoRA fine-tuning sketch (PEFT-style conceptual)
+# base model frozen; train low-rank adapters on task pairs.
+from peft import LoraConfig, get_peft_model
+config = LoraConfig(r=16, lora_alpha=32, target_modules=["q_proj","v_proj"],
+                    lora_dropout=0.05, task_type="CAUSAL_LM")
+model = get_peft_model(base_model, config)
+model.print_trainable_parameters()   # &lt;&lt;1% of base
+# Train on curated task data; evaluate task + general + safety regression.
+# Version adapter + base + data + prompt template atomically.
+# Frozen-feature baseline and prompting baseline compared same judged set.</code></pre>
 <ul>
-<li>Fine-tuning to inject facts that change; weights are a bad database — use retrieval.</li>
-<li>No golden dataset, so "the fine-tune feels better" replaces measurement.</li>
-<li>Training on low-quality historical outputs, faithfully reproducing past mistakes at scale.</li>
-<li>Ignoring base-model licence, data residency and version-deprecation risk.</li>
-<li>Catastrophic forgetting: task score up, safety/general capability down, discovered by users.</li>
-<li>Prompting a giant model forever at high volume when a fine-tuned small model cuts cost 10×.</li>
+<li>Trainable parameter count/memory reported; adapter merging vs multi-adapter serving decision explicit.</li>
+<li>Evaluation includes task, general capability, safety/fairness, segment slices pre/post adaptation.</li>
+<li>Data provenance/licence/contamination checks for pretrain and fine-tune corpora.</li>
 </ul>
-<h2 id="interview-follow-ups">Interview follow-ups</h2>
-<p><strong>Q: Prompt, RAG or fine-tune — how do you decide?</strong> A: By what is missing. Missing knowledge that changes → RAG. Missing behaviour/format/style → fine-tune (LoRA first). Missing neither → prompt. Always against a golden-set baseline, considering per-request cost at volume and update cadence.</p>
-<p><strong>Q: What data do you need to fine-tune well?</strong> A: Hundreds to tens of thousands of high-quality input-output examples matching production distribution, plus a held-out golden set. Quality beats quantity; deduplicate, filter errors, and include edge cases and refusals you want preserved.</p>
-<p><strong>Q: Risks of building on a foundation model?</strong> A: Version changes altering behaviour, pricing/limit changes, inherited bias, licence constraints, data-privacy exposure via APIs. Mitigations: pin versions, regression evals, abstraction layer over providers, contractual terms, exit plan to open weights.</p>
-<p><strong>Q: When is pre-training your own model justified?</strong> A: Rarely: unique data at massive scale, strategic control requirements, and compute budget in the tens of millions plus the team to run it. For most products, adaptation of existing bases wins on time and cost.</p>
-<h2 id="cheat-sheet">Cheat sheet</h2>
+<p>Treat the code as a specification, not a demo. Every line encodes a decision a PM should be able to defend: what data is allowed in, what is held out, what metric is computed, and what would be logged in production so the same calculation can be repeated after launch. If a prototype cannot be re-run on next month's data with the same semantics, it is not evidence yet — it is an anecdote with syntax.</p>
+<h2 id="6-comparisons-and-trade-offs">6. Comparisons and trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Adaptation</th><th>Weights changed</th><th>Data need</th><th>Cost</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Prompting/ICL</td><td>None</td><td>Examples in context</td><td>Inference tokens</td><td>Prompt sensitivity</td></tr>
+<tr><td>Frozen features+head</td><td>Head only</td><td>Hundreds–thousands</td><td>Low</td><td>Representation mismatch</td></tr>
+<tr><td>LoRA/PEFT</td><td>&lt;1% adapter</td><td>Thousands–millions</td><td>Medium-low</td><td>Capacity limit</td></tr>
+<tr><td>Full fine-tune</td><td>All</td><td>Thousands–millions</td><td>High</td><td>Forgetting, copies</td></tr>
+<tr><td>Domain-adaptive pretrain</td><td>All, broad domain</td><td>Large domain corpus</td><td>High</td><td>Rights, forgetting</td></tr>
+<tr><td>Train scratch</td><td>All</td><td>Massive</td><td>Highest</td><td>Data/compute infeasible</td></tr>
+</tbody></table></div>
+<p>Climb adaptation ladder by measured gap: prompt → frozen/PEFT → full FT/DAPT → scratch rarely. Each step cost/risk justified judged quality and volume economics.</p>
+<h3 id="diagnostics-checklist">Diagnostics checklist</h3>
+<p>Before trusting any result on transfer learning and pre-training/fine-tuning, run five diagnostics. First, slice performance by segment, time period and input source; aggregates conceal concentrated failure. Second, compare against the simplest credible baseline and state the improvement in business units, not only in metric points. Third, inspect the worst errors individually — twenty read failures teach more than a fourth decimal of aggregate score. Fourth, test sensitivity: perturb thresholds, costs, prevalence or horizon and report where the decision flips. Fifth, verify the production path end to end — feature freshness, latency, logging, fallback behaviour — because a correct model behind a broken pipeline is a broken product. Record all five in the launch review; absence of a diagnostic is itself a finding.</p>
+<p>Record the comparison as a decision, not a preference: options considered, evidence for each, costs assumed, operating region or population where the choice holds, and the trigger that would reopen it. Future teams inherit the context that made the choice rational, and can tell whether changed conditions invalidate it or whether it still stands. This decision record — a short paragraph in the launch review — prevents both cargo-culting the choice into unsuitable settings and relitigating it from scratch every quarter. Where evidence is thin, say so explicitly and size the rollout to the uncertainty: shadow mode, canary, or limited segment first, with the measurement that will resolve the open question named in advance.</p>
+<h2 id="7-failure-modes-and-traps">7. Failure modes and traps</h2>
+<p><strong>Negative transfer.</strong> Domain/objective mismatch harms. Baseline comparisons, data-fraction curves.</p>
+<p><strong>Catastrophic forgetting.</strong> General/safety collapse. Regression suites, PEFT/replay/regularisation.</p>
+<p><strong>Contamination.</strong> Test data in pretraining inflates eval. Contamination checks, fresh judged sets.</p>
+<p><strong>Licence/provenance neglect.</strong> Corpus rights/PII exposure. Diligence before adaptation/deployment.</p>
+<p><strong>Prompt unversioned.</strong> Silent quality drift. Prompt/template version+eval regression.</p>
+<h2 id="8-pm-decisions-metrics-and-launch-judgment">8. PM decisions, metrics and launch judgment</h2>
 <ul>
-<li>Pre-train once (general capability), adapt cheaply (prompt → RAG → LoRA → full FT).</li>
-<li>Facts in retrieval, behaviour in weights, instructions in prompts.</li>
-<li>Golden dataset before adaptation; prove lift over prompted baseline.</li>
-<li>Fine-tuned small models often beat prompted giants on cost/latency.</li>
-<li>Watch forgetting, licence, version drift and data privacy.</li>
-</ul></article><nav class='pager'><a href='0101-encoder-vs-decoder-vs-encoder-decoder-models.html'>&larr; encoder vs decoder vs encoder–decoder models</a><a class='next' href='0103-nlp-tasks-classification-ner-extraction-summarisation-translation-sentiment.html'>NLP tasks (classification, NER, extraction, summarisation, translation, sentiment) &rarr;</a></nav>
+<li>Adaptation ladder bake-off prompt/PEFT/full FT same judged set.</li>
+<li>Labelling/data/compute/eval/migration total adaptation cost.</li>
+<li>General/safety/fairness regression gates post-adaptation.</li>
+<li>Data provenance/licence/contamination diligence.</li>
+<li>Adapter/model/prompt/data atomic versioning.</li>
+<li>Plan exit and portability before deep adaptation: base model licence, adapter ownership, data rights, evaluation assets and migration cost if provider, pricing or policy changes, because transfer learning creates dependency as well as capability.</li>
+</ul>
+<p>Frame the launch decision before seeing results: primary metric, guardrails, minimum improvement worth shipping, evaluation population, and rollback trigger. Pre-committing prevents the most common self-deception in AI products — searching across metrics, segments and thresholds until something looks good, then narrating that as the plan. If the result misses the bar, the options are improve, narrow the scope, add a human in the loop, or kill; quietly moving the bar is not on the list.</p>
+<p>In a launch or interview setting, present transfer learning and pre-training/fine-tuning as a decision package rather than a model description: the decision being changed, the population and period it applies to, the baseline policy it must beat, the primary metric in business units, guardrails by segment, operating constraints such as latency, capacity and review staffing, and the rollback trigger if realised performance diverges from the offline estimate. State the largest uncertainty explicitly and name the cheapest measurement that would reduce it, whether that is a labelled audit sample, a shadow deployment, a canary experiment or a slice analysis on recent data. This framing forces the technical material in this lesson — formulas, thresholds, curves and diagnostics — to connect to an accountable product choice, and it exposes missing evidence before users or revenue absorb the cost of discovering it.</p>
+<p>Roll out in stages that generate evidence: shadow mode (score without acting, compare against current policy), canary (small traffic share, guardrails watched), then gradual ramp with pre-committed rollback triggers. At each stage, compare realised outcomes against the offline estimate and explain the gap before proceeding — the gap is where leakage, shift, workflow friction and user adaptation reveal themselves. Budget for the unglamorous assets that make this possible: decision logging with model version and inputs, label pipelines with maturity tracking, dashboards sliced by segment, and an owner for weekly quality review. Products fail less from weak algorithms than from missing feedback infrastructure, and that infrastructure is a PM deliverable as much as an engineering one.</p>
+<h2 id="9-interview-questions-with-model-answers">9. Interview questions with model answers</h2>
+<p><strong>Q1. Why transfer works?</strong></p>
+<p>Pretraining learns reusable representations/structure; downstream task needs less labelled data to map representations to decisions.</p>
+<p><strong>Q2. LoRA intuition?</strong></p>
+<p>Weight update low intrinsic rank; train BA rank-r matrices, freeze base. Efficient, modular, less forgetting.</p>
+<p><strong>Q3. Prompting vs fine-tuning?</strong></p>
+<p>Prompt fast/no training, inference cost/sensitivity; FT specialised quality/cost at volume, data/governance cost. Bake-off volume economics.</p>
+<p><strong>Q4. Catastrophic forgetting mitigation?</strong></p>
+<p>PEFT freeze base, replay, regularise toward pretrained, lower LR, multi-task, regression gates.</p>
+<p><strong>Q5. Negative transfer detection?</strong></p>
+<p>Fine-tuned worse than scratch/frozen baseline on held-out target; domain/objective mismatch or destructive hyperparams.</p>
+<h2 id="10-practice-problems-with-solutions">10. Practice problems with solutions</h2>
+<p><strong>Problem 1.</strong> Scratch 50k labels, FT 5k same quality: data efficiency factor?</p>
+<p><strong>Solution.</strong> 10x fewer labels.</p>
+<p><strong>Problem 2.</strong> LoRA r=8,d=k=4096 adapter params per matrix?</p>
+<p><strong>Solution.</strong> 2×4096×8=65,536 vs full 16.8M.</p>
+<p><strong>Problem 3.</strong> Prompting quality 87 cost20x, FT 91 cost1x volume high: choice?</p>
+<p><strong>Solution.</strong> FT specialised production; prompt prototype/fallback.</p>
+<p><strong>Problem 4.</strong> Task up, safety suite down sharply: gate action?</p>
+<p><strong>Solution.</strong> Block/rework PEFT/replay/regularisation; regression gate.</p>
+<p><strong>Problem 5.</strong> Test set in pretraining corpus: eval implication?</p>
+<p><strong>Solution.</strong> Contaminated inflated; fresh/private judged set required.</p>
+<h2 id="11-cheat-sheet">11. Cheat sheet</h2>
+<div class='table-wrap'><table><thead><tr><th>Concept</th><th>Rule / formula</th></tr></thead><tbody>
+<tr><td>Paradigm</td><td>Pretrain broad → adapt task</td></tr>
+<tr><td>Ladder</td><td>Prompt→frozen→LoRA→full FT→DAPT</td></tr>
+<tr><td>LoRA</td><td>ΔW=BA low rank, base frozen</td></tr>
+<tr><td>Forgetting</td><td>Replay/regularise/PEFT/regression gates</td></tr>
+<tr><td>Economics</td><td>Labels+compute+eval+migration+governance</td></tr>
+<tr><td>Diligence</td><td>Provenance/licence/contamination</td></tr>
+</tbody></table></div>
+<h2 id="12-mastery-check">12. Mastery check</h2>
+<p>You have mastered transfer learning and pre-training/fine-tuning when you can, without notes: state the mental model in two sentences; write and derive the core formulas; recompute the worked example and explain its sensitivity; read the code and name every leakage, evaluation and logging decision in it; choose between the compared approaches for a stated cost structure; diagnose each failure mode from observable symptoms; and defend a ship / no-ship decision with a primary metric, guardrails and a rollback trigger. If any item is shaky, redo the numbers rather than re-reading the prose — this material is learned by computing and deciding, not by highlighting.</p>
+<p>Keep a short decision log for this topic in your product work: the framing chosen, alternatives rejected, evidence relied upon, costs and capacities assumed, guardrails set, and the date or trigger for revisiting the decision. Expert practice is not only reaching good answers once, but making reasoning inspectable so teams can update it when data, costs, regulation or user behaviour change. That habit compounds across models and launches, and it is often the visible difference between senior product judgment and enthusiastic model advocacy in reviews with engineering, risk and executive stakeholders.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Devlin et al., BERT (2019): <a href="https://arxiv.org/abs/1810.04805">https://arxiv.org/abs/1810.04805</a></li>
+<li>Brown et al., GPT-3 / Language Models are Few-Shot Learners (2020): <a href="https://arxiv.org/abs/2005.14165">https://arxiv.org/abs/2005.14165</a></li>
+<li>Hu et al., LoRA (2021): <a href="https://arxiv.org/abs/2106.09685">https://arxiv.org/abs/2106.09685</a></li>
+<li>Bommasani et al., On Opportunities and Risks of Foundation Models (2021): <a href="https://arxiv.org/abs/2108.07258">https://arxiv.org/abs/2108.07258</a></li>
+</ul></article><nav class='pager'><a href='0101-encoder-vs-decoder-vs-encoder-decoder-models.html'>&larr; Encoder vs Decoder vs Encoder–Decoder Models — Complete Deep Dive</a><a class='next' href='0103-nlp-tasks-classification-ner-extraction-summarisation-translation-sentiment.html'>NLP Tasks — Overview &amp; Map &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#1-intuition-and-mental-model'>1. Intuition and mental model</a><a class='toc-2' href='#2-formal-core-and-derivations'>2. Formal core and derivations</a><a class='toc-3' href='#derivation-step-by-step-reasoning'>Derivation / step-by-step reasoning</a><a class='toc-2' href='#3-mechanism-in-depth'>3. Mechanism in depth</a><a class='toc-3' href='#pretraining-scale-and-data'>Pretraining scale and data</a><a class='toc-3' href='#full-fine-tuning'>Full fine-tuning</a><a class='toc-3' href='#peft-lora-adapters-prompt-tuning'>PEFT: LoRA/adapters/prompt tuning</a><a class='toc-3' href='#prompting-in-context-learning'>Prompting / in-context learning</a><a class='toc-3' href='#domain-adaptive-pretraining'>Domain-adaptive pretraining</a><a class='toc-3' href='#negative-transfer-and-forgetting'>Negative transfer and forgetting</a><a class='toc-2' href='#4-worked-numerical-example'>4. Worked numerical example</a><a class='toc-2' href='#5-code'>5. Code</a><a class='toc-2' href='#6-comparisons-and-trade-offs'>6. Comparisons and trade-offs</a><a class='toc-3' href='#diagnostics-checklist'>Diagnostics checklist</a><a class='toc-2' href='#7-failure-modes-and-traps'>7. Failure modes and traps</a><a class='toc-2' href='#8-pm-decisions-metrics-and-launch-judgment'>8. PM decisions, metrics and launch judgment</a><a class='toc-2' href='#9-interview-questions-with-model-answers'>9. Interview questions with model answers</a><a class='toc-2' href='#10-practice-problems-with-solutions'>10. Practice problems with solutions</a><a class='toc-2' href='#11-cheat-sheet'>11. Cheat sheet</a><a class='toc-2' href='#12-mastery-check'>12. Mastery check</a><a class='toc-2' href='#sources'>Sources</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
