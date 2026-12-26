@@ -469,58 +469,55 @@
 </aside>
 <main><article><h1 id="ai-product-strategy">AI product strategy</h1>
 <blockquote>B9. AI strategy, economics and transformation [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>AI product strategy is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>AI product strategy: where AI creates value (cost, revenue, risk, experience), use-case prioritisation (value × feasibility × risk × data readiness)</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>AI product strategy</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Where AI creates value (cost</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Risk, experience), use-case prioritisation (value × feasibility × risk × data readiness)</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break AI product strategy into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>AI product strategy is the set of choices about where AI creates defensible customer and business value, which capabilities to build or buy, what autonomy and risk to accept, and how the product wins as models commoditise. It connects model capability to a customer problem, a distribution advantage and a cost structure — a strategy that is only "add AI" is a feature list, not a strategy.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Models are becoming utilities: capability that was a moat last year is an API call this year. Strategy therefore shifts from owning intelligence to owning the problem, the workflow, the data loop and the trust. The winning question is not "what can the model do?" but "where does our position let us turn generic capability into specific, compounding value?"</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Use cases scored: value/task x volume x win probability
+  divided by build + inference + risk cost -&gt; portfolio of bets
+Plus explicit non-goals (what we will not build)</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>A usable framework has five layers. <strong>Problem selection</strong>: pick jobs where AI changes the outcome materially — cost, speed, quality or access — not where it decorates. Score candidate use cases on value per task, volume, error tolerance and data advantage. <strong>Capability stack</strong>: decide what is proprietary (data, workflow, evaluation sets, integrations) versus rented (foundation models, generic tooling). <strong>Autonomy posture</strong>: copilot, supervised agent or autonomous, per risk class — this is a strategy choice with liability consequences, not a UX detail. <strong>Economics</strong>: inference cost per task versus willingness to pay; gross margin at scale; pricing model aligned to value. <strong>Moat and distribution</strong>: embedded workflow, proprietary feedback data, regulatory licences, brand trust, channel access. Sequence with capability overhang in mind: build for where models will be in 12–18 months, but ship value on today's models. Kill criteria matter: use cases that cannot reach quality, margin or adoption thresholds get stopped, and the strategy document says so in advance. Competitive analysis must assume rivals have the same models; differentiation claims that depend on model access alone expire quickly.</p>
+<pre><code>use-case score ≈ (value/task × volume × win probability) ÷ (build cost + inference cost + risk cost)
+strategy = portfolio of scored bets + explicit non-goals</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply AI product strategy under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether AI product strategy is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a payments firm evaluates three AI bets. (1) Generic chatbot for support: value moderate, no data advantage, rivals identical. (2) AI dispute-evidence assembly: proprietary transaction data, high analyst cost per case, error-tolerant with review — strong score. (3) Autonomous treasury agent: high value but regulatory and error risk extreme today. Strategy: fund (2) as flagship, run (1) as bought commodity with strict scope, park (3) as a research track with autonomy gates. Eighteen months later (hypothetical), dispute handling cost per case is down 45% and the eval dataset from analyst corrections is the asset competitors cannot copy.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Strategic posture</th><th>Wins when</th><th>Loses when</th></tr></thead><tbody>
+<tr><td>AI feature sprinkling</td><td>Quick demos, table stakes</td><td>No compounding advantage, cost creep</td></tr>
+<tr><td>Workflow-embedded copilot</td><td>Deep process knowledge, trust</td><td>Slow enterprise sales cycles</td></tr>
+<tr><td>Autonomous agent</td><td>Error-tolerant, high volume</td><td>Liability, regulation, rare catastrophic errors</td></tr>
+<tr><td>Platform/API play</td><td>Distribution and developer trust</td><td>Commoditisation, support burden</td></tr>
+<tr><td>Vertical specialist</td><td>Proprietary data, domain depth</td><td>Market size limits</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain AI product strategy in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0198-designing-for-the-wrong-answer-case-in-finance.html'>&larr; designing for the wrong-answer case in finance</a><a class='next' href='0200-ai-moats-when-models-are-commodities-proprietary-data-feedback-loops-workflow-em.html'>AI moats when models are commodities (proprietary data/feedback loops, workflow embedding, distribution, trust/regulator &rarr;</a></nav>
+<li><strong>Model-first strategy</strong>: starting from a model's capabilities and hunting for problems; produces demos, not businesses.</li>
+<li><strong>Moat delusion</strong>: claiming proprietary AI when the model is rented and data is generic.</li>
+<li><strong>Margin blindness</strong>: usage growth that loses money per task; inference economics ignored until scale.</li>
+<li><strong>Autonomy as marketing</strong>: shipping agents beyond their reliability to win headlines, then paying in incidents.</li>
+<li><strong>No non-goals</strong>: every team builds AI features; nothing reaches depth; evaluation and governance fragment.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How do you choose AI use cases?</strong> A: Score value, volume, error tolerance, data advantage and defensibility; sequence quick wins that fund deeper bets; state non-goals explicitly.</p>
+<p><strong>Q: Models keep improving. How does strategy adapt?</strong> A: Build on rented capability with proprietary data/workflow/evals on top; design so model upgrades improve margin or quality automatically; re-score the portfolio each model generation.</p>
+<p><strong>Q: Copilot or agent?</strong> A: By error cost and reversibility per task, not by fashion; autonomy expands as measured reliability and controls earn it.</p>
+<p><strong>Q: How do you know the strategy is working?</strong> A: Unit economics per task, retention/expansion in target workflows, eval-quality leadership, and cost-to-serve trend — not feature count or demo applause.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Strategy = problem selection + capability stack + autonomy posture + economics + moat.</li>
+<li>Rent models; own data loops, workflow, evals and trust.</li>
+<li>Score use cases on value × volume ÷ (build + inference + risk).</li>
+<li>Assume rivals have your models; differentiate elsewhere.</li>
+<li>Explicit non-goals and kill criteria are part of the strategy.</li>
+</ul>
+<h2 id="metrics-and-rollout">Metrics and rollout</h2>
+<p>Govern the portfolio quarterly: each bet reports value delivered, unit economics, quality against evals, risk incidents and a continue/pivot/stop recommendation. Tie funding to stage gates — problem validation, quality threshold, margin threshold, scale — so weak bets die cheaply. Communicate strategy as choices and trade-offs to the organisation, including what will not be built, because unaligned teams quietly rebuild the sprinkling pattern. Revisit assumptions when model capability or pricing shifts materially; a strategy that cannot be revised on evidence becomes dogma.</p>
+<h2 id="strategy-communication-and-alignment">Strategy communication and alignment</h2>
+<p>An AI strategy fails quietly when teams cannot repeat it. Communicate the chosen problem areas, the autonomy posture, the economics and the non-goals in one page that product, engineering, sales and risk all recognise. Sales alignment is critical: if the field sells autonomy the product does not safely have, delivery and trust pay for the gap. Review strategy against evidence quarterly — model capability, competitor moves, unit economics, regulatory change — and record what changed and why. Strategy is a set of bets under uncertainty; the discipline is updating bets on evidence while keeping the appreciating assets — data, workflow, trust — consistently funded.</p></article><nav class='pager'><a href='0198-designing-for-the-wrong-answer-case-in-finance.html'>&larr; designing for the wrong-answer case in finance</a><a class='next' href='0200-ai-moats-when-models-are-commodities-proprietary-data-feedback-loops-workflow-em.html'>AI moats when models are commodities (proprietary data/feedback loops, workflow embedding, distribution, trust/regulator &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#metrics-and-rollout'>Metrics and rollout</a><a class='toc-2' href='#strategy-communication-and-alignment'>Strategy communication and alignment</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

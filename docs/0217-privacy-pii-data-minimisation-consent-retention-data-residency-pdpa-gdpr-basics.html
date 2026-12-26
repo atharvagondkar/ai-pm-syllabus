@@ -469,58 +469,55 @@
 </aside>
 <main><article><h1 id="privacy-pii-data-minimisation-consent-retention-data-residency-pdpa-gdpr-basics-training-data-use-by-vendors">privacy (PII, data minimisation, consent, retention, data residency, PDPA/GDPR basics, training-data use by vendors)</h1>
 <blockquote>B10. Responsible AI, safety, security, privacy, governance [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>privacy (PII, data minimisation, consent, retention, data residency, PDPA/GDPR basics, training-data use by vendors) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>privacy (PII, data minimisation, consent, retention, data residency, PDPA/GDPR basics, training-data use by vendors) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state privacy (PII, data minimisation, consent, retention, data residency, PDPA/GDPR basics, training-data use by vendors) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break privacy (PII, data minimisation, consent, retention, data residency, PDPA/GDPR basics, training-data use by vendors) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Privacy for AI products covers how personal data is collected, minimised, consented, retained, secured and deleted across prompts, retrieval, memory, logs and vendor processing — under regimes such as GDPR in Europe and PDPA in Singapore. AI-specific risks include memorisation, retrieval leakage, inference of sensitive traits and vendor training on customer data.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Users hand AI systems unusually intimate material: documents, messages, financial details, health questions. That intimacy is the product's value and its liability. Privacy design decides whether users can trust the system with real work, and whether the company can defend its data practices to regulators and enterprise customers.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Personal data -&gt; minimise -&gt; consent/purpose -&gt; retain briefly
+  -&gt; processors/vendors under contract -&gt; delete; residency respected</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Apply privacy principles to AI data flows. <strong>Data minimisation</strong>: send the model only what the task needs — redact account numbers, truncate history, retrieve narrowly. <strong>Purpose limitation and consent</strong>: data collected for service is not automatically training data; separate, explicit consent for training use, with opt-out honoured in pipelines. <strong>Retention</strong>: define lifetimes for prompts, uploads, memory and logs; delete on schedule and on request, including vector indexes and backups per policy. <strong>Data residency</strong>: know where processing and storage occur; enterprise and regulated customers may require in-region processing. <strong>Vendor terms</strong>: no-training clauses, sub-processor transparency, deletion proof, breach notification. <strong>User rights</strong>: access, correction, deletion and portability that actually work across AI artefacts — memories, embeddings, fine-tunes are hard cases needing design. GDPR basics: lawful basis, data-subject rights, DPIAs for high-risk processing, 72-hour breach notification, fines up to 4% of global turnover. Singapore PDPA: consent, purpose limitation, protection and retention-limitation obligations, breach notification duties. Technical measures: PII detection and redaction before model calls, tenant isolation in retrieval, encryption, access control, and differential privacy or federated approaches where appropriate.</p>
+<pre><code>privacy exposure = data sensitivity × volume × retention × number of processors
+minimise every factor; AI features tend to maximise all four by default</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply privacy (PII, data minimisation, consent, retention, data residency, PDPA/GDPR basics, training-data use by vendors) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether privacy (PII, data minimisation, consent, retention, data residency, PDPA/GDPR basics, training-data use by vendors) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: an AI assistant for bank staff initially sends full customer profiles to a vendor model and logs everything indefinitely. Privacy review redesigns: field-level minimisation (only data the task needs), PII tokenisation before vendor calls, no-training contract clause, 90-day log retention with redaction, in-region processing, and a customer-data deletion flow covering retrieval indexes. Hypothetical outcome: feature passes enterprise and regulatory review, and a later vendor breach exposes tokenised data of minimal value. Privacy engineering converted a blocker into a selling point.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Control</th><th>Risk reduced</th><th>Cost</th><th>Limit</th></tr></thead><tbody>
+<tr><td>Minimisation/redaction</td><td>Exposure, leakage</td><td>Engineering, some quality</td><td>Over-redaction hurts tasks</td></tr>
+<tr><td>No-training vendor terms</td><td>Secondary use</td><td>Negotiation, price</td><td>Trust plus audit needed</td></tr>
+<tr><td>Short retention</td><td>Breach impact, rights</td><td>Debugging harder</td><td>Complaint windows need records</td></tr>
+<tr><td>In-region processing</td><td>Residency compliance</td><td>Cost, model choice</td><td>Regional capacity limits</td></tr>
+<tr><td>On-device/small models</td><td>Data never leaves</td><td>Capability limits</td><td>Device constraints</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain privacy (PII, data minimisation, consent, retention, data residency, PDPA/GDPR basics, training-data use by vendors) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0216-model-risk-management-validation-documentation-monitoring-governance-committees.html'>&larr; model risk management (validation, documentation, monitoring, governance committees)</a><a class='next' href='0218-ai-security-at-pm-level-prompt-injection-direct-indirect-jailbreaks-data-exfiltr.html'>AI security at PM level (prompt injection direct/indirect, jailbreaks, data exfiltration via tools, excessive agency, OW &rarr;</a></nav>
+<li><strong>Training on customer data by default</strong>: buried terms, enterprise revolt, regulatory exposure.</li>
+<li><strong>Retrieval leakage</strong>: one tenant's documents answering another's query; isolation must be tested, not assumed.</li>
+<li><strong>Deletion that misses embeddings</strong>: source deleted, vectors and memories persist.</li>
+<li><strong>Log honeypot</strong>: indefinite full-prompt logs with broad internal access.</li>
+<li><strong>Consent theatre</strong>: dark-pattern consent that regulators and users see through.</li>
+<li><strong>Inference surprise</strong>: system deduces health, politics or finances and surfaces it; inferred data is still personal data.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Can we train on user conversations?</strong> A: Only with clear lawful basis and explicit consent, opt-out honoured, minimisation and de-identification; default answer for enterprise and regulated data is no.</p>
+<p><strong>Q: How do you handle deletion requests for AI data?</strong> A: Map every artefact — raw data, indexes, memories, logs, fine-tunes — with deletion or suppression mechanisms and proof; design for it before launch.</p>
+<p><strong>Q: GDPR vs PDPA in one product?</strong> A: Build to the stricter common denominator: minimisation, consent, rights, retention limits, breach process; localise notices and residency as needed.</p>
+<p><strong>Q: Privacy versus quality trade-off?</strong> A: Usually smaller than feared: minimisation and redaction often preserve task quality; measure on evals rather than assuming.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Minimise what reaches the model; redact PII by default.</li>
+<li>Service data ≠ training data; separate explicit consent.</li>
+<li>Retention limits and working deletion across indexes and memory.</li>
+<li>Vendor terms: no-training, residency, deletion, breach notice.</li>
+<li>GDPR and PDPA both demand purpose limitation and user rights.</li>
+</ul>
+<h2 id="metrics-and-rollout">Metrics and rollout</h2>
+<p>Track PII-redaction coverage, retention compliance, deletion-request completion time, vendor sub-processor changes and privacy complaints. Conduct DPIAs for high-risk AI features before launch, with product and privacy owners jointly accountable. Roll out privacy controls as platform capabilities — redaction, retention, deletion — so every feature inherits them. Publish plain-language data practices; in AI, privacy clarity is a competitive feature for enterprise and regulated buyers.</p>
+<h2 id="privacy-as-product-differentiator">Privacy as product differentiator</h2>
+<p>In enterprise and regulated markets, demonstrable privacy practice wins deals: clear data-flow documentation, no-training commitments, residency options, deletion proof and audit rights shorten security reviews. Consumer trust follows similar logic when practices are explained plainly at the moment of data sharing. Design privacy choices with genuine alternatives — a non-personalised mode that still works — rather than consent-or-leave. Track privacy metrics in product reviews alongside growth, and involve privacy engineering in feature design from the first sketch. Retrofitted privacy is expensive; designed-in privacy is a feature.</p></article><nav class='pager'><a href='0216-model-risk-management-validation-documentation-monitoring-governance-committees.html'>&larr; model risk management (validation, documentation, monitoring, governance committees)</a><a class='next' href='0218-ai-security-at-pm-level-prompt-injection-direct-indirect-jailbreaks-data-exfiltr.html'>AI security at PM level (prompt injection direct/indirect, jailbreaks, data exfiltration via tools, excessive agency, OW &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#metrics-and-rollout'>Metrics and rollout</a><a class='toc-2' href='#privacy-as-product-differentiator'>Privacy as product differentiator</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

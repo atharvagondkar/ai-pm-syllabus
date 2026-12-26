@@ -469,58 +469,56 @@
 </aside>
 <main><article><h1 id="platform-vs-point-solutions">platform vs point solutions</h1>
 <blockquote>B9. AI strategy, economics and transformation [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>platform vs point solutions is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>platform vs point solutions — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state platform vs point solutions in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break platform vs point solutions into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Platform versus point solutions is the choice between building a broad AI platform — shared models, data, evals, guardrails and tooling serving many use cases — and focused point solutions that solve one workflow deeply. Platforms promise leverage and consistency; point solutions promise speed, depth and clear ROI. Most organisations need a sequence, not a side.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Platforms built before use cases exist become elegant infrastructure nobody uses. Point solutions built without shared foundations become a patchwork of inconsistent quality, duplicated cost and ungovernable risk. The tension is timing: prove value in points, extract platform from what repeats, and resist both premature abstraction and permanent fragmentation.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Point solution (one workflow, deep) vs platform (many workflows, shared)
+Platform wins when shared data/identity/evals compound across uses</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Assess with three questions. <strong>Repetition</strong>: how many use cases share the same capabilities — retrieval, extraction, guardrails, evals, human review? Shared needs justify platform investment. <strong>Depth</strong>: does winning require workflow-specific data, integrations and UX that a generic platform dilutes? <strong>Governance</strong>: do risk, regulation or brand require consistent controls across uses? A common maturity path: stage 1, point solutions with lightweight shared standards (gateway, eval format, logging); stage 2, platform team productises the repeated 70% with internal SLAs and developer experience; stage 3, platform enables new points in weeks. Vendor-side, the same choice appears as product strategy: horizontal platform (larger market, harder differentiation, longer sales) versus vertical point (clear ROI, faster wins, expansion path into adjacent workflows). Economics differ: platforms carry fixed cost amortised over use cases; points carry duplicated cost but direct revenue attribution. Measure platform success by use-case velocity and quality, never by platform features shipped.</p>
+<pre><code>build platform capability when: (# use cases × duplicated cost) &gt; platform cost + coordination cost
+and at least two real use cases already need it</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply platform vs point solutions under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether platform vs point solutions is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: an insurer builds three point solutions — claims triage, document extraction, agent copilot — each with its own retrieval, guardrails and evals. Duplicated spend is $600k yearly and quality is inconsistent; a regulator finding on one cannot be checked across others. They extract a platform: shared gateway, document pipeline, eval harness, review queue. Fourth use case (underwriting assistant) ships in 5 weeks instead of 5 months (hypothetical), reusing 70% of components. Points kept their workflow UX and domain data; the platform owned the repeated substrate.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Dimension</th><th>Platform</th><th>Point solution</th></tr></thead><tbody>
+<tr><td>Time to first value</td><td>Slow</td><td>Fast</td></tr>
+<tr><td>Marginal use-case cost</td><td>Low after investment</td><td>Duplicated each time</td></tr>
+<tr><td>Depth of workflow fit</td><td>Generic risk</td><td>Deep</td></tr>
+<tr><td>Governance consistency</td><td>High</td><td>Fragmented</td></tr>
+<tr><td>ROI attribution</td><td>Diffuse</td><td>Direct</td></tr>
+<tr><td>Failure mode</td><td>Unused infrastructure</td><td>Ungovernable patchwork</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain platform vs point solutions in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0205-ai-gateways-as-product-strategy.html'>&larr; AI gateways as product strategy</a><a class='next' href='0207-ai-roadmap-under-model-uncertainty-capability-overhang-planning-for-next-model-g.html'>AI roadmap under model uncertainty (capability overhang, planning for next model generation) &rarr;</a></nav>
+<li><strong>Platform-first vanity</strong>: 18 months building for hypothetical use cases while competitors ship points that learn from users.</li>
+<li><strong>Lowest-common-denominator platform</strong>: abstraction so generic every team builds workarounds.</li>
+<li><strong>Point-solution sprawl</strong>: dozens of pilots, none production-grade, each a security and quality review.</li>
+<li><strong>Internal platform without customers</strong>: no SLAs, no DX investment, adoption mandated rather than earned.</li>
+<li><strong>Vendor platform lock-in</strong>: buying a platform whose roadmap and pricing then govern your product.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Platform or point solution first?</strong> A: Point first to prove value and learn requirements, with shared standards from day one; platformise what demonstrably repeats across two or more production uses.</p>
+<p><strong>Q: How do you fund a platform with diffuse ROI?</strong> A: Chargeback or showback, velocity metrics for consuming teams, and duplicated-cost elimination; review against the counterfactual.</p>
+<p><strong>Q: When should a vendor go platform?</strong> A: When customers demand adjacent workflows, data compounds across them, and distribution supports longer sales; otherwise depth wins.</p>
+<p><strong>Q: What belongs in the platform layer?</strong> A: Gateway, identity/policy, retrieval and document pipelines, eval harness, guardrails, review queues, observability — not workflow UX or domain logic.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Prove value in points; extract platform from repetition.</li>
+<li>Platformise after two real use cases share a need.</li>
+<li>Platform owns substrate; points own workflow and domain data.</li>
+<li>Measure platform by consumer velocity and quality.</li>
+<li>Standards early (gateway, evals, logging) prevent sprawl.</li>
+</ul>
+<h2 id="metrics-and-rollout">Metrics and rollout</h2>
+<p>Track duplicated-cost elimination, time-to-launch for new use cases, platform adoption share, consumer-team satisfaction, and quality consistency across points. Govern with a platform roadmap driven by consuming teams' needs, funded as product rather than overhead. Roll out platform capabilities incrementally behind the point solutions already in production, migrating one capability at a time with eval parity checks. Sunset point-level duplicates explicitly; a platform that coexists forever with the duplicates it replaced has added cost, not leverage.</p>
+<h2 id="sequencing-and-funding">Sequencing and funding</h2>
+<p>Fund points from business outcomes and platform from the duplicated cost and velocity it demonstrably removes; mixing the budgets hides both. Set explicit platform adoption targets with dates, and sunset duplicated point-level components as platform equivalents reach parity. Staff the platform with product management and developer-experience skills, not only infrastructure engineers. For vendors, the platform-versus-point choice also shapes sales motion: points sell to workflow owners on ROI, platforms sell to technology leadership on consolidation — different buyers, cycles and proof points. Choosing consciously beats drifting into a platform story that point-solution evidence cannot support.</p>
+<p>A useful test for platform readiness is the second-use-case test: when a second team independently builds the same capability, the platform case is proven; before that, it is speculation. Keep a visible backlog of candidate platform capabilities ranked by duplicated cost and risk, and promote from it as evidence arrives.</p></article><nav class='pager'><a href='0205-ai-gateways-as-product-strategy.html'>&larr; AI gateways as product strategy</a><a class='next' href='0207-ai-roadmap-under-model-uncertainty-capability-overhang-planning-for-next-model-g.html'>AI roadmap under model uncertainty (capability overhang, planning for next model generation) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#metrics-and-rollout'>Metrics and rollout</a><a class='toc-2' href='#sequencing-and-funding'>Sequencing and funding</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

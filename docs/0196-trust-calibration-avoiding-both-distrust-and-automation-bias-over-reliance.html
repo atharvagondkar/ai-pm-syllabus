@@ -469,58 +469,54 @@
 </aside>
 <main><article><h1 id="trust-calibration-avoiding-both-distrust-and-automation-bias-over-reliance">trust calibration (avoiding both distrust and automation bias/over-reliance)</h1>
 <blockquote>B8. AI UX and human–AI interaction [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>trust calibration (avoiding both distrust and automation bias/over-reliance) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>trust calibration (avoiding both distrust and automation bias/over-reliance) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state trust calibration (avoiding both distrust and automation bias/over-reliance) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break trust calibration (avoiding both distrust and automation bias/over-reliance) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Trust calibration is designing so users rely on AI exactly as much as its measured reliability warrants — neither distrusting correct outputs nor over-relying on wrong ones (automation bias). Calibrated trust is task-specific: the same user should trust the system to summarise, verify it on numbers, and ignore it on advice it is not qualified to give.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Trust is not a dial to maximise; it is an error to minimise. Under-trust wastes the product's value — users redo work the AI did correctly. Over-trust is more dangerous: fluent, confident, wrong output gets accepted, and the failure is discovered downstream where it costs more. Because LLM fluency is constant regardless of correctness, users get no natural signal — the product must supply the calibration signals the model does not.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>User acceptance: P(accept | correct) high, P(accept | wrong) low
+Maximise the gap (calibrated trust), not raw acceptance rate</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Calibration levers: <strong>evidence display</strong> (citations, source highlights, data used) lets users verify cheaply; <strong>uncertainty communication</strong> (ranges, "check this field", calibrated confidence) directs scrutiny; <strong>friction proportional to risk</strong> (review steps for consequential outputs, none for trivial); <strong>track-record transparency</strong> (accuracy by task, recent performance) grounds expectations; <strong>error visibility</strong> (admitting and explaining mistakes) paradoxically increases appropriate trust. The research base: automation bias grows with workload, time pressure and system reliability — paradoxically, the better the system, the less users check, so the rare error sails through. Countermeasures include forcing functions on high-stakes fields, random audit prompts, and designing review so the human forms an independent judgement before seeing the AI's answer where anchoring is a risk (e.g. credit decisions). Measure calibration directly: acceptance rate of correct outputs versus incorrect outputs in seeded-error studies. Ideal: high acceptance when right, high rejection when wrong — the gap between those rates is your calibration quality.</p>
+<pre><code>calibration gap = P(accept | correct) − P(accept | incorrect)
+maximise the gap, not overall acceptance</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply trust calibration (avoiding both distrust and automation bias/over-reliance) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether trust calibration (avoiding both distrust and automation bias/over-reliance) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: analysts use AI-extracted financials. Seeded-error study: 90% of extractions correct; analysts accept 96% of correct ones and 71% of incorrect ones — strong over-reliance. Interventions: source highlighting per figure, amber flags on low-confidence fields, and a required glance-confirm on three critical fields. Re-test (hypothetical): acceptance of correct stays 94%, acceptance of incorrect falls to 28%. Review time rises 6 seconds per case. The product did not get more accurate; the human–AI system did, which is the metric that matters.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Signal</th><th>Effect on calibration</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Citations / source highlights</td><td>Enables cheap verification</td><td>Citation theatre if sources don't support claim</td></tr>
+<tr><td>Confidence scores</td><td>Directs scrutiny if calibrated</td><td>False precision; misread as guarantee</td></tr>
+<tr><td>Friction on high-stakes fields</td><td>Catches consequential errors</td><td>Fatigue if over-applied</td></tr>
+<tr><td>Accuracy track record</td><td>Grounds expectations</td><td>Averages hide weak segments</td></tr>
+<tr><td>Human-like persona</td><td>Raises trust indiscriminately</td><td>Over-reliance, misplaced intimacy</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain trust calibration (avoiding both distrust and automation bias/over-reliance) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0195-accessibility-of-ai-features.html'>&larr; accessibility of AI features</a><a class='next' href='0197-ai-feature-onboarding.html'>AI feature onboarding &rarr;</a></nav>
+<li><strong>Fluency = truth illusion</strong>: polished prose and formatting inflate perceived accuracy; design must counteract, not exploit, this.</li>
+<li><strong>Confidence theatre</strong>: uncalibrated percentages ("87% confident") with no measured basis.</li>
+<li><strong>Reliability paradox</strong>: as accuracy improves, checking decays; maintain audit sampling and seeded checks permanently.</li>
+<li><strong>Blame asymmetry</strong>: users blame themselves for missing AI errors if design implied the system was authoritative; accountability design matters.</li>
+<li><strong>One global trust setting</strong>: same cues for summarisation and for payment amounts; calibrate per task and stakes.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How do you measure trust calibration?</strong> A: Seeded-error studies measuring acceptance of correct vs incorrect outputs; in production, override rates, edit rates and downstream error discovery, segmented by task.</p>
+<p><strong>Q: Users ignore uncertainty warnings. Then what?</strong> A: Move from warnings to structure: forced review of critical fields, defaults that require confirmation, or removing autonomy for that step. Warnings are the weakest control.</p>
+<p><strong>Q: Is more trust always good for growth?</strong> A: Calibrated trust drives retention; over-trust drives the incident that ends the product. Optimise the calibration gap.</p>
+<p><strong>Q: How does calibration differ for experts vs novices?</strong> A: Experts can verify with evidence; novices need constrained scope, worked examples and stronger defaults. Same model, different scaffolding.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Goal: maximise P(accept|correct) − P(accept|incorrect), not acceptance overall.</li>
+<li>Levers: evidence, uncertainty cues, risk-proportional friction, track record.</li>
+<li>Automation bias worsens as reliability and workload rise — audit permanently.</li>
+<li>Independent judgement before AI answer where anchoring is dangerous.</li>
+<li>Calibrate per task and stakes; fluency is not a reliability signal.</li>
+</ul>
+<h2 id="metrics-and-rollout">Metrics and rollout</h2>
+<p>Build a recurring calibration study into the research cadence: seeded errors across key tasks, measuring catch rates by user segment and interface variant. In production, monitor override and edit rates as leading indicators — a falling override rate may mean improving quality or decaying vigilance, and only sampled audits can tell which. Roll out calibration features with the same rigour as model changes, A/B testing catch rates rather than satisfaction. Report human–AI system accuracy, not model accuracy alone, to leadership; that number is what customers actually experience.</p>
+<h2 id="calibration-across-the-lifecycle">Calibration across the lifecycle</h2>
+<p>Trust calibration is not a launch setting. New users need stronger scaffolding and clearer uncertainty cues; experienced users need efficiency without losing the checks that catch rare errors. As model quality improves, recalibrate friction downward deliberately, using seeded-error evidence, rather than letting checking decay on its own. After an incident, expect trust to drop below the calibrated level and plan recovery: transparent explanation, visible fixes, temporary extra verification. Segment calibration by stakes as well as experience — the same expert analyst should move fast on summaries and slow on payment instructions, and the interface should enforce that difference rather than relying on vigilance.</p></article><nav class='pager'><a href='0195-accessibility-of-ai-features.html'>&larr; accessibility of AI features</a><a class='next' href='0197-ai-feature-onboarding.html'>AI feature onboarding &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#metrics-and-rollout'>Metrics and rollout</a><a class='toc-2' href='#calibration-across-the-lifecycle'>Calibration across the lifecycle</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

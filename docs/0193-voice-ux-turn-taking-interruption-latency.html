@@ -469,58 +469,55 @@
 </aside>
 <main><article><h1 id="voice-ux-turn-taking-interruption-latency">voice UX (turn-taking, interruption, latency)</h1>
 <blockquote>B8. AI UX and human–AI interaction [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>voice UX (turn-taking, interruption, latency) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>voice UX (turn-taking, interruption, latency) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state voice UX (turn-taking, interruption, latency) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break voice UX (turn-taking, interruption, latency) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Voice UX for AI covers how spoken interaction works end to end: wake or push-to-talk, speech recognition, turn-taking (who speaks when), interruption handling (barge-in), latency management, and spoken output design. Unlike text, voice is linear, ephemeral and socially loaded — users cannot skim, scroll back, or easily correct a mishearing, so the design tolerances are entirely different.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Conversation has timing rules humans enforce unconsciously: gaps under ~200ms feel natural, silence beyond a second feels like failure, and talking over someone is rude unless they yield instantly. A voice agent that answers correctly but after 2.5 seconds of dead air, or that cannot be interrupted, feels broken. Voice UX is therefore mostly latency and turn management wearing a language costume.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>User speaks -&gt; turn detection -&gt; agent responds (streamed audio)
+User interrupts (barge-in) -&gt; agent stops, listens, revises response</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>The pipeline is ASR (speech-to-text) → LLM → TTS (text-to-speech), or speech-to-speech models that merge stages. Budget latency per stage: endpointing (deciding the user finished) 300–700ms, ASR finalisation, model first token, TTS first audio. Users perceive total gap; target first audio within roughly 800ms–1.2s for conversational feel, and fill longer gaps with acknowledgement ("Let me check that") rather than silence. <strong>Turn-taking</strong>: voice activity detection plus semantic endpointing — "I want to book a flight to…" is unfinished even with a pause. <strong>Barge-in</strong>: when the user speaks over the agent, stop TTS within ~200ms and treat the interruption as the new turn; failing this is the fastest way to make users shout. <strong>Output design</strong>: spoken answers must be shorter than written ones — front-load the answer, chunk lists to three items, spell out confirmations for numbers ("one-five-zero dollars"), and never read tables or URLs aloud; push detail to a companion screen. <strong>Repair</strong>: misrecognitions need graceful correction loops ("Did you mean Pune or Pune station?") with constrained choices, and a graceful exit to text or keypad for names, codes and amounts. Measure word error rate by accent, language and noise condition, not just overall.</p>
+<pre><code>perceived quality ≈ f(first-audio latency, barge-in responsiveness, repair success)
+accuracy matters only after timing feels human</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply voice UX (turn-taking, interruption, latency) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether voice UX (turn-taking, interruption, latency) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a voice agent handles card-blocking calls. Baseline: 2.4s average gap, no barge-in, reads full terms aloud; completion 54%, frequent hang-ups during long prompts. Redesign: streaming ASR with semantic endpointing cuts gap to 900ms; acknowledgement filler covers lookup time; barge-in lets callers skip prompts; confirmation reads back only last four digits and amount limits in chunks; OTP entry moves to keypad. Hypothetical result: completion 81%, average handle time down 35%, repeat calls down. No model change — pure interaction design.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Design choice</th><th>Benefit</th><th>Cost / risk</th></tr></thead><tbody>
+<tr><td>Cascaded ASR→LLM→TTS</td><td>Controllable, debuggable, text logs</td><td>Latency adds up</td></tr>
+<tr><td>Speech-to-speech model</td><td>Natural prosody, low latency</td><td>Harder to constrain, audit, redact</td></tr>
+<tr><td>Push-to-talk</td><td>No false wakes, clear turns</td><td>Less hands-free</td></tr>
+<tr><td>Always-listening wake word</td><td>Frictionless</td><td>Privacy, false activations</td></tr>
+<tr><td>Voice-only</td><td>Works without screen</td><td>Numbers/lists painful; add companion UI</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain voice UX (turn-taking, interruption, latency) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0192-personalisation-controls-and-memory-transparency.html'>&larr; personalisation controls and memory transparency</a><a class='next' href='0194-multimodal-input-ux-image-document-upload.html'>multimodal input UX (image/document upload) &rarr;</a></nav>
+<li><strong>Dead air</strong>: multi-second silence reads as a dropped call; always acknowledge and narrate progress.</li>
+<li><strong>Uninterruptible monologue</strong>: long TTS with no barge-in; users hang up or shout, and ASR captures garbage.</li>
+<li><strong>Reading the screen</strong>: URLs, tables, markdown and long lists spoken verbatim.</li>
+<li><strong>Accent and language gaps</strong>: WER two to three times worse for some accents or code-switching (e.g. Hinglish); average metrics hide excluded users.</li>
+<li><strong>No repair path</strong>: misheard name loops forever; offer constrained choices, spelling, keypad or human.</li>
+<li><strong>Privacy in shared spaces</strong>: speaking balances or OTPs aloud; confirm environment or mask by default.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: What latency target and how do you hit it?</strong> A: First audio ~1s; stream every stage, use smaller models for acknowledgement, cache TTS for fixed prompts, and fill unavoidable waits with speech.</p>
+<p><strong>Q: Voice or text for a banking task?</strong> A: Voice for intent and simple confirmations; text/screen for amounts, lists, terms and anything needing review. Hybrid beats purist.</p>
+<p><strong>Q: How do you evaluate voice UX?</strong> A: Task completion, barge-in success, repair turns per task, WER by segment, hang-up points, and latency percentiles — not transcript accuracy alone.</p>
+<p><strong>Q: How do you handle sensitive output?</strong> A: Authenticate first, mask by default, confirm before speaking sensitive data, and offer screen delivery.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Latency budget: first audio ≈ 0.8–1.2s; fill gaps with acknowledgement, never silence.</li>
+<li>Barge-in stops TTS in ~200ms; semantic endpointing decides turn end.</li>
+<li>Spoken answers: short, front-loaded, lists ≤3, numbers chunked and confirmed.</li>
+<li>Repair loops with constrained choices; keypad/text escape for codes.</li>
+<li>Measure WER and completion by accent, language and noise.</li>
+</ul>
+<h2 id="metrics-and-rollout">Metrics and rollout</h2>
+<p>Instrument gap-time percentiles (p50/p95), interruption rate and success, repair turns, abandonment point in the dialogue, and completion by language and accent cohort. Roll out to a narrow task set with a human fallback and listen to real calls weekly — transcripts hide timing and tone problems that audio reveals immediately. Expand languages only when WER and completion for that cohort meet the bar; launching a language badly teaches that community the product is not for them. Keep a text transcript and summary after every voice session so users have a reviewable record.</p>
+<h2 id="designing-the-dialogue-itself">Designing the dialogue itself</h2>
+<p>Script the conversation as a state machine with recovery at every state: greeting, authentication, intent capture, confirmation, completion, and graceful exit to human or text at any point. Confirm consequential details by read-back in chunks, and use constrained questions ("Was that savings or current account?") instead of open prompts where recognition is fragile. Persona and voice choice carry trust implications in finance: a calm, competent voice with consistent pacing outperforms an overly friendly one for money tasks. Localise beyond language — number formats, date conventions, forms of address and code-switching patterns differ across Singapore, India, Europe and Australia, and voice exposes these differences more than text does.</p></article><nav class='pager'><a href='0192-personalisation-controls-and-memory-transparency.html'>&larr; personalisation controls and memory transparency</a><a class='next' href='0194-multimodal-input-ux-image-document-upload.html'>multimodal input UX (image/document upload) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#metrics-and-rollout'>Metrics and rollout</a><a class='toc-2' href='#designing-the-dialogue-itself'>Designing the dialogue itself</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

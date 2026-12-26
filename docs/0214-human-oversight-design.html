@@ -469,58 +469,55 @@
 </aside>
 <main><article><h1 id="human-oversight-design">human oversight design</h1>
 <blockquote>B10. Responsible AI, safety, security, privacy, governance [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>human oversight design is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>human oversight design — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state human oversight design in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break human oversight design into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Human oversight design specifies where humans supervise AI decisions — in the loop (approving each action), on the loop (monitoring and intervening by exception), or out of the loop with audit — and ensures overseers have the information, competence, time and authority to actually oversee. It is a core requirement in frameworks such as the EU AI Act for high-risk systems.</p>
+<h2 id="intuition">Intuition</h2>
+<p>"Human in the loop" is often claimed and rarely engineered. A reviewer given two seconds, no context and no power to stop the system is not oversight; they are liability absorption. Real oversight is a designed job: clear decision rights, usable information, manageable workload, training, and protection from blame for system behaviour they could not influence.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>In the loop (approve each) | on the loop (monitor, intervene)
+| out of the loop (audit only) -- chosen by risk and reversibility
+Oversight = information x competence x time x authority</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Choose oversight mode by risk, volume and speed. <strong>In the loop</strong>: human approves consequential actions before execution — fits low-volume, high-impact decisions. <strong>On the loop</strong>: system acts, humans monitor dashboards, alerts and samples, intervening on anomalies — fits high volume with reversible actions. <strong>Out of the loop with audit</strong>: fully automated within tight constraints, periodic review — only for low-risk, well-bounded tasks. Design the overseer's work: what they see (proposed action, evidence, uncertainty, alternatives), decision rights (approve, edit, reject, stop the system), workload caps, competence requirements and training, and escalation paths. Protect against oversight decay: automation bias, skill atrophy (overseers who never practise cannot catch rare failures), and alert fatigue. Countermeasures include seeded-error drills, rotation through manual work, sampling audits and meaningful stop authority that is exercised without punishment. Accountability must be explicit: who owns outcomes — the overseer, the product owner, the model owner — documented before incidents, not negotiated after.</p>
+<pre><code>oversight quality = information × competence × time × authority
+if any factor ≈ 0, oversight ≈ 0 regardless of headcount</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply human oversight design under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether human oversight design is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: AI flags transactions for fraud review. Initial design: analysts see a queue of 900 alerts daily with a risk score only; override rate 1%, seeded fraud catch rate 40% — oversight in name only. Redesign: alerts triaged so analysts see 180 high-value cases with transaction context, customer history and model rationale; authority to release or block; workload capped; weekly seeded cases. Hypothetical result: catch rate 88%, false-positive customer impact down, analyst attrition down. Fewer, better-supported decisions beat nominal coverage of everything.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Mode</th><th>Fits</th><th>Strength</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>In the loop</td><td>High impact, low volume</td><td>Prevention</td><td>Bottleneck, rubber-stamping</td></tr>
+<tr><td>On the loop</td><td>High volume, reversible</td><td>Scale with intervention</td><td>Anomaly detection quality</td></tr>
+<tr><td>Out of loop + audit</td><td>Low risk, bounded</td><td>Efficiency</td><td>Drift discovered late</td></tr>
+<tr><td>Dual control</td><td>Fraud, high value</td><td>Collusion resistance</td><td>Cost, latency</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain human oversight design in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0213-fairness-in-credit-fraud-disparate-impact-explainability-adverse-action-reasons.html'>&larr; fairness in credit/fraud (disparate impact, explainability, adverse-action reasons, appeal paths)</a><a class='next' href='0215-audit-trails-and-record-keeping.html'>audit trails and record-keeping &rarr;</a></nav>
+<li><strong>Liability sink</strong>: human nominally responsible, practically powerless; regulators and courts look through it.</li>
+<li><strong>Oversight decay</strong>: vigilance and skills erode as the system usually works; drill and sample permanently.</li>
+<li><strong>Alert floods</strong>: volume guarantees superficial review; triage is an oversight feature.</li>
+<li><strong>No stop authority</strong>: overseers can comment but not halt; incidents run to completion.</li>
+<li><strong>Competence mismatch</strong>: overseers untrained on model failure modes they are meant to catch.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: In, on, or out of the loop — how do you choose?</strong> A: By error cost, reversibility, volume and speed; document the rationale per decision class and revisit as reliability evidence accumulates.</p>
+<p><strong>Q: How do you know oversight is real?</strong> A: Seeded-error catch rates, override patterns, review times, and whether stop authority has ever been used without penalty.</p>
+<p><strong>Q: Who is accountable when overseen AI fails?</strong> A: Pre-defined: product/model owners for system behaviour, overseers for decisions within their genuine control; never default blame to the reviewer.</p>
+<p><strong>Q: How do you prevent skill atrophy?</strong> A: Rotation, drills, manual-mode practice, and involving overseers in eval and incident review.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Mode by risk × volume × reversibility; document rationale.</li>
+<li>Oversight = information × competence × time × authority.</li>
+<li>Triage queues; cap workload; train on failure modes.</li>
+<li>Seeded errors measure whether oversight is real.</li>
+<li>Stop authority must exist and be safe to use.</li>
+</ul>
+<h2 id="metrics-and-rollout">Metrics and rollout</h2>
+<p>Track catch rates on seeded cases, override rates and outcomes, queue age, review-time distribution and overseer attrition. Roll out oversight with the feature, staffed and trained before autonomy expands, and expand autonomy only as oversight metrics prove control. Include overseers in design reviews and incident postmortems; they see failure modes first. Report oversight effectiveness to governance alongside model metrics — a model without functioning oversight is not production-ready for consequential decisions.</p>
+<h2 id="staffing-and-supporting-overseers">Staffing and supporting overseers</h2>
+<p>Oversight roles need deliberate staffing: selection for judgement, training on model failure modes, workload design with breaks and caps, and career paths that retain expertise. Overseers should feed product improvement — structured feedback on model errors, queue design and policy gaps — and see their input acted on. Protect overseers from perverse incentives: measuring them purely on throughput or approval speed destroys the vigilance the role exists for. In incident reviews, examine whether oversight had a genuine chance to catch the failure; if not, fix the design rather than blaming the human. Oversight quality is a management responsibility.</p>
+<p>Oversight design should also specify what happens when overseers disagree with the system repeatedly: disagreement patterns are data about model quality, policy clarity or training gaps, and need a review forum with power to change thresholds or scope. Silence from overseers is not evidence of health; structured dissent channels are.</p></article><nav class='pager'><a href='0213-fairness-in-credit-fraud-disparate-impact-explainability-adverse-action-reasons.html'>&larr; fairness in credit/fraud (disparate impact, explainability, adverse-action reasons, appeal paths)</a><a class='next' href='0215-audit-trails-and-record-keeping.html'>audit trails and record-keeping &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#metrics-and-rollout'>Metrics and rollout</a><a class='toc-2' href='#staffing-and-supporting-overseers'>Staffing and supporting overseers</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

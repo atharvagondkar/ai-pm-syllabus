@@ -469,58 +469,54 @@
 </aside>
 <main><article><h1 id="build-buy-partner-for-models-and-platforms">build/buy/partner for models and platforms</h1>
 <blockquote>B9. AI strategy, economics and transformation [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>build/buy/partner for models and platforms is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>build/buy/partner for models and platforms — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state build/buy/partner for models and platforms in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break build/buy/partner for models and platforms into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Build/buy/partner for AI is the sourcing decision for models and platforms: build proprietary capability, buy vendor products or APIs, or partner for distribution, data or regulated capability. The decision balances speed, differentiation, cost at scale, data control, vendor risk and the organisation's actual ability to operate what it builds.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Build what differentiates and what you must control; buy what is commodity and fast-moving; partner where someone else owns distribution, licence or data you cannot replicate quickly. The classic errors are symmetric: building a mediocre in-house model to feel sovereign, or renting the core of your product from a vendor who can raise prices, deprecate the model, or become your competitor.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Need capability -&gt; build (control, cost) / buy API (speed) / partner
+Decide on differentiation, data sensitivity, volume, time-to-market</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Score each layer of the stack separately — foundation model, fine-tuning, retrieval, evals, guardrails, orchestration, UX — because the right answer differs per layer. Criteria: <strong>differentiation</strong> (does owning this win customers?), <strong>speed</strong> (time to value), <strong>total cost</strong> (build + operate + talent versus licence + inference at forecast volume), <strong>data control</strong> (training use, residency, deletion), <strong>risk</strong> (lock-in, deprecation, provider viability), <strong>capability</strong> (can you hire and retain the team?). Use real-options thinking: buying now preserves the option to build later when volume or differentiation justifies it; building now burns the option. Contract terms are product decisions: price-change caps, model-version pinning and deprecation notice, data-use prohibitions, audit rights, exit assistance and data export. Hybrid patterns dominate in practice: buy the frontier model, build the eval sets and workflow, partner for distribution. Revisit on triggers: volume thresholds where inference spend exceeds build cost, quality gaps, vendor incidents, regulatory change.</p>
+<pre><code>build if: differentiation high AND volume × margin justifies fixed cost AND team exists
+buy if: commodity, fast-moving, speed matters, exit is credible
+partner if: counterpart owns licence, data or distribution you lack</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply build/buy/partner for models and platforms under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether build/buy/partner for models and platforms is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a lender needs document-understanding for loan applications: 2M documents yearly. Vendor API at $0.08/document = $160k yearly, live in 6 weeks, accuracy 96%. Building: two ML engineers plus platform time, ~$450k first year, 6 months, uncertain accuracy, but marginal cost near $0.01/document at scale and full data control. Decision: buy now with version pinning, data-use prohibition and export rights; build the eval set and correction loop in-house; revisit building when volume passes 6M documents or accuracy requirements exceed vendor capability. Speed and optionality beat sovereignty at current scale.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Option</th><th>Speed</th><th>Control</th><th>Cost shape</th><th>Main risk</th></tr></thead><tbody>
+<tr><td>Build</td><td>Slow</td><td>Full</td><td>Fixed, talent-heavy</td><td>Mediocre quality, key-person loss</td></tr>
+<tr><td>Buy API/product</td><td>Fast</td><td>Contractual</td><td>Variable, scales with use</td><td>Lock-in, price/deprecation shocks</td></tr>
+<tr><td>Partner</td><td>Medium</td><td>Shared</td><td>Revenue share</td><td>Misaligned incentives, dependency</td></tr>
+<tr><td>Open-weight self-host</td><td>Medium</td><td>High</td><td>Infra + ops</td><td>Ops burden, capability lag</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain build/buy/partner for models and platforms in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0200-ai-moats-when-models-are-commodities-proprietary-data-feedback-loops-workflow-em.html'>&larr; AI moats when models are commodities (proprietary data/feedback loops, workflow embedding, distribution, trust/regulator</a><a class='next' href='0202-model-orchestration-and-routing-frontier-vs-small-vs-specialised-cascades.html'>model orchestration and routing (frontier vs small vs specialised, cascades) &rarr;</a></nav>
+<li><strong>Sovereignty theatre</strong>: building commodity capability badly while competitors ship.</li>
+<li><strong>Core rented, no exit</strong>: product depends on one vendor's model behaviour with no abstraction, evals or fallback.</li>
+<li><strong>TCO fantasy</strong>: comparing licence fees against build salaries while ignoring operations, on-call, and talent retention.</li>
+<li><strong>Data terms unread</strong>: vendor training on your data, unclear residency or deletion, discovered during audit.</li>
+<li><strong>Partner as strategy substitute</strong>: partnership announcements replacing product and distribution work.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: When would you build your own model?</strong> A: When the capability differentiates, volume makes unit economics work, data control demands it, and the team exists to operate it — rarely for general foundation capability.</p>
+<p><strong>Q: How do you avoid vendor lock-in while buying?</strong> A: Abstraction layer, portable eval sets, version pinning, export rights, multi-provider readiness tested in practice, and contractual deprecation notice.</p>
+<p><strong>Q: Build vs buy for evals?</strong> A: Build the eval sets and quality judgement — that is proprietary knowledge — buy tooling around them.</p>
+<p><strong>Q: What triggers revisiting the decision?</strong> A: Volume/cost thresholds, quality ceiling, vendor risk events, regulation, or capability shifts that change differentiation.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Decide per stack layer, not once for "AI".</li>
+<li>Build differentiation and control points; buy commodity speed; partner for licence/data/distribution.</li>
+<li>Compare total cost at forecast volume, including operations and talent.</li>
+<li>Contract terms are product: data use, version pinning, exit, price caps.</li>
+<li>Buying now preserves the build option; set revisit triggers.</li>
+</ul>
+<h2 id="metrics-and-rollout">Metrics and rollout</h2>
+<p>Track per-vendor spend, quality against your evals, incident and deprecation history, and switching-cost estimate updated annually. Maintain a tested fallback for critical paths — an untested exit plan is a hope. Roll out sourcing changes behind the abstraction layer with eval gates, so swapping providers is an experiment with measured quality, cost and latency rather than a migration project. Report build/buy outcomes honestly: time-to-value achieved, unit cost versus forecast, and whether differentiation materialised.</p>
+<h2 id="negotiation-and-portfolio-view">Negotiation and portfolio view</h2>
+<p>Sourcing decisions interact: concentrating volume with one vendor buys discounts and support but raises concentration risk; spreading across vendors preserves leverage and fallback at the cost of complexity. Negotiate with evidence — your eval results, forecast volume, and a credible alternative are worth more than relationship talk. Include roadmap transparency, incident SLAs and model-change notification in agreements, not only price. Review the sourcing portfolio annually against capability shifts: yesterday's buy may become today's build as volume grows, and yesterday's build may become a commodity to retire. The decision is a portfolio to rebalance, not a one-time verdict.</p></article><nav class='pager'><a href='0200-ai-moats-when-models-are-commodities-proprietary-data-feedback-loops-workflow-em.html'>&larr; AI moats when models are commodities (proprietary data/feedback loops, workflow embedding, distribution, trust/regulator</a><a class='next' href='0202-model-orchestration-and-routing-frontier-vs-small-vs-specialised-cascades.html'>model orchestration and routing (frontier vs small vs specialised, cascades) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#metrics-and-rollout'>Metrics and rollout</a><a class='toc-2' href='#negotiation-and-portfolio-view'>Negotiation and portfolio view</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

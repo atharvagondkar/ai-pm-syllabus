@@ -469,58 +469,54 @@
 </aside>
 <main><article><h1 id="vendor-risk-lock-in-exit-plans">vendor risk, lock-in, exit plans</h1>
 <blockquote>B9. AI strategy, economics and transformation [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>vendor risk, lock-in, exit plans is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>vendor risk, lock-in, exit plans — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state vendor risk, lock-in, exit plans in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break vendor risk, lock-in, exit plans into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Vendor risk, lock-in and exit plans cover the exposure created by depending on external model and platform providers: price changes, model deprecation, quality drift, outages, data-use terms, provider viability and strategic conflict. An exit plan is the tested ability to move workloads to another provider or in-house within acceptable time, cost and quality loss.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Every vendor integration is a loan against future flexibility. The interest shows up as proprietary APIs, prompt formats tuned to one model, fine-tunes that cannot be exported, and data sitting in vendor systems. Lock-in is not always wrong — depth of integration buys capability — but it must be chosen knowingly, priced, and hedged where the dependency is critical.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Vendor -&gt; exit plan: data export, re-integration, re-validation,
+  quality delta x volume = switching cost (measure, do not assert)</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Map dependencies by criticality: which customer journeys fail if this vendor is down, reprices, or deprecates? Then assess lock-in surfaces: <strong>API and prompt formats</strong>, <strong>fine-tuned models and embeddings</strong> (embedding models are a classic trap — switching means re-embedding everything), <strong>data residency and export</strong>, <strong>workflow integration depth</strong>, and <strong>commercial terms</strong>. Mitigations: abstraction layer or gateway with multi-provider routing; portable eval sets so alternatives can be qualified quickly; version pinning with deprecation notice periods; contractual price caps, data-use prohibitions, audit and exit-assistance clauses; periodic exit drills where a workload actually runs on the fallback. Concentration risk matters at portfolio level: five features on one provider is one outage or price shock from a company-wide incident. Financial-services regulators increasingly expect exit strategies for critical ICT providers (e.g. under DORA in the EU and outsourcing guidelines in Singapore), so exit plans are compliance artefacts as well as engineering ones.</p>
+<pre><code>switching cost = re-integration + re-embedding/re-tuning + re-validation + quality delta × volume
+exit plan credible only if switching cost and time are measured, not asserted</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply vendor risk, lock-in, exit plans under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether vendor risk, lock-in, exit plans is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a lender's document AI depends on one vendor's proprietary extraction API and embeddings. Vendor announces 40% price rise and model deprecation in 90 days. Because the team had a gateway abstraction, portable evals (2,000 labelled documents) and a quarterly fallback drill, they qualify an alternative in 3 weeks: quality within 0.3 points, migration cost $60k, negotiation leverage restored — vendor moderates the rise. Without preparation, the same announcement forces acceptance or a panicked rebuild under deadline.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Mitigation</th><th>Protection</th><th>Cost</th><th>Limit</th></tr></thead><tbody>
+<tr><td>Gateway abstraction</td><td>Swap routing quickly</td><td>Platform effort</td><td>Deep features still vendor-specific</td></tr>
+<tr><td>Portable eval sets</td><td>Qualify alternatives fast</td><td>Labelling upkeep</td><td>Evals must stay representative</td></tr>
+<tr><td>Contractual protections</td><td>Price/deprecation notice</td><td>Negotiation effort</td><td>Vendor may refuse; enforcement slow</td></tr>
+<tr><td>Multi-provider active-active</td><td>Outage resilience</td><td>Complexity, dual spend</td><td>Quality inconsistency</td></tr>
+<tr><td>Exit drills</td><td>Proves the plan</td><td>Engineering time</td><td>Only as good as last drill</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain vendor risk, lock-in, exit plans in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0209-organisational-ai-transformation-workflow-redesign-vs-feature-sprinkling-change.html'>&larr; organisational AI transformation (workflow redesign vs feature sprinkling, change management, AI literacy, new roles)</a><a class='next' href='0211-measuring-ai-roi-honestly-attribution-counterfactuals.html'>measuring AI ROI honestly (attribution, counterfactuals) &rarr;</a></nav>
+<li><strong>Exit plan as document fiction</strong>: written for audit, never tested; first real switch discovers undocumented dependencies.</li>
+<li><strong>Embedding lock-in</strong>: vector stores built on proprietary embeddings; migration means re-embedding and re-validating retrieval.</li>
+<li><strong>Fine-tune hostage</strong>: quality depends on vendor-hosted fine-tunes with no export; behaviour cannot be reproduced elsewhere.</li>
+<li><strong>Silent quality drift</strong>: vendor updates models behind the same name; pin versions and monitor evals.</li>
+<li><strong>Data gravity</strong>: logs, feedback and documents accumulated vendor-side without export rights or deletion proof.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How do you balance deep integration against lock-in?</strong> A: Integrate deeply where capability differentiates, abstract where commodity; price the switching cost explicitly and keep exit credible for critical journeys.</p>
+<p><strong>Q: What contract terms matter most?</strong> A: Data-use prohibition, version pinning and deprecation notice, price-change caps, export and deletion rights, audit rights, exit assistance.</p>
+<p><strong>Q: How often do you test exit?</strong> A: At least annually for critical providers, with measured time, cost and quality delta reported to risk governance.</p>
+<p><strong>Q: Single provider for everything — acceptable?</strong> A: Only with eyes open: concentration risk quantified, failover tested, and commercial protections in place; otherwise diversify critical paths.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Map dependencies by journey criticality; price switching cost.</li>
+<li>Watch embeddings, fine-tunes and data gravity as lock-in surfaces.</li>
+<li>Abstraction + portable evals + contract terms + exit drills.</li>
+<li>Pin model versions; monitor for silent drift.</li>
+<li>Regulators expect exit strategies for critical providers.</li>
+</ul>
+<h2 id="metrics-and-rollout">Metrics and rollout</h2>
+<p>Maintain a vendor register: criticality, spend, data classes processed, contract protections, last exit-drill date and measured switching cost. Report concentration risk quarterly. Roll out mitigations by criticality — abstraction and evals first for customer-facing journeys, contractual fixes at renewal, drills on a calendar. When incidents or price changes occur, record actual impact against the plan; the gap between planned and real resilience is the metric that improves the next plan.</p>
+<h2 id="commercial-and-operational-hedges">Commercial and operational hedges</h2>
+<p>Diversify deliberately where criticality warrants: dual-provider routing for customer-facing journeys, contractual commitments on support response and incident communication, and financial-health monitoring of smaller vendors. Keep data export formats tested, not merely promised — export a sample quarterly and verify it loads into your environment. For fine-tunes and embeddings, document retraining and re-embedding procedures with time and cost estimates. Exit readiness also strengthens negotiation: vendors price differently when the customer demonstrably can leave. Treat the exit plan as a living operational capability with an owner and a drill calendar, reviewed whenever architecture or contracts change.</p></article><nav class='pager'><a href='0209-organisational-ai-transformation-workflow-redesign-vs-feature-sprinkling-change.html'>&larr; organisational AI transformation (workflow redesign vs feature sprinkling, change management, AI literacy, new roles)</a><a class='next' href='0211-measuring-ai-roi-honestly-attribution-counterfactuals.html'>measuring AI ROI honestly (attribution, counterfactuals) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#metrics-and-rollout'>Metrics and rollout</a><a class='toc-2' href='#commercial-and-operational-hedges'>Commercial and operational hedges</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

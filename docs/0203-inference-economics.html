@@ -469,59 +469,56 @@
 </aside>
 <main><article><h1 id="inference-economics">inference economics</h1>
 <blockquote>B9. AI strategy, economics and transformation [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>inference economics is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>inference economics: cost per request/task/successful outcome, token pricing, caching (prompt/semantic), batching, latency–cost–quality triangle, gross margin under AI COGS</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Inference economics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Cost per request/task/successful outcome</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Token pricing, caching (prompt/semantic)</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Batching, latency–cost–quality triangle, gross margin under AI COGS</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break inference economics into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Inference economics is the cost structure of running AI models in production: cost per token, per request and per successful task, driven by model size, context length, output length, batching, caching, hardware utilisation and provider pricing. It determines gross margin, pricing viability and which product designs are affordable at scale.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Training is a headline; inference is the rent. Every user action that calls a model spends money, and AI features invert normal software economics: marginal cost is real, variable and sometimes larger than revenue per user. Products that ignore inference economics grow into losses; products that design for it — shorter contexts, smaller models, caching, asynchronous batching — turn cost into a competitive weapon.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Cost/task = (input tok x p_in + output tok x p_out) x calls x retries
+Margin = (price - inference - infra - support) / price</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Cost drivers: <strong>input tokens</strong> (system prompt, history, retrieved chunks — often the hidden bulk), <strong>output tokens</strong> (usually priced several times input), <strong>model tier</strong>, <strong>latency requirements</strong> (real-time premium versus batch discounts, often ~50% for async), <strong>caching</strong> (prompt/prefix caching can cut repeated input cost sharply), and <strong>utilisation</strong> if self-hosting (GPU cost per hour divided by achieved throughput; idle capacity is pure loss). Unit economics:</p>
+<pre><code>cost per task = (input_tokens × p_in + output_tokens × p_out) × calls_per_task × retry_factor
+gross margin = (price − inference − infra − support) ÷ price</code></pre>
+<p>Levers: route to smaller models, compress context, retrieve fewer and better chunks, cap output length, cache prefixes and common answers, batch offline work, use structured outputs to cut retries, and design UX that avoids speculative generation nobody reads. Measure cost per successful task, not per call: a cheap model needing three retries and a human fix may cost more than a frontier model succeeding once. Forecast with volume scenarios; usage-based features need per-user cost guardrails, rate limits and abuse controls because a single heavy user or bot can erase margin.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply inference economics under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether inference economics is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: document Q&amp;A feature, 100,000 questions monthly. Naive design: 8,000 input tokens (whole document) + 500 output, frontier pricing assumed $3/$15 per million tokens: cost per question = 0.008×3 + 0.0005×15 = $0.0315, monthly $3,150. Optimised: retrieval sends 1,500 tokens, prefix cache hits on system prompt, mid-tier model at $0.50/$1.50 per million: ≈ 0.0015×0.5 + 0.0005×1.5 = $0.0015, monthly $150 — a 21× reduction with equal measured answer quality (hypothetical). The product decision was context design, not model negotiation.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Lever</th><th>Saving potential</th><th>Quality risk</th><th>Effort</th></tr></thead><tbody>
+<tr><td>Model routing / smaller models</td><td>5–20×</td><td>Medium, slice-dependent</td><td>Medium</td></tr>
+<tr><td>Context compression, better retrieval</td><td>2–5×</td><td>Low if done well</td><td>Medium</td></tr>
+<tr><td>Prompt/prefix caching</td><td>Up to ~90% of cached input</td><td>None</td><td>Low</td></tr>
+<tr><td>Batch/async processing</td><td>~50% typical</td><td>None, latency only</td><td>Low</td></tr>
+<tr><td>Output caps, structured formats</td><td>20–50%</td><td>Low</td><td>Low</td></tr>
+<tr><td>Self-hosting open weights</td><td>Varies</td><td>Ops and capability risk</td><td>High</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain inference economics in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0202-model-orchestration-and-routing-frontier-vs-small-vs-specialised-cascades.html'>&larr; model orchestration and routing (frontier vs small vs specialised, cascades)</a><a class='next' href='0204-ai-pricing-models-seat-usage-outcome-resolution-based.html'>AI pricing models (seat, usage, outcome/resolution-based) &rarr;</a></nav>
+<li><strong>Free-tier inference bleed</strong>: unlimited AI usage on flat pricing; heavy users and bots consume margin.</li>
+<li><strong>Context creep</strong>: history and retrieval grow unbounded; cost per request doubles while quality flatlines or drops.</li>
+<li><strong>Retry multiplication</strong>: malformed outputs and agent loops silently multiply calls per task.</li>
+<li><strong>Latency premium by default</strong>: real-time frontier calls for work that could batch overnight.</li>
+<li><strong>Cost measured per call</strong>, hiding failed tasks, human fixes and support cost.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How do you estimate AI feature margin?</strong> A: Tokens per task by component, calls and retries per task, model mix after routing, cache hit rate, then volume scenarios against price; include support and human-review cost.</p>
+<p><strong>Q: Usage grows 10×. What breaks first?</strong> A: Margin if pricing is flat, rate limits, and tail latency; pre-build routing, caching, budgets and usage tiers.</p>
+<p><strong>Q: Self-host or API?</strong> A: API until volume, data control or latency justify operating GPUs at high utilisation; self-hosting at low utilisation is usually dearer.</p>
+<p><strong>Q: How do you cut cost without hurting quality?</strong> A: Context discipline, caching, routing with eval gates, output caps — measured on golden sets before and after.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Cost/task = tokens × price × calls × retries; output tokens cost most.</li>
+<li>Input context is the hidden bulk; retrieve less, cache prefixes.</li>
+<li>Batch async work; reserve real-time frontier for interactive need.</li>
+<li>Optimise cost per successful task, including human fixes.</li>
+<li>Per-user budgets and abuse controls protect margin.</li>
+</ul>
+<h2 id="metrics-and-rollout">Metrics and rollout</h2>
+<p>Instrument tokens, calls, cache hits, retries and cost per task, per feature and per customer segment, with alerts on cost-per-successful-task drift. Put inference cost into product reviews next to revenue so trade-offs are visible. Roll out cost optimisations behind eval gates: shadow, canary, then full, verifying quality slices hold. Revisit pricing when model prices fall — decide explicitly whether savings drop to margin, fund quality, or lower price to grow, rather than letting the default happen by accident.</p>
+<h2 id="cost-governance-in-practice">Cost governance in practice</h2>
+<p>Give every feature and major customer segment a visible inference budget with alerts at 50, 80 and 100 percent, and a named owner who can explain variance. Show engineers cost impact in development — token counts per test run, cost per eval — so efficiency is designed in rather than retrofitted. Finance partnership matters: forecast inference as a variable cost tied to usage drivers, with scenarios for model price changes in both directions. When costs spike, diagnose by component — context growth, retry loops, traffic mix, abuse — before reaching for quality cuts. The cheapest token is the one never sent; the most expensive is the one that produces a wrong answer requiring human repair.</p></article><nav class='pager'><a href='0202-model-orchestration-and-routing-frontier-vs-small-vs-specialised-cascades.html'>&larr; model orchestration and routing (frontier vs small vs specialised, cascades)</a><a class='next' href='0204-ai-pricing-models-seat-usage-outcome-resolution-based.html'>AI pricing models (seat, usage, outcome/resolution-based) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#metrics-and-rollout'>Metrics and rollout</a><a class='toc-2' href='#cost-governance-in-practice'>Cost governance in practice</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

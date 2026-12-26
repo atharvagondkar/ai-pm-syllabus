@@ -469,58 +469,55 @@
 </aside>
 <main><article><h1 id="measuring-ai-roi-honestly-attribution-counterfactuals">measuring AI ROI honestly (attribution, counterfactuals)</h1>
 <blockquote>B9. AI strategy, economics and transformation [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>measuring AI ROI honestly (attribution, counterfactuals) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>measuring AI ROI honestly (attribution, counterfactuals) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state measuring AI ROI honestly (attribution, counterfactuals) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break measuring AI ROI honestly (attribution, counterfactuals) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Measuring AI ROI honestly means estimating the causal value an AI feature creates — revenue, cost saved, risk reduced — net of all costs, against a credible counterfactual of what would have happened without it. It resists the common inflations: counting gross time saved as cash, attributing all improvement to AI, and ignoring inference, review and failure costs.</p>
+<h2 id="intuition">Intuition</h2>
+<p>AI business cases are easy to inflate because benefits are vivid (hours saved, tickets deflected) and costs are diffuse (inference, human review, errors, governance). Honest ROI is a discipline of counterfactuals: compared with what, measured how, over what period, including which costs. Without that discipline, portfolios fill with features that demo well and return nothing.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Benefits (evidenced, counterfactual) - total cost of ownership
+  divided by TCO = net ROI; time saved x realisation factor (&lt;=1)</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Build the calculation in layers. <strong>Benefits</strong>: time saved × loaded cost × realisation factor (saved minutes become value only if redeployed or headcount avoided — apply a haircut, often 30–60%); revenue uplift from conversion or retention with attribution method stated; risk reduction as expected-loss change. <strong>Costs</strong>: build and maintenance, inference at actual usage, human review and correction time, error remediation, governance and eval operations, change management. <strong>Counterfactual methods</strong>, strongest first: randomised holdout/A-B test; staggered rollout difference-in-differences; matched cohorts; before-after with seasonality controls; vendor benchmarks last. Beware selection bias (enthusiastic teams adopt first), novelty effects, and Goodharting the metric (deflection up, satisfaction down). Report ROI as a range with assumptions, payback period, and sensitivity to adoption and inference price. Separate leading indicators (usage, acceptance rate) from lagging value (cost per case, revenue), and pre-register the measurement plan before launch so success criteria cannot drift.</p>
+<pre><code>net ROI = (realised benefits − total cost of ownership) ÷ total cost of ownership
+time-saved value = minutes saved × loaded rate × realisation factor (≤1, evidenced)</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply measuring AI ROI honestly (attribution, counterfactuals) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether measuring AI ROI honestly (attribution, counterfactuals) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: AI drafts support replies. Vendor claim: 5 minutes saved × 100,000 replies × $0.50/minute = $250k yearly. Honest measurement: randomised holdout shows handle time down 18% (not the claimed 40%), edit time included; realisation factor 0.5 because staffing unchanged but backlog cleared; inference $28k, review overhead $12k, build amortisation $40k. Realised benefit ≈ $250k × (18/40) × 0.5 ≈ $56k against $80k cost — negative in year one. Decision: expand to higher-volume queues and renegotiate pricing, or stop. The honest number changed the decision; the vendor number would have scaled a loss.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Method</th><th>Credibility</th><th>Effort</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>Randomised holdout</td><td>Highest</td><td>Medium</td><td>Needs volume, patience</td></tr>
+<tr><td>Staggered rollout DiD</td><td>High</td><td>Medium</td><td>Rollout order bias</td></tr>
+<tr><td>Matched cohorts</td><td>Medium</td><td>Medium</td><td>Unobserved differences</td></tr>
+<tr><td>Before–after</td><td>Low–medium</td><td>Low</td><td>Seasonality, confounders</td></tr>
+<tr><td>Vendor benchmark / survey</td><td>Low</td><td>Low</td><td>Inflation, self-report bias</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain measuring AI ROI honestly (attribution, counterfactuals) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0210-vendor-risk-lock-in-exit-plans.html'>&larr; vendor risk, lock-in, exit plans</a><a class='next' href='0212-ai-harms-taxonomy-bias-fairness-hallucination-harm-privacy-security-misinformati.html'>AI harms taxonomy (bias/fairness, hallucination harm, privacy, security, misinformation, over-reliance, exclusion) &rarr;</a></nav>
+<li><strong>Minutes-to-money alchemy</strong>: every saved minute booked as cash with no realisation evidence.</li>
+<li><strong>Gross deflection</strong>: tickets "deflected" that return angrier through another channel.</li>
+<li><strong>Cost amnesia</strong>: inference, review, errors and governance excluded from the denominator.</li>
+<li><strong>Attribution theft</strong>: AI credited for improvements from process changes, staffing or seasonality.</li>
+<li><strong>Survivor reporting</strong>: successful pilots publicised, failed ones quietly dropped from the portfolio average.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How do you prove an AI feature's ROI?</strong> A: Pre-registered measurement with holdout or staggered rollout, total cost including inference and review, realisation haircuts on time saved, reported as a range.</p>
+<p><strong>Q: Executives want a single ROI number. Response?</strong> A: Give the range, the key assumptions and what would change the answer; a false-precision point estimate is how bad portfolios happen.</p>
+<p><strong>Q: Time saved but no headcount change — value?</strong> A: Only if redeployed to measurable output: backlog, quality, growth capacity. Otherwise it is convenience, priced accordingly.</p>
+<p><strong>Q: When do you kill an AI feature on ROI?</strong> A: When honest measurement shows negative return with no credible path via adoption, cost or pricing changes — pre-agreed thresholds make this easier.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Counterfactual first: holdout &gt; staggered &gt; matched &gt; before-after.</li>
+<li>Haircut time saved by realisation factor; include all costs.</li>
+<li>Inference, review, errors, governance belong in the denominator.</li>
+<li>Pre-register success criteria; report ranges with assumptions.</li>
+<li>Deflection without satisfaction is cost-shifting, not value.</li>
+</ul>
+<h2 id="metrics-and-rollout">Metrics and rollout</h2>
+<p>Maintain a portfolio ROI register with method, assumptions and realised-versus-forecast tracking per initiative; review quarterly and publish misses as visibly as wins. Roll out measurement with the feature — holdouts and instrumentation are launch requirements, not afterthoughts. Tie continued funding to measured value gates. Over time, forecast accuracy itself becomes a managed metric, improving every subsequent business case.</p>
+<h2 id="portfolio-level-honesty">Portfolio-level honesty</h2>
+<p>Individual ROI claims aggregate into portfolio decisions, so apply consistent methods across initiatives: same realisation factors, same cost categories, same attribution standards. Track forecast versus realised value and publish the calibration; teams that consistently overclaim should face higher evidence bars. Include option value explicitly where learning or position justifies near-term negative return, rather than inflating benefits to hide it. Sunset reviews matter: features whose ROI decays as usage patterns or model prices change should be repriced, rescoped or retired. Honest measurement is ultimately a capital-allocation system, directing spend toward AI that demonstrably pays.</p>
+<p>A practical reporting template fits one page: benefit definition and counterfactual method, realised benefit with realisation factor, full cost breakdown, net ROI range, payback period, and the two assumptions that most move the answer. If a team cannot fill that page, the ROI claim is not ready for a funding decision.</p></article><nav class='pager'><a href='0210-vendor-risk-lock-in-exit-plans.html'>&larr; vendor risk, lock-in, exit plans</a><a class='next' href='0212-ai-harms-taxonomy-bias-fairness-hallucination-harm-privacy-security-misinformati.html'>AI harms taxonomy (bias/fairness, hallucination harm, privacy, security, misinformation, over-reliance, exclusion) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#metrics-and-rollout'>Metrics and rollout</a><a class='toc-2' href='#portfolio-level-honesty'>Portfolio-level honesty</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

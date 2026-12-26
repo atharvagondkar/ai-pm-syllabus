@@ -469,58 +469,54 @@
 </aside>
 <main><article><h1 id="ai-feature-onboarding">AI feature onboarding</h1>
 <blockquote>B8. AI UX and human–AI interaction [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>AI feature onboarding is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>AI feature onboarding — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state AI feature onboarding in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break AI feature onboarding into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>AI feature onboarding is the first-run experience that teaches users what an AI feature does, where its limits are, and how to get a good result — through examples, guided first tasks, templates and progressive capability reveal. For AI, onboarding carries extra weight because capabilities are invisible: a blank prompt box teaches nothing, and first impressions of reliability form within two or three interactions.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Users arrive with expectations set by consumer chatbots: infinite scope, instant answers, occasional confident nonsense. Your feature has a specific job and specific failure modes. Onboarding is where you replace the generic mental model with the accurate one, ideally by letting users succeed at a real task immediately rather than reading about capabilities.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>First-run: guided first task -&gt; success moment -&gt; scope understood
+  -&gt; return trigger; activation = success x understanding x return</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Principles from activation research applied to AI: <strong>time-to-first-value</strong> — get a useful output in under a minute using the user's own data or a realistic sample; <strong>example prompts</strong> spanning the supported range, including one that demonstrates a boundary or a correction flow; <strong>templates and structured inputs</strong> for users who cannot formulate prompts — prompt-writing skill must not gate value; <strong>progressive reveal</strong> — start with the highest-success use case, introduce advanced capabilities after first success; <strong>teach verification</strong> — show sources, edit affordance and feedback controls during onboarding so checking becomes habit, not an afterthought; <strong>set data expectations</strong> — what the feature reads, remembers and shares, in one plain screen. Personalise by role: a support agent, an analyst and an executive need different first tasks. Avoid the anti-patterns: multi-slide feature tours, forced prompt-writing tutorials, and sample data so clean it misrepresents real performance. Measure activation as first successful task completion, not onboarding completion.</p>
+<pre><code>activation = P(first task succeeds) × P(user understands scope) × P(user returns)
+onboarding that only informs moves none of the three reliably</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply AI feature onboarding under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether AI feature onboarding is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: an AI meeting-notes feature. Tour-based onboarding: 70% skip, first-week activation 18%. Redesign: on first open, the feature processes the user's most recent real meeting (with consent), shows summary with action items, highlights one uncertain attribution to teach verification, and offers three example follow-ups ("Draft follow-up email", "List decisions", "Find budget mentions"). Hypothetical result: activation 46%, second-week retention up 1.8×, support questions about scope down. The product demonstrated itself on real work instead of describing itself.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Onboarding style</th><th>Time to value</th><th>Scope teaching</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Feature tour slides</td><td>Slow</td><td>Weak</td><td>Skipped, forgotten</td></tr>
+<tr><td>Example prompts</td><td>Fast</td><td>Medium</td><td>Users only try examples</td></tr>
+<tr><td>Guided first real task</td><td>Fastest</td><td>Strong</td><td>Needs data access/consent</td></tr>
+<tr><td>Templates / structured input</td><td>Fast</td><td>Strong</td><td>Less flexible feel</td></tr>
+<tr><td>Empty prompt box</td><td>Varies</td><td>None</td><td>Blank-page paralysis, off-scope use</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain AI feature onboarding in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0196-trust-calibration-avoiding-both-distrust-and-automation-bias-over-reliance.html'>&larr; trust calibration (avoiding both distrust and automation bias/over-reliance)</a><a class='next' href='0198-designing-for-the-wrong-answer-case-in-finance.html'>designing for the wrong-answer case in finance &rarr;</a></nav>
+<li><strong>Cherry-picked demo data</strong>: flawless samples set expectations real data breaks; use realistic messy examples.</li>
+<li><strong>Teaching prompting instead of the job</strong>: users want outcomes, not a new skill; templates beat prompt tutorials.</li>
+<li><strong>Hiding limits until failure</strong>: first refusal or error feels like betrayal if scope was never shown.</li>
+<li><strong>One-size onboarding</strong>: same flow for novice and expert, admin and end user; segment by role and prior usage.</li>
+<li><strong>Onboarding as compliance dump</strong>: privacy and AI disclosures crammed into first run so nothing is absorbed; layer them.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: What is your activation metric for an AI feature?</strong> A: First successful task completion with acceptable quality — output accepted or lightly edited — within the first session or week, plus return usage.</p>
+<p><strong>Q: How do you onboard a feature with real failure modes?</strong> A: Show a boundary example and the correction path during onboarding; users who have seen recovery trust the feature more, not less.</p>
+<p><strong>Q: Example prompts: how many and which?</strong> A: Three to five, spanning common jobs and difficulty, rotated by role; retire prompts with low success rates — they are teaching failure.</p>
+<p><strong>Q: When do you re-onboard?</strong> A: On material capability changes: new scope, new autonomy, new data use. Announce and demonstrate, don't silently change behaviour.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>First value in under a minute, on real or realistic data.</li>
+<li>Examples span scope including a boundary and a correction.</li>
+<li>Templates so prompt skill never gates value.</li>
+<li>Teach verification (sources, edit, feedback) as part of first use.</li>
+<li>Activation = successful task + understood scope + return, not tour completion.</li>
+</ul>
+<h2 id="metrics-and-rollout">Metrics and rollout</h2>
+<p>Instrument the funnel: feature seen, onboarding started, first task attempted, first task succeeded, second session. Diagnose drop-off by segment and entry point; a prompt box with high abandonment usually signals scope confusion, not lack of interest. A/B test example prompts and first-task design on activation and 4-week retention, watching quality metrics so onboarding does not buy activation with overpromise. Roll out onboarding changes with capability launches, and keep a permanent "what can this do" surface in-product for users who skipped or forgot.</p>
+<h2 id="onboarding-for-teams-and-admins">Onboarding for teams and admins</h2>
+<p>In workplace products, onboarding has two audiences: end users learning the feature and admins configuring data access, permissions and policy. Admin onboarding that stalls — unclear data-use terms, missing SSO or audit controls — blocks every user behind it, so treat admin activation as its own funnel with security documentation and sandbox data. Team features add social proof: shared examples, templates from colleagues and visible wins accelerate adoption more than tutorials. Plan re-engagement for users who tried once during a weak model version and left; capability improvements deserve a fresh first impression, with honest notes on what changed.</p></article><nav class='pager'><a href='0196-trust-calibration-avoiding-both-distrust-and-automation-bias-over-reliance.html'>&larr; trust calibration (avoiding both distrust and automation bias/over-reliance)</a><a class='next' href='0198-designing-for-the-wrong-answer-case-in-finance.html'>designing for the wrong-answer case in finance &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#metrics-and-rollout'>Metrics and rollout</a><a class='toc-2' href='#onboarding-for-teams-and-admins'>Onboarding for teams and admins</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

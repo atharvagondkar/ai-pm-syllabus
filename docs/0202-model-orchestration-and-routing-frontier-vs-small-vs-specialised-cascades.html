@@ -469,58 +469,56 @@
 </aside>
 <main><article><h1 id="model-orchestration-and-routing-frontier-vs-small-vs-specialised-cascades">model orchestration and routing (frontier vs small vs specialised, cascades)</h1>
 <blockquote>B9. AI strategy, economics and transformation [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>model orchestration and routing (frontier vs small vs specialised, cascades) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>model orchestration and routing (frontier vs small vs specialised, cascades) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state model orchestration and routing (frontier vs small vs specialised, cascades) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break model orchestration and routing (frontier vs small vs specialised, cascades) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Model orchestration and routing is the layer that decides, per request, which model or sequence of models handles it — frontier, small, specialised or deterministic — based on task difficulty, quality needs, latency, cost and risk. Cascades try cheap models first and escalate on low confidence; routers classify upfront; orchestrators decompose tasks across models and tools.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Using a frontier model for every request is like sending every parcel by private jet: some deserve it, most do not. Most production traffic is easy — classification, extraction, formatting, routine answers — where small models match frontier quality at a fraction of cost and latency. Routing captures that margin; the craft is knowing which requests are actually hard before you have paid to answer them.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Request -&gt; router (difficulty/risk) -&gt; small model --confident--&gt; answer
+                                  \--uncertain--&gt; frontier model
+Cascade: cheap first, escalate only when quality needs it</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Patterns: <strong>rule-based routing</strong> (task type, customer tier, language, document length) — simple, predictable; <strong>classifier routing</strong> — a small model predicts difficulty or category; <strong>cascade</strong> — small model answers, confidence or verifier checks, escalate if below threshold; <strong>ensemble/verifier</strong> — generate cheap, verify with a stronger model or rules; <strong>decomposition</strong> — planner model splits work, specialists execute. Design variables: quality threshold per task, escalation rate, latency budget (cascades add serial latency when escalating), and failure behaviour. Confidence signals include self-reported certainty (poorly calibrated), log-probabilities, agreement across samples, verifier scores and schema validity. Economics:</p>
+<pre><code>routed cost = Σ share_i × cost_i + escalation_rate × frontier_cost
+win when: quality_routed ≥ quality_target AND routed cost &lt;&lt; frontier-only cost</code></pre>
+<p>Evaluate routing as a system: end-to-end quality on golden sets, cost per successful task, p95 latency, escalation precision (escalated cases truly needed it) and recall (hard cases caught). Log routing decisions for audit; in regulated flows, the route is part of the decision record. Gateways implement routing with rate limits, caching, fallbacks and per-tenant budgets.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply model orchestration and routing (frontier vs small vs specialised, cascades) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether model orchestration and routing (frontier vs small vs specialised, cascades) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: support copilot, 1M requests monthly. Frontier-only: $0.030/request = $30k monthly, quality 94% task success. Routed: 70% to small model at $0.002, 20% to mid model at $0.008, 10% escalate to frontier at $0.030, plus verifier cost $0.001 average. Blended ≈ 0.7×0.002 + 0.2×0.008 + 0.1×0.030 + 0.001 = $0.007 — about $7k monthly, 77% saving, quality 93.5% (hypothetical). The 0.5-point quality delta is bought back by spending part of the saving on better retrieval. Latency improves for the 70% small-model path.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Pattern</th><th>Cost saving</th><th>Latency</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Frontier only</td><td>None</td><td>Predictable</td><td>Margin destruction at scale</td></tr>
+<tr><td>Rule-based routing</td><td>High</td><td>Low</td><td>Rules miss difficulty variance</td></tr>
+<tr><td>Classifier router</td><td>High</td><td>Low</td><td>Router errors send hard cases cheap</td></tr>
+<tr><td>Cascade + verifier</td><td>Highest</td><td>Higher on escalation</td><td>Confidence miscalibration</td></tr>
+<tr><td>Decomposition/orchestration</td><td>Varies</td><td>Highest</td><td>Complexity, compounding errors</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain model orchestration and routing (frontier vs small vs specialised, cascades) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0201-build-buy-partner-for-models-and-platforms.html'>&larr; build/buy/partner for models and platforms</a><a class='next' href='0203-inference-economics.html'>inference economics &rarr;</a></nav>
+<li><strong>Confidence that lies</strong>: escalating on self-reported certainty without calibration against real outcomes.</li>
+<li><strong>Quality cliff by segment</strong>: routed quality holds on average but collapses for a language, document type or customer segment; slice evals.</li>
+<li><strong>Latency tail</strong>: cascades make hard cases slowest exactly when users are most frustrated; set time budgets and partial responses.</li>
+<li><strong>Router as single point of failure</strong>: routing layer outage or misconfiguration sends everything to the wrong tier.</li>
+<li><strong>Optimising cost per request</strong> instead of cost per successful task; cheap failures that create support tickets are expensive.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How do you decide routing thresholds?</strong> A: From eval data: quality by model per task slice, cost and latency budgets, and error cost. Thresholds are tuned on golden sets and monitored in production.</p>
+<p><strong>Q: Cascade or upfront router?</strong> A: Router when difficulty is predictable from features; cascade when only the attempt reveals difficulty and latency budget allows escalation.</p>
+<p><strong>Q: How do you prevent silent quality decay?</strong> A: Continuous sampled evaluation per route, escalation-rate monitoring, and automatic threshold tightening on drift.</p>
+<p><strong>Q: Where do specialised models fit?</strong> A: Narrow high-volume tasks — extraction, classification, translation — where fine-tuned small models beat generalists on cost and consistency.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Route by difficulty, risk and latency budget; frontier is the escalation tier, not default.</li>
+<li>Cascades need calibrated confidence or verifiers, not self-reported certainty.</li>
+<li>Optimise cost per successful task; slice quality by segment.</li>
+<li>Log routing decisions; they are part of the audit record.</li>
+<li>Gateway implements routing, caching, budgets and fallbacks.</li>
+</ul>
+<h2 id="metrics-and-rollout">Metrics and rollout</h2>
+<p>Dashboard per route: volume share, quality, cost, latency percentiles, escalation rate and downstream outcomes. Alert on escalation-rate shifts, which signal traffic or model drift. Roll out routing in shadow mode first — route decisions logged, frontier still answers — to estimate quality and saving before switching traffic. Then shift gradually with automatic rollback if quality gates breach. Re-tune thresholds at every model generation; yesterday's frontier-only task is tomorrow's small-model task, and routing tables that never update quietly overpay.</p>
+<h2 id="operational-discipline-for-routing">Operational discipline for routing</h2>
+<p>Routing tables are production configuration and deserve versioning, review and rollback like code. Every threshold change should cite eval evidence and expected cost/quality impact. Monitor per-route quality with sampled human review, because automated metrics can miss segment-level decay. Plan capacity per tier: a marketing launch that shifts traffic mix can overwhelm the frontier tier's rate limits while small-model capacity idles. Include routing in incident playbooks — forcing all traffic to a known-good tier is a containment lever. Over time, expect the frontier share to shrink as small models improve; a routing mix that never changes signals stale thresholds.</p></article><nav class='pager'><a href='0201-build-buy-partner-for-models-and-platforms.html'>&larr; build/buy/partner for models and platforms</a><a class='next' href='0203-inference-economics.html'>inference economics &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#metrics-and-rollout'>Metrics and rollout</a><a class='toc-2' href='#operational-discipline-for-routing'>Operational discipline for routing</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

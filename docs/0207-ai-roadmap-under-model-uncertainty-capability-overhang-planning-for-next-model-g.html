@@ -469,58 +469,54 @@
 </aside>
 <main><article><h1 id="ai-roadmap-under-model-uncertainty-capability-overhang-planning-for-next-model-generation">AI roadmap under model uncertainty (capability overhang, planning for next model generation)</h1>
 <blockquote>B9. AI strategy, economics and transformation [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>AI roadmap under model uncertainty (capability overhang, planning for next model generation) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>AI roadmap under model uncertainty (capability overhang, planning for next model generation) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state AI roadmap under model uncertainty (capability overhang, planning for next model generation) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break AI roadmap under model uncertainty (capability overhang, planning for next model generation) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>An AI roadmap under model uncertainty plans product development when the underlying capability improves unpredictably: capability overhang means models can already do more than products exploit, and each model generation can obsolete features, unlock use cases or collapse costs. Roadmapping here means sequencing bets that gain from model progress instead of being stranded by it.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Traditional roadmaps assume stable technology and uncertain demand. AI inverts this: demand is visible, but capability jumps arrive on vendors' schedules. A feature that needs six months of prompt engineering to barely work may be free with the next model; a workflow designed around today's limits may cap tomorrow's value. The skill is building the parts that appreciate — data, workflow, evals, distribution — while renting the parts that depreciate.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Roadmap: appreciating assets (data, evals, workflow) +
+  options on next model generation - depreciating workarounds</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Classify roadmap items by model sensitivity. <strong>Appreciating assets</strong>: proprietary data loops, eval sets, workflow integration, user trust, distribution — invest steadily. <strong>Depreciating work</strong>: prompt hacks, workarounds for current model weaknesses, bespoke fine-tunes for commodity skills — minimise, time-box, expect deletion. <strong>Options</strong>: prototypes that become viable when capability crosses a threshold — maintain cheaply, with trigger metrics defined ("when eval accuracy on X exceeds 95% at cost Y, productise"). Plan in horizons: now (ship on current models), next (design for likely capability, e.g. longer context, better tool use, lower prices), later (options). Build abstraction so model swaps are configuration plus eval gates, not rewrites. Use capability evaluations of your own tasks — a private benchmark suite — to detect when thresholds cross, rather than relying on vendor announcements. Communicate uncertainty honestly: commit to outcomes and review points, not feature dates that depend on third-party releases.</p>
+<pre><code>roadmap value = appreciating assets + options on capability − depreciating workarounds
+every model generation: re-score, delete workarounds, exercise options</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply AI roadmap under model uncertainty (capability overhang, planning for next model generation) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether AI roadmap under model uncertainty (capability overhang, planning for next model generation) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a team building contract review spends Q1 on chunking hacks because context limits truncate contracts. Their roadmap instead invests in clause-level eval sets, reviewer workflow and correction capture, with a trigger: when a model handles 200k tokens at target cost with clause accuracy above 93% on their benchmark, switch to whole-document analysis. Two quarters later a model crosses the threshold; switching takes three weeks because evals and workflow already exist, and the chunking code is deleted. A rival who invested in chunking sophistication spends the same quarter maintaining it.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Investment</th><th>If models improve fast</th><th>If models plateau</th></tr></thead><tbody>
+<tr><td>Data loops + evals</td><td>Appreciates; quality jumps captured</td><td>Still differentiates</td></tr>
+<tr><td>Workflow integration</td><td>Appreciates</td><td>Appreciates</td></tr>
+<tr><td>Prompt workarounds</td><td>Deleted, sunk cost</td><td>Necessary, pays off</td></tr>
+<tr><td>Fine-tuning commodity skills</td><td>Obsoleted by base models</td><td>Durable advantage</td></tr>
+<tr><td>Waiting for next model</td><td>Vindicated</td><td>Competitors take market</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain AI roadmap under model uncertainty (capability overhang, planning for next model generation) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0206-platform-vs-point-solutions.html'>&larr; platform vs point solutions</a><a class='next' href='0208-make-vs-wait-decisions.html'>make-vs-wait decisions &rarr;</a></nav>
+<li><strong>Building the workaround cathedral</strong>: months engineering around limits the next release removes.</li>
+<li><strong>Roadmap hostage to vendor dates</strong>: committing launches to unreleased model capabilities.</li>
+<li><strong>No private benchmark</strong>: cannot tell whether a new model actually helps your tasks; marketing decides.</li>
+<li><strong>Over-abstraction</strong>: generic layers for every hypothetical model, slowing delivery today.</li>
+<li><strong>Ignoring cost curves</strong>: pricing and architecture frozen while inference costs fall 5–10× per generation.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How do you roadmap when models change quarterly?</strong> A: Invest in appreciating assets, time-box workarounds, keep options with trigger metrics, and gate model swaps on private evals.</p>
+<p><strong>Q: Build for today's model or tomorrow's?</strong> A: Ship value today, design interfaces for tomorrow; never let current limits harden into architecture or UX.</p>
+<p><strong>Q: How do you evaluate a new model release?</strong> A: Run the private benchmark suite: quality by slice, cost, latency, failure modes; adopt where it wins, route where it doesn't.</p>
+<p><strong>Q: What do you tell executives asking for dates?</strong> A: Commit to outcomes, stage gates and review points; flag which items depend on external capability and what triggers them.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Invest in data, evals, workflow, trust — they appreciate with better models.</li>
+<li>Time-box prompt hacks and workarounds; expect to delete them.</li>
+<li>Options with trigger metrics beat speculative builds.</li>
+<li>Private benchmarks decide model adoption, not vendor claims.</li>
+<li>Commit to outcomes and gates, not vendor-dependent dates.</li>
+</ul>
+<h2 id="metrics-and-rollout">Metrics and rollout</h2>
+<p>Maintain a capability dashboard: private benchmark scores per model generation, cost per task trend, workaround inventory with deletion dates, and options list with trigger status. Review the roadmap at each significant model release with a standard playbook: benchmark, re-score bets, delete obsoleted work, exercise triggered options. Report to leadership how much of the roadmap appreciated versus depreciated; that ratio is a health metric for strategy under uncertainty. Keep abstraction thin but real: routing, prompts and evals versioned so swaps are experiments, not projects.</p>
+<h2 id="communicating-roadmap-uncertainty">Communicating roadmap uncertainty</h2>
+<p>Stakeholders accept uncertainty they can see. Present the roadmap as committed outcomes, capability-dependent options with triggers, and explicit deletions expected when models improve. Show the private benchmark trend so executives watch the same evidence the team does. Protect the team from demo-driven pivots: every vendor keynote will suggest a new direction; the trigger framework decides which suggestions become work. Budget a fixed share of capacity for model-generation response — benchmarking, migration, workaround deletion — so each release is an opportunity with planned time, not an interruption.</p></article><nav class='pager'><a href='0206-platform-vs-point-solutions.html'>&larr; platform vs point solutions</a><a class='next' href='0208-make-vs-wait-decisions.html'>make-vs-wait decisions &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#metrics-and-rollout'>Metrics and rollout</a><a class='toc-2' href='#communicating-roadmap-uncertainty'>Communicating roadmap uncertainty</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
