@@ -469,58 +469,59 @@
 </aside>
 <main><article><h1 id="regulation-awareness">regulation awareness</h1>
 <blockquote>B10. Responsible AI, safety, security, privacy, governance [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>regulation awareness is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>regulation awareness: EU AI Act risk tiers, Singapore MAS FEAT principles and technology-risk expectations, Australia AI guidance, sector rules for payments/credit</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Regulation awareness</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>EU AI Act risk tiers, Singapore MAS FEAT principles and technology-risk expectations, Australia AI guidance</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Sector rules for payments/credit</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break regulation awareness into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Regulation awareness for AI PMs means knowing the rules that shape what can be built, where, with what evidence: the EU AI Act's risk tiers, sector rules in finance and health, privacy law, consumer protection, and national frameworks such as Singapore's Model AI Governance Framework and MAS guidance. It is not legal expertise; it is enough literacy to design within the rules and know when to involve counsel.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Regulation in AI is not a final compliance check; it determines product architecture — what data can be used, what autonomy is allowed, what records and explanations must exist, and which markets can launch when. PMs who discover obligations at launch pay in redesign and delay. PMs who design with them ship faster and sell into regulated buyers competitors cannot serve.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Classify use case by risk tier -&gt; duties: data governance,
+  documentation, human oversight, transparency -&gt; evidence pack</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Anchor frameworks. <strong>EU AI Act</strong>: risk-based tiers — prohibited practices, high-risk systems (including credit scoring, employment, education) with duties for risk management, data governance, documentation, human oversight, accuracy and robustness; transparency duties for chatbots and generated content; phased implementation (as amended in 2026, Annex III high-risk duties such as credit scoring apply from 2 December 2027 — verify against the current consolidated text before planning dates). <strong>Privacy</strong>: GDPR and PDPA as covered in privacy design. <strong>Sector rules</strong>: financial-services model risk, outsourcing and consumer-protection expectations; MAS FEAT principles (fairness, ethics, accountability, transparency) and Veritas assessment methodology in Singapore; US ECOA for credit, state AI laws emerging. <strong>Standards</strong>: NIST AI RMF and ISO/IEC 42001 as voluntary scaffolding that increasingly becomes procurement requirements. PM practice: classify each feature by risk tier early, map obligations to design requirements (oversight, logging, explanations, evals), maintain evidence as you build, and track regulatory change as a roadmap input. Jurisdiction strategy matters: launch sequencing, data residency and feature flags by market.</p>
+<pre><code>regulatory cost is lowest at design time and highest at launch time
+classify risk tier before architecture, not after</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply regulation awareness under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether regulation awareness is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a fintech plans an AI credit pre-screening feature for EU and Singapore launch. Early classification: high-risk under the EU AI Act, FEAT-relevant in Singapore. Design consequences absorbed upfront: documented data governance, bias testing by segment, human oversight for declines, adverse-action reasons, audit logging, model inventory entry. Launch proceeds on schedule in both markets, and the evidence pack becomes a sales asset with bank partners. A competitor who treated regulation as a final check spends two quarters retrofitting and misses the partner window.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Framework</th><th>Scope</th><th>Character</th><th>PM implication</th></tr></thead><tbody>
+<tr><td>EU AI Act</td><td>Horizontal, risk-tiered</td><td>Binding law, phased</td><td>Classify features; high-risk duties by design</td></tr>
+<tr><td>GDPR / PDPA</td><td>Personal data</td><td>Binding law</td><td>Minimisation, rights, residency</td></tr>
+<tr><td>MAS FEAT / Veritas</td><td>Singapore finance AI</td><td>Principles + assessment</td><td>Fairness and accountability evidence</td></tr>
+<tr><td>NIST AI RMF / ISO 42001</td><td>General AI governance</td><td>Voluntary standards</td><td>Procurement and audit scaffolding</td></tr>
+<tr><td>Sector rules (ECOA etc.)</td><td>Credit, health, employment</td><td>Binding</td><td>Reasons, appeals, validation</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain regulation awareness in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Compliance as final gate</strong>: obligations discovered after architecture freezes.</li>
+<li><strong>One-market thinking</strong>: designing for home rules, then finding EU or Singapore launch blocked.</li>
+<li><strong>Paper compliance</strong>: documentation without the underlying testing, oversight and monitoring.</li>
+<li><strong>Regulation as excuse</strong>: gold-plating low-risk features while high-risk ones lack real controls.</li>
+<li><strong>No change tracking</strong>: phased laws and new guidance missed until audit.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How does the EU AI Act affect product design?</strong> A: Risk-tier classification drives duties: high-risk uses need data governance, documentation, oversight, accuracy evidence; transparency duties apply to chatbots and generated content.</p>
+<p><strong>Q: Singapore versus EU approach?</strong> A: Singapore leans principles-based with sector guidance such as MAS FEAT; the EU legislates horizontally with tiers and penalties. Design to satisfy both where markets overlap.</p>
+<p><strong>Q: What is the PM's regulatory job?</strong> A: Early classification, translating obligations into requirements and evidence, involving counsel at design time, and tracking change.</p>
+<p><strong>Q: Regulation: brake or moat?</strong> A: Both — it raises build cost, but compliant products win regulated buyers and markets that non-compliant rivals cannot enter.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Classify risk tier before architecture; obligations become requirements.</li>
+<li>EU AI Act: prohibited, high-risk duties, transparency obligations.</li>
+<li>MAS FEAT and sector rules shape finance AI in Singapore.</li>
+<li>Evidence built during development beats retrofit at launch.</li>
+<li>Track phased implementation and jurisdictional differences.</li>
+</ul>
+<h2 id="metrics-and-rollout">Metrics and rollout</h2>
+<p>Maintain a regulatory register mapping features to frameworks, obligations, evidence and owners, reviewed quarterly and on legal change. Track time-to-approval for regulated launches and audit findings as product metrics. Roll out features by jurisdiction with flags where obligations differ. Build evidence packs as reusable assets for enterprise sales and partner due diligence; in regulated markets, demonstrable governance is part of the product.</p>
+<h2 id="building-regulatory-literacy-in-teams">Building regulatory literacy in teams</h2>
+<p>PMs need working literacy, not law degrees: the frameworks affecting their markets, the classification logic, and the evidence each obligation implies. Embed regulatory review into discovery and design rituals so counsel shapes options early instead of vetoing late. Maintain a watchlist of phased implementation dates and guidance updates with owners. Use regulatory requirements as design inputs in roadmaps and estimates, visible to leadership. Teams that understand the rules propose compliant designs first time; teams that treat regulation as external friction generate rework and launch risk.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>MAS, Guidelines on FEAT Principles: https://www.mas.gov.sg/regulation/guidelines/guidelines-on-feat-principles</li>
+<li>EU AI Act dates above are as amended in 2026; verify against the current consolidated Regulation (EU) 2024/1689 text before relying on them.</li>
 </ul></article><nav class='pager'><a href='0219-content-and-advice-boundaries-financial-advice-limits.html'>&larr; content and advice boundaries (financial advice limits)</a><a class='next' href='0221-ai-governance-operating-models-policies-risk-tiers-approval-workflows-model-inve.html'>AI governance operating models (policies, risk tiers, approval workflows, model inventory) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#metrics-and-rollout'>Metrics and rollout</a><a class='toc-2' href='#building-regulatory-literacy-in-teams'>Building regulatory literacy in teams</a><a class='toc-2' href='#sources'>Sources</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

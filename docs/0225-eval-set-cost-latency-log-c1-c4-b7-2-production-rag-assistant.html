@@ -468,61 +468,61 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="eval-set-cost-latency-log-c1-c4-b7-2-production-rag-assistant">eval set + cost/latency log. [C1, C4, B7] 2. Production RAG assistant</h1>
-<blockquote>Builder project ladder (portfolio evidence, in order)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>eval set + cost/latency log. [C1, C4, B7] 2. Production RAG assistant is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>eval set + cost/latency log. [C1, C4, B7] 2. Production RAG assistant — bank policy/product docs, hybrid search, reranking, citations, permission-aware retrieval, RAG eval dashboard. [C2, C5, B5] 3. Agent workflow with guardrails — dispute-operations agent using tools/MCP, human approval before any money movement, trajectory evals, audit log. [C6, B6, C10] 4. Fine-tune vs prompt/RAG bake-off — LoRA-tune a small model for a narrow fintech task</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Eval set + cost/latency log. [C1, C4, B7] 2. Production RAG assistant — bank policy/product docs</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Hybrid search</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Permission-aware retrieval, RAG eval dashboard. [C2, C5, B5] 3. Agent workflow with guardrails — dispute-operations agent using tools/MCP</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Human approval before any money movement</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Trajectory evals, audit log. [C6, B6, C10] 4. Fine-tune vs prompt/RAG bake-off — LoRA-tune a small model for a narrow fintech task</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break eval set + cost/latency log. [C1, C4, B7] 2. Production RAG assistant into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply eval set + cost/latency log. [C1, C4, B7] 2. Production RAG assistant under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether eval set + cost/latency log. [C1, C4, B7] 2. Production RAG assistant is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>This page covers two linked builder projects: first, building an eval set with a cost/latency log for an AI feature; second, a production retrieval-augmented generation (RAG) assistant over bank policy and product documents with hybrid search, reranking, citations, permission-aware retrieval, and an eval dashboard. An eval set is a fixed, labelled collection of representative inputs with expected outputs or scoring rubrics, used to measure quality before and after every change. A cost/latency log records, per request, tokens in and out, model used, time to first token, total latency, and computed cost, so quality can be traded against money and speed with evidence.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Shipping an LLM feature without an eval set is flying with the instruments taped over: every prompt tweak feels like an improvement because the last demo looked good. The eval set is the instrument panel, and the cost/latency log is the fuel gauge. For the RAG assistant, the intuition is that retrieval quality caps answer quality — a model cannot cite a policy clause it never retrieved — so most engineering effort belongs in ingestion, chunking, search, and permissions, not in prompt decoration.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Docs -&gt; chunk + embed -&gt; retrieve top-k -&gt; rerank -&gt; LLM answer
+  with citations; measure recall@k, faithfulness, cost, p95 latency</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Building the eval set: sample real or realistic queries across intents (policy lookup, product eligibility, procedure steps, edge cases, out-of-scope questions that should be refused), label expected behaviour, and split into a development set for iteration and a held-out set touched rarely. Score with a mix of deterministic checks (citation present, refusal when required), retrieval metrics, and rubric-based judging calibrated against human labels.</p>
+<pre><code>Recall@k        = relevant chunks in top k / total relevant chunks
+MRR             = mean(1 / rank of first relevant chunk)
+Faithfulness    = claims supported by retrieved text / total claims
+Cost per query  = embedding + rerank + (prompt tokens x p_in + output x p_out)
+p95 latency     = 95th percentile end-to-end time (report p50/p95/p99)</code></pre>
+<p>The RAG pipeline: parse documents preserving structure (headings, tables), chunk by section with overlap, embed chunks, and index both vectors and keywords (BM25) for hybrid search — keyword search catches exact terms like product codes and clause numbers that embeddings blur. Retrieve a generous candidate set (say top 50), rerank with a cross-encoder to top 5-8, filter by the requester's permissions before anything reaches the prompt, then generate with citations to chunk IDs. Permission-aware retrieval is non-negotiable in a bank: a teller must not receive answers grounded in restricted credit-policy documents, and the filter must apply at retrieval time, not as a post-hoc redaction of the answer. The dashboard tracks recall@k, faithfulness, answer relevance, refusal correctness, cost per query, and p95 latency per release.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: 300 eval questions over 12,000 policy chunks. Pure vector search gives recall@8 of 0.81; adding BM25 hybrid lifts it to 0.89, and reranking lifts faithfulness from 0.88 to 0.94 because the best clause rises into the context. Cost per query is an assumed $0.011, dominated by generation tokens; trimming context from 8 chunks to 5 after reranking cuts cost 28% with faithfulness unchanged within noise. p95 latency is 3.4 seconds, of which reranking is 0.4 — acceptable for an internal assistant, too slow for a customer chat surface, which would force a smaller reranker or fewer candidates. The log makes each of these trades a measured decision instead of an opinion.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Choice</th><th>Gain</th><th>Cost/risk</th></tr></thead><tbody>
+<tr><td>Vector-only search</td><td>Simple, semantic matching</td><td>Misses codes, names, exact clauses</td></tr>
+<tr><td>Hybrid (BM25 + vector)</td><td>Better recall on exact terms</td><td>Two indexes to maintain, fusion tuning</td></tr>
+<tr><td>Cross-encoder reranking</td><td>Big precision gain in top chunks</td><td>Added latency and per-query cost</td></tr>
+<tr><td>Larger context window</td><td>Fewer missed clauses</td><td>Cost, latency, "lost in the middle" dilution</td></tr>
+<tr><td>Fine-tuning on policy text</td><td>Fluent house style</td><td>Stale the day policy changes; no citations</td></tr>
+<tr><td>Permission filter at retrieval</td><td>No leakage into prompt or logs</td><td>ACL metadata must be maintained per chunk</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain eval set + cost/latency log. [C1, C4, B7] 2. Production RAG assistant in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Eval questions written by the builders from the same documents they indexed — unrealistically clean phrasing, inflated scores.</li>
+<li>Judging answers without checking citations actually support the claims; fluent fabrication with real-looking references.</li>
+<li>Permission checks applied to the answer instead of retrieval, leaking restricted content through summaries and logs.</li>
+<li>Chunking that splits tables and numbered conditions away from their headings, destroying meaning.</li>
+<li>Stale index: policy updated in the source system, assistant still citing the superseded version; freshness SLAs and document versioning are product requirements.</li>
+<li>Reporting average latency while p99 users wait 15 seconds; always report percentiles.</li>
+<li>Optimising cost per query while refusal behaviour on out-of-scope questions quietly degrades.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How big should the eval set be?</strong></p>
+<p>A: Large enough that a meaningful quality change exceeds noise — a few hundred labelled cases for a focused assistant, stratified by intent and difficulty, growing from production failures. State confidence intervals rather than pretending 50 cases settle a 2% difference.</p>
+<p><strong>Q: Retrieval recall is high but answers are still wrong. Where do you look?</strong></p>
+<p>A: Context assembly and generation: chunk order, dilution, conflicting document versions, and whether the model follows citation instructions. Faithfulness scoring separates retrieval failure from generation failure.</p>
+<p><strong>Q: How do you prove the assistant will not leak restricted policy?</strong></p>
+<p>A: Permission-filtered retrieval, adversarial eval cases where the answer exists only in restricted documents, and audit logs showing which chunks grounded each answer for each user role.</p>
+<p><strong>Q: What belongs in the cost/latency log?</strong></p>
+<p>A: Per request: model, tokens in/out, retrieval and rerank timings, time to first token, total latency, computed cost, and eval-relevant IDs — aggregated to cost per successful answer, not just per call.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Eval set: stratified, labelled, dev/held-out split; grow it from real failures.</li>
+<li>RAG quality ceiling = retrieval recall; hybrid search + reranking is the standard lift.</li>
+<li>Metrics: recall@k, MRR, faithfulness, refusal correctness, cost/query, p50/p95/p99 latency.</li>
+<li>Permissions filter at retrieval time; citations must be verified, not decorative.</li>
+<li>Freshness: document versioning and index-update SLA are part of the product.</li>
 </ul></article><nav class='pager'><a href='0224-1-structured-extraction-service.html'>&larr; 1. Structured extraction service</a><a class='next' href='0226-benchmark-quality-cost-latency-vs-frontier-api-c7-c8-5-multimodal-voice-build.html'>benchmark quality/cost/latency vs frontier API. [C7, C8] 5. Multimodal/voice build &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

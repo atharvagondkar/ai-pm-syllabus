@@ -468,59 +468,58 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="authorisation-clearing-settlement">authorisation/clearing/settlement</h1>
-<blockquote>D1. Payments and banking [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>authorisation/clearing/settlement is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>authorisation/clearing/settlement — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state authorisation/clearing/settlement in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break authorisation/clearing/settlement into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply authorisation/clearing/settlement under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether authorisation/clearing/settlement is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Authorisation, clearing, and settlement are the three phases of a card transaction. Authorisation is the real-time request in which the issuer approves or declines a specific amount on a specific card, placing a hold on funds or credit. Clearing is the exchange of final transaction records — the presentment — between acquirer and issuer through the scheme, confirming the amount actually to be paid, which may differ from the authorised amount (tips, hotel incidentals, partial shipments). Settlement is the actual movement of funds: issuers pay acquirers (net of interchange and fees, netted across all transactions), and acquirers pay merchants.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Authorisation is a promise checked in seconds; clearing is the invoice; settlement is the bank transfer. Separating them lets commerce feel instant while money moves in efficient batches. The separation also creates the product problems PMs actually manage: holds that linger on a customer's balance, authorisations that expire before capture, amounts that change between promise and invoice, and merchants waiting days for cash from sales they made today.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Authorisation (hold + approval) -&gt; clearing (presentment, netting)
+  -&gt; settlement (issuer -&gt; acquirer -&gt; merchant, net of fees)</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>At authorisation, the request carries card token/PAN, amount, merchant category code (MCC), merchant ID, and authentication data (for example 3-D Secure results). The issuer checks card status, available credit/balance, velocity and fraud rules, then responds with an approval code or a decline reason; the hold reduces available balance immediately. Authorisations have validity windows — often around 7 days for retail, longer for travel/hospitality with incremental authorisations. At clearing, the merchant (via acquirer) presents the transaction, usually in a daily batch; the scheme calculates interchange and fees and nets positions. Settlement then moves net funds between issuer and acquirer settlement accounts, and the acquirer credits the merchant per contract timing (T+1, T+2, or longer for risky merchants). Dual-message systems (most credit cards) separate authorisation and clearing; single-message systems (many debit/PIN networks) combine them, debiting immediately. Reversals cancel unused authorisation holds; refunds are separate credit transactions after settlement.</p>
+<pre><code>Day 0  Authorisation: hold placed, approval code issued
+Day 0-1 Clearing: presentment batch, interchange calculated, positions netted
+Day 1-3 Settlement: issuer -&gt; acquirer (net), acquirer -&gt; merchant (net of fees)
+Later  Refund / chargeback: value moves back through the same chain</code></pre>
+<p>Key metrics: authorisation approval rate, decline-code mix, clearing-to-authorisation amount variance, settlement lag, and hold-release time after reversal.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a hotel authorises $300 at check-in (room plus incidentals hold). The guest spends $40 at the bar; final bill $340 is cleared at checkout, and the unused portion of any larger hold is reversed. If instead the hotel had authorised only $260 and clears $340, the excess may be declined at clearing or incur scheme tolerance violations — hotels therefore use incremental authorisations. On the merchant side, a retailer clearing $50,000 on Monday with T+2 settlement sees funds Wednesday, net of roughly $1,250 in total fees at an assumed 2.5% blended rate; that two-day float is a working-capital cost the PM should count when comparing payout-speed features.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Phase</th><th>Timing</th><th>What moves</th><th>Failure looks like</th></tr></thead><tbody>
+<tr><td>Authorisation</td><td>Seconds, real time</td><td>Information + hold</td><td>Decline at checkout, lost sale</td></tr>
+<tr><td>Clearing</td><td>Hours to days, batched</td><td>Transaction records</td><td>Amount mismatch, late presentment fees</td></tr>
+<tr><td>Settlement</td><td>T+1 to T+3 typical</td><td>Net funds</td><td>Merchant cash-flow strain, reconciliation breaks</td></tr>
+<tr><td>Reversal</td><td>Minutes to days</td><td>Hold release</td><td>Customer sees phantom pending charge</td></tr>
+<tr><td>Refund</td><td>Days after settlement</td><td>Funds back to cardholder</td><td>"Where is my refund?" support contacts</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain authorisation/clearing/settlement in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Treating an authorisation as captured revenue; uncaptured authorisations expire and the sale evaporates.</li>
+<li>Clearing late (beyond scheme time limits) risking downgraded interchange or issuer chargeback rights.</li>
+<li>Holds not reversed after cancellation, freezing customer funds and generating complaints — especially fuel, hotel, and car-rental pre-authorisations.</li>
+<li>Amount mismatch between authorisation and clearing outside tolerance, causing declines or penalties.</li>
+<li>Duplicate clearing from retry bugs, double-charging customers; idempotency keys and reconciliation exist precisely for this.</li>
+<li>Promising merchants "instant settlement" without pricing the credit risk the acquirer takes by paying before issuer funds arrive.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Why not settle instantly at authorisation?</strong></p>
+<p>A: Netting thousands of transactions between banks is vastly cheaper and safer than gross real-time movement for every coffee; batch settlement also allows clearing corrections. Real-time rails exist, but card economics and risk allocation were built around the split.</p>
+<p><strong>Q: A customer sees a pending charge for a cancelled order. Explain and fix.</strong></p>
+<p>A: The authorisation hold was not reversed, or the issuer releases holds slowly. Fix: send reversals promptly on cancellation, show pending-state messaging with expected release timing, and monitor hold-release lag by issuer.</p>
+<p><strong>Q: Approval rate is high but merchant complaints about missing funds rise. What do you check?</strong></p>
+<p>A: Clearing completeness (authorised but never presented), settlement reports versus clearing batches, reserve holds, and chargeback deductions — the break is downstream of authorisation.</p>
+<p><strong>Q: How does this differ for debit?</strong></p>
+<p>A: Many debit transactions are single-message: authorisation and clearing combine and funds leave the account almost immediately, so holds and float behave differently and insufficient-funds declines are more common.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Authorisation = real-time approval + hold; clearing = presentment records; settlement = net funds movement.</li>
+<li>Authorisations expire (often ~7 days retail); capture or reverse before expiry.</li>
+<li>Merchant payout typically T+1 to T+3, net of interchange, scheme fees, markup.</li>
+<li>Reversal releases a hold; refund returns settled money — different operations.</li>
+<li>Watch: approval rate, decline mix, clearing variance, settlement lag, hold-release time.</li>
 </ul></article><nav class='pager'><a href='0227-value-chain-issuer-acquirer-scheme-processor-gateway-psp.html'>&larr; Value chain (issuer, acquirer, scheme, processor, gateway, PSP)</a><a class='next' href='0229-interchange-scheme-fees-processing-costs.html'>interchange, scheme fees, processing costs &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

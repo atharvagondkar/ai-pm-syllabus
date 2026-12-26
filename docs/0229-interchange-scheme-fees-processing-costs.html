@@ -468,59 +468,58 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="interchange-scheme-fees-processing-costs">interchange, scheme fees, processing costs</h1>
-<blockquote>D1. Payments and banking [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>interchange, scheme fees, processing costs is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>interchange, scheme fees, processing costs — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state interchange, scheme fees, processing costs in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break interchange, scheme fees, processing costs into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply interchange, scheme fees, processing costs under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether interchange, scheme fees, processing costs is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Interchange is the fee paid by the merchant's acquirer to the cardholder's issuer on each card transaction, set by the scheme according to card type, merchant category, transaction channel, and region. Scheme fees (assessment and network fees) are paid to the scheme itself for using its brand, rules, and rails. Processing costs cover the technical work of authorisation, clearing, fraud screening, and gateway services, charged by processors, gateways, and acquirers. Together with the acquirer/PSP markup, these form the merchant discount rate — the total percentage a merchant surrenders from each sale.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Every card payment quietly pays three tolls: to the issuer for lending and risk, to the scheme for the network and trust rules, and to the plumbing providers for moving messages. The merchant sees one blended deduction, but the composition matters because each toll behaves differently: interchange varies by card (premium rewards cards cost more), scheme fees vary by transaction type and cross-border status, and processing is often a small fixed fee per transaction that punishes tiny ticket sizes. A PM who cannot decompose the rate cannot price, negotiate, or explain margins.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Merchant discount = interchange + scheme fees + processing + markup
+Effective rate = total fees / gross volume (watch fixed-fee drag)</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Interchange tables are published by schemes and contain hundreds of categories: consumer credit vs debit, standard vs premium, card-present vs card-not-present, domestic vs cross-border, and special rates for sectors like charities, utilities, and transit. Regulated markets cap parts of it — the EU caps consumer debit interchange at 0.2% and credit at 0.3% for domestic consumer cards; other regions rely on scheme-set rates often between roughly 1% and 2.5% for credit. Scheme fees combine an ad-valorem assessment (basis points of volume) with per-transaction and per-authorisation fees, plus cross-border and currency-conversion assessments where relevant. Pricing models pass these through differently: interchange-plus-plus (IC++) itemises interchange, scheme fees, and markup; blended pricing charges one rate and lets the PSP absorb variance.</p>
+<pre><code>Merchant discount = interchange + scheme fees + processing + acquirer markup
+Effective rate    = total fees / gross processed volume
+Fixed-fee drag    = fixed fee per txn / average ticket size</code></pre>
+<p>One basis point (bp) is 0.01%; payments economics is argued in bps because volume turns bps into serious money.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a merchant processes $1,000,000 monthly at a $50 average ticket (20,000 transactions). Interchange averages 1.70% ($17,000), scheme fees 0.20% plus $0.02 per transaction ($2,400), processing $0.05 per transaction ($1,000), and acquirer markup 0.40% ($4,000). Total fees $24,400, an effective rate of 2.44%. If the same volume came in $10 tickets (100,000 transactions), fixed fees rise from $1,400 to $7,000 and the effective rate climbs to about 3.0% — which is why micropayment and transit pricing needs special interchange categories or aggregation.</p>
+<p>Two refinements matter in practice. First, interchange is not negotiated by merchants; it is set by schemes (or capped by regulators) and passed through, so merchant leverage applies only to acquirer markup and routing choices — a fact that shapes every pricing conversation. Second, the effective rate depends on transaction mix in ways monthly averages hide: a weekend of premium-card and cross-border sales can cost materially more per dollar than weekday domestic debit volume. Sophisticated merchants therefore forecast fees by segment, encourage lower-cost payment methods where rules permit, and review interchange qualification reports monthly to catch downgrade patterns — missing address-verification data, late clearing, or incorrect merchant category codes — before they compound into a permanently higher cost of acceptance.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Component</th><th>Set by</th><th>Paid to</th><th>Varies with</th></tr></thead><tbody>
+<tr><td>Interchange</td><td>Scheme (or regulator cap)</td><td>Issuer</td><td>Card type, MCC, channel, region</td></tr>
+<tr><td>Scheme fees</td><td>Scheme</td><td>Scheme</td><td>Volume, txn count, cross-border, currency</td></tr>
+<tr><td>Processing</td><td>Processor/gateway contract</td><td>Processor/gateway</td><td>Per-transaction, features used</td></tr>
+<tr><td>Acquirer markup</td><td>Negotiation</td><td>Acquirer/PSP</td><td>Volume, risk, contract model</td></tr>
+<tr><td>Blended rate</td><td>PSP</td><td>PSP (absorbs variance)</td><td>Ticket mix hidden from merchant</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain interchange, scheme fees, processing costs in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Quoting a headline blended rate while premium, corporate, and cross-border cards settle far above it.</li>
+<li>Forgetting fixed per-transaction fees when modelling low-ticket businesses; the effective rate explodes.</li>
+<li>Downgrades: late clearing, missing data fields, or non-qualified transactions pushing interchange into higher categories.</li>
+<li>Comparing PSP quotes without normalising card mix, refund/chargeback fees, and settlement timing.</li>
+<li>Assuming interchange caps in one region apply globally; cross-border and commercial cards are often uncapped.</li>
+<li>Surcharging or steering customers to cheaper payment methods where scheme rules or local law prohibit it.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Why is interchange higher for premium rewards cards?</strong></p>
+<p>A: Issuers fund rewards, benefits, and the interest-free period from interchange; schemes set higher rates on premium tiers, and merchants accept them because those cardholders spend more — a two-sided-market balance regulators sometimes contest.</p>
+<p><strong>Q: A merchant's effective rate rose but the contract rate did not change. Why?</strong></p>
+<p>A: Mix shift — more premium/cross-border/corporate cards, smaller tickets raising fixed-fee drag, or downgrades from late clearing. Decompose by interchange category before renegotiating.</p>
+<p><strong>Q: IC++ versus blended pricing for a growing merchant?</strong></p>
+<p>A: Blended for simplicity and predictability at low volume; IC++ for transparency and savings at scale, since the merchant benefits directly from cheaper card mix and negotiated markup.</p>
+<p><strong>Q: How would you reduce a merchant's cost of acceptance?</strong></p>
+<p>A: Route to local acquiring, enable cheaper local payment methods, fix downgrade causes, use network tokens to lift approvals, negotiate markup with volume data, and revisit pricing model — in that diagnostic order.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Merchant discount = interchange (to issuer) + scheme fees (to scheme) + processing + markup.</li>
+<li>EU consumer caps: 0.2% debit / 0.3% credit domestic; elsewhere credit interchange often ~1-2.5%.</li>
+<li>Fixed per-transaction fees dominate small tickets; compute effective rate, not headline rate.</li>
+<li>1 bp = 0.01%; small bps x large volume = the business.</li>
+<li>Downgrades and mix shift explain most "my rate went up" mysteries.</li>
 </ul></article><nav class='pager'><a href='0228-authorisation-clearing-settlement.html'>&larr; authorisation/clearing/settlement</a><a class='next' href='0230-cards-credit-debit-prepaid-tokenisation-3-d-secure-wallets-account-to-account-an.html'>cards (credit/debit/prepaid), tokenisation, 3-D Secure, wallets, account-to-account and real-time payments (PayNow/FAST, &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

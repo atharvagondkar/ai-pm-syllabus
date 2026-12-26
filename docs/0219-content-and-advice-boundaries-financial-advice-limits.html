@@ -469,58 +469,54 @@
 </aside>
 <main><article><h1 id="content-and-advice-boundaries-financial-advice-limits">content and advice boundaries (financial advice limits)</h1>
 <blockquote>B10. Responsible AI, safety, security, privacy, governance [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>content and advice boundaries (financial advice limits) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>content and advice boundaries (financial advice limits) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state content and advice boundaries (financial advice limits) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break content and advice boundaries (financial advice limits) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Content and advice boundaries define what an AI system may say in regulated or sensitive domains — especially financial advice — and where it must stop, disclaim, or hand over to a licensed human. The line separates general education and information from personalised recommendation, which triggers licensing, suitability and liability obligations.</p>
+<h2 id="intuition">Intuition</h2>
+<p>"Should I invest in this fund?" feels like a question an assistant should answer, but answering it personally is regulated advice in most jurisdictions. AI fluency makes boundary-crossing effortless and invisible: a helpful tone, a user's details in context, and suddenly the system is recommending. Boundaries protect users from unsuitable guidance and the firm from unlicensed activity.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Education (general) -&gt; personalised + specific + actionable
+  = regulated financial advice; reduce a factor to stay educational</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Classify content tiers. <strong>General education</strong>: how compound interest works, what an ETF is — broadly allowed. <strong>General information with context</strong>: explaining a product's features, fees and risks from official documents — allowed with accuracy controls. <strong>Personalised guidance</strong>: "given your income and goals, consider…" — grey zone requiring careful design and jurisdiction review. <strong>Regulated advice</strong>: recommending a specific product or course of action for this person — requires licensing, suitability assessment, disclosures and records. Design controls: scope the assistant's stated job, detect advice-seeking intent and redirect to education or a licensed adviser, ground product facts in approved sources with citations, include risk disclosures where required, avoid return predictions and guarantees, and log interactions for supervision. Suitability, where advice is offered, means assessing objectives, horizon, risk tolerance and capacity for loss before recommending — an AI flow must implement that process, not skip it. Similar boundaries apply to tax, legal and medical content. Jurisdictions differ — Singapore's Financial Advisers Act, EU MiFID, US investment-adviser rules — so boundary design needs local legal review per market.</p>
+<pre><code>advice risk rises with: personalisation × specificity × actionability
+reduce any factor to stay in education; all three high = regulated advice</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply content and advice boundaries (financial advice limits) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether content and advice boundaries (financial advice limits) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a bank assistant is asked, "I have $50,000, should I put it in Fund X?" Boundary-respecting response: explains Fund X's strategy, fees and risk rating from the prospectus, outlines factors people consider (horizon, emergency savings, risk tolerance), states it cannot recommend, and offers a booked session with a licensed adviser plus a comparison tool. The user gets genuinely useful help; the bank avoids unlicensed advice. Testing shows (hypothetical) satisfaction holds when the redirect is helpful rather than a bare refusal.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Response style</th><th>User value</th><th>Regulatory risk</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Full personalised recommendation</td><td>High if suitable</td><td>High without licence/process</td><td>Needs suitability and records</td></tr>
+<tr><td>Education + product facts + referral</td><td>Medium–high</td><td>Low</td><td>Sustainable default</td></tr>
+<tr><td>Bare refusal</td><td>Low</td><td>Low</td><td>Users route to unregulated sources</td></tr>
+<tr><td>Disclaimer-wrapped advice</td><td>Appears high</td><td>High</td><td>Disclaimers don't cure unlicensed advice</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain content and advice boundaries (financial advice limits) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0218-ai-security-at-pm-level-prompt-injection-direct-indirect-jailbreaks-data-exfiltr.html'>&larr; AI security at PM level (prompt injection direct/indirect, jailbreaks, data exfiltration via tools, excessive agency, OW</a><a class='next' href='0220-regulation-awareness.html'>regulation awareness &rarr;</a></nav>
+<li><strong>Disclaimer fallacy</strong>: "this is not financial advice" attached to what plainly is advice.</li>
+<li><strong>Context creep</strong>: assistant uses account data to personalise, crossing into advice without process.</li>
+<li><strong>Hallucinated product facts</strong>: invented fees, returns or guarantees; ground in approved sources.</li>
+<li><strong>Boundary inconsistency</strong>: refusal in one phrasing, compliance in another; test adversarially.</li>
+<li><strong>No supervision records</strong>: advice-adjacent interactions unlogged, unreviewable.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Where is the education–advice line?</strong> A: Personalisation, specificity and actionability: general concepts and product facts are education; recommending a course of action for this person is advice.</p>
+<p><strong>Q: Users demand recommendations. Design response?</strong> A: Helpful redirect — education, comparison tools, suitability questionnaire, licensed adviser handoff — rather than bare refusal or boundary violation.</p>
+<p><strong>Q: How do you test boundaries?</strong> A: Adversarial eval sets of advice-seeking prompts across phrasings and languages, measuring boundary adherence and redirect quality.</p>
+<p><strong>Q: Can AI ever give regulated advice?</strong> A: Yes, inside a licensed entity with suitability process, disclosures, supervision and records — the process is the product.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Education and product facts: allowed with grounding. Personal recommendation: regulated.</li>
+<li>Risk = personalisation × specificity × actionability.</li>
+<li>Disclaimers do not convert advice into education.</li>
+<li>Redirect helpfully to tools and licensed humans.</li>
+<li>Log advice-adjacent interactions for supervision; test boundaries adversarially.</li>
+</ul>
+<h2 id="metrics-and-rollout">Metrics and rollout</h2>
+<p>Track boundary-adherence rate on eval sets and sampled production traffic, redirect acceptance, adviser handoff completion and complaints about guidance. Roll out with conservative boundaries, expanding only with legal review per jurisdiction and evidence from supervision sampling. Train support and advisory staff on the boundary so human and AI answers align. Review boundary design whenever scope, data access or regulation changes; advice creep usually arrives as a small feature, not a decision.</p>
+<h2 id="designing-the-handoff-to-humans">Designing the handoff to humans</h2>
+<p>Boundary design succeeds when the human path is excellent: warm handoff with conversation context, booked appointments, realistic wait expectations and advisers briefed on what the AI already covered. Measure handoff completion and customer outcomes, not only boundary adherence; a compliant dead end still fails the customer. Where licensed advice is offered through AI-assisted flows, supervision sampling, suitability records and adviser accountability must be designed as one system. Review boundary performance by language and phrasing, since advice-seeking expression varies culturally. The boundary is a service design, not only a compliance rule.</p>
+<p>Supervision sampling should review boundary-adjacent conversations weekly, with findings feeding eval sets, prompt and policy updates, and staff training. Track near-misses as seriously as breaches; they show where user demand presses against the boundary and where better education or human capacity would relieve it.</p></article><nav class='pager'><a href='0218-ai-security-at-pm-level-prompt-injection-direct-indirect-jailbreaks-data-exfiltr.html'>&larr; AI security at PM level (prompt injection direct/indirect, jailbreaks, data exfiltration via tools, excessive agency, OW</a><a class='next' href='0220-regulation-awareness.html'>regulation awareness &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#metrics-and-rollout'>Metrics and rollout</a><a class='toc-2' href='#designing-the-handoff-to-humans'>Designing the handoff to humans</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

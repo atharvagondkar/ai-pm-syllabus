@@ -469,58 +469,54 @@
 </aside>
 <main><article><h1 id="ai-governance-operating-models-policies-risk-tiers-approval-workflows-model-inventory">AI governance operating models (policies, risk tiers, approval workflows, model inventory)</h1>
 <blockquote>B10. Responsible AI, safety, security, privacy, governance [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>AI governance operating models (policies, risk tiers, approval workflows, model inventory) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>AI governance operating models (policies, risk tiers, approval workflows, model inventory) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state AI governance operating models (policies, risk tiers, approval workflows, model inventory) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break AI governance operating models (policies, risk tiers, approval workflows, model inventory) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>An AI governance operating model is how an organisation makes and enforces AI decisions: policies, risk tiers, approval workflows, model and use-case inventory, roles and committees, monitoring and incident processes. It converts principles into repeatable practice so that hundreds of AI decisions are consistent, auditable and proportional to risk.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Principles without an operating model are posters. The operating model answers practical questions: who may approve a customer-facing agent, what evidence a high-risk model needs, how exceptions are granted, and who is paged when AI misbehaves. Done well, governance accelerates safe work by making the path clear; done badly, it is a queue where innovation waits and shadow AI flourishes.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>AI use-case intake -&gt; risk tier -&gt; approval workflow -&gt; model inventory
+  -&gt; monitoring + periodic review; policy enables speed, not just gates</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Components. <strong>Policy</strong>: acceptable use, data rules, autonomy limits, prohibited applications — short, specific, versioned. <strong>Risk tiering</strong>: classify use cases by impact, autonomy, data sensitivity and customer exposure; tier determines approval depth. <strong>Inventory</strong>: registry of models, agents, vendors and use cases with owners and tiers — the foundation everything else references. <strong>Approval workflows</strong>: stage gates from idea to production with evidence requirements per tier: evals, fairness and security testing, privacy review, oversight design, monitoring plan. <strong>Roles</strong>: accountable executive, AI product owners, model risk, privacy, security, legal, and a governance committee for high-tier decisions and exceptions. <strong>Monitoring and incidents</strong>: performance, drift, fairness and harm indicators; incident classification, response and learning loops. <strong>Enablement</strong>: pre-approved patterns, templates, platform guardrails and training so compliance is the easy path. Proportionality is the design principle: lightweight for internal productivity tools, rigorous for autonomous customer decisions. Measure governance by cycle time and incident outcomes, not document volume.</p>
+<pre><code>governance quality = risk caught early × delivery speed preserved
+maximising only one term produces either recklessness or shadow AI</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply AI governance operating models (policies, risk tiers, approval workflows, model inventory) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether AI governance operating models (policies, risk tiers, approval workflows, model inventory) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a regional bank replaces ad-hoc AI approvals — average 11 weeks, inconsistent evidence — with a tiered model. Tier 1 internal tools: self-service with guardrails, 2-day registration. Tier 2 customer-facing assistance: product, privacy and security review with eval evidence, target 3 weeks. Tier 3 autonomous decisions: committee approval, independent validation, enhanced monitoring. Inventory grows from 30 known systems to 120 registered, including shadow tools brought into the open. Hypothetical result: median approval time falls, audit findings fall, and two high-risk proposals are reshaped early instead of blocked late.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Model</th><th>Consistency</th><th>Speed</th><th>Failure mode</th></tr></thead><tbody>
+<tr><td>Central committee approves all</td><td>High</td><td>Slow</td><td>Bottleneck, shadow AI</td></tr>
+<tr><td>Tiered with pre-approved patterns</td><td>High where it matters</td><td>Fast for low risk</td><td>Tier misclassification</td></tr>
+<tr><td>Fully federated</td><td>Low</td><td>Fast</td><td>Inconsistent risk, audit gaps</td></tr>
+<tr><td>Principles only</td><td>Low</td><td>Fast</td><td>Poster governance</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain AI governance operating models (policies, risk tiers, approval workflows, model inventory) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0220-regulation-awareness.html'>&larr; regulation awareness</a><a class='next' href='0222-incident-response-for-ai-failures.html'>incident response for AI failures &rarr;</a></nav>
+<li><strong>Governance theatre</strong>: policies and committees with no evidence standards or enforcement.</li>
+<li><strong>Tier inflation or deflation</strong>: everything high-risk (paralysis) or everything low-risk (exposure).</li>
+<li><strong>Inventory decay</strong>: registry accurate at launch, stale within a year; tie registration to deployment pipelines.</li>
+<li><strong>Exception permanence</strong>: temporary waivers never revisited.</li>
+<li><strong>No enablement</strong>: rules without templates, patterns or platform support; teams route around.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How do you design AI governance that doesn't kill speed?</strong> A: Tier by risk, pre-approve common patterns, automate evidence collection, and measure cycle time as a governance KPI.</p>
+<p><strong>Q: What belongs in the AI inventory?</strong> A: Models, agents, vendors and use cases with owner, tier, data classes, autonomy level and monitoring status.</p>
+<p><strong>Q: Who approves high-risk AI?</strong> A: A cross-functional committee with risk, privacy, security, legal and business accountability, on documented evidence.</p>
+<p><strong>Q: How do you handle shadow AI?</strong> A: Amnesty plus registration, guardrailed alternatives that meet the underlying need, and pipeline controls for production.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Policy, tiering, inventory, approvals, roles, monitoring, enablement.</li>
+<li>Proportionality: light for internal tools, rigorous for autonomous decisions.</li>
+<li>Inventory tied to deployment, or it decays.</li>
+<li>Pre-approved patterns make compliance the easy path.</li>
+<li>Measure cycle time and incidents, not document count.</li>
+</ul>
+<h2 id="metrics-and-rollout">Metrics and rollout</h2>
+<p>Track approval cycle time by tier, inventory completeness, exception ageing, monitoring breaches and incident rates. Roll out governance with the platform: guardrails, templates and registration embedded in delivery pipelines. Review tiering criteria after incidents and regulatory change. Report governance health to executives as risk caught early and speed preserved — the two numbers that keep the model balanced.</p>
+<h2 id="governance-maturity-path">Governance maturity path</h2>
+<p>Start with inventory, tiering and approval basics for high-risk uses; add pre-approved patterns, automated evidence and monitoring integration as volume grows; mature toward continuous assurance where evals, fairness and security signals feed governance dashboards automatically. Avoid importing a heavyweight framework wholesale before the organisation has the use-case volume to need it — proportionality applies to governance itself. Benchmark against peers and regulatory expectations annually. The goal is a system where doing the safe thing is also the fastest legitimate path, and where governance data improves product decisions rather than merely recording them.</p>
+<p>Exceptions deserve special discipline: time-boxed, risk-accepted by a named owner, visible in the inventory, and reviewed before expiry. An exception register that only grows signals either unrealistic policy or uncontrolled risk; either way governance should act. Report exception ageing alongside approval cycle time so speed is never bought with silent permanent waivers.</p></article><nav class='pager'><a href='0220-regulation-awareness.html'>&larr; regulation awareness</a><a class='next' href='0222-incident-response-for-ai-failures.html'>incident response for AI failures &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#metrics-and-rollout'>Metrics and rollout</a><a class='toc-2' href='#governance-maturity-path'>Governance maturity path</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

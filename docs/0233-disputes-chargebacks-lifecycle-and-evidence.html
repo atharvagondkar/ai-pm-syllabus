@@ -468,59 +468,57 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="disputes-chargebacks-lifecycle-and-evidence">disputes/chargebacks lifecycle and evidence</h1>
-<blockquote>D1. Payments and banking [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>disputes/chargebacks lifecycle and evidence is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>disputes/chargebacks lifecycle and evidence — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state disputes/chargebacks lifecycle and evidence in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break disputes/chargebacks lifecycle and evidence into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply disputes/chargebacks lifecycle and evidence under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether disputes/chargebacks lifecycle and evidence is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>A payment dispute begins when a cardholder questions a transaction with their issuer; a chargeback is the formal reversal of funds from merchant to issuer through the scheme when the dispute is pursued under scheme rules. The lifecycle runs: cardholder complaint → issuer investigation and possible temporary credit → chargeback filed with a reason code → acquirer debits the merchant → merchant may accept or represent (submit evidence to fight the chargeback) → issuer decides → possible pre-arbitration and arbitration by the scheme. Reason codes group into fraud (unauthorised), authorisation errors, processing errors (duplicate, wrong amount), and consumer disputes (goods not received, not as described, cancelled recurring).</p>
+<h2 id="intuition">Intuition</h2>
+<p>Chargebacks are consumer protection with teeth: they let cardholders reverse payments without suing merchants, and they discipline merchants who ship late, describe poorly, or make refunds hard to find. The same teeth bite honest merchants through first-party misuse — customers who received goods yet claim otherwise — so the product craft is two-sided: make legitimate refunds easier than disputes, make evidence capture automatic, and make representment selective, fighting only cases where evidence is strong and value justifies the operational cost.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Cardholder disputes -&gt; issuer chargeback -&gt; acquirer -&gt; merchant
+Merchant evidence (representment) -&gt; win/lose -&gt; funds move accordingly</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Timelines are scheme-defined: cardholders generally have up to 120 days from transaction or expected delivery to dispute; merchants typically have around 30-45 days to respond to a chargeback with evidence; arbitration is expensive and rare. Evidence standards vary by reason code: for goods-not-received, proof of delivery to the cardholder's address; for digital goods, download/access logs tied to the account; for cancelled recurring, proof of cancellation policy acceptance and service usage after the disputed charge; for fraud claims, 3-D Secure authentication results and AVS/CVV matches. Alert and pre-dispute services (for example issuer alerts via networks such as Ethoca/Verifi) let merchants refund before a chargeback is filed, protecting ratios. Economics:</p>
+<pre><code>Net representment value = P(win) x amount - evidence/ops cost - fees at risk
+Chargeback ratio        = chargebacks / transactions (monthly, scheme-monitored)
+True dispute cost       = amount + chargeback fee + ops time + ratio/programme risk</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a subscription merchant processes 100,000 transactions monthly with 800 chargebacks — a 0.8% ratio, near programme thresholds. Analysis shows 45% are "cancelled recurring" from customers who could not find the cancel button. Adding one-click cancellation, renewal reminders, and pre-dispute alerts with instant refunds cuts that category by two-thirds, bringing the ratio to roughly 0.56% and saving an assumed $15 fee plus amount on ~240 chargebacks monthly. Representment is reserved for high-value cases with delivery proof, where an assumed 60% win rate on $120 average tickets clearly beats ops cost; fighting $12 charges with weak evidence does not.</p>
+<p>Prevention economics deserve emphasis because representment is the most visible but least efficient lever. Issuer alert services, clear descriptors, accessible refunds, and proactive delivery communication stop disputes before they become chargebacks, protecting both money and ratio. Friendly-fraud detection adds another layer: recognising repeat disputers, matching dispute claims against usage and delivery evidence, and sharing signals through industry databases where permitted. Product teams should instrument the full funnel — customer contacts, refund requests, alerts received, chargebacks filed, representments won — because each stage has a different cost and a different fix. A merchant who only counts chargebacks is managing the last, most expensive stage of a problem that began with a confusing descriptor or an unanswered support email weeks earlier.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Response</th><th>When it wins</th><th>Cost</th><th>Effect on ratio</th></tr></thead><tbody>
+<tr><td>Refund before chargeback (alerts)</td><td>Customer already complaining to issuer</td><td>Amount only</td><td>Prevents chargeback</td></tr>
+<tr><td>Accept chargeback</td><td>Weak evidence, low value</td><td>Amount + fee</td><td>Counts against ratio</td></tr>
+<tr><td>Represent with evidence</td><td>Strong proof, higher value</td><td>Ops time, possible fees</td><td>Reversed if won</td></tr>
+<tr><td>Fix root cause (UX, descriptors)</td><td>Recurring category pattern</td><td>Product effort</td><td>Durable reduction</td></tr>
+<tr><td>Arbitration</td><td>Large amount, clear rule breach</td><td>High scheme fees</td><td>Final word</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain disputes/chargebacks lifecycle and evidence in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Unrecognisable billing descriptors — customers dispute charges they actually made; descriptor clarity is the cheapest dispute prevention.</li>
+<li>Refund paths harder than disputing, training customers to call their bank first.</li>
+<li>Evidence submitted as unstructured dumps instead of reason-code-specific proof with a concise summary.</li>
+<li>Missing representment deadlines because chargeback notifications sit in an unmonitored inbox or dashboard.</li>
+<li>Fighting every chargeback regardless of value or evidence, burning ops budget and issuer goodwill.</li>
+<li>Treating first-party misuse as pure fraud to block, without improving cancellation, trial, and renewal communication that causes much of it.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How would you cut a merchant's chargeback ratio in half?</strong></p>
+<p>A: Decompose by reason code, fix the top category's root cause (descriptor, cancellation UX, delivery communication), add pre-dispute alerts with fast refunds, then represent selectively with strong evidence.</p>
+<p><strong>Q: What evidence wins a goods-not-received representment?</strong></p>
+<p>A: Proof of delivery to the cardholder's address on or before the dispute date, order and tracking records, and customer communications — organised against the reason code's specific requirements.</p>
+<p><strong>Q: Why do issuers give temporary credit during investigation?</strong></p>
+<p>A: Consumer-protection rules and scheme timelines require it in many markets; it also means merchants feel the debit before final adjudication, so cash-flow impact precedes the decision.</p>
+<p><strong>Q: How does 3-D Secure change dispute outcomes?</strong></p>
+<p>A: Authenticated transactions shift fraud liability to the issuer and many fraud chargebacks become invalid, though consumer-dispute categories remain merchant responsibility.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Lifecycle: complaint → issuer credit → chargeback + reason code → merchant debit → representment → decision/arbitration.</li>
+<li>Cardholder window ~120 days; merchant response ~30-45 days; deadlines are unforgiving.</li>
+<li>Prevention beats representment: clear descriptors, easy refunds/cancellation, pre-dispute alerts.</li>
+<li>Fight where P(win) x amount exceeds ops cost; evidence must match the reason code.</li>
+<li>Ratio near ~1% triggers scheme programmes — protect it like revenue.</li>
 </ul></article><nav class='pager'><a href='0232-merchant-acquiring-and-onboarding.html'>&larr; merchant acquiring and onboarding</a><a class='next' href='0234-refunds-partial-captures-recurring-subscriptions.html'>refunds, partial captures, recurring/subscriptions &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

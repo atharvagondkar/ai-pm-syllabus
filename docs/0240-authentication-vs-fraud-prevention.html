@@ -468,59 +468,60 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="authentication-vs-fraud-prevention">authentication vs fraud prevention</h1>
-<blockquote>D2. Risk, fraud, credit, compliance [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>authentication vs fraud prevention is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>authentication vs fraud prevention — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state authentication vs fraud prevention in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break authentication vs fraud prevention into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply authentication vs fraud prevention under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether authentication vs fraud prevention is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Authentication verifies that a user is who they claim to be — through something they know (password, PIN), have (device, token, card), or are (biometrics). Fraud prevention is the broader discipline of stopping illegitimate transactions and account abuse, including cases where authentication succeeds. The distinction matters because much modern fraud passes authentication legitimately: victims manipulated into approving payments, attackers using stolen credentials correctly, or genuine customers misusing dispute rights. Authentication answers "is this the account holder?"; fraud prevention asks "should this action happen at all?"</p>
+<h2 id="intuition">Intuition</h2>
+<p>A locked door with the right key still opens for a burglar who stole the key, and for a homeowner being coerced. Authentication is the lock; fraud prevention is the whole security system — alarms, cameras, neighbourhood watch, and judgement about unusual behaviour. Product teams that conflate the two over-invest in login friction and under-invest in transaction monitoring, payee checks, and scam interventions, then wonder why losses persist despite strong MFA.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Authentication (who are you?) != fraud prevention (is this legit?)
+Risk decision = auth strength + device trust + behaviour + context</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Authentication strength is graded by factors and phishing resistance. Passwords alone are weak against credential stuffing; SMS OTP is vulnerable to SIM-swap and real-time relay phishing; authenticator-app TOTP resists SIM-swap but not relay; passkeys/WebAuthn bind credentials to the genuine site/device and are phishing-resistant. Regulatory frameworks such as PSD2 strong customer authentication (SCA) in Europe require two independent factors for many electronic payments, with risk-based exemptions. Fraud prevention layers around authentication: device and behavioural signals, transaction risk scoring, payee-name confirmation, velocity limits, cooling-off periods for new payees or limit increases, and analyst review. Step-up authentication — challenging only when risk signals fire — balances security against friction better than blanket challenges.</p>
+<pre><code>Risk decision = f(authentication strength, device trust, behaviour,
+                  transaction context, payee risk, amount vs history)
+Low risk -&gt; approve silently | Medium -&gt; step-up challenge | High -&gt; review/decline</code></pre>
+<p>Liability rules connect the two: successful strong authentication often shifts fraud liability (for example 3-D Secure liability shift to issuers), which creates commercial incentives to authenticate even where fraud prevention would prefer other controls.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a bank forces OTP on every payment. Account-takeover fraud falls, but scam losses — victims reading OTPs to impersonators — keep rising, and payment completion drops 4% from friction. The redesign: passkeys for login, silent device/behavioural checks for routine payments to known payees, step-up plus a contextual warning and payee-name confirmation for new payees, and a cooling-off delay for large first payments. In this hypothetical outcome, total fraud falls further than under blanket OTP while completion recovers, because friction is concentrated where manipulation and takeover risk actually live.</p>
+<p>Recovery and enrolment deserve equal billing with login in any authentication strategy. Attackers who cannot break passkeys will target account recovery — email reset links, support-desk identity checks, SIM-swap against SMS fallback, and new-device enrolment. Each recovery path should be at least as strong as the authentication it restores, with cooling-off periods and notifications to existing devices when credentials change. Fraud prevention then watches the seams: a password reset followed by a new payee and a large payment is a pattern no single control catches alone. Designing these journeys as one system — enrolment, authentication, recovery, and transaction risk — is what separates mature account security from a strong front door beside an open window.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Control</th><th>Stops</th><th>Does not stop</th><th>Friction</th></tr></thead><tbody>
+<tr><td>Password</td><td>Casual unauthorised access</td><td>Stuffing, phishing, scams</td><td>Low-medium</td></tr>
+<tr><td>SMS OTP</td><td>Some credential attacks</td><td>SIM-swap, relay phishing, scams</td><td>Medium</td></tr>
+<tr><td>Passkeys/WebAuthn</td><td>Phishing, stuffing, replay</td><td>Coerced/genuine-user scams</td><td>Low</td></tr>
+<tr><td>Transaction monitoring</td><td>ATO misuse, mule patterns, anomalies</td><td>Well-mimicked low-value fraud</td><td>None until flagged</td></tr>
+<tr><td>Payee confirmation</td><td>Misdirected and some scam payments</td><td>Victim overriding warnings</td><td>Low</td></tr>
+<tr><td>Cooling-off/delays</td><td>Urgency-driven scams</td><td>Patient attackers</td><td>Medium, targeted</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain authentication vs fraud prevention in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Declaring victory after MFA rollout while scam and first-party losses — untouched by authentication — dominate.</li>
+<li>SMS OTP as the sole second factor for high-value actions despite SIM-swap risk.</li>
+<li>Blanket challenges that train users to approve reflexively, destroying the warning value of step-ups.</li>
+<li>Authentication data siloed from fraud models, so a brand-new device plus new payee plus unusual amount is never seen as one picture.</li>
+<li>Recovery flows weaker than login: attackers reset credentials through support desks and email links.</li>
+<li>Measuring authentication success rate instead of fraud loss and completion rate together.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: If authentication is strong, why is fraud still high?</strong></p>
+<p>A: Because attackers use genuine credentials, manipulate genuine users, or exploit recovery and enrolment flows. Fraud prevention must assess the action's legitimacy, not only identity.</p>
+<p><strong>Q: Passkeys versus OTP — what changes for fraud?</strong></p>
+<p>A: Passkeys remove phishing and credential replay; they do not stop a victim authorising a scam payment. Pair them with transaction-level controls.</p>
+<p><strong>Q: How do you decide when to step up authentication?</strong></p>
+<p>A: Risk signals: new device, new payee, amount anomaly, behavioural mismatch. Challenge the risky minority hard; let routine activity flow, preserving both security attention and conversion.</p>
+<p><strong>Q: Where does liability shift distort product decisions?</strong></p>
+<p>A: Teams may authenticate to shift liability rather than to reduce total fraud, adding friction that costs conversion. Measure system-wide loss and completion, not only who pays.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Authentication = identity proof; fraud prevention = should this action happen?</li>
+<li>Phishing resistance ladder: password &lt; SMS OTP &lt; TOTP &lt; passkeys/WebAuthn.</li>
+<li>SCA regimes (e.g. PSD2) mandate two factors with risk-based exemptions.</li>
+<li>Step-up on risk signals beats blanket challenges for security and conversion.</li>
+<li>Scams pass authentication; payee checks, warnings, and delays are the counter.</li>
+<li>Guard recovery/enrolment flows as fiercely as login.</li>
 </ul></article><nav class='pager'><a href='0239-fraud-detection-stack-rules-ml-models-device-behavioural-signals-consortium-data.html'>&larr; fraud detection stack (rules, ML models, device/behavioural signals, consortium data)</a><a class='next' href='0241-credit-lifecycle-origination-underwriting-bureau-data-pricing-for-risk-portfolio.html'>credit lifecycle (origination, underwriting, bureau data, pricing for risk, portfolio monitoring, collections) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

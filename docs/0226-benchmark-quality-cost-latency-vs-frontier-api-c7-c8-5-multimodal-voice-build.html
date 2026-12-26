@@ -468,62 +468,58 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="benchmark-quality-cost-latency-vs-frontier-api-c7-c8-5-multimodal-voice-build">benchmark quality/cost/latency vs frontier API. [C7, C8] 5. Multimodal/voice build</h1>
-<blockquote>Builder project ladder (portfolio evidence, in order)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>benchmark quality/cost/latency vs frontier API. [C7, C8] 5. Multimodal/voice build is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>benchmark quality/cost/latency vs frontier API. [C7, C8] 5. Multimodal/voice build — KYC document assistant or voice support agent with human-review queue and quality sampling. [C11, B8] 6. Capstone — deployed fintech AI product: eval-gated CI, observability, cost dashboard, guardrails/red-team report, demo + written case study (problem, architecture, evals, trade-offs, results). This is the artefact you walk into final loops with. ---</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Benchmark quality/cost/latency vs frontier API. [C7, C8] 5. Multimodal/voice build — KYC document assistant or voice support agent with human-review queue and quality sampling. [C11, B8] 6. Capstone — deployed fintech AI product</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Eval-gated CI</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Observability</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Cost dashboard</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Guardrails/red-team report, demo + written case study (problem</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Trade-offs, results). This is the artefact you walk into final loops with. ---</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break benchmark quality/cost/latency vs frontier API. [C7, C8] 5. Multimodal/voice build into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply benchmark quality/cost/latency vs frontier API. [C7, C8] 5. Multimodal/voice build under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether benchmark quality/cost/latency vs frontier API. [C7, C8] 5. Multimodal/voice build is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>This page covers the later builder projects: benchmarking a fine-tuned or smaller model against a frontier API on quality, cost, and latency; a multimodal/voice build such as a KYC document assistant or voice support agent with a human-review queue and quality sampling; and a capstone — a deployed fintech AI product with eval-gated CI, observability, a cost dashboard, guardrails and a red-team report, plus a written case study. Benchmarking here means measuring candidate models on the same representative eval set under the same conditions, so the choice between a frontier API, a fine-tuned open model, and a routed mix is an evidence-based decision rather than a preference.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Frontier APIs are the default because they are strong and immediate, but defaults get expensive and slow at volume, and they send data outside your boundary. The intuition is to treat model choice as a portfolio: the frontier model sets the quality bar, smaller or fine-tuned models try to match it on your narrow task at a fraction of cost and latency, and routing sends only hard cases upward. The multimodal build adds a second intuition: documents and voices are messy in ways text is not — glare, accents, interruptions — so human review and sampling are part of the product, not an admission of failure.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Candidate (small/fine-tuned/multimodal) vs frontier API baseline
+  -&gt; same eval set: quality delta, unit cost, latency -&gt; break-even vol</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>A fair benchmark fixes the eval set, prompts adapted only where format requires, decoding settings, and scoring rubric, then reports quality with confidence intervals alongside cost and latency distributions.</p>
+<pre><code>Quality delta   = score_candidate - score_frontier   (with CI from eval n)
+Unit cost       = (tokens_in x p_in + tokens_out x p_out) / successful tasks
+Latency         = p50 / p95 end-to-end, incl. network and queueing
+Break-even vol  = fine-tune + serving fixed costs / (API unit cost - own unit cost)</code></pre>
+<p>Fine-tuning (for example LoRA adapters on an open-weight model) suits narrow, stable tasks with labelled data: classification, extraction, house-style responses. It rarely beats frontier models at open-ended reasoning, and it creates obligations — serving infrastructure, model updates, regression evals on every data refresh. The multimodal/voice build pipelines document images or audio through OCR/ASR or a vision model, extracts fields with confidence, and routes low-confidence or high-risk cases to reviewers; quality sampling means humans re-check a random slice of auto-approved cases so error rates are measured continuously, not assumed. Voice adds turn-taking, barge-in handling, and a latency budget where each stage — ASR, model, TTS — must fit inside roughly a second of perceived response time. The capstone integrates everything: CI gates that block deploys when eval scores regress, tracing for every request, cost dashboards per feature, guardrails for PII and advice boundaries, and a red-team report documenting attacks tried and mitigations.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a dispute-classification task runs 400,000 cases monthly. The frontier API scores 94.1% on a 1,000-case eval at an assumed $0.020 per case and 1.8s p95 latency. A LoRA fine-tune of a small open model scores 93.4% (difference inside the confidence interval), at $0.002 per case self-hosted and 0.35s p95. Monthly saving is roughly $7,200 against an assumed $1,500 of serving and maintenance, so break-even is immediate at this volume; at 5,000 cases monthly the same project would never pay back. Routing the 6% of cases where the small model is unconfident to the frontier API recovers most of the quality gap for about $480 monthly. The benchmark, not enthusiasm, decides.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Option</th><th>Quality</th><th>Cost/latency</th><th>Control</th><th>Best when</th></tr></thead><tbody>
+<tr><td>Frontier API</td><td>Highest, broad</td><td>Highest per call, network latency</td><td>Data leaves boundary, vendor terms</td><td>Low volume, hard reasoning, fast start</td></tr>
+<tr><td>Fine-tuned small model</td><td>Near-frontier on narrow task</td><td>Low marginal cost, fast</td><td>Full control, own infra burden</td><td>High volume, stable task, labelled data</td></tr>
+<tr><td>Prompted small model</td><td>Variable</td><td>Cheap, fast</td><td>API or self-host</td><td>Simple tasks, quick tests</td></tr>
+<tr><td>Routed cascade</td><td>Near-frontier overall</td><td>Blended, mostly cheap</td><td>Mixed</td><td>Volume plus a hard long tail</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain benchmark quality/cost/latency vs frontier API. [C7, C8] 5. Multimodal/voice build in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Benchmarking on public datasets instead of your own distribution; leaderboard rank does not predict dispute-classification accuracy.</li>
+<li>Comparing models with different prompts, temperatures, or eval subsets and calling it a bake-off.</li>
+<li>Ignoring total cost of ownership: serving, on-call, retraining, and eval maintenance for self-hosted models.</li>
+<li>Fine-tuning on data that leaks the eval set, producing fantasy scores that collapse in production.</li>
+<li>Voice demos tested in a quiet room with one accent; real callers have noise, code-switching, and interruptions.</li>
+<li>Human-review queues with no sampling of auto-approved work, so silent error growth goes unnoticed.</li>
+<li>A capstone that is a demo video rather than a deployed system with logs, gates, and a written account of trade-offs.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: When does fine-tuning beat a frontier API?</strong></p>
+<p>A: Narrow stable task, labelled data, volume high enough that unit-cost savings cover fixed serving and maintenance, or data-residency/latency constraints the API cannot meet. Show the break-even arithmetic.</p>
+<p><strong>Q: How do you design the human-review queue for a KYC assistant?</strong></p>
+<p>A: Route by confidence and risk — low extraction confidence, document anomalies, high-value accounts — measure reviewer agreement, sample auto-approvals for QA, and feed corrections back into evals and training data.</p>
+<p><strong>Q: What makes a benchmark trustworthy?</strong></p>
+<p>A: Same eval set and rubric for all candidates, representative data, confidence intervals, cost per successful task, and p95 latency measured end-to-end — plus a held-out set the tuning process never saw.</p>
+<p><strong>Q: What goes in the capstone case study?</strong></p>
+<p>A: Problem and users, architecture, eval design and results, cost/latency numbers, guardrails and red-team findings, failures encountered, and what would change at 10x volume.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Benchmark on your distribution; report quality with CIs, cost per successful task, p95 latency.</li>
+<li>Break-even volume = fixed costs / unit-cost saving; below it, stay on the API.</li>
+<li>Cascade routing captures most frontier quality at small-model cost.</li>
+<li>Multimodal/voice: confidence routing, human review, random QA sampling, latency budget per stage.</li>
+<li>Capstone = deployed system + eval-gated CI + observability + red-team report + written case study.</li>
 </ul></article><nav class='pager'><a href='0225-eval-set-cost-latency-log-c1-c4-b7-2-production-rag-assistant.html'>&larr; eval set + cost/latency log. [C1, C4, B7] 2. Production RAG assistant</a><a class='next' href='0227-value-chain-issuer-acquirer-scheme-processor-gateway-psp.html'>Value chain (issuer, acquirer, scheme, processor, gateway, PSP) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

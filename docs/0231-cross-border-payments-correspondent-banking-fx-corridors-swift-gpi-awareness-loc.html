@@ -468,59 +468,58 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="cross-border-payments-correspondent-banking-fx-corridors-swift-gpi-awareness-local-payout-rails">cross-border payments (correspondent banking, FX, corridors, SWIFT/gpi awareness, local payout rails)</h1>
-<blockquote>D1. Payments and banking [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>cross-border payments (correspondent banking, FX, corridors, SWIFT/gpi awareness, local payout rails) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>cross-border payments (correspondent banking, FX, corridors, SWIFT/gpi awareness, local payout rails) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state cross-border payments (correspondent banking, FX, corridors, SWIFT/gpi awareness, local payout rails) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break cross-border payments (correspondent banking, FX, corridors, SWIFT/gpi awareness, local payout rails) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply cross-border payments (correspondent banking, FX, corridors, SWIFT/gpi awareness, local payout rails) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether cross-border payments (correspondent banking, FX, corridors, SWIFT/gpi awareness, local payout rails) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Cross-border payments move value between countries and currencies, historically through correspondent banking: banks hold accounts with each other (nostro/vostro accounts) and pass payment instructions, traditionally over SWIFT messaging, debiting and crediting along a chain until the beneficiary's bank is reached. Modern alternatives include card-scheme cross-border flows, fintech networks that pre-fund local accounts and pay out over domestic rails, and linked real-time payment systems. FX conversion — exchanging one currency for another at a rate plus margin — is usually embedded somewhere in the chain. A corridor is a specific country pair and use case (for example, remittances from Singapore to the Philippines) with its own costs, rails, and regulations.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Domestic payments move money inside one rulebook; cross-border payments cross rulebooks, currencies, time zones, and compliance regimes at every hop. Each intermediary bank takes a fee, adds delay, and may deduct charges unpredictably — the classic complaint that $100 sent becomes $87 received, three days later, with no tracking. The product opportunity is transparency and certainty: quote the exact amount received, the FX rate and margin, the delivery time, and track the payment like a parcel. SWIFT gpi was the incumbents' answer on tracking and speed; fintech local-payout networks answer by avoiding the chain entirely where volume justifies pre-funding.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Sender bank -&gt; correspondent chain (nostro/vostro) -&gt; beneficiary bank
+SWIFT instruction + FX conversion + compliance checks at each hop
+Local payout rails shorten the last leg; fees = explicit + FX margin</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>In correspondent banking, the sender's bank debits the sender, sends a SWIFT MT103 (increasingly ISO 20022 pacs.008) instruction, and settlement occurs through accounts banks hold with each other or with central banks; cover payments use a separate MT202cov leg. Charges follow OUR/BEN/SHA conventions — who pays intermediary fees — a frequent source of short payments. Compliance screening (sanctions, AML) at each hop can freeze payments for investigation, and cut-off times plus weekends add days. SWIFT gpi adds a unique end-to-end transaction reference (UETR), status tracking, and service-level expectations, with many gpi payments credited within minutes to hours. Fintech models instead collect funds locally in the sending country, convert FX at treasury level, and pay out from pre-funded accounts via local rails (bank transfer, wallet, cash pickup), netting flows across corridors. Costs decompose as:</p>
+<pre><code>Total cost to sender = explicit fee + FX margin (% of amount)
+                     + intermediary deductions + receiving-bank fees
+Speed = instruction time + compliance holds + settlement windows + payout rail time</code></pre>
+<p>Corridor economics depend on volume balance (one-way remittance corridors need constant rebalancing), local licensing, payout partner coverage, and currency controls.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a worker sends the equivalent of $500 home monthly. A traditional bank charges a $25 fee plus a 3% FX margin ($15) and an intermediary deducts $12: total cost $52, or 10.4%, arriving in 2-3 days with the received amount uncertain. A fintech on the same corridor charges $4 plus 0.6% FX margin ($3), total $7 (1.4%), with the exact payout amount guaranteed upfront and delivery in minutes via local wallet. The fintech can do this because it nets thousands of payments, holds local float, and buys FX wholesale — but it carries licensing, safeguarding, and float-management costs in both countries, which is why corridor coverage expands selectively.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Model</th><th>Speed</th><th>Cost/transparency</th><th>Coverage</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Correspondent banking</td><td>Hours-days</td><td>High, deductions opaque</td><td>Near-universal</td><td>Delays, compliance freezes</td></tr>
+<tr><td>SWIFT gpi</td><td>Minutes-hours often</td><td>Better tracking, fees remain</td><td>Wide among member banks</td><td>Still chain-dependent</td></tr>
+<tr><td>Fintech local payout</td><td>Minutes</td><td>Low, upfront quote</td><td>Corridor by corridor</td><td>Licensing, float, partner risk</td></tr>
+<tr><td>Card-scheme push payments</td><td>Minutes</td><td>Moderate</td><td>Card/account reach</td><td>Limits, scheme rules</td></tr>
+<tr><td>Linked RTP systems</td><td>Seconds</td><td>Low</td><td>Few corridors so far</td><td>Interoperability standards</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain cross-border payments (correspondent banking, FX, corridors, SWIFT/gpi awareness, local payout rails) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Quoting the sending amount while the beneficiary receives less due to BEN deductions and receiving fees.</li>
+<li>Hiding margin in the FX rate while advertising "zero fee" — regulators increasingly require total-cost disclosure.</li>
+<li>Ignoring cut-offs, holidays, and currency controls that turn "instant" into next-week for some corridors.</li>
+<li>Screening false positives freezing legitimate remittances, with no status visibility for the sender.</li>
+<li>Pre-funding float in a volatile currency without hedging or limits.</li>
+<li>Building on a single payout partner whose licence or banking access can disappear.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Why are cross-border payments slower and dearer than domestic ones?</strong></p>
+<p>A: Multiple intermediaries, separate settlement accounts, FX conversion, compliance screening at each hop, and mismatched operating hours — each adds cost, delay, and failure modes that a single domestic rail avoids.</p>
+<p><strong>Q: How does a remittance fintech undercut banks sustainably?</strong></p>
+<p>A: Local collection and payout avoiding correspondent chains, netting and wholesale FX, digital-only distribution, and corridor focus — balanced against licensing, safeguarding, and float costs.</p>
+<p><strong>Q: What product features build trust in this category?</strong></p>
+<p>A: Guaranteed received amount, total-cost disclosure including FX margin, live tracking with honest ETAs, proactive delay notifications, and fast refunds when payout fails.</p>
+<p><strong>Q: What is SWIFT gpi and what did it fix?</strong></p>
+<p>A: A service layer on correspondent banking with unique transaction references, tracking, and speed SLAs. It fixed visibility and much delay, but not intermediary fees or FX margins.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Correspondent chain: nostro/vostro accounts + SWIFT instructions; OUR/BEN/SHA decide who pays fees.</li>
+<li>Total cost = fee + FX margin + deductions; disclose all three.</li>
+<li>gpi/UETR: tracking and speed commitments on the old rails.</li>
+<li>Fintech model: collect local, convert wholesale, pay out local; corridor economics rule.</li>
+<li>Compliance screening and cut-offs, not messaging speed, cause most delays.</li>
 </ul></article><nav class='pager'><a href='0230-cards-credit-debit-prepaid-tokenisation-3-d-secure-wallets-account-to-account-an.html'>&larr; cards (credit/debit/prepaid), tokenisation, 3-D Secure, wallets, account-to-account and real-time payments (PayNow/FAST,</a><a class='next' href='0232-merchant-acquiring-and-onboarding.html'>merchant acquiring and onboarding &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

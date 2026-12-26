@@ -468,59 +468,59 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="regulatory-reporting-awareness">regulatory reporting awareness</h1>
-<blockquote>D2. Risk, fraud, credit, compliance [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>regulatory reporting awareness is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>regulatory reporting awareness — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state regulatory reporting awareness in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break regulatory reporting awareness into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply regulatory reporting awareness under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether regulatory reporting awareness is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Regulatory reporting is the obligation of regulated financial firms to submit structured data to supervisors and authorities: prudential returns (capital, liquidity, large exposures), transaction reporting (trades and payments data), AML/suspicious-activity filings, consumer-outcome metrics, fraud statistics, operational-incident reports, and financial-crime data. It is how regulators see the system without sitting inside each firm, and it carries legal liability for accuracy and timeliness — misreporting can draw fines, remediation orders, and personal accountability for senior managers.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Every product decision eventually becomes a data field in someone's return. A new account type, fee, or partner arrangement must be classifiable, countable, and extractable on a deadline, in the regulator's taxonomy rather than the firm's internal one. Teams that treat reporting as back-office plumbing discover at launch that the data was never captured; teams that design data capture with reporting in mind ship once and report forever. The intuition: if it cannot be reported, it cannot be run at scale in a regulated firm.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Source systems -&gt; warehouse with lineage -&gt; map to regulatory taxonomy
+  -&gt; validation rules -&gt; submit returns; manual adjustments = red flag</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Reporting pipelines run: source systems → data warehouse/lake with lineage → mapping to regulatory taxonomies (for example COREP/FINREP in EU banking, MAS notices and returns in Singapore, FCA/PRA returns in the UK) → validation rules (completeness, cross-return consistency, period-on-period movement checks) → submission in prescribed formats (often XBRL/XML or regulator portals/APIs) → attestation by accountable owners. Frequencies range from real-time/near-real-time transaction reporting to daily liquidity, monthly, and quarterly returns. Data-quality frameworks such as BCBS 239 principles (for risk data aggregation in large banks) set expectations: governance, accuracy, completeness, timeliness, and adaptability under stress. Change management is constant — regulators revise taxonomies, add climate/operational-resilience/AI-related collections, and expect impact assessment before effective dates.</p>
+<pre><code>Report quality = completeness x accuracy x timeliness x consistency
+Cost driver    = manual adjustments (each is a control failure signal)
+Lineage        = every reported cell traceable to source records and rules</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a payments firm launches multi-currency wallets. Six months later a new return requires safeguarded balances by currency, client-money account, and safeguarding bank, reconciled daily. Because wallet balances were stored as a single converted total without currency-level ledger history, finance reconstructs figures from transaction logs with spreadsheet adjustments — slow, error-prone, and flagged by auditors. The fix costs a quarter of engineering. Had the product spec included reporting fields (currency, safeguarding account, value date) at design time, the return would have been a query. That asymmetry is the business case for reporting-aware design.</p>
+<p>Regulatory change management is a permanent workload, not a project. Horizon scanning tracks consultations and final rules across every jurisdiction of operation; impact assessments translate new collections into data-capture changes with lead times measured in quarters; and industry working groups clarify taxonomy interpretations before submission deadlines. Firms operating across borders face overlapping but non-identical requirements, making a canonical internal data model — captured once at source, mapped many times — far cheaper than per-report data collection. Product managers contribute by flagging feature changes that alter reportable populations, classifications, or risk measures early enough for reporting teams to adapt mappings and validations before the first affected return.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Report family</th><th>Examples</th><th>Frequency</th><th>Product implication</th></tr></thead><tbody>
+<tr><td>Prudential</td><td>Capital, liquidity, exposures</td><td>Daily-quarterly</td><td>Balance-sheet classification of products</td></tr>
+<tr><td>Transaction</td><td>Trade/payment reporting</td><td>T+1 or near-real-time</td><td>Capture all mandated fields at execution</td></tr>
+<tr><td>Financial crime</td><td>SAR/STR, fraud stats</td><td>Event-driven, periodic</td><td>Case data quality, typology coding</td></tr>
+<tr><td>Consumer outcomes</td><td>Complaints, fees, vulnerable-customer metrics</td><td>Monthly-quarterly</td><td>Consistent complaint/fee taxonomy</td></tr>
+<tr><td>Operational resilience</td><td>Incident reports, outage data</td><td>Event-driven</td><td>Incident logging discipline</td></tr>
+<tr><td>Statistical</td><td>Monetary/financial statistics</td><td>Monthly</td><td>Product/category mapping tables</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain regulatory reporting awareness in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Manual spreadsheet adjustments as standard process; each hides a data or mapping defect and breaks lineage.</li>
+<li>Taxonomy mapping owned by one person with undocumented logic; their departure becomes a regulatory incident.</li>
+<li>Product launches without reporting impact assessment, discovered at the first return deadline.</li>
+<li>Inconsistent figures across returns (finance vs risk vs regulatory) that supervisors spot before the firm does.</li>
+<li>Late or resubmitted returns signalling weak controls, inviting deeper supervisory attention.</li>
+<li>Treating new collections (climate, AI, operational resilience) as someone else's problem until the effective date.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How should a PM handle reporting for a new feature?</strong></p>
+<p>A: Identify affected returns and data fields during design, capture mandated attributes at source, agree taxonomy mapping with finance/compliance, and include reporting validation in launch criteria.</p>
+<p><strong>Q: What does good reporting control look like?</strong></p>
+<p>A: Automated extraction with lineage, validation and movement checks, minimal manual adjustments with logged rationale, accountable attestation, and reconciliation to finance records.</p>
+<p><strong>Q: A regulator announces a new data collection in nine months. Your plan?</strong></p>
+<p>A: Gap analysis against current capture, taxonomy mapping, source-system changes prioritised by lead time, dry-run submissions, and governance sign-off well before the first deadline.</p>
+<p><strong>Q: Why do supervisors care about resubmissions?</strong></p>
+<p>A: They signal data-governance weakness; repeated corrections invite thematic reviews, skilled-person reports, and capital or business restrictions in severe cases.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Reporting families: prudential, transaction, financial crime, consumer, resilience, statistical.</li>
+<li>Pipeline: source → lineage-tracked warehouse → taxonomy mapping → validation → submission → attestation.</li>
+<li>BCBS 239: governance, accuracy, completeness, timeliness, adaptability.</li>
+<li>Manual adjustments = control failures; count and eliminate them.</li>
+<li>Design data capture for reporting at feature-spec time, not return-deadline time.</li>
+<li>Accuracy and timeliness carry legal and personal accountability.</li>
 </ul></article><nav class='pager'><a href='0242-aml-kyc-cdd-edd-sanctions-pep-screening-transaction-monitoring-sar-str-concepts.html'>&larr; AML/KYC (CDD/EDD, sanctions/PEP screening, transaction monitoring, SAR/STR concepts)</a><a class='next' href='0244-model-risk-governance-in-banks.html'>model risk governance in banks &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -468,59 +468,57 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="merchant-acquiring-and-onboarding">merchant acquiring and onboarding</h1>
-<blockquote>D1. Payments and banking [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>merchant acquiring and onboarding is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>merchant acquiring and onboarding — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state merchant acquiring and onboarding in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break merchant acquiring and onboarding into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply merchant acquiring and onboarding under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether merchant acquiring and onboarding is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Merchant acquiring is the business of enabling merchants to accept card (and increasingly other) payments: underwriting the merchant, providing the merchant account and payment processing, settling funds, and carrying the risk that the merchant fails to deliver goods, generates chargebacks, or disappears. Onboarding is the front door of that business — identity and business verification (KYB), beneficial-owner checks, category and website review, pricing, contract, technical integration, and activation — balancing conversion speed against fraud and credit risk.</p>
+<h2 id="intuition">Intuition</h2>
+<p>An acquirer is quietly lending to every merchant it signs: it settles funds for sales today while chargeback liability stretches months into the future. If the merchant vanishes, the acquirer refunds cardholders. That single fact explains onboarding friction, rolling reserves, settlement delays for risky categories, and sudden account terminations that merchants experience as arbitrary. Good acquiring product design makes risk visible and graduated — instant approval for low-risk sellers with limits that grow with history, deeper review where ticket size, delivery delay, or category demands it — instead of one slow gate for everyone.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Merchant applies -&gt; underwriting/KYC -&gt; pricing + reserves -&gt; live
+Monitor chargebacks/fraud; expected loss if merchant fails pre-delivery</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Onboarding checks typically include: business registration and beneficial ownership, sanctions/PEP and adverse-media screening, MCC assignment (which drives interchange and risk appetite), website/app review for prohibited goods and clear refund policies, financial assessment for larger merchants, and bank-account verification for settlement. Risk tiering then sets commercial terms: pricing model, settlement lag, reserve percentage, transaction limits, and monitoring intensity. Ongoing monitoring watches chargeback ratio (chargebacks divided by transactions — scheme programmes penalise ratios approaching roughly 0.9-1% for many categories), refund rates, average ticket shifts, and fulfilment complaints. Expected loss framing:</p>
+<pre><code>Acquirer expected loss = P(merchant failure) x (unfulfilled sales + chargebacks)
+                         - reserves held - recoveries
+Chargeback ratio       = chargebacks in month / transactions in month</code></pre>
+<p>PayFac (payment facilitator) models let platforms onboard sub-merchants under a master account, taking on first-line underwriting and monitoring in exchange for speed and revenue share — the model behind many marketplace and SaaS payments offerings.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: two applicants. A neighbourhood bakery, $8 average ticket, card-present, settles next day with no reserve after automated KYB in minutes. An online seller of event tickets, $220 average ticket, events six months out, is approved with T+7 settlement and a 10% rolling reserve released after 180 days, because unfulfilled-sales exposure is large: at $200,000 monthly volume, a failure could leave over $1 million of future-event chargebacks. Same acquirer, radically different terms — driven by delivery delay and ticket size, not by distrust of the individuals. As the ticket seller builds a clean year of history, terms can be renegotiated downward, which the product should surface proactively.</p>
+<p>Onboarding design also has a lifecycle dimension: approval is the start of monitoring, not the end of judgement. Periodic reviews re-verify ownership, refresh screening, and compare actual processing behaviour against the profile declared at application — volume, ticket size, geography, refund patterns. A merchant approved for domestic retail sales that suddenly processes high-value cross-border transactions is either growing legitimately or laundering, and the acquirer's systems must distinguish the two quickly. Graduated trust works in both directions: clean history earns faster settlement and higher limits, while deteriorating signals tighten terms before losses crystallise. Communicating these mechanics transparently at sign-up — what triggers review, reserve, or delay — prevents the sense of arbitrary punishment that drives merchants to competitors.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Model</th><th>Onboarding speed</th><th>Who underwrites</th><th>Merchant experience</th><th>Fits</th></tr></thead><tbody>
+<tr><td>Direct acquirer</td><td>Days-weeks</td><td>Acquirer</td><td>Full contract, negotiated pricing</td><td>Larger merchants</td></tr>
+<tr><td>PSP aggregator</td><td>Minutes-hours</td><td>PSP</td><td>Blended pricing, platform rules</td><td>SMB, e-commerce</td></tr>
+<tr><td>PayFac/platform</td><td>Minutes (embedded)</td><td>Platform + acquirer</td><td>Native in product, revenue share</td><td>Marketplaces, SaaS</td></tr>
+<tr><td>ISO/agent-led</td><td>Varies</td><td>Acquirer</td><td>Sales-led, variable quality</td><td>Traditional retail</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain merchant acquiring and onboarding in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Optimising onboarding conversion by skipping KYB depth, then absorbing fraud-ring and bust-out merchant losses.</li>
+<li>Wrong MCC assignment causing interchange overcharges or scheme fines for miscategorised businesses.</li>
+<li>Reserves and settlement delays imposed without explanation, destroying merchant trust and triggering churn.</li>
+<li>Monitoring only chargebacks, which lag; refund spikes and complaint signals warn earlier.</li>
+<li>PayFac platforms underestimating their liability for sub-merchant losses and compliance obligations.</li>
+<li>Terminating merchants abruptly without wind-down handling for in-flight refunds and payouts.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Why do acquirers hold reserves?</strong></p>
+<p>A: Because settlement precedes the end of chargeback liability. Reserves collateralise the exposure if the merchant fails or disputes spike, sized by delivery delay, ticket, category, and history.</p>
+<p><strong>Q: How would you speed up onboarding without raising losses?</strong></p>
+<p>A: Risk-tiered flows: automated KYB and instant low-limit activation for low-risk profiles, progressive limits as volume and history prove out, and manual review reserved for signals that actually predict loss.</p>
+<p><strong>Q: A merchant's chargeback ratio hits 1.2%. What happens?</strong></p>
+<p>A: Scheme monitoring programmes, possible fines, acquirer remediation plan, reserves or settlement delay, and termination if not cured — plus root-cause work on descriptors, fulfilment, and refund accessibility.</p>
+<p><strong>Q: What does a PayFac gain and risk?</strong></p>
+<p>A: Gains embedded payments revenue and control of onboarding UX; risks underwriting liability, compliance duties, and operational burden for sub-merchant monitoring.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Acquirer settles today, carries chargeback liability for months — hence underwriting and reserves.</li>
+<li>Onboarding = KYB + ownership + MCC + business review + settlement-account verification.</li>
+<li>Terms (lag, reserve, limits) price delivery delay, ticket size, category, history.</li>
+<li>Chargeback ratio near ~1% triggers scheme programmes; monitor refunds as early warning.</li>
+<li>PayFac: platform onboards sub-merchants, shares revenue and liability.</li>
 </ul></article><nav class='pager'><a href='0231-cross-border-payments-correspondent-banking-fx-corridors-swift-gpi-awareness-loc.html'>&larr; cross-border payments (correspondent banking, FX, corridors, SWIFT/gpi awareness, local payout rails)</a><a class='next' href='0233-disputes-chargebacks-lifecycle-and-evidence.html'>disputes/chargebacks lifecycle and evidence &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

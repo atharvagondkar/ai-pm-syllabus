@@ -468,59 +468,63 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="treasury-liquidity-basics">treasury/liquidity basics</h1>
-<blockquote>D1. Payments and banking [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>treasury/liquidity basics is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>treasury/liquidity basics — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state treasury/liquidity basics in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break treasury/liquidity basics into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply treasury/liquidity basics under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether treasury/liquidity basics is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Treasury and liquidity basics concern how a financial institution or payments company ensures it always has cash, in the right currency and account, at the right time, to meet settlement obligations, customer withdrawals, and operating needs — without holding so much idle cash that returns suffer. Liquidity is the ability to convert assets to cash quickly without large loss; treasury is the function managing funding, cash positions, FX, and interest-rate risk. For payments businesses the core problem is timing mismatch: money is promised to merchants and customers before it arrives from schemes, banks, or counterparties.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A payments company can be profitable and still die on a Tuesday because settlement funds land Wednesday. Treasury is the discipline of never being surprised by that Tuesday. Every product promise — instant payouts, weekend settlement, multi-currency balances — is secretly a treasury commitment to pre-fund, borrow, or hold buffers. Product managers who understand float, cut-off times, and safeguarding can price speed honestly instead of discovering its cost during a liquidity squeeze.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Inflows due vs outflows due, per currency per day -&gt; net position
+Pre-funded balances cost float; LCR = HQLA / 30-day stressed outflows</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Core concepts: intraday liquidity (funds needed within the day as payments settle in batches or real time), nostro account funding across currencies and banks, safeguarding/segregation of client money from operating money (a regulatory requirement for e-money and payment institutions in many regimes), and liquidity buffers sized to stressed outflows. Banks face formal ratios under Basel III: the Liquidity Coverage Ratio requires high-quality liquid assets at least equal to 30 days of stressed net outflows, and the Net Stable Funding Ratio matches long-term assets with stable funding. Payments firms face lighter but real versions: safeguarding audits, own-funds requirements, and settlement-bank exposure limits.</p>
+<pre><code>LCR = high-quality liquid assets / 30-day stressed net cash outflows  (&gt;= 100%)
+Float cost = average pre-funded balance x funding rate x days / 365
+Net settlement position = inflows due - outflows due, per currency per day</code></pre>
+<p>Cash forecasting combines known settlement calendars (scheme cycles, weekends, holidays per currency), expected volumes, refund/chargeback outflows, and FX conversion timing. Funding tools include operating cash, revolving credit facilities, intraday credit from settlement banks, and sweeping idle balances into interest-bearing or money-market placements within safeguarding rules.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a PSP settles $10 million daily to merchants on T+1 while scheme funds arrive T+2, so it permanently pre-funds roughly one day of volume. At an assumed 5% annual funding cost, carrying $10 million costs $500,000 a year — about 1.4 basis points of the $3.65 billion annual volume, which must be recovered in pricing. Offering instant payouts to 20% of merchants adds weekend and intraday buffers, raising average pre-funding to $13 million and cost to $650,000. If instant payout is priced at an assumed 0.5% fee on that volume, it earns far more than its treasury cost — but only because someone modelled the float before launching the feature.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Lever</th><th>Liquidity effect</th><th>Cost/risk</th></tr></thead><tbody>
+<tr><td>Larger cash buffers</td><td>Survives volume spikes, bank delays</td><td>Idle cash drag, lower return</td></tr>
+<tr><td>Credit facilities</td><td>Covers peaks without permanent cash</td><td>Commitment fees, covenants, renewal risk</td></tr>
+<tr><td>Faster merchant payout</td><td>Competitive feature</td><td>Pre-funding cost, credit exposure to merchants</td></tr>
+<tr><td>Multi-currency accounts</td><td>Avoids forced FX timing</td><td>Fragmented balances, more forecasting</td></tr>
+<tr><td>Sweeping idle balances</td><td>Earns yield on float</td><td>Must respect safeguarding; access delays</td></tr>
+<tr><td>Netting flows</td><td>Reduces gross funding need</td><td>Requires offsetting corridors/currencies</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain treasury/liquidity basics in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Confusing safeguarded client money with operating cash; using it for expenses is a regulatory breach, not a treasury optimisation.</li>
+<li>Forecasting on average volumes and being caught by payday, sales events, or a single large merchant's payout day.</li>
+<li>Ignoring currency holidays: funds in one centre cannot settle while its payment system is closed.</li>
+<li>Single settlement-bank concentration — one bank's outage or de-risking decision freezes payouts.</li>
+<li>Pricing instant payout as pure margin without float, fraud, and chargeback exposure during the pre-funded window.</li>
+<li>FX conversion timed after payout promises, turning currency moves into losses.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Why does payout speed cost money?</strong></p>
+<p>A: Paying merchants before scheme/bank funds arrive means pre-funding from own cash or credit. The cost is balance x funding rate x time, plus risk during the window — priced into instant-payout fees.</p>
+<p><strong>Q: What is safeguarding and why does it matter to product?</strong></p>
+<p>A: Client funds must be segregated and protected if the firm fails. It constrains what balances can be used for, which accounts product flows can touch, and how yield on float may be earned.</p>
+<p><strong>Q: How would you forecast daily liquidity need?</strong></p>
+<p>A: Settlement calendars per currency, expected volumes with seasonality, known large payouts, refund/chargeback outflows, and stress scenarios — then buffer to a chosen percentile, not the mean.</p>
+<p><strong>Q: What do LCR and NSFR do at bank level?</strong></p>
+<p>A: LCR ensures liquid assets cover 30 days of stressed outflows; NSFR ensures stable funding for longer-term assets. Both exist so liquidity crises do not become solvency crises.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Liquidity = right cash, right currency, right account, right time.</li>
+<li>Float cost = pre-funded balance x funding rate x days/365; price payout speed from it.</li>
+<li>Safeguarded client money is never operating cash.</li>
+<li>Basel III: LCR &gt;= 100% (30-day stress), NSFR for stable funding.</li>
+<li>Watch settlement calendars, currency holidays, and single-bank concentration.</li>
+<li>Product promises about speed are treasury commitments; model them before launch.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Basel Framework, Liquidity Coverage Ratio (HQLA vs 30-day stressed net outflows, minimum 100% absent stress): https://beta.bis.org/committees/bcbs/basel-framework/81477/chapter-no-footnotes.pdf</li>
 </ul></article><nav class='pager'><a href='0234-refunds-partial-captures-recurring-subscriptions.html'>&larr; refunds, partial captures, recurring/subscriptions</a><a class='next' href='0236-embedded-finance-baas.html'>embedded finance/BaaS &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#sources'>Sources</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
