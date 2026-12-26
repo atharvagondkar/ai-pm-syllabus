@@ -1,9 +1,12 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>structured outputs and JSON mode · AI PM Syllabus</title>
+<title>Structured outputs and JSON mode · AI PM Syllabus</title>
 <meta name="description" content="AI Product Manager syllabus: product sense, ML/LLM fluency, evals, agents, strategy and forward-deployed PM — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -224,9 +227,9 @@
 <li><a href='0054-moats-network-effects-data-distribution-switching-costs-brand-trust-regulatory-c.html'>moats (network effects, data, distribution, switching costs, brand/trust, regulatory, cost)</a></li>
 <li><a href='0055-business-models-saas-transaction-take-rate-interchange-lending-spread-marketplac.html'>business models (SaaS, transaction/take-rate, interchange, lending spread, marketplace, platform/API monetisation)</a></li>
 <li><a href='0056-unit-economics-cac-ltv-payback-gross-contribution-margin.html'>unit economics (CAC, LTV, payback, gross/contribution margin)</a></li>
-<li><a href='0057-pricing-and-packaging-value-based-usage-seat-outcome-based.html'>pricing and packaging (value-based, usage, seat, outcome-based</a></li>
+<li><a href='0057-pricing-and-packaging-value-based-usage-seat-outcome-based.html'>pricing and packaging (value-based, usage, seat, outcome-based)</a></li>
 <li><a href='0058-price-elasticity-awareness.html'>price elasticity awareness</a></li>
-<li><a href='0059-willingness-to-pay-research.html'>willingness-to-pay research)</a></li>
+<li><a href='0059-willingness-to-pay-research.html'>willingness-to-pay research</a></li>
 <li><a href='0060-growth-loops-vs-funnels.html'>growth loops vs funnels</a></li>
 <li><a href='0061-acquisition-channels.html'>acquisition channels</a></li>
 <li><a href='0062-retention-as-growth.html'>retention as growth</a></li>
@@ -247,152 +250,225 @@
 <li><a href='0077-cross-cultural-communication-for-singapore-apac-europe-australia-workplaces.html'>cross-cultural communication for Singapore/APAC, Europe, Australia workplaces</a></li>
 <li><a href='0078-remote-async-collaboration.html'>remote/async collaboration</a></li>
 <li><a href='0079-giving-and-receiving-feedback.html'>giving and receiving feedback</a></li>
-<li><a href='0080-hiring-and-mentoring-awareness.html'>hiring and mentoring awareness. ---</a></li>
+<li><a href='0080-hiring-and-mentoring-awareness.html'>hiring and mentoring awareness</a></li>
 </ul></details>
-<details class='nav-group' open><summary>TRACK B — AI Product Management (core to frontier)<span class='count'>143</span></summary><ul>
-<li><a href='0081-ai-vs-ml-vs-deep-learning-vs-genai.html'>AI vs ML vs deep learning vs GenAI</a></li>
-<li><a href='0082-supervised-unsupervised-reinforcement-learning.html'>supervised/unsupervised/reinforcement learning</a></li>
-<li><a href='0083-classification-regression-ranking-clustering-forecasting-recommendation-anomaly.html'>classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection</a></li>
-<li><a href='0084-training-validation-test-overfitting-underfitting-bias-variance.html'>training/validation/test, overfitting/underfitting, bias–variance</a></li>
-<li><a href='0085-features-feature-engineering-leakage.html'>features, feature engineering, leakage</a></li>
-<li><a href='0086-labels-and-label-delay-quality.html'>labels and label delay/quality</a></li>
-<li><a href='0087-precision-recall-f1-roc-pr-curves-auc-calibration-threshold-tuning.html'>precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning</a></li>
-<li><a href='0088-confusion-matrices-in-fraud-credit-terms.html'>confusion matrices in fraud/credit terms</a></li>
-<li><a href='0089-linear-logistic-regression-decision-trees-random-forests-gradient-boosting-xgboo.html'>linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM</a></li>
-<li><a href='0090-embeddings-concept.html'>embeddings concept</a></li>
-<li><a href='0091-neural-networks-concept-layers-weights-training-loss-gradient-descent-intuition.html'>neural networks concept (layers, weights, training, loss, gradient descent intuition)</a></li>
-<li><a href='0092-data-pipelines-feature-stores-training-vs-serving-batch-vs-real-time-inference.html'>data pipelines, feature stores, training vs serving, batch vs real-time inference</a></li>
-<li><a href='0093-drift-data-concept-monitoring-retraining.html'>drift (data/concept), monitoring, retraining</a></li>
-<li><a href='0094-champion-challenger.html'>champion–challenger</a></li>
-<li><a href='0095-offline-vs-online-performance-gaps.html'>offline vs online performance gaps</a></li>
-<li><a href='0096-working-with-data-scientists-ml-engineers-framing-target-variables-feasibility-t.html'>working with data scientists/ML engineers (framing target variables, feasibility, timelines)</a></li>
-<li><a href='0097-ml-project-lifecycle-and-failure-modes.html'>ML project lifecycle and failure modes</a></li>
-<li><a href='0098-tokenisation-bpe-word-embeddings-to-contextual-embeddings.html'>Tokenisation (BPE), word embeddings to contextual embeddings</a></li>
-<li><a href='0099-rnn-lstm-to-transformers-why-attention-won.html'>RNN/LSTM to Transformers (why attention won)</a></li>
-<li><a href='0100-attention-and-self-attention-intuition.html'>attention and self-attention intuition</a></li>
-<li><a href='0101-encoder-vs-decoder-vs-encoder-decoder-models.html'>encoder vs decoder vs encoder–decoder models</a></li>
-<li><a href='0102-transfer-learning-and-pre-training-fine-tuning-paradigm.html'>transfer learning and pre-training/fine-tuning paradigm</a></li>
-<li><a href='0103-nlp-tasks-classification-ner-extraction-summarisation-translation-sentiment.html'>NLP tasks (classification, NER, extraction, summarisation, translation, sentiment)</a></li>
-<li><a href='0104-computer-vision-tasks-classification-detection-ocr-document-ai-face-liveness-for.html'>computer vision tasks (classification, detection, OCR/document AI, face/liveness for KYC</a></li>
-<li><a href='0105-speech-asr-tts-speaker-diarisation-wake-word.html'>speech (ASR, TTS, speaker diarisation, wake word)</a></li>
-<li><a href='0106-diffusion-models-for-image-generation-at-concept-level.html'>diffusion models for image generation at concept level</a></li>
-<li><a href='0107-recommender-systems-collaborative-content-based-ranking-cold-start.html'>recommender systems (collaborative/content-based, ranking, cold start)</a></li>
+<details class='nav-group' open><summary>TRACK B — AI Product Management (core to frontier)<span class='count'>216</span></summary><ul>
+<li><a href='0081-ai-vs-ml-vs-deep-learning-vs-genai.html'>AI vs ML vs Deep Learning vs GenAI — Complete Deep Dive</a></li>
+<li><a href='0082-supervised-unsupervised-reinforcement-learning.html'>Supervised, Unsupervised &amp; Reinforcement Learning — Overview &amp; Map</a></li>
+<li><a href='0082a-supervised-learning.html'>Supervised Learning — Complete Deep Dive</a></li>
+<li><a href='0082b-unsupervised-and-self-supervised-learning.html'>Unsupervised &amp; Self-Supervised Learning — Complete Deep Dive</a></li>
+<li><a href='0082c-reinforcement-learning-and-bandits.html'>Reinforcement Learning &amp; Bandits — Complete Deep Dive</a></li>
+<li><a href='0083-classification-regression-ranking-clustering-forecasting-recommendation-anomaly.html'>ML Task Taxonomy — Overview &amp; Map</a></li>
+<li><a href='0083a-classification.html'>Classification — Complete Deep Dive</a></li>
+<li><a href='0083b-regression-and-forecasting.html'>Regression &amp; Forecasting — Complete Deep Dive</a></li>
+<li><a href='0083c-ranking.html'>Ranking — Complete Deep Dive</a></li>
+<li><a href='0083d-clustering-and-anomaly-detection.html'>Clustering &amp; Anomaly Detection — Complete Deep Dive</a></li>
+<li><a href='0084-training-validation-test-overfitting-underfitting-bias-variance.html'>Validation, Overfitting &amp; Bias–Variance — Overview &amp; Map</a></li>
+<li><a href='0084a-train-validation-test-and-cross-validation.html'>Train / Validation / Test &amp; Cross-Validation — Complete Deep Dive</a></li>
+<li><a href='0084b-overfitting-underfitting-bias-variance.html'>Overfitting, Underfitting &amp; Bias–Variance — Complete Deep Dive</a></li>
+<li><a href='0085-features-feature-engineering-leakage.html'>Features, Feature Engineering &amp; Leakage — Overview &amp; Map</a></li>
+<li><a href='0085a-features-and-feature-engineering.html'>Features &amp; Feature Engineering — Complete Deep Dive</a></li>
+<li><a href='0085b-data-leakage.html'>Data Leakage — Complete Deep Dive</a></li>
+<li><a href='0086-labels-and-label-delay-quality.html'>Labels, Label Delay &amp; Label Quality — Complete Deep Dive</a></li>
+<li><a href='0087-precision-recall-f1-roc-pr-curves-auc-calibration-threshold-tuning.html'>Classification Metrics — Overview &amp; Map</a></li>
+<li><a href='0087a-precision-recall-f1.html'>Precision, Recall &amp; F1 — Complete Deep Dive</a></li>
+<li><a href='0087b-roc-pr-curves-and-auc.html'>ROC / PR Curves &amp; AUC — Complete Deep Dive</a></li>
+<li><a href='0087c-calibration.html'>Calibration — Complete Deep Dive</a></li>
+<li><a href='0087d-threshold-tuning-and-cost-curves.html'>Threshold Tuning &amp; Cost Curves — Complete Deep Dive</a></li>
+<li><a href='0088-confusion-matrices-in-fraud-credit-terms.html'>Confusion Matrices in Fraud &amp; Credit Terms — Complete Deep Dive</a></li>
+<li><a href='0089-linear-logistic-regression-decision-trees-random-forests-gradient-boosting-xgboo.html'>Classical ML Algorithms — Overview &amp; Map</a></li>
+<li><a href='0089a-linear-regression.html'>Linear Regression — Complete Deep Dive</a></li>
+<li><a href='0089b-logistic-regression.html'>Logistic Regression — Complete Deep Dive</a></li>
+<li><a href='0089c-decision-trees.html'>Decision Trees — Complete Deep Dive</a></li>
+<li><a href='0089d-random-forests.html'>Random Forests — Complete Deep Dive</a></li>
+<li><a href='0089e-gradient-boosting.html'>Gradient Boosting — Complete Deep Dive</a></li>
+<li><a href='0089f-xgboost.html'>XGBoost — Complete Deep Dive</a></li>
+<li><a href='0089g-lightgbm.html'>LightGBM — Complete Deep Dive</a></li>
+<li><a href='0090-embeddings-concept.html'>Embeddings — Overview &amp; Map</a></li>
+<li><a href='0090a-embeddings-geometry-and-similarity.html'>Embeddings: Geometry &amp; Similarity — Complete Deep Dive</a></li>
+<li><a href='0090b-learning-embeddings.html'>Learning Embeddings — Complete Deep Dive</a></li>
+<li><a href='0091-neural-networks-concept-layers-weights-training-loss-gradient-descent-intuition.html'>Neural Networks — Overview &amp; Map</a></li>
+<li><a href='0091a-neural-networks-forward-pass-and-architectures.html'>Neural Networks: Forward Pass &amp; Architectures — Complete Deep Dive</a></li>
+<li><a href='0091b-neural-network-training-backpropagation-optimisation.html'>Neural Network Training: Loss, Backpropagation &amp; Optimisation — Complete Deep Dive</a></li>
+<li><a href='0092-data-pipelines-feature-stores-training-vs-serving-batch-vs-real-time-inference.html'>ML Systems: Pipelines, Feature Stores &amp; Serving — Overview &amp; Map</a></li>
+<li><a href='0092a-data-pipelines-and-feature-stores.html'>Data Pipelines &amp; Feature Stores — Complete Deep Dive</a></li>
+<li><a href='0092b-training-vs-serving-batch-vs-real-time-inference.html'>Training vs Serving; Batch vs Real-Time Inference — Complete Deep Dive</a></li>
+<li><a href='0093-drift-data-concept-monitoring-retraining.html'>Drift, Monitoring &amp; Retraining — Overview &amp; Map</a></li>
+<li><a href='0093a-data-and-concept-drift.html'>Data &amp; Concept Drift — Complete Deep Dive</a></li>
+<li><a href='0093b-monitoring-and-retraining.html'>Monitoring &amp; Retraining — Complete Deep Dive</a></li>
+<li><a href='0094-champion-challenger.html'>Champion–Challenger — Complete Deep Dive</a></li>
+<li><a href='0095-offline-vs-online-performance-gaps.html'>Offline vs Online Performance Gaps — Complete Deep Dive</a></li>
+<li><a href='0096-working-with-data-scientists-ml-engineers-framing-target-variables-feasibility-t.html'>Working with Data Scientists &amp; ML Engineers — Complete Deep Dive</a></li>
+<li><a href='0097-ml-project-lifecycle-and-failure-modes.html'>ML Project Lifecycle &amp; Failure Modes — Complete Deep Dive</a></li>
+<li><a href='0098-tokenisation-bpe-word-embeddings-to-contextual-embeddings.html'>Tokenisation &amp; Contextual Embeddings — Overview &amp; Map</a></li>
+<li><a href='0098a-tokenisation-and-bpe.html'>Tokenisation &amp; BPE — Complete Deep Dive</a></li>
+<li><a href='0098b-word-to-contextual-embeddings.html'>Word Embeddings to Contextual Embeddings — Complete Deep Dive</a></li>
+<li><a href='0099-rnn-lstm-to-transformers-why-attention-won.html'>RNN/LSTM to Transformers: Why Attention Won — Complete Deep Dive</a></li>
+<li><a href='0100-attention-and-self-attention-intuition.html'>Attention &amp; Self-Attention Intuition — Complete Deep Dive</a></li>
+<li><a href='0100a-how-transformers-work.html'>How Transformers Work — Complete Deep Dive</a></li>
+<li><a href='0101-encoder-vs-decoder-vs-encoder-decoder-models.html'>Encoder vs Decoder vs Encoder–Decoder Models — Complete Deep Dive</a></li>
+<li><a href='0102-transfer-learning-and-pre-training-fine-tuning-paradigm.html'>Transfer Learning &amp; Pre-Training/Fine-Tuning Paradigm — Complete Deep Dive</a></li>
+<li><a href='0103-nlp-tasks-classification-ner-extraction-summarisation-translation-sentiment.html'>NLP Tasks — Overview &amp; Map</a></li>
+<li><a href='0103a-nlp-classification-ner-extraction-sentiment.html'>NLP Tasks: Classification, NER, Extraction &amp; Sentiment — Complete Deep Dive</a></li>
+<li><a href='0103b-nlp-summarisation-and-translation.html'>NLP Tasks: Summarisation &amp; Translation — Complete Deep Dive</a></li>
+<li><a href='0104-computer-vision-tasks-classification-detection-ocr-document-ai-face-liveness-for.html'>Computer Vision Tasks — Overview &amp; Map</a></li>
+<li><a href='0104a-computer-vision-classification-detection-segmentation.html'>Computer Vision: Classification, Detection &amp; Segmentation — Complete Deep Dive</a></li>
+<li><a href='0104b-ocr-and-document-ai.html'>OCR &amp; Document AI — Complete Deep Dive</a></li>
+<li><a href='0104c-face-recognition-liveness-kyc.html'>Face Recognition, Liveness &amp; KYC — Complete Deep Dive</a></li>
+<li><a href='0105-speech-asr-tts-speaker-diarisation-wake-word.html'>Speech: ASR, TTS, Diarisation &amp; Wake Word — Overview &amp; Map</a></li>
+<li><a href='0105a-speech-asr.html'>Speech Recognition (ASR) — Complete Deep Dive</a></li>
+<li><a href='0105b-tts-diarisation-and-wake-word.html'>Speech: TTS, Speaker Diarisation &amp; Wake Word — Complete Deep Dive</a></li>
+<li><a href='0106-diffusion-models-for-image-generation-at-concept-level.html'>Diffusion Models for Image Generation — Complete Deep Dive</a></li>
+<li><a href='0107-recommender-systems-collaborative-content-based-ranking-cold-start.html'>Recommender Systems — Overview &amp; Map</a></li>
+<li><a href='0107a-recommender-systems-collaborative-content-hybrid.html'>Recommender Systems: Collaborative, Content-Based &amp; Hybrid — Complete Deep Dive</a></li>
+<li><a href='0107b-recommender-ranking-cold-start-evaluation.html'>Recommender Ranking, Cold Start &amp; Evaluation — Complete Deep Dive</a></li>
 <li><a href='0108-how-llms-work.html'>How LLMs work</a></li>
-<li><a href='0109-pre-training-instruction-tuning-rlhf-rlaif-constitutional-ai-at-concept-level.html'>pre-training, instruction tuning, RLHF/RLAIF, constitutional AI at concept level</a></li>
-<li><a href='0110-reasoning-models-and-test-time-compute-thinking-budgets-when-reasoning-helps-hur.html'>reasoning models and test-time compute (thinking budgets, when reasoning helps/hurts cost/latency)</a></li>
-<li><a href='0111-model-families-and-selection-criteria-capability-context-latency-cost-modality-d.html'>model families and selection criteria (capability, context, latency, cost, modality, data residency, licence)</a></li>
-<li><a href='0112-closed-vs-open-weight-models.html'>closed vs open-weight models</a></li>
-<li><a href='0113-small-language-models-and-specialised-decision-models.html'>small language models and specialised/decision models</a></li>
-<li><a href='0114-mixture-of-experts-awareness.html'>mixture-of-experts awareness</a></li>
-<li><a href='0115-long-context-models-and-context-rot.html'>long-context models and context rot</a></li>
-<li><a class='active' href='0116-structured-outputs-and-json-mode.html'>structured outputs and JSON mode</a></li>
-<li><a href='0117-function-tool-calling.html'>function/tool calling</a></li>
-<li><a href='0118-guardrail-classifier-models.html'>guardrail/classifier models</a></li>
-<li><a href='0119-model-cards-benchmarks-and-why-public-benchmarks-mislead.html'>model cards, benchmarks (and why public benchmarks mislead</a></li>
-<li><a href='0120-vendor-evaluation-and-bake-offs.html'>vendor evaluation and bake-offs</a></li>
+<li><a href='0109-pre-training-instruction-tuning-rlhf-rlaif-constitutional-ai-at-concept-level.html'>Pre-training, instruction tuning, RLHF/RLAIF, constitutional AI</a></li>
+<li><a href='0109a-pre-training-data-scaling-laws.html'>Pre-training deep dive: data, scaling laws, capability</a></li>
+<li><a href='0109b-instruction-tuning-sft.html'>Instruction tuning (SFT) deep dive</a></li>
+<li><a href='0109c-rlhf-rlaif-dpo-preference-optimisation.html'>RLHF, RLAIF, DPO: preference optimisation deep dive</a></li>
+<li><a href='0109d-constitutional-ai-principle-guided-alignment.html'>Constitutional AI deep dive</a></li>
+<li><a href='0110-reasoning-models-and-test-time-compute-thinking-budgets-when-reasoning-helps-hur.html'>Reasoning models and test-time compute</a></li>
+<li><a href='0111-model-families-and-selection-criteria-capability-context-latency-cost-modality-d.html'>Model families and selection criteria</a></li>
+<li><a href='0112-closed-vs-open-weight-models.html'>Closed vs open-weight models</a></li>
+<li><a href='0113-small-language-models-and-specialised-decision-models.html'>Small language models and specialised decision models</a></li>
+<li><a href='0114-mixture-of-experts-awareness.html'>Mixture-of-experts (MoE) awareness</a></li>
+<li><a href='0115-long-context-models-and-context-rot.html'>Long-context models and context rot</a></li>
+<li><a class='active' href='0116-structured-outputs-and-json-mode.html'>Structured outputs and JSON mode</a></li>
+<li><a href='0117-function-tool-calling.html'>Function / tool calling</a></li>
+<li><a href='0118-guardrail-classifier-models.html'>Guardrail / classifier models</a></li>
+<li><a href='0119-model-cards-benchmarks-and-why-public-benchmarks-mislead.html'>Model cards, benchmarks, and why public benchmarks mislead</a></li>
+<li><a href='0120-vendor-evaluation-and-bake-offs.html'>Vendor evaluation and bake-offs</a></li>
 <li><a href='0121-prompt-design.html'>Prompt design</a></li>
-<li><a href='0122-output-formatting-and-schema-enforcement.html'>output formatting and schema enforcement</a></li>
-<li><a href='0123-prompt-versioning-and-regression-testing.html'>prompt versioning and regression testing</a></li>
-<li><a href='0124-context-engineering-as-the-broader-discipline.html'>context engineering as the broader discipline</a></li>
-<li><a href='0125-context-compression-summarisation.html'>context compression/summarisation</a></li>
-<li><a href='0126-memory-short-term-long-term-episodic-user-profile.html'>memory (short-term, long-term, episodic, user profile</a></li>
-<li><a href='0127-personalisation-with-privacy-controls.html'>personalisation with privacy controls</a></li>
-<li><a href='0128-prompt-context-failure-modes-lost-in-the-middle-distraction-instruction-hierarch.html'>prompt/context failure modes (lost-in-the-middle, distraction, instruction hierarchy conflicts)</a></li>
-<li><a href='0129-token-budgeting-and-token-economics-yield-per-token.html'>token budgeting and token economics (yield per token)</a></li>
+<li><a href='0122-output-formatting-and-schema-enforcement.html'>Output formatting and schema enforcement</a></li>
+<li><a href='0123-prompt-versioning-and-regression-testing.html'>Prompt versioning and regression testing</a></li>
+<li><a href='0124-context-engineering-as-the-broader-discipline.html'>Context engineering as the broader discipline</a></li>
+<li><a href='0125-context-compression-summarisation.html'>Context compression / summarisation</a></li>
+<li><a href='0126-memory-short-term-long-term-episodic-user-profile.html'>Memory: short-term, long-term, episodic, user profile</a></li>
+<li><a href='0126a-short-term-working-memory-session-state.html'>Short-term / working memory and session state</a></li>
+<li><a href='0126b-long-term-episodic-profile-memory.html'>Long-term, episodic, and profile memory</a></li>
+<li><a href='0127-personalisation-with-privacy-controls.html'>Personalisation with privacy controls</a></li>
+<li><a href='0128-prompt-context-failure-modes-lost-in-the-middle-distraction-instruction-hierarch.html'>Prompt/context failure modes</a></li>
+<li><a href='0128a-lost-in-the-middle-position-effects.html'>Lost-in-the-middle and position effects deep dive</a></li>
+<li><a href='0128b-instruction-hierarchy-prompt-injection.html'>Instruction hierarchy and prompt injection deep dive</a></li>
+<li><a href='0129-token-budgeting-and-token-economics-yield-per-token.html'>Token budgeting and token economics (yield per token)</a></li>
 <li><a href='0130-search-fundamentals.html'>Search fundamentals</a></li>
-<li><a href='0131-embeddings-deep-dive-dimensions-similarity-metrics-matryoshka-awareness.html'>embeddings deep-dive (dimensions, similarity metrics, Matryoshka awareness)</a></li>
-<li><a href='0132-chunking-strategies-fixed-semantic-structure-aware-parent-child.html'>chunking strategies (fixed, semantic, structure-aware, parent–child)</a></li>
-<li><a href='0133-ingestion-pipelines-parsing-pdfs-docs-tables-ocr-metadata-deduplication-freshnes.html'>ingestion pipelines (parsing PDFs/docs/tables, OCR, metadata, deduplication, freshness/updates, deletions)</a></li>
-<li><a href='0134-query-rewriting-hyde-awareness-reranking-contextual-retrieval-compression.html'>query rewriting, HyDE awareness, reranking, contextual retrieval/compression</a></li>
-<li><a href='0135-citations-and-groundedness.html'>citations and groundedness</a></li>
-<li><a href='0136-access-control-in-retrieval-permission-aware-search.html'>access control in retrieval (permission-aware search</a></li>
-<li><a href='0137-multi-source-enterprise-search.html'>multi-source/enterprise search</a></li>
-<li><a href='0138-knowledge-graphs-and-graphrag.html'>knowledge graphs and GraphRAG</a></li>
-<li><a href='0139-structured-data-llm-text-to-sql-semantic-layers-metrics-stores.html'>structured data + LLM (text-to-SQL, semantic layers, metrics stores)</a></li>
-<li><a href='0140-rag-failure-taxonomy-retrieval-failure-vs-generation-failure-vs-stale-unauthoris.html'>RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content</a></li>
-<li><a href='0141-when-rag-is-wrong-small-static-knowledge-context-stuffing.html'>when RAG is wrong (small static knowledge → context stuffing</a></li>
-<li><a href='0142-behaviour-change-fine-tuning.html'>behaviour change → fine-tuning</a></li>
-<li><a href='0143-live-data-tools-apis.html'>live data → tools/APIs)</a></li>
-<li><a href='0144-rag-evaluation-recall-k-faithfulness-answer-relevance.html'>RAG evaluation (recall@k, faithfulness, answer relevance</a></li>
-<li><a href='0145-workflow-vs-agent-deterministic-steps-vs-model-directed-loops.html'>Workflow vs agent (deterministic steps vs model-directed loops</a></li>
-<li><a href='0146-agent-loop-anatomy-perceive-plan-act-observe.html'>agent loop anatomy (perceive–plan–act–observe)</a></li>
-<li><a href='0147-planning-and-task-decomposition.html'>planning and task decomposition</a></li>
-<li><a href='0148-tool-design-contracts-schemas-idempotency-error-handling-least-privilege.html'>tool design (contracts, schemas, idempotency, error handling, least privilege)</a></li>
-<li><a href='0149-function-calling-in-depth.html'>function calling in depth</a></li>
+<li><a href='0131-embeddings-deep-dive-dimensions-similarity-metrics-matryoshka-awareness.html'>Embeddings deep dive</a></li>
+<li><a href='0132-chunking-strategies-fixed-semantic-structure-aware-parent-child.html'>Chunking strategies</a></li>
+<li><a href='0133-ingestion-pipelines-parsing-pdfs-docs-tables-ocr-metadata-deduplication-freshnes.html'>Ingestion pipelines for RAG</a></li>
+<li><a href='0134-query-rewriting-hyde-awareness-reranking-contextual-retrieval-compression.html'>Query rewriting, HyDE, reranking, contextual retrieval</a></li>
+<li><a href='0134a-query-rewriting-hyde.html'>Query rewriting and HyDE deep dive</a></li>
+<li><a href='0134b-reranking-cross-encoders.html'>Reranking and cross-encoders deep dive</a></li>
+<li><a href='0134c-contextual-retrieval-compression.html'>Contextual retrieval and compression deep dive</a></li>
+<li><a href='0135-citations-and-groundedness.html'>Citations and groundedness</a></li>
+<li><a href='0136-access-control-in-retrieval-permission-aware-search.html'>Access control in retrieval (permission-aware search)</a></li>
+<li><a href='0137-multi-source-enterprise-search.html'>Multi-source / enterprise search</a></li>
+<li><a href='0138-knowledge-graphs-and-graphrag.html'>Knowledge graphs and GraphRAG</a></li>
+<li><a href='0139-structured-data-llm-text-to-sql-semantic-layers-metrics-stores.html'>Structured data + LLM: text-to-SQL, semantic layers</a></li>
+<li><a href='0140-rag-failure-taxonomy-retrieval-failure-vs-generation-failure-vs-stale-unauthoris.html'>RAG failure taxonomy</a></li>
+<li><a href='0140a-retrieval-failure-diagnosis.html'>Retrieval failure diagnosis deep dive</a></li>
+<li><a href='0140b-generation-failure-groundedness.html'>Generation failure and groundedness deep dive</a></li>
+<li><a href='0140c-stale-unauthorised-content.html'>Stale and unauthorised content deep dive</a></li>
+<li><a href='0141-when-rag-is-wrong-small-static-knowledge-context-stuffing.html'>When RAG is wrong: context stuffing and alternatives</a></li>
+<li><a href='0142-behaviour-change-fine-tuning.html'>Behaviour change: fine-tuning</a></li>
+<li><a href='0143-live-data-tools-apis.html'>Live data: tools and APIs</a></li>
+<li><a href='0144-rag-evaluation-recall-k-faithfulness-answer-relevance.html'>RAG evaluation: recall@k, faithfulness, answer relevance</a></li>
+<li><a href='0144a-retrieval-metrics-recall-precision-ranking.html'>Retrieval metrics deep dive: recall, precision, ranking</a></li>
+<li><a href='0144b-faithfulness-evaluation.html'>Faithfulness evaluation deep dive</a></li>
+<li><a href='0144c-answer-relevance-end-to-end-evaluation.html'>Answer relevance and end-to-end RAG evaluation</a></li>
+<li><a href='0145-workflow-vs-agent-deterministic-steps-vs-model-directed-loops.html'>Workflow vs agent</a></li>
+<li><a href='0146-agent-loop-anatomy-perceive-plan-act-observe.html'>Agent loop anatomy</a></li>
+<li><a href='0147-planning-and-task-decomposition.html'>Planning and task decomposition</a></li>
+<li><a href='0148-tool-design-contracts-schemas-idempotency-error-handling-least-privilege.html'>Tool design: contracts, schemas, idempotency, least privilege</a></li>
+<li><a href='0148a-tool-contracts-schemas.html'>Tool contracts and schemas deep dive</a></li>
+<li><a href='0148b-idempotency-errors-least-privilege.html'>Idempotency, error handling, least privilege deep dive</a></li>
+<li><a href='0149-function-calling-in-depth.html'>Function calling in depth</a></li>
 <li><a href='0150-mcp-model-context-protocol.html'>MCP (Model Context Protocol)</a></li>
 <li><a href='0151-a2a-and-agent-to-agent-protocols-awareness.html'>A2A and agent-to-agent protocols awareness</a></li>
-<li><a href='0152-multi-agent-patterns-orchestrator-worker-subagents-critic-reflection-debate.html'>multi-agent patterns (orchestrator–worker, subagents, critic/reflection, debate</a></li>
-<li><a href='0153-agent-memory-and-state-checkpointing-resumability.html'>agent memory and state, checkpointing, resumability</a></li>
-<li><a href='0154-human-in-the-loop-and-approval-gates.html'>human-in-the-loop and approval gates</a></li>
-<li><a href='0155-autonomy-envelope-permissions-budgets-approval-thresholds-escalation.html'>autonomy envelope (permissions, budgets, approval thresholds, escalation)</a></li>
-<li><a href='0156-agent-harness-engineering-runtime-state-tool-execution-checks-recovery.html'>agent harness engineering (runtime, state, tool execution, checks, recovery)</a></li>
-<li><a href='0157-computer-browser-use-agents.html'>computer/browser use agents</a></li>
-<li><a href='0158-coding-agents-and-what-they-change-for-pms-spec-quality-review-prototyping-veloc.html'>coding agents and what they change for PMs (spec quality, review, prototyping velocity)</a></li>
-<li><a href='0159-voice-agents-and-real-time-agents.html'>voice agents and real-time agents</a></li>
-<li><a href='0160-proactive-background-agents.html'>proactive/background agents</a></li>
-<li><a href='0161-agent-failure-modes-loops-tool-misuse-compounding-errors-runaway-cost.html'>agent failure modes (loops, tool misuse, compounding errors, runaway cost</a></li>
-<li><a href='0162-agent-supervision-design-and-trust-architecture.html'>agent supervision design and trust architecture</a></li>
-<li><a href='0163-agent-evaluation-trajectory-evaluation-task-completion-tool-call-correctness-cos.html'>agent evaluation (trajectory evaluation, task completion, tool-call correctness, cost/time per task)</a></li>
+<li><a href='0152-multi-agent-patterns-orchestrator-worker-subagents-critic-reflection-debate.html'>Multi-agent patterns (orchestrator–worker, subagents, critic/reflection, debate)</a></li>
+<li><a href='0152a-orchestrator-worker-and-subagents.html'>Orchestrator-worker and subagents</a></li>
+<li><a href='0152b-critic-and-reflection-patterns.html'>Critic and reflection patterns</a></li>
+<li><a href='0152c-debate-patterns.html'>Debate patterns</a></li>
+<li><a href='0153-agent-memory-and-state-checkpointing-resumability.html'>Agent memory and state, checkpointing, resumability</a></li>
+<li><a href='0154-human-in-the-loop-and-approval-gates.html'>Human-in-the-loop and approval gates</a></li>
+<li><a href='0155-autonomy-envelope-permissions-budgets-approval-thresholds-escalation.html'>Autonomy envelope (permissions, budgets, approval thresholds, escalation)</a></li>
+<li><a href='0156-agent-harness-engineering-runtime-state-tool-execution-checks-recovery.html'>Agent harness engineering (runtime, state, tool execution, checks, recovery)</a></li>
+<li><a href='0157-computer-browser-use-agents.html'>Computer/browser use agents</a></li>
+<li><a href='0158-coding-agents-and-what-they-change-for-pms-spec-quality-review-prototyping-veloc.html'>Coding agents and what they change for PMs (spec quality, review, prototyping velocity)</a></li>
+<li><a href='0159-voice-agents-and-real-time-agents.html'>Voice agents and real-time agents</a></li>
+<li><a href='0160-proactive-background-agents.html'>Proactive/background agents</a></li>
+<li><a href='0161-agent-failure-modes-loops-tool-misuse-compounding-errors-runaway-cost.html'>Agent failure modes (loops, tool misuse, compounding errors, runaway cost)</a></li>
+<li><a href='0162-agent-supervision-design-and-trust-architecture.html'>Agent supervision design and trust architecture</a></li>
+<li><a href='0163-agent-evaluation-trajectory-evaluation-task-completion-tool-call-correctness-cos.html'>Agent evaluation (trajectory evaluation, task completion, tool-call correctness, cost/time per task)</a></li>
 <li><a href='0164-why-evals-are-now-a-core-pm-skill.html'>Why evals are now a core PM skill</a></li>
-<li><a href='0165-defining-quality-and-failure-taxonomies.html'>defining quality and failure taxonomies</a></li>
-<li><a href='0166-golden-datasets-representative-edge-adversarial.html'>golden datasets (representative, edge, adversarial</a></li>
-<li><a href='0167-sourcing-from-production.html'>sourcing from production</a></li>
-<li><a href='0168-inter-rater-agreement.html'>inter-rater agreement</a></li>
-<li><a href='0169-refresh-discipline.html'>refresh discipline)</a></li>
-<li><a href='0170-offline-evals-exact-match-rubric-scoring-pairwise-comparison.html'>offline evals (exact match, rubric scoring, pairwise comparison)</a></li>
-<li><a href='0171-llm-as-judge-design-calibration-against-human-labels-biases.html'>LLM-as-judge (design, calibration against human labels, biases</a></li>
-<li><a href='0172-human-evaluation-operations-annotation-workflows-quality-control-cost.html'>human evaluation operations (annotation workflows, quality control, cost)</a></li>
+<li><a href='0165-defining-quality-and-failure-taxonomies.html'>Defining quality and failure taxonomies</a></li>
+<li><a href='0166-golden-datasets-representative-edge-adversarial.html'>Golden datasets (representative, edge, adversarial)</a></li>
+<li><a href='0167-sourcing-from-production.html'>Sourcing from production</a></li>
+<li><a href='0168-inter-rater-agreement.html'>Inter-rater agreement</a></li>
+<li><a href='0169-refresh-discipline.html'>Refresh discipline (eval sets)</a></li>
+<li><a href='0170-offline-evals-exact-match-rubric-scoring-pairwise-comparison.html'>Offline evals (exact match, rubric scoring, pairwise comparison)</a></li>
+<li><a href='0170a-exact-match-and-programmatic-evals.html'>Exact match and programmatic evals</a></li>
+<li><a href='0170b-rubric-scoring-evals.html'>Rubric scoring evals</a></li>
+<li><a href='0170c-pairwise-comparison-evals.html'>Pairwise comparison evals</a></li>
+<li><a href='0171-llm-as-judge-design-calibration-against-human-labels-biases.html'>LLM-as-judge (design, calibration against human labels, biases)</a></li>
+<li><a href='0172-human-evaluation-operations-annotation-workflows-quality-control-cost.html'>Human evaluation operations (annotation workflows, quality control, cost)</a></li>
 <li><a href='0173-rag-evals-agent-trajectory-evals-multimodal-evals.html'>RAG evals, agent/trajectory evals, multimodal evals</a></li>
-<li><a href='0174-regression-suites-and-ci-quality-gates.html'>regression suites and CI quality gates</a></li>
-<li><a href='0175-shadow-mode-canary-phased-rollout-with-quality-gates.html'>shadow mode, canary, phased rollout with quality gates</a></li>
-<li><a href='0176-online-metrics-task-success-acceptance-edit-override-rates-escalation-csat-busin.html'>online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome)</a></li>
-<li><a href='0177-observability-and-tracing-prompt-response-tool-traces-latency-cost-errors.html'>observability and tracing (prompt/response/tool traces, latency, cost, errors</a></li>
-<li><a href='0178-drift-and-quality-monitoring.html'>drift and quality monitoring</a></li>
-<li><a href='0179-feedback-loops-explicit-implicit.html'>feedback loops (explicit/implicit</a></li>
-<li><a href='0180-error-analysis-method-sample-failures-cluster-fix-biggest-cluster-re-eval.html'>error analysis method (sample failures, cluster, fix biggest cluster, re-eval)</a></li>
-<li><a href='0181-launch-go-no-go-thresholds-and-rollback-triggers.html'>launch go/no-go thresholds and rollback triggers</a></li>
-<li><a href='0182-continuous-calibration-development-loop.html'>continuous calibration/development loop</a></li>
-<li><a href='0183-eval-cost-management.html'>eval cost management</a></li>
+<li><a href='0173a-rag-evals.html'>RAG evals</a></li>
+<li><a href='0173b-agent-trajectory-evals.html'>Agent trajectory evals</a></li>
+<li><a href='0173c-multimodal-evals.html'>Multimodal evals</a></li>
+<li><a href='0174-regression-suites-and-ci-quality-gates.html'>Regression suites and CI quality gates</a></li>
+<li><a href='0175-shadow-mode-canary-phased-rollout-with-quality-gates.html'>Shadow mode, canary, phased rollout with quality gates</a></li>
+<li><a href='0176-online-metrics-task-success-acceptance-edit-override-rates-escalation-csat-busin.html'>Online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome)</a></li>
+<li><a href='0177-observability-and-tracing-prompt-response-tool-traces-latency-cost-errors.html'>Observability and tracing (prompt/response/tool traces, latency, cost, errors)</a></li>
+<li><a href='0178-drift-and-quality-monitoring.html'>Drift and quality monitoring</a></li>
+<li><a href='0179-feedback-loops-explicit-implicit.html'>Feedback loops (explicit/implicit)</a></li>
+<li><a href='0180-error-analysis-method-sample-failures-cluster-fix-biggest-cluster-re-eval.html'>Error analysis method (sample failures, cluster, fix biggest cluster, re-eval)</a></li>
+<li><a href='0181-launch-go-no-go-thresholds-and-rollback-triggers.html'>Launch go/no-go thresholds and rollback triggers</a></li>
+<li><a href='0182-continuous-calibration-development-loop.html'>Continuous calibration/development loop</a></li>
+<li><a href='0183-eval-cost-management.html'>Eval cost management</a></li>
 <li><a href='0184-copilot-vs-autopilot-vs-agent-ux.html'>Copilot vs autopilot vs agent UX</a></li>
-<li><a href='0185-confidence-communication.html'>confidence communication</a></li>
-<li><a href='0186-undo-and-reversibility.html'>undo and reversibility</a></li>
-<li><a href='0187-progressive-disclosure-of-ai-reasoning-actions.html'>progressive disclosure of AI reasoning/actions</a></li>
-<li><a href='0188-approval-and-intervention-ux.html'>approval and intervention UX</a></li>
-<li><a href='0189-expectation-setting-and-capability-communication.html'>expectation setting and capability communication</a></li>
-<li><a href='0190-error-recovery-and-graceful-degradation.html'>error recovery and graceful degradation</a></li>
-<li><a href='0191-feedback-capture-ux.html'>feedback capture UX</a></li>
-<li><a href='0192-personalisation-controls-and-memory-transparency.html'>personalisation controls and memory transparency</a></li>
-<li><a href='0193-voice-ux-turn-taking-interruption-latency.html'>voice UX (turn-taking, interruption, latency)</a></li>
-<li><a href='0194-multimodal-input-ux-image-document-upload.html'>multimodal input UX (image/document upload)</a></li>
-<li><a href='0195-accessibility-of-ai-features.html'>accessibility of AI features</a></li>
-<li><a href='0196-trust-calibration-avoiding-both-distrust-and-automation-bias-over-reliance.html'>trust calibration (avoiding both distrust and automation bias/over-reliance)</a></li>
+<li><a href='0185-confidence-communication.html'>Confidence communication</a></li>
+<li><a href='0186-undo-and-reversibility.html'>Undo and reversibility</a></li>
+<li><a href='0187-progressive-disclosure-of-ai-reasoning-actions.html'>Progressive disclosure of AI reasoning/actions</a></li>
+<li><a href='0188-approval-and-intervention-ux.html'>Approval and intervention UX</a></li>
+<li><a href='0189-expectation-setting-and-capability-communication.html'>Expectation setting and capability communication</a></li>
+<li><a href='0190-error-recovery-and-graceful-degradation.html'>Error recovery and graceful degradation</a></li>
+<li><a href='0191-feedback-capture-ux.html'>Feedback capture UX</a></li>
+<li><a href='0192-personalisation-controls-and-memory-transparency.html'>Personalisation controls and memory transparency</a></li>
+<li><a href='0193-voice-ux-turn-taking-interruption-latency.html'>Voice UX (turn-taking, interruption, latency)</a></li>
+<li><a href='0194-multimodal-input-ux-image-document-upload.html'>Multimodal input UX (image/document upload)</a></li>
+<li><a href='0195-accessibility-of-ai-features.html'>Accessibility of AI features</a></li>
+<li><a href='0196-trust-calibration-avoiding-both-distrust-and-automation-bias-over-reliance.html'>Trust calibration (avoiding both distrust and automation bias/over-reliance)</a></li>
 <li><a href='0197-ai-feature-onboarding.html'>AI feature onboarding</a></li>
-<li><a href='0198-designing-for-the-wrong-answer-case-in-finance.html'>designing for the wrong-answer case in finance</a></li>
+<li><a href='0198-designing-for-the-wrong-answer-case-in-finance.html'>Designing for the wrong-answer case in finance</a></li>
 <li><a href='0199-ai-product-strategy.html'>AI product strategy</a></li>
-<li><a href='0200-ai-moats-when-models-are-commodities-proprietary-data-feedback-loops-workflow-em.html'>AI moats when models are commodities (proprietary data/feedback loops, workflow embedding, distribution, trust/regulator</a></li>
-<li><a href='0201-build-buy-partner-for-models-and-platforms.html'>build/buy/partner for models and platforms</a></li>
-<li><a href='0202-model-orchestration-and-routing-frontier-vs-small-vs-specialised-cascades.html'>model orchestration and routing (frontier vs small vs specialised, cascades)</a></li>
-<li><a href='0203-inference-economics.html'>inference economics</a></li>
+<li><a href='0200-ai-moats-when-models-are-commodities-proprietary-data-feedback-loops-workflow-em.html'>AI moats when models are commodities (proprietary data/feedback loops, workflow embedding, distribution, trust/regulator)</a></li>
+<li><a href='0201-build-buy-partner-for-models-and-platforms.html'>Build/buy/partner for models and platforms</a></li>
+<li><a href='0202-model-orchestration-and-routing-frontier-vs-small-vs-specialised-cascades.html'>Model orchestration and routing (frontier vs small vs specialised, cascades)</a></li>
+<li><a href='0203-inference-economics.html'>Inference economics</a></li>
 <li><a href='0204-ai-pricing-models-seat-usage-outcome-resolution-based.html'>AI pricing models (seat, usage, outcome/resolution-based)</a></li>
+<li><a href='0204a-seat-pricing-for-ai.html'>Seat pricing for AI</a></li>
+<li><a href='0204b-usage-pricing-for-ai.html'>Usage pricing for AI</a></li>
+<li><a href='0204c-outcome-pricing-for-ai.html'>Outcome and resolution pricing for AI</a></li>
 <li><a href='0205-ai-gateways-as-product-strategy.html'>AI gateways as product strategy</a></li>
-<li><a href='0206-platform-vs-point-solutions.html'>platform vs point solutions</a></li>
+<li><a href='0206-platform-vs-point-solutions.html'>Platform vs point solutions</a></li>
 <li><a href='0207-ai-roadmap-under-model-uncertainty-capability-overhang-planning-for-next-model-g.html'>AI roadmap under model uncertainty (capability overhang, planning for next model generation)</a></li>
-<li><a href='0208-make-vs-wait-decisions.html'>make-vs-wait decisions</a></li>
-<li><a href='0209-organisational-ai-transformation-workflow-redesign-vs-feature-sprinkling-change.html'>organisational AI transformation (workflow redesign vs feature sprinkling, change management, AI literacy, new roles)</a></li>
-<li><a href='0210-vendor-risk-lock-in-exit-plans.html'>vendor risk, lock-in, exit plans</a></li>
-<li><a href='0211-measuring-ai-roi-honestly-attribution-counterfactuals.html'>measuring AI ROI honestly (attribution, counterfactuals)</a></li>
+<li><a href='0208-make-vs-wait-decisions.html'>Make-vs-wait decisions</a></li>
+<li><a href='0209-organisational-ai-transformation-workflow-redesign-vs-feature-sprinkling-change.html'>Organisational AI transformation (workflow redesign vs feature sprinkling, change management, AI literacy, new roles)</a></li>
+<li><a href='0210-vendor-risk-lock-in-exit-plans.html'>Vendor risk, lock-in, exit plans</a></li>
+<li><a href='0211-measuring-ai-roi-honestly-attribution-counterfactuals.html'>Measuring AI ROI honestly (attribution, counterfactuals)</a></li>
 <li><a href='0212-ai-harms-taxonomy-bias-fairness-hallucination-harm-privacy-security-misinformati.html'>AI harms taxonomy (bias/fairness, hallucination harm, privacy, security, misinformation, over-reliance, exclusion)</a></li>
-<li><a href='0213-fairness-in-credit-fraud-disparate-impact-explainability-adverse-action-reasons.html'>fairness in credit/fraud (disparate impact, explainability, adverse-action reasons, appeal paths)</a></li>
-<li><a href='0214-human-oversight-design.html'>human oversight design</a></li>
-<li><a href='0215-audit-trails-and-record-keeping.html'>audit trails and record-keeping</a></li>
-<li><a href='0216-model-risk-management-validation-documentation-monitoring-governance-committees.html'>model risk management (validation, documentation, monitoring, governance committees)</a></li>
-<li><a href='0217-privacy-pii-data-minimisation-consent-retention-data-residency-pdpa-gdpr-basics.html'>privacy (PII, data minimisation, consent, retention, data residency, PDPA/GDPR basics, training-data use by vendors)</a></li>
-<li><a href='0218-ai-security-at-pm-level-prompt-injection-direct-indirect-jailbreaks-data-exfiltr.html'>AI security at PM level (prompt injection direct/indirect, jailbreaks, data exfiltration via tools, excessive agency, OW</a></li>
-<li><a href='0219-content-and-advice-boundaries-financial-advice-limits.html'>content and advice boundaries (financial advice limits)</a></li>
-<li><a href='0220-regulation-awareness.html'>regulation awareness</a></li>
+<li><a href='0213-fairness-in-credit-fraud-disparate-impact-explainability-adverse-action-reasons.html'>Fairness in credit/fraud (disparate impact, explainability, adverse-action reasons, appeal paths)</a></li>
+<li><a href='0214-human-oversight-design.html'>Human oversight design</a></li>
+<li><a href='0215-audit-trails-and-record-keeping.html'>Audit trails and record-keeping</a></li>
+<li><a href='0216-model-risk-management-validation-documentation-monitoring-governance-committees.html'>Model risk management (validation, documentation, monitoring, governance committees)</a></li>
+<li><a href='0217-privacy-pii-data-minimisation-consent-retention-data-residency-pdpa-gdpr-basics.html'>Privacy (PII, data minimisation, consent, retention, data residency, PDPA/GDPR basics, training-data use by vendors)</a></li>
+<li><a href='0218-ai-security-at-pm-level-prompt-injection-direct-indirect-jailbreaks-data-exfiltr.html'>AI security at PM level (prompt injection direct/indirect, jailbreaks, data exfiltration via tools, excessive agency, OW)</a></li>
+<li><a href='0219-content-and-advice-boundaries-financial-advice-limits.html'>Content and advice boundaries (financial advice limits)</a></li>
+<li><a href='0220-regulation-awareness.html'>Regulation awareness</a></li>
 <li><a href='0221-ai-governance-operating-models-policies-risk-tiers-approval-workflows-model-inve.html'>AI governance operating models (policies, risk tiers, approval workflows, model inventory)</a></li>
-<li><a href='0222-incident-response-for-ai-failures.html'>incident response for AI failures</a></li>
-<li><a href='0223-environmental-cost-awareness.html'>environmental/cost awareness. --</a></li>
+<li><a href='0222-incident-response-for-ai-failures.html'>Incident response for AI failures</a></li>
+<li><a href='0223-environmental-cost-awareness.html'>Environmental and cost awareness</a></li>
 </ul></details>
 <details class='nav-group'><summary>TRACK C — AI Engineering (builder track: your technical stand-out)<span class='count'>3</span></summary><ul>
 <li><a href='0224-1-structured-extraction-service.html'>1. Structured extraction service</a></li>
@@ -467,67 +543,132 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="structured-outputs-and-json-mode">Structured outputs and JSON mode</h1>
-<h2 id="definition">Definition</h2>
-<p>Structured outputs constrain a model's reply to a machine-readable schema — typically JSON conforming to a JSON Schema you supply — instead of free prose. JSON mode is the weaker guarantee: the reply will be valid JSON, but not necessarily with your fields, types, or enum values. True structured-output features use constrained decoding: at each step, tokens that would violate the schema grammar are masked out, so the output is syntactically valid by construction. For a PM, this is the difference between an AI feature that demos well and one that downstream code can depend on without a prayer and a regex.</p>
-<h2 id="intuition">Intuition</h2>
-<p>Free-text output is a colleague emailing you a paragraph when your system needed a form filled in. Sometimes the paragraph contains the answer; sometimes it contains an apology, three answers, or the answer in a different order. A schema is the form: named fields, fixed choices, required entries. The model still decides what goes in each box — structured output guarantees the shape, never the truth.</p>
-<h2 id="how-it-works">How it works</h2>
-<p>Three enforcement levels exist. Prompt-only ("reply in JSON") fails at some rate that grows with schema complexity and shrinks with model size. JSON mode guarantees parseable JSON. Schema-constrained decoding guarantees conformance to types, required fields, enums, and nesting, usually via grammar-guided sampling on the provider side. Even then, semantic errors survive: a valid <code>{"amount": 4500, "currency": "USD"}</code> can still be the wrong amount.</p>
-<p>Design schemas like APIs. Use enums for closed sets (status, category) so the model cannot invent values; use nullable fields plus an explicit "unknown" path so the model is not forced to hallucinate a value; keep nesting shallow; name fields descriptively because field names are part of the prompt; and add a <code>confidence</code> or <code>evidence</code> field only if you will actually route on it. Validation remains mandatory: parse, validate against the schema in your code, check business rules (amount &gt; 0, date not in the future), and define the retry or fallback path when validation fails.</p>
-<pre><code>pipeline: prompt + schema -&gt; constrained decode -&gt; parse -&gt; schema validate
-          -&gt; business-rule checks -&gt; accept | repair-retry (max 2) | fallback/human
-measure:  schema-valid rate, field accuracy, retry rate, cost per accepted record</code></pre>
-<p>Retries are not free: each repair loop adds latency and tokens, and repeated sampling of the same prompt tends to reproduce the same semantic error. Better levers are clearer field descriptions, few-shot examples of edge cases, splitting one giant schema into two calls, or moving to a stronger model for that step. Schema changes are API changes: version them, and expect downstream consumers to break if you rename a field casually.</p>
-<h2 id="diagram">Diagram</h2>
-<pre><code>        [Schema defined (JSON)]
-            |
-            v
-        [Model constrained decoding]
-            |
-            v
-        [Parse + validate fields]
-            |
-            v
-        [Repair / retry on failure]
-            |
-            v
-        [Typed output to product]</code></pre>
-<h2 id="worked-example">Worked example</h2>
-<p>Hypothetical: an invoice-extraction feature processes 100,000 invoices/month. Prompt-only JSON from a small model: 91% parse-and-validate, so 9,000 records need retries or manual handling; at a hypothetical $0.40 manual cost each, that is $3,600/month plus delay. Schema-constrained decoding lifts validity to 99.9%, leaving field accuracy as the real metric: amount correct 97.2%, due date 95.8%, tax ID 99.1%. Routing only low-confidence or rule-violating records (4%) to human review costs $1,600 and catches most amount errors. The PM lesson: report validity and accuracy separately; conflating them hides where money should go.</p>
-<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
-<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Guarantee</th><th>Cost/latency</th><th>Risk</th></tr></thead><tbody>
-<tr><td>Prompt-only JSON</td><td>None</td><td>Lowest</td><td>Parse failures, invented fields</td></tr>
-<tr><td>JSON mode</td><td>Valid JSON syntax</td><td>Low</td><td>Wrong fields/types/enums</td></tr>
-<tr><td>Schema-constrained</td><td>Full schema conformance</td><td>Slightly higher, provider-dependent</td><td>Semantic errors remain; schema limits</td></tr>
-<tr><td>Tool/function calling</td><td>Schema via tool arguments</td><td>Similar</td><td>Model may not call the tool</td></tr>
-<tr><td>Post-hoc extraction model</td><td>Second model parses prose</td><td>Extra call</td><td>Two places to fail</td></tr>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Structured outputs and JSON mode</span></nav><article><h1 id="structured-outputs-and-json-mode">Structured outputs and JSON mode</h1>
+<blockquote>Schema-constrained generation: validity guarantees, constrained decoding, and validation layers.</blockquote>
+<h2 id="thesis-what-this-is-and-why-it-decides-products">Thesis: what this is and why it decides products</h2>
+<p>Production systems need machine-readable output: fields, types, enums, nested objects. Structured outputs constrain generation to a JSON Schema — via constrained decoding that masks invalid tokens, or post-hoc parsing and repair — turning a probabilistic text generator into a component with a contract. The PM-relevant distinctions: JSON mode (valid JSON, any shape) versus schema enforcement (valid against your schema); syntactic validity versus semantic correctness (a perfectly valid JSON can contain a wrong amount); and schema design as API design, where field names, enums, and nullability shape model behaviour. Structured output is foundational infrastructure for extraction, routing, tool calling, and agent state — and its failure modes move from parse errors to silent semantic errors, which are harder and must be evaluated differently.</p>
+<h2 id="core-concepts-in-the-order-you-should-reason-about-them">Core concepts, in the order you should reason about them</h2>
+<h3 id="1-json-mode-vs-schema-enforcement">1. JSON mode vs schema enforcement</h3>
+<p>JSON mode guarantees parseable JSON; schema mode (strict structured outputs) guarantees conformance to your schema: required fields, types, enums, nested structure. Prefer schema enforcement wherever available; JSON mode plus hope is how pipelines break at 3 a.m. on a missing field. Verify provider semantics precisely — 'structured outputs' implementations differ in supported schema subsets.</p>
+<h3 id="2-constrained-decoding-how-the-guarantee-works">2. Constrained decoding: how the guarantee works</h3>
+<p>At each step, the decoder masks tokens that would violate the schema grammar, so invalid continuations have zero probability. This is a hard syntactic guarantee, unlike prompting. Costs: some latency, schema-subset limits (recursion, complex patterns), and occasional quality effects when the constraint fights the model's preferred phrasing — measure task accuracy with constraints on, not assumed equal.</p>
+<h3 id="3-schema-design-is-prompt-design">3. Schema design is prompt design</h3>
+<p>Field names, descriptions, enum values, and ordering steer the model: 'decline_reason_code' with an enum beats 'reason' free text; descriptions act as instructions; required-but-unknown fields invite fabrication, so nullable fields with explicit null semantics ('null if absent') reduce hallucinated values. Design schemas like APIs: minimal, typed, versioned, with examples in descriptions where ambiguity lives.</p>
+<h3 id="4-semantic-validation-beyond-syntax">4. Semantic validation beyond syntax</h3>
+<p>Schema-valid output still needs business validation: amounts within range, dates plausible, IDs exist, cross-field consistency, totals reconcile. Layer validators in code, reject-and-retry with error feedback, and route persistent failures to humans. The contract is schema plus validators plus retry policy — specify all three in the PRD.</p>
+<h3 id="5-retries-repair-and-fallback">5. Retries, repair, and fallback</h3>
+<p>Even with constraints, providers time out, schemas reject, semantics fail. Design bounded retries with error messages fed back, a repair path for near-valid output (when not using strict mode), and a fallback (smaller model, rules, human queue). Log failure classes separately: syntax, schema, semantic, timeout — each has a different fix and owner.</p>
+<h3 id="6-streaming-structured-output">6. Streaming structured output</h3>
+<p>Partial JSON streaming complicates UX and validation: fields arrive incrementally, early fields can render while later ones generate. Decide whether UI consumes partial objects (with provisional states) or waits for complete validation — in finance, never display an unvalidated amount as final.</p>
+<h3 id="7-versioning-schemas">7. Versioning schemas</h3>
+<p>Schema changes are API changes: adding fields is usually safe, renaming/removing/retyping breaks consumers and evals. Version schemas, run golden-set regression on every change, and treat enum additions as behaviour changes requiring eval coverage for the new values.</p>
+<h2 id="the-mathematics-that-matters">The mathematics that matters</h2>
+<div class="math-display">\[P(\text{valid output})=\prod_i P(x_i\mid x_{&lt;i})\cdot \mathbb{1}[x_i\in \mathcal{V}(\text{schema state})], \qquad \text{usable}=P(\text{syntax})\times P(\text{schema})\times P(\text{semantic}\mid\text{schema})\]</div>
+<p>Constrained decoding zeroes probability outside the schema-valid token set \(\mathcal{V}\\), making syntactic validity ~1 by construction. Usable output still multiplies by semantic correctness, which constraints do not guarantee. Report the three rates separately in evals; a dashboard showing only parse success hides the semantic failures that reach users.</p>
+<h2 id="system-diagram">System diagram</h2>
+<figure class="diagram"><svg viewBox="0 0 960 176" role="img" aria-label="Structured outputs and JSON mode diagram" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="38" width="176" height="100" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="98" y="80" text-anchor="middle" font-size="13" fill="currentColor"><tspan x="98" dy="0">Define schema +</tspan><tspan x="98" dy="16">validators</tspan></text><path d="M188 88 L198 88 M193 83 L198 88 L193 93" stroke="currentColor" fill="none" stroke-width="1.5"/><rect x="200" y="38" width="176" height="100" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="288" y="80" text-anchor="middle" font-size="13" fill="currentColor"><tspan x="288" dy="0">Constrained</tspan><tspan x="288" dy="16">generation</tspan></text><path d="M378 88 L388 88 M383 83 L388 88 L383 93" stroke="currentColor" fill="none" stroke-width="1.5"/><rect x="390" y="38" width="176" height="100" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="478" y="88" text-anchor="middle" font-size="13" fill="currentColor"><tspan x="478" dy="0">Parse + schema check</tspan></text><path d="M568 88 L578 88 M573 83 L578 88 L573 93" stroke="currentColor" fill="none" stroke-width="1.5"/><rect x="580" y="38" width="176" height="100" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="668" y="88" text-anchor="middle" font-size="13" fill="currentColor"><tspan x="668" dy="0">Semantic validation</tspan></text><path d="M758 88 L768 88 M763 83 L768 88 L763 93" stroke="currentColor" fill="none" stroke-width="1.5"/><rect x="770" y="38" width="176" height="100" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="858" y="88" text-anchor="middle" font-size="13" fill="currentColor"><tspan x="858" dy="0">Retry / escalate</tspan></text></svg><figcaption>Structured outputs and JSON mode — end-to-end flow. Every stage is a place to measure, gate, and fail safely.</figcaption></figure>
+<p>Read the diagram left to right as a contract chain: each stage consumes the previous stage's output plus explicit state, and each arrow is an interface you can log, test, and version. When quality drops in production, localise the failing arrow before changing anything — most teams waste weeks tuning the last stage for a defect introduced in the first. The diagram is also the unit of ownership: every box needs an owner, a metric, a latency and cost budget, and a defined behaviour when its input is missing, stale, or adversarial.</p>
+<h2 id="worked-example-hypothetical-numbers-real-arithmetic-extraction-pipeline-economics">Worked example (hypothetical numbers, real arithmetic): extraction pipeline economics</h2>
+<p>Hypothetical: 2M documents/month, extracting 9 fields. Prompt-only JSON: parse success 96.5%, schema conformance 94%, semantic field accuracy 91%; failures trigger retries (mean 1.18 calls/doc) and 1.2% go to human review at USD 1.40 each = USD 33,600/month. Strict schema mode: parse/schema ~100%, semantic accuracy 92.5% (nullable fields cut fabrication), retries 1.03, human review 0.5% = USD 14,000/month. Token spend is nearly identical; the saving is failure handling. Adding semantic validators (amount ranges, date plausibility, ID existence) catches a further share before downstream systems consume wrong values. Lesson: structured outputs pay through reduced repair and review, and semantic validation is where correctness is actually defended.</p>
+<h2 id="code-sketch">Code sketch</h2>
+<pre><code>from pydantic import BaseModel
+from typing import Optional
+class Extraction(BaseModel):
+    amount: Optional[float]        # null if absent: do not fabricate
+    currency: Optional[str]
+    decline_reason_code: Optional[str]  # enum in production schema
+resp = client.chat.completions.create(model="your-model", temperature=0,
+    messages=[{"role":"user","content":f"Extract from: {doc}"}],
+    response_format={"type":"json_schema","json_schema":{
+        "name":"extraction","strict":True,
+        "schema":Extraction.model_json_schema()}})
+data = Extraction.model_validate_json(resp.choices[0].message.content)
+assert data.amount is None or 0 &lt; data.amount &lt; 10_000_000  # semantic check</code></pre>
+<p>Schema from typed models, strict enforcement, nullable fields to prevent fabrication, then semantic assertions in code. Each layer catches a different failure class; none substitutes for the others.</p>
+<h2 id="trade-offs-at-a-glance">Trade-offs at a glance</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Guarantee</th><th>Failure mode</th></tr></thead><tbody>
+<tr><td>Prompt-only JSON</td><td>None</td><td>Parse errors, missing fields, drift</td></tr>
+<tr><td>JSON mode</td><td>Parseable JSON</td><td>Wrong shape, wrong fields</td></tr>
+<tr><td>Strict schema mode</td><td>Schema conformance</td><td>Semantic errors remain</td></tr>
+<tr><td>Schema + validators + retry</td><td>Contract with enforcement</td><td>Residual semantic tail → human review</td></tr>
 </tbody></table></div>
-<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<h2 id="measurement-and-evaluation-plan">Measurement and evaluation plan</h2>
+<p>Measure this capability the way you would measure a payments flow: define the unit of success before launch, instrument every stage, and never let a single aggregate score hide a failing segment. The table below is the minimum viable measurement set. Each metric needs a named owner, a golden dataset or production sample it is computed on, a segment breakdown (at minimum by user type, language or region, and input difficulty), and a pre-agreed threshold that blocks release or triggers rollback. Report confidence intervals, not just point estimates: on a 200-case eval set, a two-point difference is usually noise, and shipping decisions made on noise are how quality silently rots.</p>
+<div class='table-wrap'><table><thead><tr><th>Metric</th><th>What it tells you</th><th>Guardrail / how it can mislead</th></tr></thead><tbody>
+<tr><td>Parse / schema / semantic success rates</td><td>Three separate rates, by document type</td><td>Parse success alone hides semantic failure</td></tr>
+<tr><td>Field-level accuracy</td><td>Per-field precision/recall on labelled docs</td><td>Document-level accuracy hides critical-field errors</td></tr>
+<tr><td>Retry rate and human-review rate</td><td>Failure-handling load and cost</td><td>Retries mask quality problems as latency</td></tr>
+<tr><td>Fabrication rate on absent fields</td><td>Non-null values where source has none</td><td>Required fields force invention</td></tr>
+</tbody></table></div>
+<p>In practice, run three loops. The <strong>offline loop</strong> scores every candidate change on a frozen golden set before merge; it is fast and comparable, but it only covers cases you imagined. The <strong>shadow loop</strong> runs the candidate on live traffic without showing its output, which exposes distribution shift and latency under real load. The <strong>online loop</strong> is a phased rollout with Parse / schema / semantic success rates, Field-level accuracy, Retry rate and human-review rate watched against control, plus a human-review sample of failures each week. A change graduates only when all three loops agree; when they disagree, the disagreement itself is the finding — usually a stale golden set, a segment the aggregate hides, or a metric that rewards the wrong behaviour. Keep the golden set versioned and append production failures to it permanently, so every incident becomes a regression test rather than a story.</p>
+<h2 id="failure-modes-and-traps">Failure modes and traps</h2>
 <ul>
-<li>Believing valid JSON means correct data; the most dangerous errors are well-formatted.</li>
-<li>Forcing required fields with no "unknown" option, manufacturing hallucinated values.</li>
-<li>Schemas with 60 fields and deep nesting that degrade accuracy and hit provider limits.</li>
-<li>Enum values that do not cover reality, so the model picks the least-wrong category silently.</li>
-<li>No validation layer because "the API guarantees it" — provider guarantees end at syntax.</li>
-<li>Infinite retry loops on validation failure, burning budget on unfixable inputs.</li>
+<li><strong>Required fields forcing fabrication.</strong> Model invents absent values to satisfy schema. Make fields nullable with explicit null semantics; measure fabrication rate.</li>
+<li><strong>Schema-valid, semantically wrong.</strong> Valid JSON, wrong amount. Semantic validators and reconciliation checks are mandatory in finance flows.</li>
+<li><strong>Over-complex schemas.</strong> Deep nesting and huge enums degrade accuracy and hit provider subset limits. Flatten, split calls, simplify.</li>
+<li><strong>Unversioned schema changes.</strong> Consumers and evals break silently. Version, regression-test, treat enum additions as behaviour changes.</li>
+<li><strong>Displaying partial streamed values.</strong> Unvalidated amounts shown as final. Provisional UI states until validation completes.</li>
 </ul>
-<h2 id="interview-follow-ups">Interview follow-ups</h2>
-<p><strong>Q1. JSON mode versus structured outputs?</strong> JSON mode guarantees syntax; structured outputs guarantee my schema — fields, types, enums — via constrained decoding. I still validate semantics myself.</p>
-<p><strong>Q2. How do you handle fields the model cannot know?</strong> Nullable fields with an explicit unknown state, plus evidence spans, so absence is representable instead of hallucinated.</p>
-<p><strong>Q3. What metrics do you track?</strong> Schema-valid rate, per-field accuracy, retry rate, human-review rate, and cost per accepted record.</p>
-<p><strong>Q4. When does schema design hurt quality?</strong> Overly complex or ambiguous schemas; I simplify, split calls, and add examples for edge cases.</p>
-<p><strong>Q5. How do you test a schema change?</strong> Treat it as an API change: version it, run the golden set, compare field accuracy, and check downstream consumers.</p>
+<p>The pattern behind most of these failures is the same: a probabilistic component was given an implicit contract — about input shape, freshness, permissions, or acceptable error — that nobody wrote down or tested. Write the contract, test the contract, and make violations loud (a metric, an alert, a refused request) rather than silent (a plausible-looking wrong answer). In particular, rehearse required fields forcing fabrication in a game-day before launch: inject the failure, watch which dashboards move, and confirm the user-visible behaviour is the graceful one you designed, not an accident of implementation.</p>
+<h2 id="pm-playbook-decisions-specs-and-questions">PM playbook: decisions, specs, and questions</h2>
+<ul>
+<li>Specify schema, validators, retry policy, and human-review routing as one contract in the PRD.</li>
+<li>Require field-level accuracy and fabrication rates in evals, split by document type and language.</li>
+<li>Design schemas with engineering: nullable semantics, enums over free text, descriptions as instructions.</li>
+<li>Budget failure handling (retries, review queue) in unit economics; it is where structured output pays.</li>
+<li>Version schemas and gate changes on golden-set regression.</li>
+</ul>
+<p><strong>Decision procedure.</strong> Work these steps in order; skipping ahead is how teams buy capability they cannot operate:</p>
+<ol>
+<li>Define output contract: schema + semantic validators + retry/escalation.</li>
+<li>Prototype strict schema mode; measure syntax/schema/semantic rates separately.</li>
+<li>Tune schema design (nullability, enums, descriptions) against field accuracy.</li>
+<li>Load-test failure handling; size human-review queue.</li>
+<li>Version and regression-gate schema changes.</li>
+</ol>
+<p><strong>Design-review checklist.</strong> Before approving a launch or a vendor, be able to answer, with evidence rather than assertion: What is the unit of success and its current measured value, by segment? Which stage in the diagram fails first under load, stale data, or adversarial input, and what does the user see? What is the cost and latency per successful outcome at p50 and p95, not per request? What data leaves our boundary, under what retention and residency terms, and how is deletion proven? What is the rollback trigger, who can pull it, and how long does rollback take? Which failures are acceptable, which are escalated to a human, and which must be impossible by construction? If any answer is 'we will find out in production', that is the roadmap item — schedule it before launch, not after the incident review.</p>
+<h2 id="operating-cadence-after-launch">Operating cadence after launch</h2>
+<p>Launch is the start of measurement, not the end of design. <strong>Weekly</strong>, review a human-labelled sample of production failures, clustered by cause, and check Parse / schema / semantic success rates, Field-level accuracy, Retry rate and human-review rate by segment against the release thresholds; append every confirmed failure to the golden set with its segment tags so it can never silently regress. <strong>Monthly</strong>, re-examine cost per successful resolution and the latency distribution at current traffic mix, because prompt growth, new intents, and vendor changes move unit economics without any code change on your side. <strong>Quarterly</strong>, re-run the full evaluation — golden set, adversarial set, and a fresh production sample — and re-justify the design against the current model landscape; capabilities and prices move fast enough that last quarter's optimum is this quarter's legacy. Assign each cadence an owner and a written decision log: what changed, what evidence supported it, and what would trigger reversal. Teams that skip the cadence discover drift from users and regulators; teams that keep it discover drift from dashboards while it is still cheap.</p>
+<h2 id="interview-questions-with-model-answers">Interview questions with model answers</h2>
+<p><strong>Q1: JSON mode vs structured outputs?</strong> A: JSON mode guarantees parseable JSON of any shape; strict structured outputs guarantee conformance to your schema via constrained decoding. Neither guarantees semantic correctness — validators and evals handle that layer.</p>
+<p><strong>Q2: How does constrained decoding work?</strong> A: The decoder masks tokens that would violate the schema grammar at each step, so invalid continuations cannot be sampled. Syntactic guarantee by construction; quality effects measured, not assumed.</p>
+<p><strong>Q3: Model fabricates missing fields. Fix?</strong> A: Nullable fields with 'null if absent' semantics, fabrication-rate evals, and semantic validators. Required fields are an instruction to invent.</p>
+<p><strong>Q4: Schema design tips that move accuracy?</strong> A: Descriptive field names, enums over free text, descriptions as instructions, flat over deeply nested, examples for ambiguous fields, minimal required set.</p>
+<h2 id="practice-problems-with-solutions">Practice problems (with solutions)</h2>
+<p><strong>P1.</strong> Parse 100%, schema 100%, semantic field accuracy 90% across 9 fields. Fully-correct documents? <strong>Solution:</strong> Assuming independence, \(0.9^9\approx39\%\\) — field accuracy compounds; report document-level correctness too.</p>
+<p><strong>P2.</strong> Retry rate 18% at USD 0.004/call, 2M docs. Extra monthly cost? <strong>Solution:</strong> \(2M\times0.18\times0.004=\\) USD 1,440 plus latency — usually smaller than human-review cost it avoids.</p>
+<p><strong>P3.</strong> Enum grows from 6 to 40 values; accuracy drops. Responses? <strong>Solution:</strong> Hierarchical classification, two-stage routing, or retrieval of candidate values; huge flat enums degrade selection.</p>
+<p><strong>P4.</strong> Provider supports only a schema subset; your schema uses recursion. Options? <strong>Solution:</strong> Flatten/redesign schema, split into multiple calls, or validate post-hoc with repair — decide before architecture lock-in.</p>
+<h2 id="annotated-walkthrough-applying-this-under-review-pressure">Annotated walkthrough: applying this under review pressure</h2>
+<p>Imagine the design review where this topic is challenged by a sceptical stakeholder asking why the team should invest here rather than in a larger model. The strong answer walks the diagram stage by stage — Define schema + validators → Constrained generation → Parse + schema check → Semantic validation → Retry / escalate — naming the metric watched at each stage (Parse / schema / semantic success rates, Field-level accuracy, Retry rate and human-review rate), the failure that stage is known for, and the evidence that the current design controls it. It distinguishes what was measured from what was assumed, states the cost and latency consequences in per-success terms, and identifies the reopening conditions that would change the decision. Weak answers cite vendor benchmarks, demo quality, or aggregate scores without segment breakdowns. Preparing the strong answer in advance is not presentation polish; it is the forcing function that reveals missing instrumentation, unowned failure modes, and unpriced operating costs while they are still cheap to fix. Teams that can walk their system this way ship fewer surprises and defend roadmap choices with evidence when priorities compete.</p>
+<h2 id="failure-drill-playbook">Failure-drill playbook</h2>
+<p>Rehearse failure before users do it for you. For each named failure mode above, run a drill: inject the failure in a staging or shadow environment, observe which metrics move and how quickly, verify the user-visible behaviour matches the designed degradation, and confirm the on-call owner can execute rollback or escalation without improvisation. Drills expose the gaps dashboards hide — alerts wired to the wrong segment, runbooks referencing retired dashboards, rollback paths that require the one engineer on leave. Record drill outcomes in the decision log with dates and owners, and repeat after major model, prompt, data, or vendor changes, because each change silently invalidates previous rehearsals. A system whose failure behaviour has been rehearsed can be trusted with autonomy and traffic; a system whose failure behaviour is theoretical should be launched like it is — cautiously, in phases, with humans close by.</p>
+<h2 id="implementation-roadmap-first-30-60-90-days">Implementation roadmap: first 30/60/90 days</h2>
+<p><strong>Days 0–30: evidence before build.</strong> Establish the baseline for structured outputs and json mode on a labelled set that reflects real traffic, including edge and adversarial cases, and record segment-level results with intervals. Identify the limiting stage with diagnostics rather than opinion, and write the decision criteria — quality thresholds, cost and latency budgets, safety gates — before evaluating options. Prototype the simplest sufficient approach and measure it against the baseline; most programmes discover here that the expensive option is unnecessary, or that a data problem must be fixed before any model work pays off. <strong>Days 31–60: harden the winner.</strong> Build the production path with observability, failure handling, security review, and rollback. Run shadow or canary evaluation against control, rehearse the named failure modes, and close gaps in evaluation coverage that production sampling reveals. <strong>Days 61–90: operate and improve.</strong> Ship in phases with pre-agreed success and rollback thresholds, review failure clusters weekly, append production failures to regression sets, and re-justify the design against current model and price landscape. By day 90 the team should own a measured system with an operating cadence, not a launched demo with unknown tail behaviour.</p>
+<h2 id="questions-to-ask-in-review">Questions to ask in review</h2>
+<p>Use these questions to stress-test any proposal in this area before approving scope or spend. What is the measured baseline, on which labelled set, split by which segments? Which stage of the system limits quality today, and what diagnostic proves it? What is the cheapest intervention that addresses that stage, and what evidence would make us stop or reverse it? What breaks first at ten times volume, with a new language, or under adversarial input? Who owns the operating cadence — eval refresh, failure review, cost monitoring — after the launch announcement? Proposals that answer these crisply are engineering; proposals that answer with model names and demo screenshots are marketing, and should be priced accordingly in roadmap decisions.</p>
+<h2 id="decision-log-what-to-record-and-revisit">Decision log: what to record and revisit</h2>
+<p>Keep a short decision log for structured outputs and json mode from the first prototype. Record the options considered, the evidence available at the time, the criteria and thresholds applied, the decision taken, and the conditions that would reopen it — a model release, a price change, a segment regression, a regulatory update, or a volume threshold. This log does three jobs. It prevents relitigating settled questions without new evidence, which is where AI roadmaps quietly burn quarters. It makes reversals cheap and honourable: changing course when a reopening condition fires is execution of the plan, not an admission of failure. And it creates the audit trail that enterprise customers, risk teams, and regulators increasingly expect for AI systems that touch money, health, or access to services. Review the log on the operating cadence above; a decision whose reopening condition fired months ago and was never revisited is technical debt with a date on it.</p>
+<h2 id="evidence-standard-for-claims-in-this-area">Evidence standard for claims in this area</h2>
+<p>Hold every claim about structured outputs and json mode to the same standard you would apply to a payments change. A claim needs a defined population (which users, languages, and input types), a denominator, a comparison baseline, and an uncertainty statement; 'accuracy improved' without those four elements is an anecdote. Prefer paired comparisons on identical cases over independent samples, because pairing removes case-difficulty variance and resolves smaller differences with fewer labels. Separate exploratory analysis, where you hunt for failure clusters, from confirmatory evaluation on a frozen set, where you test whether a fix worked — reusing the hunting set for confirmation overstates improvement. Finally, record negative results with the same care as wins: the approaches that failed, on which segments, and why, are the institutional memory that stops the next team repeating the experiment at full price.</p>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Shape is not truth: constrained decoding fixes syntax, not semantics.</li>
-<li>Enums for closed sets; nullable + unknown to avoid forced hallucination.</li>
-<li>Always parse, validate, and business-check in your own code.</li>
-<li>Track validity, field accuracy, retry rate, cost/accepted record separately.</li>
-<li>Cap repair retries (e.g. 2), then fallback or human.</li>
-</ul></article><nav class='pager'><a href='0115-long-context-models-and-context-rot.html'>&larr; long-context models and context rot</a><a class='next' href='0117-function-tool-calling.html'>function/tool calling &rarr;</a></nav>
+<li>JSON mode = parseable; schema mode = conformant; neither = correct.</li>
+<li>Constrained decoding masks invalid tokens: syntax by construction.</li>
+<li>Nullable fields prevent fabrication; enums beat free text.</li>
+<li>Semantic validators + retry + human review complete the contract.</li>
+<li>Report parse/schema/semantic rates separately.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>OpenAI, Structured outputs documentation — https://platform.openai.com/docs/guides/structured-outputs</li>
+<li>Anthropic, Tool use documentation — https://docs.anthropic.com/en/docs/build-with-claude/tool-use</li>
+<li>JSON Schema specification — https://json-schema.org/</li>
+<li>Willard &amp; Louf, Efficient Guided Generation (2023) — https://arxiv.org/abs/2307.09702</li>
+<li>Pydantic documentation — https://docs.pydantic.dev/</li>
+</ul></article><nav class='pager'><a href='0115-long-context-models-and-context-rot.html'>&larr; Long-context models and context rot</a><a class='next' href='0117-function-tool-calling.html'>Function / tool calling &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#thesis-what-this-is-and-why-it-decides-products'>Thesis: what this is and why it decides products</a><a class='toc-2' href='#core-concepts-in-the-order-you-should-reason-about-them'>Core concepts, in the order you should reason about them</a><a class='toc-3' href='#1-json-mode-vs-schema-enforcement'>1. JSON mode vs schema enforcement</a><a class='toc-3' href='#2-constrained-decoding-how-the-guarantee-works'>2. Constrained decoding: how the guarantee works</a><a class='toc-3' href='#3-schema-design-is-prompt-design'>3. Schema design is prompt design</a><a class='toc-3' href='#4-semantic-validation-beyond-syntax'>4. Semantic validation beyond syntax</a><a class='toc-3' href='#5-retries-repair-and-fallback'>5. Retries, repair, and fallback</a><a class='toc-3' href='#6-streaming-structured-output'>6. Streaming structured output</a><a class='toc-3' href='#7-versioning-schemas'>7. Versioning schemas</a><a class='toc-2' href='#the-mathematics-that-matters'>The mathematics that matters</a><a class='toc-2' href='#system-diagram'>System diagram</a><a class='toc-2' href='#worked-example-hypothetical-numbers-real-arithmetic-extraction-pipeline-economics'>Worked example (hypothetical numbers, real arithmetic): extraction pipeline economics</a><a class='toc-2' href='#code-sketch'>Code sketch</a><a class='toc-2' href='#trade-offs-at-a-glance'>Trade-offs at a glance</a><a class='toc-2' href='#measurement-and-evaluation-plan'>Measurement and evaluation plan</a><a class='toc-2' href='#failure-modes-and-traps'>Failure modes and traps</a><a class='toc-2' href='#pm-playbook-decisions-specs-and-questions'>PM playbook: decisions, specs, and questions</a><a class='toc-2' href='#operating-cadence-after-launch'>Operating cadence after launch</a><a class='toc-2' href='#interview-questions-with-model-answers'>Interview questions with model answers</a><a class='toc-2' href='#practice-problems-with-solutions'>Practice problems (with solutions)</a><a class='toc-2' href='#annotated-walkthrough-applying-this-under-review-pressure'>Annotated walkthrough: applying this under review pressure</a><a class='toc-2' href='#failure-drill-playbook'>Failure-drill playbook</a><a class='toc-2' href='#implementation-roadmap-first-30-60-90-days'>Implementation roadmap: first 30/60/90 days</a><a class='toc-2' href='#questions-to-ask-in-review'>Questions to ask in review</a><a class='toc-2' href='#decision-log-what-to-record-and-revisit'>Decision log: what to record and revisit</a><a class='toc-2' href='#evidence-standard-for-claims-in-this-area'>Evidence standard for claims in this area</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#sources'>Sources</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
