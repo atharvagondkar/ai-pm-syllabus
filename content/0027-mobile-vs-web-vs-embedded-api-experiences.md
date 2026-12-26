@@ -95,9 +95,80 @@ Trade-off: every added surface multiplies QA, design and support; layer only whe
 
 **Q5: App-store fees impact?** A: 15–30% on digital goods changes pricing and channel strategy; many products steer purchase to web where policy allows, and design the model before launch, not after rejection.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="mobile vs web vs embedded/API experiences diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">Context</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">device &amp; moment</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">Capability</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">native features</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Distribution</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">store vs link</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">Update</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">speed</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Cost</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">build/maintain</text>
+</svg>
+
+*Figure: mobile vs web vs embedded/API experiences — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+Channel choice is product strategy. **Native mobile** offers push notifications, biometrics, offline, device APIs and store presence, at the cost of app-store review, version fragmentation and install friction. **Web** offers instant access, linkability, fast iteration and SEO, with weaker re-engagement and device access (narrowing via PWAs). **Embedded/API** experiences live inside partners' products — distribution without owning the user relationship, common in B2B fintech (embedded payments, lending at checkout) — trading brand and data for reach.
+
+Decide from user context: frequency and urgency of use (daily payments justify an app; annual tax filing does not), trust requirements (biometric login), connectivity (offline-first for low-connectivity markets), acquisition path (search/share favours web; partnerships favour embedded), and update criticality (regulated disclosures favour server-driven web content). Many fintechs run all three with a shared core: web for acquisition and complex tasks, app for habitual use, API for partners — the PM job is keeping the experience and rules consistent across them.
+
+AI features shift the calculus: on-device models favour native for privacy/latency; server-side agents work anywhere but need streaming UX and cost control per channel.
+
+## Second worked example (numerical)
+
+Install-friction arithmetic (hypothetical): web flow converts 100,000 visitors at 8% = 8,000 activations. App-first flow: 100,000 visitors → 35% tap install → 60% complete install → 70% open → 50% activate = $$100{,}000 \times 0.35 \times 0.6 \times 0.7 \times 0.5 = 7{,}350$$ activations, but app users retain 2× better (month-3 retention 40% vs 20%): retained app users 2,940 vs web 1,600. The right answer depends on whether your economics reward activation volume or retained depth — compute both, do not argue from preference.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** activation and retention by channel, cost per retained user by channel, version adoption lag (native), partner-embedded volume and revenue share. Decision: match channel to use frequency, trust and distribution; keep rules/pricing consistent across channels.
+
+## Practice questions with solutions
+
+**P1. CEO wants an app because competitors have one. Response?**
+
+Solution: Show activation-friction vs retention maths for your use frequency; propose web-first with PWA/app when habitual use is proven.
+
+**P2. When is embedded/API the best channel?**
+
+Solution: When partners own distribution and context (checkout, accounting software) and your value is infrastructure — accept brand/data trade-offs explicitly.
+
+**P3. How do you keep three channels consistent?**
+
+Solution: Shared core services and design system, server-driven rules where possible, one source for pricing/disclosures, channel-specific UX only where context demands.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: channel strategy interacts with regulation — app-store policies on financial products, web disclosure rules, embedded partners' compliance duties. Offline capability is a channel feature in low-connectivity markets and can decide adoption. Measure cross-channel journeys: users research on web, transact on app, complain on social; attribution that credits only the last channel misleads investment. Checklist: use frequency/urgency, trust and device needs, acquisition path, update criticality, cross-channel consistency of rules/pricing, retained-user economics per channel. Choose channels from user context and maths, not competitor imitation.
+
+## Worked decision scenario
+
+Scenario: annual tax-filing product chooses web-first with excellent SEO and document upload, skipping native apps users would delete after filing. Daily payments product invests in native for biometrics, notifications and offline queueing. Same company, opposite channel decisions, both correct — because use frequency and context differ. Channel dogma is the enemy; context maths is the method.
+
 ## Cheat sheet
 
 - Frequency + capability justify native; links/infrequency favour web.
 - Embedded/API trades brand and margin for partner distribution.
 - Install funnel is a tax; push/home-screen is the reward.
 - Layer surfaces by job; one account and data model beneath all.
+
+## Sources
+
+- [Apple — Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines)
+- [Material Design — platform guidance](https://m3.material.io/)
+- [web.dev — progressive web apps](https://web.dev/progressive-web-apps/)

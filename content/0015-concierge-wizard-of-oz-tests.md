@@ -88,9 +88,80 @@ Both trade scale for truth: results generalise to the segment tested, not the wh
 
 **Q5: Ethical limits of Wizard tests?** A: Minimal deception, no financial or safety harm, debrief participants, never fake regulated capabilities or take money under false pretences.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="concierge/Wizard-of-Oz tests diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">Offer</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">real promise</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">Manual</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">delivery</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Observe</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">behaviour</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">Measure</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">willingness</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Automate</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">what repeats</text>
+</svg>
+
+*Figure: concierge/Wizard-of-Oz tests — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+Concierge and Wizard-of-Oz tests deliver the promised outcome manually before automating it. In a **concierge test**, users know a human is helping (a relationship manager manually reconciles their accounts over WhatsApp and spreadsheets) — you learn the workflow, language and value deeply. In a **Wizard-of-Oz test**, users believe the system is automated while humans operate behind the curtain (an 'AI assistant' whose replies are drafted by analysts) — you learn whether the automated experience, if it worked, would be used and trusted. Both test demand and workflow before engineering; neither tests scalability, model quality or unit economics at volume.
+
+Ethics and regulation bound the technique: deceiving users about automation in financial advice, credit decisions or money movement can breach consumer-protection and disclosure duties. Keep the human role honest where decisions affect money or rights, obtain consent where required, and never fake regulatory approvals or fund safety. The test is of demand, not of your willingness to mislead.
+
+Design the manual operation as research instrumentation: log every request type, time per task, error and escalation. That log becomes the automation spec and the eval set. Exit criteria: repeat usage without prompting, willingness to pay, and a task distribution concentrated enough that automating the top intents covers most volume.
+
+## Second worked example (numerical)
+
+Hypothetical concierge economics: 40 merchants, analyst spends 25 minutes/day each on reconciliation help = 16.7 hours/day ≈ 2.2 FTE, costing ~₹1.8 lakh/month. Merchants pay ₹2,999/month; 28 of 40 convert = ₹84,000/month — manual delivery loses money, as expected. The test's value is the intent log: if 70% of tasks are three repeatable match types, automation targeting those cuts analyst time to ~5 hours/day, and unit economics flip. $$\text{Automation case} = \text{task concentration} \times \text{volume} \times \text{time saved}$$ — concierge tests measure the first term honestly.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** repeat usage unprompted, conversion to paid, task-type concentration, minutes per task, error/escalation rate, user trust feedback. Decision: automate only when demand repeats and tasks concentrate; if every request is bespoke, you have a services business — price it as one or stop.
+
+## Practice questions with solutions
+
+**P1. Wizard-of-Oz for an AI credit advisor — acceptable?**
+
+Solution: Only with strict guardrails: no real credit decisions or personalised advice presented as automated without disclosure; test demand with clearly bounded, consented simulations and compliance review.
+
+**P2. Concierge users love it but won't pay. Verdict?**
+
+Solution: Value without willingness to pay at your price — test pricing, segment and bundling before automating; love is not a business model.
+
+**P3. What artefact should a concierge test produce besides validation?**
+
+Solution: A labelled task log that becomes automation requirements and an AI eval set, plus real user language for UX copy.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: manual delivery creates data and trust obligations — humans see customer data, so access controls, training and audit apply from day one, exactly as for the eventual system. Watch for concierge drift: users fall in love with the human's judgment and flexibility, which automation will not match; set expectations and test the automated experience separately. Price the eventual service during the test, even if discounted, to measure willingness to pay rather than gratitude. Checklist: consent and disclosure appropriate to risk, task logging designed as future spec/eval data, repeat-usage and payment evidence, task concentration analysis, automation decision gate. The manual phase is research with operational discipline.
+
+## Worked decision scenario
+
+Scenario: concierge reconciliation for 30 SMEs over WhatsApp for a month. Task log shows 65% of requests are matching UPI receipts to invoices, 20% are GST summary questions, 15% bespoke. Automation targets the 65% with rules plus AI extraction; GST summaries become a report; bespoke stays a paid service tier. The concierge month produced the product spec, pricing evidence and eval data — three artefacts no workshop generates.
+
 ## Cheat sheet
 
 - Concierge = transparent manual delivery; Wizard = hidden human simulating automation.
 - Charge real money when payment is the assumption; set thresholds first.
 - Log edge cases and manual cost per user — that is the requirements doc.
 - Simulate realistic errors/latency; debrief; never fake regulated promises.
+
+## Sources
+
+- [Eric Ries — concierge MVP (Lean Startup)](https://theleanstartup.com/principles)
+- [Nielsen Norman Group — Wizard of Oz prototyping](https://www.nngroup.com/)
+- [SVPG — discovery prototypes](https://www.svpg.com/)

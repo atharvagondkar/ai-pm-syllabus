@@ -90,9 +90,80 @@ Trade-off: higher fidelity buys realism and stakeholder confidence at the price 
 
 **Q5: What makes a prototype test invalid?** A: Wrong segment, leading facilitation, unrealistic data or stakes, and asking opinions instead of observing task behaviour.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="prototyping fidelity ladder diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">Sketch</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">paper</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">Wireframe</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">structure</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Clickable</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">prototype</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">Functional</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">pilot</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Production</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">build</text>
+</svg>
+
+*Figure: prototyping fidelity ladder — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+Prototyping fidelity is a dial, not a virtue. Low fidelity (sketches, paper, grey boxes) tests comprehension and flow cheaply and invites honest criticism because nothing looks finished. Mid fidelity (wireframes, clickable Figma) tests navigation, information hierarchy and task completion. High fidelity (realistic visuals, real data, working backend slices) tests trust, emotional response and edge cases — essential in finance, where a rough-looking payment screen itself destroys confidence and contaminates the test. The PM skill is matching fidelity to the riskiest assumption: testing whether merchants understand settlement timelines needs words and a timeline sketch, not a pixel-perfect app; testing whether they trust an AI recommendation needs realistic explanations and consequences.
+
+Each rung has characteristic lies. Sketches hide data-density problems. Clickable prototypes hide latency, error states and empty states. Wizard-of-Oz prototypes hide model quality. Production pilots hide scale and abuse. Naming what your prototype cannot prove is expert behaviour; stakeholders otherwise treat prototype applause as validation.
+
+Fidelity also has a social effect: high-fidelity work creates sunk-cost attachment and executive anchoring ('just ship what I saw'). Sequence deliberately — diverge cheaply, converge expensively — and keep throwaway prototypes visibly throwaway.
+
+## Second worked example (numerical)
+
+Cost-of-learning ladder (hypothetical): sketch test, 1 day, answers 'do users understand the concept?' Clickable prototype, 1 week, answers 'can they complete the flow?' Functional pilot with real rails, 6 weeks, answers 'does it work with real money and partners?' If concept comprehension fails 50% of the time at sketch stage, expected spend to a validated concept via ladder is $$1\text{d} + 0.5\times5\text{d} + 0.5\times0.7\times30\text{d} \approx 14\text{ days}$$ versus jumping to pilot at 30 days with full failure risk. Fidelity sequencing is expected-value management.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** task success and comprehension per prototype round, time/cost per validated assumption, fidelity chosen vs assumption tested, prototype-to-production surprises. Decision: increase fidelity only when the open question requires it; kill at the cheapest rung possible.
+
+## Practice questions with solutions
+
+**P1. Designer wants pixel-perfect screens before any user contact. Response?**
+
+Solution: Ask which assumption needs that fidelity; test comprehension and flow at low fidelity first, reserve polish for trust-sensitive moments.
+
+**P2. Users loved the clickable prototype. Ship it?**
+
+Solution: It proved flow comprehension, not data quality, latency, error handling or willingness to pay. List unproven assumptions and test the riskiest next.
+
+**P3. When is high fidelity mandatory early?**
+
+Solution: Trust-critical finance moments — payment confirmation, credit offers, AI advice — where visual credibility is part of the product being tested.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: prototype the riskiest moment, not the whole product — the confirmation screen, the AI explanation, the pricing page. Fake data must be realistic in shape (long names, large amounts, missing fields) or tests mislead. For AI, prototype with real model outputs including failures; a prototype with hand-written perfect answers validates a product that cannot exist. Record what each prototype cannot prove and carry those assumptions forward explicitly. Checklist: assumption named, fidelity matched to it, realistic data/states included, test tasks defined, findings recorded as decisions. Cheap prototypes that kill ideas early are successes; celebrate them publicly so teams keep making them.
+
+## Worked decision scenario
+
+Scenario: testing whether merchants understand a new pricing page. Sketch-level prototype with real numbers and three plan options, five merchants thinking aloud. Two misread the per-transaction fee as monthly. That comprehension failure, found in a day, would have become billing disputes and churn if found after launch. Fidelity matched the question — comprehension of pricing — so polish would have added cost and hidden the problem behind visual confidence.
+
 ## Cheat sheet
 
 - Fidelity dimensions: visual, interactive, data, breadth, technical.
 - Minimum fidelity that makes behaviour in the test realistic.
 - ~5 users per round for usability; iterate rungs, kill cheaply.
 - Finance/trust flows need realistic credibility cues even in prototypes.
+
+## Sources
+
+- [Nielsen Norman Group — prototyping fidelity research](https://www.nngroup.com/)
+- [SVPG — prototypes in discovery](https://www.svpg.com/)
+- [Figma — prototyping documentation](https://help.figma.com/)

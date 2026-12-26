@@ -89,9 +89,76 @@ Interviews trade statistical confidence for depth; pair them with quantitative c
 
 **Q5: What do you do with findings?** A: Same-week synthesis into opportunities on the tree, ranked by frequency and severity, linked to a test or a decision; raw quotes attached so stakeholders hear users directly.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="user interviews (recruiting, question design, bias, synthesis) diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">Recruit</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">right users</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">Ask about</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">past behaviour</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Probe</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">workarounds</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">Synthesise</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">patterns</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Decide</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">next test</text>
+</svg>
+
+*Figure: user interviews (recruiting, question design, bias, synthesis) — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+User interviews fail in predictable ways: recruiting whoever is available (friends, existing happy customers), asking hypothetical future questions (would you use…?), leading with the solution, and synthesising by anecdote. The craft fixes each stage. **Recruiting:** define segment criteria behaviourally, screen for recent relevant experience, recruit beyond current customers to include churned and competitor users, compensate fairly, and in regulated contexts clear consent and recording rules. **Question design:** ask about specific past episodes — tell me about the last time a payment failed — then probe sequence, workaround, cost and emotion. The Mom Test principle: ask about their life, not your idea; compliments and future intentions are worthless data. **Bias control:** neutral wording, silence after answers, separating interviewer from solution owner where possible, noting disconfirming evidence deliberately. **Synthesis:** affinity-cluster observations across interviews, count pattern frequency without pretending qualitative counts are statistics, and convert patterns into opportunity statements and testable assumptions.
+
+Cadence beats volume: Teresa Torres's continuous discovery habit — weekly touchpoints with customers by the product trio — catches drift early, whereas a 30-interview project once a year produces a report nobody acts on. For AI products, add interviews about trust calibration: when did they last distrust an automated decision, what evidence would change that, where must a human stay in control.
+
+Interview evidence is strongest for understanding problems and language, weakest for sizing and pricing. Pair it with behavioural data before committing roadmap quarters.
+
+## Second worked example (numerical)
+
+How many interviews? For pattern discovery within one homogeneous segment, research (Nielsen) suggests ~5 users surface most usability issues, but problem discovery needs more diversity. Hypothetical planning: 3 segments × 6 interviews = 18 sessions; at 45 minutes plus 30 minutes synthesis each, $$18 \times 1.25\text{ h} = 22.5\text{ hours}$$ of trio time over two weeks. That budget framing — cost per pattern found — is how you defend discovery time to leadership: cheap relative to one engineer-quarter building the wrong thing (~₹15–25 lakh fully loaded, hypothetical).
+
+## PM metrics and decisions
+
+**Metrics and decisions:** interviews per segment per month, share of roadmap items backed by recent customer evidence, assumption tests generated per synthesis, time from insight to decision. Decision: stop interviewing a segment when new sessions stop changing decisions (saturation), not at an arbitrary count.
+
+## Practice questions with solutions
+
+**P1. A user says: I would definitely pay for that. How much is that worth?**
+
+Solution: Almost nothing as stated. Ask what they pay for today, what they last bought to solve this, and what budget process would apply; past spending predicts future spending.
+
+**P2. Your interviews all confirm your hypothesis. Suspicious?**
+
+Solution: Yes — check recruiting bias, leading questions and whether disconfirming users (churned, non-adopters) were included; deliberately seek the strongest counter-evidence.
+
+**P3. How do you synthesise 20 interviews without cherry-picking?**
+
+Solution: Cluster raw observations first, count pattern recurrence, keep quotes attached to patterns, and record surprises and contradictions explicitly before writing opportunities.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: interview quality is a team skill — rotate interviewer/note-taker, debrief within 24 hours while memory is fresh, and store evidence in a searchable repository tagged by segment and opportunity so insights compound instead of dying in decks. Recruiting pipelines are infrastructure: maintain panels of users, churned users and non-users with consent, so weekly discovery does not stall on recruitment. In fintech, handle sensitive topics (debt, fraud loss, income) with care, privacy assurances and compliance-approved scripts. Checklist per study: segment criteria, screener, past-behaviour questions, bias check, synthesis method, decision the evidence will inform. If no decision is attached, do not run the interviews.
+
 ## Cheat sheet
 
 - Ask about the last specific episode; behaviour and spend beat intentions.
 - Recruit by recent behaviour; include churned and non-users; 5–8 per segment.
 - No pitching mid-interview; compliments are not evidence.
 - Synthesise within 24 hours, count patterns, triangulate with analytics.
+
+## Sources
+
+- [Product Talk — continuous discovery and interviewing (Torres)](https://www.producttalk.org/)
+- [Nielsen Norman Group — user interview methods](https://www.nngroup.com/articles/user-interviews/)
+- [The Mom Test — Rob Fitzpatrick on customer conversations](https://www.momtestbook.com/)

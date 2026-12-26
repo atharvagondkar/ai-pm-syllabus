@@ -88,9 +88,80 @@ Trade-off: thinner MVPs learn faster but risk false negatives if quality or trus
 
 **Q5: Paid vs free pilot?** A: Paid, even nominally, tests willingness to pay and secures customer effort. Free pilots attract tourists and weak feedback.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="MVP vs MLP vs pilot diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">MVP</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">learn</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">MLP</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">love</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Pilot</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">prove ops</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">Scale</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">decision</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Kill</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">option</text>
+</svg>
+
+*Figure: MVP vs MLP vs pilot — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+These three terms answer different questions. A **minimum viable product** (Ries) is the smallest thing that lets you learn whether the core hypothesis holds with real users — viable meaning it completes the core job end-to-end, minimum meaning everything else is cut. A **minimum lovable product** raises the bar: in crowded markets, a merely functional product earns no attention or word of mouth, so the slice must be delightful on the dimension users care about. A **pilot** is a bounded real-world deployment — limited customers, geography or volume, with success criteria, support wrap and exit terms — used when operational, regulatory or partner risk must be proven, common in B2B fintech.
+
+Confusing them causes real damage. Calling a pilot an MVP hides contractual commitments and support obligations. Calling a feature-stripped product lovable sets false expectations. Shipping an MVP into a trust-critical finance flow without the lovable/trust elements can poison the brand permanently — users forgive a clunky photo app, not a clunky money app.
+
+Choose by riskiest uncertainty: demand unknown → MVP; attention/retention in a saturated market → MLP slice; operations/compliance/partner proof → pilot with explicit graduation criteria. In all cases define what is deliberately excluded and what evidence triggers scale, iterate or kill.
+
+## Second worked example (numerical)
+
+Pilot sizing (hypothetical): to detect whether onboarding completion improves from 55% to 65% with 80% power at 5% significance needs roughly $$n \approx \frac{(1.96+0.84)^2\,[p_1(1-p_1)+p_2(1-p_2)]}{(p_2-p_1)^2} \approx 372$$ users per arm. A pilot of 50 friendly merchants cannot statistically prove that lift — it can prove operational readiness and surface qualitative blockers. Matching pilot size to the claim you intend to make prevents both over- and under-powered theatre.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** MVP — hypothesis verdict speed; MLP — retention and referral in the slice; pilot — graduation criteria hit rate, incident/support load, partner sign-off. Decision: name which of the three you are running, its exclusions and its kill/scale thresholds before building.
+
+## Practice questions with solutions
+
+**P1. Stakeholder calls a 6-month build with 40 features an MVP. Response?**
+
+Solution: Ask what hypothesis it tests and what could be cut while keeping the core job completable; propose a learning slice plus a pilot plan for operational proof.
+
+**P2. When is MLP the right bar in fintech?**
+
+Solution: Where trust and word of mouth decide adoption — consumer payments, savings — the first slice must feel safe and delightful, not merely functional.
+
+**P3. Pilot succeeded with hand-holding. Scale?**
+
+Solution: Only if support load per customer at pilot intensity is affordable at scale or automation replaces it; otherwise you proved concierge value, not product readiness.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: MVP scope discipline means cutting breadth, not quality on the core job — a payment MVP that sometimes loses money is not viable at any scope. Define the core job's quality bar (reliability, trust, support) as non-negotiable, and cut segments, channels and adjacent features instead. Pilots need contracts: duration, success criteria, data handling, exit and graduation terms, so a successful pilot converts rather than renegotiates from zero. Checklist: which of MVP/MLP/pilot and why, hypothesis or graduation criteria, explicit exclusions, quality bar on the core job, instrumentation, kill/scale thresholds and dates. Naming the vehicle correctly aligns stakeholder expectations before money is spent.
+
+## Worked decision scenario
+
+Scenario: entering a new geography with payments. MVP tests whether merchants transact at all with a minimal flow; pilot with 200 merchants proves settlement, support and compliance operations; MLP bar applies to trust moments (confirmation, receipts) from day one because money products do not get second chances. Sequencing the three vehicles explicitly prevents both over-building and trust-destroying minimalism.
+
 ## Cheat sheet
 
 - MVP = smallest thing that delivers core value and maximises validated learning.
 - MLP = smallest thing users will love against incumbent alternatives.
 - Pilot = contracted, time-boxed, criteria-led deployment with a decision date.
 - Cut breadth, never core value, trust or measurement.
+
+## Sources
+
+- [Eric Ries — The Lean Startup principles](https://theleanstartup.com/principles)
+- [SVPG — MVP and discovery](https://www.svpg.com/)
+- [Product Talk — assumption tests vs MVPs](https://www.producttalk.org/)

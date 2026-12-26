@@ -90,9 +90,80 @@ Trade-off: discovery capacity taken from delivery slows short-term output; skipp
 
 **Q5: Dual track vs Scrum?** A: Scrum organises delivery; dual track adds the parallel discovery discipline Scrum itself does not prescribe. They compose: discovery feeds a backlog that is genuinely ordered by evidence.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="discovery vs delivery (dual track) diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">Discovery</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">learn</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">Validated</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">backlog</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Delivery</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">build</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">Release</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">measure</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Feedback</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">loop</text>
+</svg>
+
+*Figure: discovery vs delivery (dual track) — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+Dual-track agile separates two kinds of work that need different cadences: discovery (figuring out what to build, through interviews, prototypes and tests) and delivery (building it reliably, through engineering sprints). The tracks run in parallel with the same team — discovery stays a few weeks ahead, feeding validated problems and tested solution directions into delivery, while delivery learnings (feasibility, performance, edge cases) flow back. It is not two teams, not a phase gate, and not permission to do discovery forever: the output of discovery is evidence strong enough to commit engineering time, and many ideas should die there cheaply.
+
+The pathology it fixes is the delivery treadmill: sprints always full, velocity tracked, but items enter the backlog as unexamined stakeholder requests, so the team efficiently builds the wrong things. The opposite pathology — discovery theatre, endless research, nothing shipped — is fixed by timeboxing discovery to the decision it informs and keeping a validated backlog buffer of a few weeks, not quarters.
+
+In regulated fintech, delivery includes compliance review, audit evidence and partner certification; discovery must therefore surface regulatory constraints early, or validated concepts die at the gate. For AI features, discovery includes offline evals and shadow testing; delivery includes monitoring, drift detection and human-review operations — the track boundary is where user exposure begins.
+
+## Second worked example (numerical)
+
+Capacity arithmetic (hypothetical): a team of 5 engineers + PM + designer. If discovery consumes ~20% of trio time and kills 40% of ideas before build, and each killed idea would have cost 3 engineer-weeks, then per quarter (13 weeks) with 6 ideas evaluated: killed 2.4 ideas save ~7.2 engineer-weeks against discovery cost of roughly $$0.2 \times 3 \text{ people} \times 13 \approx 7.8 \text{ person-weeks}$$ — roughly break-even on time alone, strongly positive once opportunity cost of building wrong things (maintenance, support, roadmap delay) is counted. Discovery is insurance with a measurable premium.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** discovery kill rate, validated backlog depth (weeks), lead time from idea to evidence, delivery predictability, post-launch outcome hit rate. Decision: if post-launch hit rate is low, invest in discovery; if validated backlog starves delivery, timebox discovery harder.
+
+## Practice questions with solutions
+
+**P1. Leadership: discovery slows us down. Rebuttal?**
+
+Solution: Show the cost of building unvalidated work: rework, low adoption, maintenance. Propose measuring outcome hit rate with and without discovery on comparable initiatives.
+
+**P2. How far ahead should discovery run?**
+
+Solution: A few weeks — enough buffer that delivery never starves, not so far that evidence stales or becomes a phase gate.
+
+**P3. Who does discovery — PM alone?**
+
+Solution: The trio: PM, designer and tech lead together, so value, usability and feasibility evidence arrive jointly and ownership is shared.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: dual-track needs explicit handoff criteria — what evidence makes an item delivery-ready (problem validated, solution tested for usability, feasibility spiked, compliance path known, metrics instrumented). Without criteria, discovery either gold-plates or throws half-baked items over the wall. Capacity split flexes by stage: new products skew discovery, mature products skew delivery with continuous discovery at lower intensity. Protect discovery time in planning or delivery urgency will consume it every sprint. Checklist: validated backlog buffer of a few weeks, discovery kill rate tracked, handoff criteria agreed, trio staffing both tracks, post-launch outcome review feeding discovery. The tracks are one team's two modes, never two castes.
+
+## Worked decision scenario
+
+Scenario: delivery sprints are full but post-launch adoption is 20% of forecast. Diagnosis: items enter sprints as stakeholder requests without discovery. Intervention: trio spends 20% capacity on continuous discovery, validated-ready criteria gate sprint entry, and one discovery kill is celebrated publicly. Within two quarters, forecast accuracy and adoption rise while velocity stays flat — the team builds less of the wrong thing. Track outcome hit rate, not output volume, to prove the change.
+
 ## Cheat sheet
 
 - One team, two tracks: discover what to build, deliver it reliably, in parallel.
 - Discovery output = de-risked problem + evidence, not a thick spec.
 - Healthy discovery kills ideas; zero kills means theatre.
 - Ratio follows uncertainty: more discovery when segment/problem is new.
+
+## Sources
+
+- [SVPG — dual-track agile and discovery/delivery](https://www.svpg.com/)
+- [Product Talk — continuous discovery cadence](https://www.producttalk.org/)
+- [Agile Alliance — dual-track resources](https://www.agilealliance.org/)

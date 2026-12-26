@@ -72,9 +72,82 @@ Hypothetical: six engineers, 10-day Sprint, gives 60 team-days. Leave and on-cal
 ## PM practice notes
 Ceremony health shows in artefacts, not vibes. Planning quality: percentage of forecast completed, goal attainment, and how often scope changes mid-Sprint with a recorded trade. Stand-up quality: average blocker age and whether the same dependency appears three days running. Retro quality: actions completed by next retro, ideally above 70%, and whether themes repeat. The PM can improve all three cheaply: circulate the goal and candidate items a day before planning, keep a visible dependency list with owners outside the team, and protect retro time even in crunch weeks — cancelling it under pressure removes the only forum that can fix the pressure's causes. Remote teams should write blockers asynchronously before the call so synchronous minutes go to decisions, not recitation.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="sprint planning, stand-ups, retros diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">Plan</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">sprint goal</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">Stand-up</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">impediments</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Review</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">stakeholder feedback</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">Retro</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">improve system</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Repeat</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">with one change</text>
+</svg>
+
+*Figure: sprint planning, stand-ups, retros — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+Sprint planning sets a sprint goal (an outcome, not a task list), selects ready backlog items the team forecasts it can complete, and surfaces dependencies and risks. Daily stand-ups are a 15-minute impediment-and-coordination sync for the team — walking the board from right (closest to done) to left beats round-robin status reports to a manager. Sprint review inspects the increment with stakeholders and adapts the backlog; it is a working session, not a demo performance. Retrospectives improve the system: one or two concrete experiments per cycle, owned and revisited, not a complaint archive.
+
+Each ceremony fails characteristically. Planning without ready items becomes estimation theatre. Stand-ups become status reporting upward, so impediments hide. Reviews with no stakeholders present, or where feedback cannot change the backlog, teach teams that feedback is decorative. Retrospectives that never change anything teach cynicism. The PM's role across all four: bring customer evidence and outcome clarity, protect the team from mid-sprint scope injection (with a real emergency path), and close the loop on feedback visibly.
+
+Async/remote variants work when written updates replace status meetings and synchronous time is reserved for decisions and unblocking — measure impediment resolution time, not meeting attendance.
+
+## Second worked example (numerical)
+
+Meeting-cost arithmetic: a 9-person team, daily stand-up 15 minutes = 2.25 person-hours/day ≈ 11 person-hours/week. If it surfaces impediments a day earlier twice a week and each blocked engineer-day costs ~8 hours, saving ~16 hours against 11 spent — positive. If it is status theatre surfacing nothing, it burns ~570 person-hours/year. $$\text{Ceremony ROI} = \text{impediment-days avoided} - \text{person-hours spent}$$ — audit ceremonies with this ledger and redesign or drop negative ones.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** sprint goal hit rate, impediment age, review feedback items actioned, retrospective experiment completion. Decision: keep ceremonies that unblock or decide; convert pure status to async writing.
+
+## Practice questions with solutions
+
+**P1. Stand-up runs 45 minutes of status reports. Fix?**
+
+Solution: Walk the board right-to-left, focus on impediments and today's plan, take discussions offline, timebox ruthlessly.
+
+**P2. Stakeholders skip sprint review then complain at launch. Response?**
+
+Solution: Make review the decision forum: show outcome evidence, record feedback and backlog changes, escalate absence as a risk with named decision owners.
+
+**P3. Retros produce the same complaints monthly. Diagnosis?**
+
+Solution: No owned experiments or follow-through; pick one change, owner and revisit date, and review it first next retro.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: ceremonies should shrink as teams mature and tooling improves — async updates, board discipline and clear ownership replace status meetings, freeing synchronous time for decisions. Psychological safety determines whether impediments and bad news surface in stand-ups and retros; leaders' reactions to the first piece of bad news set the norm. Checklist: sprint goal as outcome, stand-up walks the board, review decides with stakeholders, retro produces owned experiments, ceremony ROI audited. Keep the feedback loops, cut the theatre.
+
+## Worked decision scenario
+
+Scenario: retrospective experiment — no mid-sprint scope injection except production incidents, with a fast-track path agreed. Sprint goal hit rate and morale rise; stakeholders use the fast-track twice, transparently. One owned experiment per retro, revisited, beats a list of complaints. Improvement is a system, not an event.
+
+Deeper cut — ceremony design by team maturity: new teams need more synchronous alignment; mature teams with strong written culture need less. Remote teams should default to async stand-up updates with synchronous time reserved for impediments and decisions, respecting time zones. Sprint reviews improve when stakeholders see outcome metrics alongside the increment, connecting output to results. Retrospectives improve with data — flow metrics, incident themes, support trends — rather than memory of the loudest event. Audit each ceremony quarterly against its purpose and redesign or drop those that no longer earn their person-hours.
+
 ## Cheat sheet
 - Planning: why (goal), what (forecast), how (plan). Plan to 70–85% of capacity.
 - Stand-up: 15 min, walk board right-to-left, blockers over biography.
 - Retro: review last action first; 1–2 owned, dated improvements.
 - Forecast is a range from recent throughput, never a contract.
 - PM brings evidence and unblocks; does not assign tasks.
+
+## Sources
+
+- [Scrum Guide — events and their purpose](https://scrumguides.org/scrum-guide.html)
+- [Atlassian — sprint ceremonies guide](https://www.atlassian.com/agile/scrum)
+- [SVPG — empowered team practices](https://www.svpg.com/)

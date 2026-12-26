@@ -92,9 +92,80 @@ Trade-off: detailed error reasons help users and attackers; reveal enough to act
 
 **Q5: How do you prioritise state improvements?** A: Instrument frequency and impact: most-seen errors and empties on activation paths first, weighted by support-ticket volume.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="empty/error/loading states diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">Empty</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">first-run/no data</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">Loading</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">skeleton/progress</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Error</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">what+recovery</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">Partial</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">degraded data</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Success</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">confirmation</text>
+</svg>
+
+*Figure: empty/error/loading states — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+State design is where product quality is actually judged, because users remember failures. **Empty states** split into first-run (teach and prompt the first action), no-results (help reformulate), and cleared (celebrate or confirm) — each needs different copy and actions; a blank screen with 'No data' wastes the highest-intent moment. **Loading states**: skeletons for predictable layouts, progress indication beyond ~1 second, honest messaging beyond ~10 seconds, and never a spinner that hides whether money moved. **Error states** must answer three questions: what happened, what it means for the user's money/data, and what to do next — with error codes for support, retry where safe, and idempotency so retrying a payment cannot double-charge.
+
+The full state matrix per screen — default, loading, empty, partial, error, offline, permission-denied, success — belongs in specs and Figma, not discovered in QA. Finance adds ambiguous states: payment pending with bank, refund initiated but not credited, KYC under review. Each needs expected timeline, what the user should and should not do (do not pay again), and proactive notification when resolved.
+
+AI features add generating/streaming, low-confidence, refused and tool-failure states; design them as first-class, with graceful degradation to search, templates or human help.
+
+## Second worked example (numerical)
+
+Error-state economics (hypothetical): payment failure rate 6% on 500,000 monthly attempts = 30,000 failures. Current generic error → 55% abandon, 20% call support (6,000 calls × ₹180 = ₹10.8 lakh/month). Clear error taxonomy (insufficient funds, bank timeout — do not retry yet, wrong details) with specific recovery could cut support calls 40% (save ₹4.3 lakh/month) and recover 15% more retries (4,500 transactions × ₹45 contribution = ₹2 lakh/month). $$\text{State design ROI} = \text{deflection} + \text{recovered conversion}$$ — states are revenue work.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** error rate by type, recovery/retry success, support contacts per error type, empty-state first-action conversion, loading abandonment. Decision: enumerate the state matrix in every spec; instrument errors as product analytics, not just engineering logs.
+
+## Practice questions with solutions
+
+**P1. Designs show only the happy path. Your move?**
+
+Solution: Require the state matrix — empty, loading, error, partial, offline, success — in Figma and acceptance criteria before build.
+
+**P2. Write an error message for a bank timeout during payment.**
+
+Solution: State what happened, that money status is being confirmed and not to pay again, expected resolution time, and how they will be notified; include a reference ID.
+
+**P3. Empty dashboard for a new merchant — design it.**
+
+Solution: Teach the first value action (create payment link / complete KYC), show progress, sample data clearly labelled if used, no dead-end 'no data'.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: state design includes timing — how long pending is normal before escalation, when to notify proactively, when a loading state should become an error with recovery. Skeleton screens should match layout to avoid content jump; spinners without context increase perceived wait and abandonment. Error taxonomy shared between product, engineering and support means users, agents and dashboards use the same words. Checklist: state matrix per screen in spec, error messages with cause/money-status/next-step/reference, retry safety via idempotency, pending-state timelines and notifications, error analytics reviewed weekly. States are where trust is won or lost daily.
+
+## Worked decision scenario
+
+Scenario: payment pending state redesigned to show bank processing stage, expected resolution time, explicit do-not-pay-again guidance and proactive notification. Duplicate payments and support calls fall measurably. The state was always happening; designing it honestly converted anxiety into trust. Enumerate states, then design the anxious ones first.
+
 ## Cheat sheet
 
 - Empty = onboarding: why, value, sample, one action.
 - Loading: feedback <100ms, progress >1s, skeleton for content, timeouts with recovery.
 - Error = what + why + money/data impact + next action + reference ID + preserved input.
 - Instrument states; frequent errors are bugs, not copy problems.
+
+## Sources
+
+- [Nielsen Norman Group — empty states and error messages](https://www.nngroup.com/)
+- [Material Design — states and communication](https://m3.material.io/)
+- [GOV.UK — error message guidance](https://www.gov.uk/service-manual/design)

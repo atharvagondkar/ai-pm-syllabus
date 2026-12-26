@@ -85,9 +85,80 @@ Trade-off: the tree adds discovery overhead. For well-understood, mandated work 
 
 **Q5: OST vs RICE — which prioritises?** A: The tree structures the decision space and evidence; scoring like RICE can rank solutions within a branch. Structure first, arithmetic second.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="opportunity solution trees diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">Outcome</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">desired</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">Opportunities</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">needs/pains</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Solutions</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">options</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">Assumption</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">tests</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Evidence</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">loop</text>
+</svg>
+
+*Figure: opportunity solution trees — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+Teresa Torres's opportunity solution tree (OST) structures discovery so teams do not leap from a business outcome to one pet solution. The root is a measurable outcome (increase weekly transacting merchants 15%). The next layer is **opportunities**: customer needs, pains and desires, phrased from the customer's perspective and grounded in interview evidence, structured as a tree (parent opportunity decomposed into sub-opportunities). Under each opportunity sit multiple **solutions**, and under each solution, **assumption tests** — the cheapest experiments that de-risk value, usability, feasibility and viability. The tree makes two things visible that roadmaps hide: whether you are exploring multiple opportunities or fixated on one, and whether solutions were compared or crowned.
+
+Working the tree is iterative: interview continuously to grow and refine opportunities, pick a target opportunity using sizing and strategy fit, generate at least three solutions (compare-and-contrast beats evaluate-one), map assumptions, test the riskiest. Opportunities are not features in disguise — needs faster onboarding is an opportunity; add video KYC is a solution. Keeping that linguistic discipline is half the value.
+
+For AI products, OSTs prevent the default solution (add a chatbot/agent) from swallowing the tree: the opportunity might be analysts cannot find why transactions were flagged, with solutions spanning better explanations, search, workflow redesign or an AI copilot — each with eval-based assumption tests.
+
+## Second worked example (numerical)
+
+Comparing solutions under one opportunity (hypothetical): opportunity = merchants abandon onboarding at document upload (38% drop). Solutions: A guided re-upload with error reasons (impact +6 pts conversion, confidence 70%, effort 2 weeks); B AI document extraction auto-fill (+9 pts, confidence 45%, effort 6 weeks, inference cost); C human-assisted onboarding for large merchants (+4 pts overall, confidence 85%, effort 1 week, ops cost). Expected impact per week of effort: A $$6\times0.7/2=2.1$$, B $$9\times0.45/6=0.68$$, C $$4\times0.85/1=3.4$$. Sequence C and A now, test B's extraction accuracy offline before committing — the tree plus simple maths beats solution advocacy.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** outcome movement, opportunities backed by fresh evidence, solutions compared per opportunity (target ≥3), assumption tests run and kill rate. Decision cadence: weekly trio review of the tree; prune branches with weak evidence rather than letting the tree become wallpaper.
+
+## Practice questions with solutions
+
+**P1. Your OST has one opportunity and one solution. Diagnosis?**
+
+Solution: Discovery has collapsed into a feature request. Re-interview for the opportunity space and force three solution options before testing.
+
+**P2. How do you choose the target opportunity?**
+
+Solution: Size it (frequency × severity × segment), check strategy fit and evidence strength, and consider whether competitors already solve it — then state the choice and what you deprioritised.
+
+**P3. Where do AI evals sit in an OST?**
+
+Solution: As assumption tests under AI solutions: accuracy on a golden set, latency and cost per task are feasibility/value assumptions to test before building the full feature.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: OSTs fail when they become static posters. Keep them alive: weekly trio review, opportunities updated from fresh interviews, branches pruned when evidence weakens, target opportunity revisited quarterly. Opportunity sizing can be rough — frequency, severity, segment reach — but must exist, or the loudest opportunity wins. Solutions should include non-product options (pricing change, ops process, partner, education) which are often cheaper than features. Checklist: outcome measurable, opportunities in customer language with evidence links, three-plus solutions per target opportunity, assumptions mapped, riskiest tested first, tree reviewed on cadence. The tree's value is the conversations it forces, not the diagram itself.
+
+## Worked decision scenario
+
+Scenario: outcome is reducing support contacts per 1,000 transactions. Opportunities from interviews: users cannot tell payment status, refund timelines are opaque, KYC rejection reasons are cryptic. Each opportunity gets multiple solutions — status timeline UI, proactive notifications, AI support agent, clearer rejection copy with fix-it paths. The tree prevents the AI agent from being the default answer to every opportunity and shows where copy and notifications beat model building on cost and speed.
+
 ## Cheat sheet
 
 - Outcome → opportunities (customer language) → solutions (plural) → assumption tests.
 - Compare solutions within an opportunity; compare opportunities on evidence.
 - Update weekly from interviews/tests; prune leaves, keep the branch.
 - If an "opportunity" contains a feature noun, rewrite it.
+
+## Sources
+
+- [Product Talk — opportunity solution trees (Torres)](https://www.producttalk.org/opportunity-solution-trees/)
+- [Product Talk — Continuous Discovery Habits](https://www.producttalk.org/)
+- [SVPG — discovery and the four risks](https://www.svpg.com/)

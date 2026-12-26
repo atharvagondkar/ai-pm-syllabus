@@ -95,9 +95,80 @@ Trade-off: designer autonomy vs consistency and speed — the design system is t
 
 **Q5: Sign of a healthy PM–designer relationship?** A: Early rough work shared without fear, critique that changes designs, joint presence in user sessions, and disagreements settled by evidence rather than hierarchy.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="working with designers (critique, trade-offs, feasibility) diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">Problem</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">shared brief</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">Diverge</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">options</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Critique</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">against goals</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">Feasibility</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">early input</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Decide</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">record trade-off</text>
+</svg>
+
+*Figure: working with designers (critique, trade-offs, feasibility) — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+Working with designers is a core PM craft: the triad succeeds when problem definition is shared, critique is against goals and evidence rather than taste, and feasibility input arrives during exploration, not after polish. Good briefs state segment, problem evidence, outcome metric, constraints (regulatory, technical, brand) and what is out of scope — then leave solution space open. Bad briefs prescribe screens. Critique discipline: describe what the design is trying to do, evaluate against user goals and principles, ask questions before verdicts, and separate must-fix (usability, trust, compliance) from preference.
+
+Trade-off conversations are the job: design quality vs ship date, consistency vs local optimisation, delight vs accessibility, personalisation vs privacy. PMs add value by bringing evidence and constraints to those calls and recording decisions, not by out-voting the designer on craft. Equally, designers need business context — economics, risk, partner constraints — to design viably; withholding it and then rejecting designs as unviable is a PM failure.
+
+Feasibility partnership with engineering mirrors this: tech lead in discovery, spikes for risky interactions, and honest sequencing. In AI features, designers need model behaviour examples — failure outputs, latency, confidence ranges — to design around reality rather than demo-ware.
+
+## Second worked example (numerical)
+
+Late-feedback arithmetic (hypothetical): a flow designed for 3 weeks, then engineering finds a partner API cannot support real-time status, forcing redesign: 2 more weeks + morale cost. A 2-day feasibility spike in week 1 would have surfaced it. Expected cost of late discovery $$= P(\text{infeasible element}) \times \text{redesign cost}$$; at 30% probability and 10 days redesign, expected 3 days — the 2-day spike pays for itself while also improving the design with real constraints.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** design cycle time, late-stage redesign rate, critique-to-decision clarity, shipped-vs-designed quality. Decision: trio reviews weekly in discovery; record trade-off decisions with rationale in the spec.
+
+## Practice questions with solutions
+
+**P1. You dislike a design but cannot articulate why. What do you do?**
+
+Solution: Return to goals: test against user task, principles and evidence; ask the designer to walk through intent; use heuristic vocabulary instead of taste.
+
+**P2. Designer and engineer disagree on feasibility vs quality. PM role?**
+
+Solution: Surface options with costs (scope, date, quality), bring user/business evidence, decide explicitly and record the trade-off.
+
+**P3. How do you brief design for an AI feature?**
+
+Solution: Problem and evidence, model capabilities and failure examples, latency/cost constraints, trust/override requirements, success metrics — not a prescribed chat screen.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: critique quality rises when designers present options with trade-offs rather than one polished answer — ask for the reasoning and the rejected alternatives. Protect design time for discovery; a designer fully allocated to delivery tickets cannot do research or systems work, and quality decays invisibly. Give designers direct customer exposure; PM-filtered insights lose the emotional detail that drives good design. Checklist: brief states problem/evidence/constraints, options explored, critique against goals, feasibility input early, decisions recorded, designer in customer sessions. The triad's trust is a product asset; invest in it deliberately.
+
+## Worked decision scenario
+
+Scenario: designer proposes a delightful animation on payment success; engineer notes low-end Android performance risk; PM brings data on device mix and asks for a reduced-motion variant with performance budget. Decision recorded, quality preserved where devices allow, accessibility respected. Trade-off conversations with evidence are the triad's daily product.
+
 ## Cheat sheet
 
 - Brief the problem, evidence and constraints — not the screen.
 - Diverge with options, critique by goal/evidence/principle, converge once.
 - Feasibility early with tech lead; test disagreements with users.
 - Shield design time, decide fast, record why.
+
+## Sources
+
+- [SVPG — product trio and design collaboration](https://www.svpg.com/)
+- [Nielsen Norman Group — design critique methods](https://www.nngroup.com/)
+- [Figma — collaboration and critique resources](https://help.figma.com/)

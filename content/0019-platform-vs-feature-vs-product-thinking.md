@@ -83,9 +83,80 @@ Trade-offs: platforms slow the first consumer and add governance; products optim
 
 **Q5: How do network effects change platform decisions?** A: If each new builder/user raises value for others, subsidising one side and investing ahead of revenue can be rational — with evidence the effect is real, not asserted.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="platform vs feature vs product thinking diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">Feature</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">one job</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">Product</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">segment+economics</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Platform</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">others build</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">Ecosystem</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">partners</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Moat</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">compounding</text>
+</svg>
+
+*Figure: platform vs feature vs product thinking — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+Feature thinking asks: what should this screen do? Product thinking asks: which segment, what outcome, what economics, what retention? Platform thinking asks: what capabilities, APIs and rules let others — internal teams or external partners — create value we could not build ourselves, and how do we govern quality, pricing and trust? Each level subsumes the previous; careers stall when a PM keeps answering feature questions after being given product scope, or declares platform strategy for what is really one product with an API.
+
+Platforms earn their complexity only with leverage: multiple products or partners reusing identity, payments, risk, data or distribution, with clear interfaces and versioning discipline. Premature platform-building — abstracting for hypothetical future users — is a classic engineering-led trap that delays learning. The sequence that works: solve one product's problem concretely, notice repeated patterns across two or three real consumers, then extract the platform capability with those consumers as design partners.
+
+In fintech, platform plays include banking-as-a-service, payment orchestration, identity/KYC utilities and risk-signal networks. Their PM work shifts to developer experience, partner economics, compliance boundaries (who holds the licence, who owns the customer), and ecosystem governance — fraud and abuse by partners becomes your risk.
+
+## Second worked example (numerical)
+
+Platform leverage arithmetic (hypothetical): building KYC verification costs ₹60 lakh and ₹18 lakh/year to run. One product using it: full cost borne alone. Four products/partners sharing: cost per consumer falls to ₹15 lakh build share + ₹4.5 lakh run, and each new consumer integrates in 3 weeks instead of building for 4 months. Platform case $$= (n-1) \times \text{duplicated cost avoided} - \text{abstraction/governance cost}$$; with n = 1 it is negative by construction — the maths enforces the sequencing rule.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** platform adoption (internal/external consumers), integration time, reuse rate, partner-driven volume and revenue, platform reliability and versioning pain. Decision: extract platform capabilities only after repeated real demand; fund governance (docs, SLAs, abuse controls) as part of the platform, not an afterthought.
+
+## Practice questions with solutions
+
+**P1. Engineering wants to build a generic platform first. Response?**
+
+Solution: Ask for the second and third real consumers; build concretely for the first product with clean interfaces, extract when patterns repeat.
+
+**P2. When does an API become a platform product?**
+
+Solution: When external developers build businesses on it and you own DX, pricing, SLAs, versioning and ecosystem trust — not merely when an endpoint exists.
+
+**P3. Feature PM to product PM — what changes?**
+
+Solution: Accountability expands from shipping the feature to segment outcomes, economics and retention, including killing features that do not move them.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: platform governance is the product — versioning policy, deprecation timelines, partner certification, abuse/fraud controls, pricing of platform usage, and dispute resolution between platform and consumers. Internal platforms need the same discipline or teams fork. Measure platform health by consumer outcomes (their launch speed, their reliability), not platform feature count. Beware platform tax: if using the platform is slower than building bespoke, adoption dies regardless of mandates. Checklist: two-plus real consumers, repeated pattern proven, interfaces and versioning defined, governance and support funded, adoption and consumer-outcome metrics tracked. Platforms are earned by reuse, not declared by architecture diagrams.
+
+## Worked decision scenario
+
+Scenario: three products each build their own notification system with different templates and compliance gaps. Platform extraction: shared notification service with templates, consent management, delivery analytics. Consumers migrate voluntarily because it is faster and safer than bespoke. Platform success measured by consumer launch time and incident rate, not by service features. Extraction after repeated demand, again, is the pattern.
+
 ## Cheat sheet
 
 - Feature = add; product = outcome + economics; platform = reusable capability + interfaces + governance.
 - Platform needs 2–3 committed consumers; extract from repetition, not speculation.
 - Measure platforms by adoption and leverage, not uptime alone.
 - Sequence: product first, platform from proven reuse.
+
+## Sources
+
+- [SVPG — platform product management](https://www.svpg.com/)
+- [Stripe — platform and Connect documentation](https://docs.stripe.com/)
+- [a16z — platform strategy essays](https://a16z.com/)

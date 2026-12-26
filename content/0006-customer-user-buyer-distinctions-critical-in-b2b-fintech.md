@@ -80,9 +80,76 @@ Trade-off: every control added for gatekeepers taxes user speed; every shortcut 
 
 **Q5: How do you find the real buyer?** A: Ask the champion who signs, whose budget, what happens if nothing changes, and request a short meeting to validate success metrics. Reluctance to introduce you is itself data.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="customer/user/buyer distinctions (critical in B2B fintech) diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">Buyer</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">pays</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">User</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">operates</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Beneficiary</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">gains</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">Risk owner</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">vetoes</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Champion</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">sells inside</text>
+</svg>
+
+*Figure: customer/user/buyer distinctions (critical in B2B fintech) — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+In consumer products buyer, user and beneficiary are usually the same person; in B2B fintech they split, and confusing them kills deals and products. Example: a corporate payments platform — the CFO (economic buyer) cares about cost, control and audit; accounts-payable staff (users) care about speed and not re-keying invoices; suppliers (beneficiaries) care about being paid on time with remittance data; treasury/risk (veto holders) care about fraud, limits and segregation of duties; an internal champion sells it through procurement. A product delightful for AP staff but lacking audit trails dies in risk review; a product perfect for the CFO but painful daily dies in adoption, then renewal.
+
+Each role needs its own value proposition, evidence and metrics, and discovery must interview each separately — buyers describe the job they fund, users reveal workarounds, risk owners reveal non-negotiable controls. Pricing follows the buyer (per entity, per transaction, platform fee), onboarding follows the user, and compliance evidence follows the veto holder. Sales cycles stall when the PM arms the champion with user-delight material but no ROI or risk pack for the other roles.
+
+AI features sharpen this: an AI reconciliation copilot's buyer wants headcount leverage, users want trust and override control, risk wants auditability of every auto-match, and auditors want reproducibility. Designing only for the demo audience — usually the buyer — is the classic enterprise AI failure.
+
+## Second worked example (numerical)
+
+Hypothetical deal maths: platform fee ₹18 lakh/year. Buyer ROI: AP team of 6 processing 4,000 invoices/month at 9 minutes each = 600 hours/month; automation to 3 minutes saves 400 hours ≈ ₹2.4 lakh/month at ₹600/hour loaded, payback under 8 months. But if user adoption reaches only 40% because the UX fights their workflow, realised saving falls to ~₹96,000/month and payback stretches past 18 months — renewal risk. $$\text{Realised ROI} = \text{theoretical ROI} \times \text{adoption}$$ is the equation that forces PMs to design for users while selling to buyers.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** per-role metrics — buyer: ROI, cost per transaction; user: task time, error rate, weekly active operators; risk: control exceptions, audit findings; beneficiary: on-time payment rate. Decision: map all five roles before pricing or roadmap commitments; a missing veto holder discovered late is a schedule risk, not a surprise.
+
+## Practice questions with solutions
+
+**P1. Users love the pilot, procurement blocks it. What was missed?**
+
+Solution: The veto/buyer roles: security review, data residency, audit evidence and commercial terms were not designed for. Map roles and their evidence needs at discovery, not at contract stage.
+
+**P2. Who do you interview first in B2B fintech discovery?**
+
+Solution: Start with users for workflow truth and the buyer for funding logic in parallel; bring risk/compliance in before solution design hardens.
+
+**P3. Pricing per seat vs per transaction here?**
+
+Solution: Per transaction aligns with buyer value and volume growth; per seat penalises adoption by occasional users. Model both against adoption scenarios.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: role maps change over the deal lifecycle — the champion who bought may leave, users rotate, risk owners tighten after an incident. Design for role succession: admin controls, audit trails and documentation are retention features. In platform/embedded models add a fourth party: the partner who owns distribution and may compete with you later; contract and data boundaries are product decisions. Checklist per enterprise initiative: buyer ROI story, user workflow evidence, veto-holder requirements (security, compliance, audit), beneficiary impact, champion enablement material, pricing aligned to buyer value, adoption metrics per role. If any row is blank, that role will surprise you at the worst moment — usually procurement or renewal.
+
 ## Cheat sheet
 
 - User ≠ buyer ≠ gatekeeper; map all three plus champion and beneficiary.
 - MEDDPICC: Metrics, Economic buyer, Decision criteria/process, Paper process, Pain, Champion, Competition.
 - Sell ROI to buyers, workflow fit to users, controls to risk/compliance.
 - Renewal = buyer evidence + user retention + no risk surprises.
+
+## Sources
+
+- [SVPG — B2B product management and viability](https://www.svpg.com/)
+- [Nielsen Norman Group — B2B UX and stakeholder roles](https://www.nngroup.com/)
+- [Stripe — enterprise payments and platform documentation](https://docs.stripe.com/)

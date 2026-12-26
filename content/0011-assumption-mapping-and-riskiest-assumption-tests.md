@@ -87,9 +87,76 @@ Trade-off: fast weak tests can mislead (clicks ≠ purchases); slow strong tests
 
 **Q5: When is testing not worth it?** A: When the build is cheaper than the test, the decision is reversible, or evidence already exists from a comparable launch. Test uncertainty, not certainty.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="assumption mapping and riskiest-assumption tests diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">List</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">assumptions</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">Map</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">importance×evidence</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Riskiest</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">first</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">Cheapest</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">test</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Update</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">beliefs</text>
+</svg>
+
+*Figure: assumption mapping and riskiest-assumption tests — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+Every product idea is a bundle of assumptions: customers have this problem, will change behaviour, can use this interface, we can build it with available data, regulators will allow it, unit economics close. Assumption mapping (popularised by David Bland) plots each assumption by importance (if wrong, does the idea die?) against evidence strength (how do we know?). The dangerous quadrant — important and unproven — defines your testing backlog. The riskiest assumption test (RAT) is the cheapest experiment that could falsify that assumption, run before building the product around it.
+
+The discipline is in decomposition. 'Merchants want instant settlement' decomposes into: cash-flow pain is acute at current settlement times; they will pay a fee for speed; our treasury can fund intraday liquidity; fraud risk at instant payout is manageable; the bank partner's rails support it. Each has a different test: interviews plus data on borrowing behaviour, a pricing landing page or concierge offer, treasury modelling, fraud-team review, partner API spike. Testing the bundle as one MVP wastes months learning what a week of targeted tests reveals.
+
+Evidence standards should match stakes: a landing-page click test may suffice for a feature, not for a lending product. State in advance what result kills, pivots or proceeds — pre-registered thresholds prevent rationalising weak results. For AI features, riskiest assumptions are often data quality and eval pass rates, testable offline on historical samples before any user sees a model.
+
+## Second worked example (numerical)
+
+Hypothetical RAT economics: building instant settlement fully costs 4 engineer-months (~₹40 lakh loaded). Riskiest assumption: merchants will pay 0.8% for T+0. Test: concierge offer to 60 merchants, manually settling same-day for two weeks, ops cost ~₹1.5 lakh. If 25 of 60 (42%) opt in and repeat, willingness is evidenced; if 4 opt in, you saved ~₹38 lakh and a quarter. Expected value of the test $$= P(\text{assumption false}) \times \text{build cost avoided} - \text{test cost}$$; at even 30% false probability, 0.3 × 40 − 1.5 = ₹10.5 lakh positive. Cheap falsification is almost always underpriced.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** assumptions mapped per initiative, tests run in the dangerous quadrant, kill/pivot rate from tests, cost per validated assumption, time from idea to first falsifiable test. Decision: no build commitment while a kill-the-idea assumption remains untested when a cheaper test exists.
+
+## Practice questions with solutions
+
+**P1. Team wants to build the full product to test demand. Response?**
+
+Solution: Decompose assumptions, identify the riskiest, and design the cheapest falsifying test — concierge, landing page, fake door with honest follow-up, or offline data test — with pre-set thresholds.
+
+**P2. How do you set a pass/fail threshold for a RAT?**
+
+Solution: From economics: the adoption or willingness-to-pay level at which the business case closes, stated before running the test.
+
+**P3. What is the riskiest assumption in most AI copilot pitches?**
+
+Solution: That model quality on real, messy customer data clears the trust threshold at acceptable cost — testable offline with a golden set before building UX.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: assumption tests have false-positive risk — landing pages attract curiosity clicks, concierge users enjoy free human help, pilot customers behave for the relationship. Design tests that require commitment: payment, data sharing, workflow change, time investment. Sequence tests by risk retired per rupee, and update the map visibly so stakeholders see beliefs change. Also map organisational assumptions (sales can sell it, support can staff it, compliance will approve) alongside customer ones; internal assumptions kill as many products as market ones. Checklist: assumptions decomposed, importance/evidence plotted, riskiest identified, cheapest falsifying test designed, thresholds pre-set, result recorded with decision. Repeat until remaining risk is acceptable for the investment size.
+
 ## Cheat sheet
 
 - Idea = bundle of assumptions: desirability, usability, feasibility, viability, regulatory.
 - Risk ≈ importance × uncertainty; test the top-right quadrant first.
 - Pre-register metric, threshold and decision; skin in the game beats opinions.
 - A cheap, clean kill is the system working.
+
+## Sources
+
+- [David Bland — assumption mapping and Testing Business Ideas (Strategyzer)](https://www.strategyzer.com/)
+- [Product Talk — assumption testing in discovery](https://www.producttalk.org/)
+- [SVPG — de-risking value, usability, feasibility, viability](https://www.svpg.com/)

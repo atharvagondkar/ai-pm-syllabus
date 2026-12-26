@@ -86,9 +86,82 @@ Trade-off: systems constrain novelty; genuinely new interaction models may need 
 
 **Q5: PM role in the system?** A: Fund it with evidence, enforce usage in reviews, prioritise gaps from feature work, plan migrations, and report adoption like any product metric.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="design systems awareness diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">Tokens</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">colour/type/space</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">Components</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">reusable UI</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Patterns</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">flows</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">Guidelines</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">usage rules</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Governance</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">versioning</text>
+</svg>
+
+*Figure: design systems awareness — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+A design system is shared infrastructure: design tokens (colour, typography, spacing, elevation as named variables), components (buttons, inputs, cards with states), patterns (forms, confirmations, empty states), content guidelines (voice, error copy) and governance (who contributes, versioning, deprecation). Material Design and Apple's HIG are platform systems; product companies build their own on top. For PMs the value is speed with consistency: teams compose proven, accessible components instead of reinventing, design review focuses on flow not pixels, and a brand or accessibility fix propagates everywhere at once.
+
+The failure modes are organisational: a system built in isolation that product teams route around, components so rigid that real use cases fork them, no adoption metrics, and versioning chaos where three button styles coexist. Healthy systems are products with users (the product teams), roadmaps, support and adoption targets; contribution models let teams propose components that get generalised.
+
+AI interfaces need system extensions: streaming text, citation chips, confidence indicators, approval cards, agent action logs. Defining these once, accessibly, beats every team improvising chatbot UI.
+
+## Second worked example (numerical)
+
+Reuse arithmetic (hypothetical): a form pattern (inputs, validation, errors, accessibility) built bespoke costs 5 engineer-days per team; 8 teams = 40 days, with inconsistent quality. Building it once in the system costs 10 days + 0.5 day adoption per team = 14 days. Saving $$40 - 14 = 26\text{ engineer-days}$$ per pattern cycle, plus accessibility fixes propagate to all 8 surfaces at once. The case collapses if adoption is low — hence adoption rate is the system's North Star.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** component adoption/coverage across surfaces, design-to-build cycle time, UI defect and accessibility violation rates, fork count. Decision: fund the system as a product with adoption goals; require justification for bespoke components.
+
+## Practice questions with solutions
+
+**P1. Teams keep forking components. Diagnosis?**
+
+Solution: System may lack needed variants, be hard to adopt, or lack governance/support. Interview consuming teams; fix the system, do not just mandate it.
+
+**P2. Justify design-system investment to leadership.**
+
+Solution: Reuse arithmetic, consistency/trust, accessibility propagation and faster experimentation; commit to adoption metrics.
+
+**P3. What AI components belong in the system?**
+
+Solution: Streaming responses, citations, confidence display, approval/undo cards, feedback controls, disclosure labels — defined accessibly once.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: tokens are the system's API — semantic naming (color-text-danger) survives rebrands better than literal naming (red-500) at usage sites. Dark mode, accessibility themes and white-labelling for partners all become feasible when tokens are disciplined. Contribution governance should be lightweight: proposal, review for generality/accessibility, versioned release, migration notes. Checklist: tokens semantic, components with states and accessibility built in, patterns for finance moments (confirmation, error, receipt), adoption metrics, versioning/deprecation policy, AI interaction components defined. A design system is a product; staff and measure it like one.
+
+## Worked decision scenario
+
+Scenario: partner white-labelling requires rebranding the checkout. Semantic tokens make it a theme change; literal colours scattered through components would make it a quarter of work. Design-system discipline, invisible in normal times, becomes strategic speed when partnerships arrive. Fund tokens and governance before you need them.
+
+Deeper cut — design-system economics and adoption: systems teams should publish adoption dashboards, component usage, and time saved estimates, and run office hours and contribution reviews like a platform team. Deprecation needs migration tooling and timelines; breaking component changes without codemods teach teams to avoid upgrading. Accessibility, dark mode and white-labelling are system-level capabilities that justify central investment because no single product team would fund them alone. Content design belongs in the system too — error-message patterns, confirmation copy, number/date formatting — especially in finance where words carry legal weight. The PM question is never whether to have a system, but how much governance its adoption stage needs. Treat component quality, documentation and support as the product surface that consuming teams actually experience daily.
+
 ## Cheat sheet
 
 - Tokens → components → patterns → guidelines → governance (Atomic Design lineage).
 - Adoption is the health metric; unused system = museum.
 - Accessibility, localisation and rebrand fixes compound through components.
 - Snowflakes must justify lifetime cost or be contributed back.
+
+## Sources
+
+- [Material Design 3 — system guidance](https://m3.material.io/)
+- [Apple — Human Interface Guidelines](https://developer.apple.com/design/human-interface-guidelines)
+- [Nielsen Norman Group — design systems research](https://www.nngroup.com/)

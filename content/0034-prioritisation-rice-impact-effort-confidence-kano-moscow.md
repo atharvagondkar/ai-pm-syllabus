@@ -89,9 +89,82 @@ Trade-off: scoring everything costs time and manufactures precision; score the c
 
 **Q5: How do you protect platform/tech-debt work?** A: Capacity buckets agreed with leadership, justified by lead-time, incident and cost data; reviewed quarterly like any investment.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="Prioritisation (RICE, impact/effort/confidence, Kano, MoSCoW diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">RICE</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">score</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">Impact×Confidence</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">/Effort</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Kano</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">delight vs basic</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">MoSCoW</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">must/should/could</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Judgment</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">override openly</text>
+</svg>
+
+*Figure: Prioritisation (RICE, impact/effort/confidence, Kano, MoSCoW — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+Prioritisation frameworks structure judgment; none replace it. **RICE** (Intercom): Reach × Impact × Confidence ÷ Effort, forcing quantification of audience size and belief strength. **Impact/effort/confidence** matrices suit quick triage. **Kano** classifies features by satisfaction response: must-be (absence angers, presence unnoticed — payment success), performance (more is better — speed), attractive/delighters (unexpected joy), indifferent and reverse; Kano's insight is that must-bes decay over time as delighters become expected. **MoSCoW** (Must/Should/Could/Won't) suits fixed-scope releases and contractual contexts, forcing explicit won't-haves.
+
+Expert use means knowing each framework's blind spots. RICE undervalues platform/risk work with diffuse reach, strategic bets with low initial confidence, and anything whose impact is avoiding catastrophe. Kano needs survey craft and ages quickly. MoSCoW inflates Musts under stakeholder pressure. The PM therefore scores transparently, then applies strategy, risk and sequencing judgment openly — documenting overrides rather than fudging inputs to reach a preferred answer, which destroys framework credibility.
+
+AI initiatives add cost/latency/eval-quality terms: an AI feature's effort includes eval set creation and monitoring, and confidence should reflect measured model quality, not demo impressions.
+
+## Second worked example (numerical)
+
+RICE worked example (hypothetical): Feature A, refund tracker: Reach 400,000 users/quarter, Impact 1 (medium scale 0.25–3), Confidence 80%, Effort 6 person-weeks. Score $$= \frac{400{,}000 \times 1 \times 0.8}{6} \approx 53{,}333$$. Feature B, rewards: Reach 900,000, Impact 0.5, Confidence 40%, Effort 14. Score $$= \frac{900{,}000 \times 0.5 \times 0.4}{14} \approx 12{,}857$$. A wins 4:1 despite lower reach — confidence and effort dominate. Sensitivity check: B would need confidence above 100% at current effort to tie, so debate should focus on cutting B's effort or raising evidence, not on advocacy.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** forecast-vs-actual impact per shipped item (calibrates future confidence), share of capacity by category (growth, retention, risk, platform), override log. Decision: score in the open, decide with strategy overlay, review calibration quarterly.
+
+## Practice questions with solutions
+
+**P1. RICE ranks a compliance must-do last. Response?**
+
+Solution: Compliance is a constraint, not a scored option; ring-fence mandatory work, then prioritise discretionary capacity with RICE.
+
+**P2. Kano: where do AI explanations for declined payments sit?**
+
+Solution: Likely performance-to-delighter today, migrating to must-be as users expect transparency; validate with Kano survey craft, not assumption.
+
+**P3. Stakeholders inflate Impact scores. Fix?**
+
+Solution: Anchor impact to metric movement with evidence standards, publish past forecast accuracy, and let confidence carry uncertainty honestly.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: portfolio balance beats item ranking — allocate capacity across horizons and categories (growth, retention, risk/compliance, platform, delight) before scoring within each, or RICE will starve long-term work every quarter. Confidence scores should be calibrated by past forecast accuracy per team; uncalibrated confidence is optimism with decimals. Revisit scores as evidence arrives; a static prioritisation spreadsheet decays into politics. Checklist: mandatory work ring-fenced, capacity allocated by category, scores transparent with evidence, overrides documented, forecast accuracy reviewed. Frameworks make judgment inspectable; that is their real value.
+
+## Worked decision scenario
+
+Scenario: RICE scores a delight feature above a reliability fix because reach is larger. Portfolio overlay corrects: reliability sits in the trust category with protected capacity, delight competes within growth. Framework plus allocation beats framework alone. Document the override reasoning so the system stays credible.
+
+Deeper cut — prioritisation under constraints: dependencies and sequencing can dominate scores; a lower-scored platform item that unblocks three high-scored items goes first, and the framework should surface that rather than hide it. Risk-reduction work (fraud, reliability, compliance) needs its own capacity allocation because its impact is avoided loss, which RICE systematically undervalues. Opportunity cost framing helps stakeholders: choosing item A means explicitly not doing B and C this quarter — publish the not-doing list. Re-score when evidence changes materially, and keep a decision log so re-litigation requires new evidence, not louder voices. Prioritisation is a recurring governance process, not a quarterly spreadsheet event.
+
 ## Cheat sheet
 
 - RICE = Reach × Impact × Confidence / Effort; expose every input.
 - Kano catches must-bes that impact scoring starves; delighters decay into must-bes.
 - MoSCoW for fixed-date scope; Won't-have protects the team.
 - Buckets for core/platform/compliance/exploration; judgement over formulas.
+
+## Sources
+
+- [Intercom — RICE prioritisation framework](https://www.intercom.com/blog/rice-simple-prioritization-for-product-managers/)
+- [SVPG — prioritisation and product strategy](https://www.svpg.com/)
+- [Product Talk — opportunity prioritisation](https://www.producttalk.org/)

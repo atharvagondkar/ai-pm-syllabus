@@ -72,9 +72,82 @@ Hypothetical: a card-tokenisation migration is T-shirt L at roadmap stage. Refer
 ## PM practice notes
 Keep an estimation log: item, estimate, assumptions, actual, and reason for variance. Within a quarter it reveals systematic patterns — approvals always add two weeks, data work is underestimated by half, vendor sandboxes are never ready — that no generic buffer captures. Communicate estimates in the unit the audience decides in: executives need dates with confidence, engineers need scope boundaries, finance needs cost ranges tied to team-months. When scope grows after an estimate, re-estimate visibly and show the delta as a scope decision, not an engineering miss. Finally, separate estimation from commitment in language: "the forecast is 11–15 weeks; we commit to the 1 November slot by cutting reporting" preserves both honesty and decisiveness.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="estimation with engineering (t-shirt, story points, ranges, cone of uncertainty) diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">T-shirt</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">rough size</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">Story points</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">relative</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Range</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">P50/P85</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">Cone</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">uncertainty narrows</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Forecast</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">probabilistic</text>
+</svg>
+
+*Figure: estimation with engineering (t-shirt, story points, ranges, cone of uncertainty) — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+Estimation techniques answer different precision needs. **T-shirt sizes** (XS–XL) triage early ideas cheaply. **Story points** estimate relative complexity/effort for a specific team, calibrated by reference stories; velocity then forecasts sprint capacity — points are not hours and never comparable across teams. **Ranges** (optimistic/likely/pessimistic, or P50/P85 dates) communicate uncertainty honestly for stakeholder planning. The **cone of uncertainty** (Boehm, McConnell) shows estimates early in a project can be off by 4× in either direction, narrowing as requirements, design and code become concrete — demanding a precise date at idea stage is demanding fiction.
+
+Expert practice: estimate after clarification, not before; use reference-class forecasting (how long did similar past work actually take?) to counter optimism bias; separate estimate (effort), target (business desire) and commitment (promise) — conflating them corrupts all three; and re-forecast as evidence arrives rather than defending the first number. Monte Carlo simulation over throughput history gives probabilistic delivery forecasts (85% chance by date X) that executives can plan around better than single dates.
+
+AI work widens the cone: model quality, data readiness and eval pass rates are unknown until tested. Estimate AI features as discovery spikes with decision gates, then delivery ranges — never as fixed-date commitments before eval evidence.
+
+## Second worked example (numerical)
+
+Range arithmetic (hypothetical): a migration estimated optimistic 6, likely 10, pessimistic 20 weeks. PERT expected duration $$= \frac{O + 4M + P}{6} = \frac{6 + 40 + 20}{6} = 11\text{ weeks}$$ — already beyond the likely case, because skew matters. Reference class: last five similar migrations took 9, 12, 14, 11, 18 weeks (median 12). A commitment of 8 weeks contradicts both methods; P85 planning would use ~16 weeks. Presenting the distribution, not the hope, is the PM's job.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** forecast accuracy by horizon (P50/P85 hit rates), estimate-vs-actual calibration, spillover rate. Decision: match technique to stage — T-shirt early, points for sprint planning, ranges/probabilistic forecasts for stakeholder commitments.
+
+## Practice questions with solutions
+
+**P1. Exec demands a fixed date for an unexplored AI feature. Response?**
+
+Solution: Offer a timeboxed discovery spike with an eval gate, then a range forecast; explain the cone of uncertainty with reference-class data.
+
+**P2. Why not convert story points to hours?**
+
+Solution: Points encode relative complexity for one team; conversion creates false precision and cross-team comparison games.
+
+**P3. Estimates always optimistic. Systemic fix?**
+
+Solution: Reference-class forecasting, P85 commitments, separating targets from estimates, and reviewing calibration without blame.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: estimation is also negotiation — stakeholders anchor on the first number, so present ranges with confidence levels first and single dates last, if ever. Track estimate accuracy by work type to build your own reference classes; AI, integration and compliance work each have characteristic overrun patterns. Buffers belong at portfolio level, visible, not padded secretly into every estimate where they get consumed invisibly. Checklist: technique matched to stage, reference class consulted, estimate/target/commitment separated, ranges with P50/P85, re-forecast on evidence, calibration reviewed without blame. Honest uncertainty, communicated early, is a senior PM signal.
+
+## Worked decision scenario
+
+Scenario: asked for a launch date on an integration with an unknown partner API, the PM offers a one-week spike, then a P50/P85 range with reference class from past integrations. Stakeholders plan around P85, team works to P50. When the partner API surprises, the range absorbs it without credibility loss. Probabilistic honesty is planning-grade information.
+
+Deeper cut — estimation and commitment ethics: pressuring teams for smaller estimates does not shrink work; it shrinks honesty, and the overrun arrives anyway with interest. Separate forecasting (what the data says) from negotiation (what the business wants) and record both. When a date is truly fixed — regulatory mandate, contractual launch — scope becomes the variable, and the PM's job is slicing scope to fit with quality intact on the core. Monte Carlo forecasts from throughput history make these conversations quantitative: an 85% confidence date with scope options beats a fictional certain date. Senior PMs protect estimation honesty because every downstream plan depends on it.
+
 ## Cheat sheet
 - Cone: 0.25x–4x early, narrows with definition; buy certainty with discovery.
 - PERT: (O+4M+P)/6, sd ≈ (P−O)/6.
 - Points are relative, team-local; never convert to hours or compare teams.
 - Split items bigger than ~1/3 Sprint.
 - Always state range, confidence, and assumptions together.
+
+## Sources
+
+- [Mike Cohn — estimation and user stories (Mountain Goat Software)](https://www.mountaingoatsoftware.com/agile/user-stories)
+- [Scrum Guide — forecasting with empiricism](https://scrumguides.org/scrum-guide.html)
+- [Atlassian — story points and estimation](https://www.atlassian.com/agile/project-management/estimation)

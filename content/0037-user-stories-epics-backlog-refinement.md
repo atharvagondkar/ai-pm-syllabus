@@ -86,9 +86,82 @@ Trade-off: slicing finer improves flow and feedback but adds coordination overhe
 
 **Q5: How do stories connect to outcomes?** A: Each epic carries a metric; stories trace to it; review checks metric movement, not just story completion. Orphan stories get questioned.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="user stories, epics, backlog refinement diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">Epic</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">outcome slice</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">Story</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">user value</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Acceptance</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">criteria</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">Refine</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">ready backlog</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Slice</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">vertically</text>
+</svg>
+
+*Figure: user stories, epics, backlog refinement — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+User stories (As a [user], I want [capability], so that [outcome]) keep work anchored to user value; epics are larger outcomes decomposed into stories; backlog refinement is the ongoing process of clarifying, estimating and slicing upcoming work so sprints start with ready items. The format is less important than the conversation it triggers and the acceptance criteria that make done testable. INVEST criteria — Independent, Negotiable, Valuable, Estimable, Small, Testable — remain a useful quality check.
+
+Slicing is the expert skill: vertical slices that deliver thin end-to-end value (one payment method fully working) beat horizontal layers (database, then API, then UI) that deliver nothing testable for weeks. Slicing techniques: by workflow step, by user segment, by happy path first then edge cases, by data subset, by platform. Each slice should be releasable or at least demoable to users for feedback.
+
+Refinement anti-patterns: refining the entire backlog in detail (waste — detail decays), PM writing stories alone as task tickets, estimates demanded before clarification, and stories with no outcome (refactor X) disguised as user value — technical work is legitimate, label it honestly with its own justification.
+
+## Second worked example (numerical)
+
+Slicing arithmetic (hypothetical): an epic estimated 13 weeks as one lump has feedback at week 13. Sliced into 5 vertical stories of ~2–3 weeks each, first user feedback arrives week 3, and if slice 1 invalidates the approach, avoided waste is ~10 weeks. Expected saving at 30% invalidation probability: $$0.3 \times 10 = 3\text{ weeks}$$ per epic, plus earlier revenue/learning from shipped slices. Small batches are risk management, not process decoration.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** story cycle time, ready-backlog depth, sprint spillover rate, acceptance-criteria defect rate. Decision: refine 1–2 sprints ahead in detail, epics beyond that stay coarse; slice vertically by default.
+
+## Practice questions with solutions
+
+**P1. Story: As a system, I want a database migration. Fix it.**
+
+Solution: Label technical work honestly with its enabling outcome and risk reduction; do not dress it as user value.
+
+**P2. Epic too big to estimate. Approach?**
+
+Solution: Slice by workflow/segment/happy-path into independently valuable stories; estimate slices, keep the epic as outcome container.
+
+**P3. Refinement meetings run 3 hours. Fix?**
+
+Solution: Refine only near-term items, pre-read async, timebox, and move clarification into trio discovery before the meeting.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: backlog health is visible in its age distribution — items older than two quarters without refinement are usually dead; prune ruthlessly so the backlog remains a decision tool, not an archive of wishes. Story quality shows in sprint spillover and clarification interruptions; track both. Epics should carry outcome metrics so decomposition stays tied to value. Checklist: INVEST quality, vertical slices, acceptance criteria testable, refinement 1–2 sprints ahead, backlog pruned quarterly, technical work labelled honestly. Small, valuable, testable slices are the unit of learning.
+
+## Worked decision scenario
+
+Scenario: epic for merchant onboarding sliced by segment — proprietors first with PAN-based KYC, then companies with director verification — each slice releasable and measurable. Feedback from slice one improves slice two. Vertical slicing turned a quarter-long epic into compounding releases.
+
+Deeper cut — backlog refinement economics: refinement time is an investment with diminishing returns; detail beyond two sprints decays as learning arrives. Track ready-item quality by mid-sprint clarification interruptions and spillover causes. Stories that repeatedly spill are usually too big or carry hidden dependencies — slice or spike them. Acceptance criteria written as examples (given/when/then) reduce interpretation gaps for complex rules, especially money movement and eligibility logic. Keep technical enablers visible with their own value story so they are not squeezed out by feature pressure until the system forces a rewrite.
+
 ## Cheat sheet
 
 - Story = role + capability + benefit + testable acceptance criteria; 3 Cs: Card, Conversation, Confirmation.
 - INVEST and vertical slicing; happy path first, edge cases as own stories.
 - Refinement looks 2–3 sprints ahead; Ready and Done definitions bookend flow.
 - Epics carry outcomes and get metric reviews, not ticket-count celebrations.
+
+## Sources
+
+- [Scrum Guide — Product Backlog and refinement](https://scrumguides.org/scrum-guide.html)
+- [Atlassian — user stories and epics](https://www.atlassian.com/agile/project-management/user-stories)
+- [SVPG — backlog and discovery practices](https://www.svpg.com/)

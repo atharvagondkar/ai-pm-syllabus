@@ -88,9 +88,80 @@ Trade-off: longer surveys get richer data and worse completion; every extra ques
 
 **Q5: How do you write a non-leading question?** A: Neutral wording, balanced scale with equal positive/negative options, one idea per question, behavioural recall windows, and a pilot where respondents paraphrase what they think I asked.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="surveys and their limits diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">Question</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">design</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">Sample</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">who replies</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Bias</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">checks</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">Triangulate</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">behaviour</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Decide</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">with limits</text>
+</svg>
+
+*Figure: surveys and their limits — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+Surveys quantify attitudes and self-reported behaviour at scale, cheaply — and mislead at scale when designed carelessly. Their limits are structural. **Sampling bias:** respondents differ from non-respondents; an in-app survey reaches engaged users, so satisfaction and feature demand are overstated. **Question bias:** leading wording, double-barrelled questions, forced choices without a don't-know option, and order effects manufacture results. **Hypothetical bias:** stated intent (I would pay ₹499) systematically exceeds real behaviour. **Recall bias:** people misremember frequency and spend. None of this makes surveys useless; it defines their jobs: measuring satisfaction trends (CSAT, NPS with caveats), prioritising among known problems, screening for interview recruits, and Ellis-style fit checks — always triangulated with behavioural data.
+
+Design craft: one idea per question, neutral wording, balanced scales, behaviourally anchored options (in the last 30 days, how many times…), randomised option order where sensible, pilot with five respondents thinking aloud, and predefine what decision each question informs — if no decision, cut the question. Report margins of error and response rates; a 62% approval from 3% response rate is a statement about enthusiasts, not the market.
+
+In fintech, surveys also face social-desirability bias on borrowing, fraud victimhood and income; indirect and range-based questions, plus anonymity assurances, improve honesty. For AI features, survey trust separately from observed override behaviour — people say they distrust automation while accepting its defaults.
+
+## Second worked example (numerical)
+
+Sample-size arithmetic: margin of error at 95% confidence for a proportion is $$MoE \approx 1.96\sqrt{\frac{p(1-p)}{n}}$$ At p = 0.5, n = 100 gives ±9.8 points; n = 400 gives ±4.9; n = 1,000 gives ±3.1. So a survey of 120 users reporting 58% vs 52% preference between two options has not distinguished them. PMs who quote survey percentages without n and MoE are presenting noise as signal — interviewers test this.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** response rate and respondent-vs-population skew, completion rate, margin of error per reported figure, survey-vs-behaviour divergence (stated vs observed). Decision rule: surveys rank and screen; behavioural tests (pricing pages, pilots, A/B) commit resources.
+
+## Practice questions with solutions
+
+**P1. NPS rose 8 points after you surveyed only power users. Claim victory?**
+
+Solution: No — the sampling frame changed the meaning. Keep the frame constant, report who was surveyed, and pair NPS with retention behaviour.
+
+**P2. Design a willingness-to-pay survey question.**
+
+Solution: Avoid direct how much would you pay; use price-ladder or Van Westendorp style ranges, anchor on current spend, and validate with a real pricing test before committing.
+
+**P3. When is a survey the wrong tool entirely?**
+
+Solution: For discovering unknown problems, understanding workflow sequence, or predicting behaviour for a novel product — use interviews, observation and behavioural tests respectively.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: combine surveys with behavioural triggers — survey users immediately after a failed payment or a support resolution, when context is fresh, rather than blasting the base quarterly. Keep instruments short; every additional question taxes completion and data quality. Validate scales before trending them: a CSAT question whose wording or audience changed cannot be trended. For prioritisation surveys (MaxDiff, Kano), invest in design and analysis competence or the output is numerology. Checklist: decision attached to each question, sampling frame stated, neutral wording piloted, response rate and margin of error reported, behavioural triangulation planned. Present survey results with their limits attached; credibility compounds.
+
+## Worked decision scenario
+
+Scenario: a survey says 68% of users want budgeting tools. Behavioural data shows 4% use the existing spending breakdown monthly. The survey measured aspiration and politeness; behaviour measures priority. The PM tests demand with a fake-door or concierge budgeting summary to a sample, measuring open and repeat rates, before building. Surveys rank stated preferences; only behaviour commits roadmap quarters.
+
 ## Cheat sheet
 
 - Surveys estimate prevalence; they do not prove demand or explain why.
 - MoE ≈ 1.96·√(0.25/n): n=400 → ±4.9 points.
 - Discount stated purchase intent heavily; validate with behaviour.
 - Segment, show n, respect error bars, beware non-response bias.
+
+## Sources
+
+- [Nielsen Norman Group — survey methods and bias](https://www.nngroup.com/)
+- [Pew Research Center — survey methodology and sampling](https://www.pewresearch.org/methods/)
+- [SVPG — discovery techniques and their limits](https://www.svpg.com/)

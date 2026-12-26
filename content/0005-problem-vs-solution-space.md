@@ -86,9 +86,76 @@ Trade-off: problem exploration has diminishing returns. Once severity, frequency
 
 **Q5: How does JTBD differ from personas here?** A: Personas describe who; jobs describe the progress they seek in a situation. The same person hires different products for different jobs, so problem space is organised by job and circumstance.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="problem vs solution space diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">Problem</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">space</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">Evidence</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">of pain</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Options</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">generated</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">Solution</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">space</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Test</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">cheapest</text>
+</svg>
+
+*Figure: problem vs solution space — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+Problem space is everything about the customer's world: who they are, the job they are trying to do, constraints, workarounds, costs of failure. Solution space is everything you might build. Most product failure is premature solution commitment: a stakeholder arrives with a feature, the team estimates it, and the underlying problem is never examined — so even perfect delivery misses. The discipline is to stay in problem space long enough to define the problem measurably (frequency, severity, current workaround cost, segment size), then generate multiple solution options before converging.
+
+A practical technique is the problem statement template: for [segment], when [situation], they struggle to [job], currently using [workaround], which costs [time/money/risk]; success looks like [measurable outcome]. If you cannot fill the cost and outcome slots, you do not yet have a problem, you have a topic. Conversely, endless problem exploration is its own trap; the exit criterion is enough evidence to rank this problem against others and to design a cheap solution test.
+
+Jobs-to-be-done language helps because it separates the stable job (get paid by overseas clients without anxiety) from changing solutions (wire transfer, fintech app, stablecoin). Interviewers listen for whether candidates ask about the job and workaround before sketching screens. In AI products the same split applies: the problem is rarely needs a chatbot; it is reconciliation takes finance teams six hours, or fraud analysts drown in false positives.
+
+## Second worked example (numerical)
+
+Sizing a problem before solutions (hypothetical): 20,000 SME exporters each lose 5 hours/month reconciling foreign receipts; loaded cost ₹600/hour. Annual problem cost $$= 20{,}000 \times 5 \times 600 \times 12 = ₹720{,}000{,}000$$ (₹72 crore). Capturing even 10% of that value as fees implies ₹7.2 crore revenue potential — now solution options (auto-matching rules, LLM document extraction, bank-feed integration) can be compared against a sized prize instead of opinions.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** problem frequency × severity × segment size, workaround cost, evidence count per problem (interviews, tickets, data), number of solution options considered before commitment. Decision rule: no solution enters the roadmap without a sized problem statement and at least two alternatives considered, including do-nothing.
+
+## Practice questions with solutions
+
+**P1. Stakeholder: Build an AI chatbot. Your response?**
+
+Solution: Ask which user job, what current cost/failure, and what outcome would improve; propose discovery to size the problem, then compare chatbot vs workflow, search or human-assist options.
+
+**P2. How long should you stay in problem space?**
+
+Solution: Until you can rank the problem against alternatives and design a falsifiable solution test — typically days to a few weeks, not quarters. State the exit criterion up front.
+
+**P3. Give a problem statement for failed payments.**
+
+Solution: For first-time bill payers, when a payment fails they cannot tell if money left their account, so they call support and avoid retrying; success is status clarity that lifts 30-day repeat rate.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: problem space work has its own deliverables — sized problem statements, evidence maps, opportunity trees — and should be timeboxed like any investment. A useful ranking score is frequency × severity × segment size × strategic fit, discounted by evidence strength. Beware solution-shaped problems ('users need a dashboard') which smuggle one answer into the problem statement; rewrite as the decision the user cannot make today. Also distinguish problems users feel from problems the business feels (fraud losses, cost-to-serve): both are legitimate, but they need different evidence and different success metrics, and confusing them produces features users resent. Checklist: problem statement with cost, segment, workaround, outcome; at least two solution options; cheapest test for the riskiest assumption.
+
 ## Cheat sheet
 
 - Problem statement: segment + situation + pain + consequence, zero product nouns.
 - Opportunity = Importance + max(Importance − Satisfaction, 0).
 - Evidence order: behaviour and workaround cost before opinions and requests.
 - Diverge on at least three solutions; test the riskiest assumption first.
+
+## Sources
+
+- [Product Talk — problem vs solution space in discovery](https://www.producttalk.org/)
+- [Clayton Christensen Institute — jobs to be done](https://www.christenseninstitute.org/)
+- [SVPG — opportunity assessment](https://www.svpg.com/)

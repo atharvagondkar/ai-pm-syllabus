@@ -91,9 +91,82 @@ Trade-off: localise depth follows market value — language and formats for entr
 
 **Q5: Fintech localisation beyond language?** A: Currency and rounding, tax/KYC fields, payment rails, disclosures, grievance process, data residency — regulated substance, not just words.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="localisation/internationalisation (language, currency, date, RTL awareness) diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">Internationalise</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">build flexible</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">Localise</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">adapt content</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Locale</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">formats/RTL</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">Regulate</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">local rules</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Test</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">pseudo-localisation</text>
+</svg>
+
+*Figure: localisation/internationalisation (language, currency, date, RTL awareness) — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+Internationalisation (i18n) is building the product so it can adapt: externalised strings, Unicode, locale-aware number/date/currency formatting, layout that survives 30–40% text expansion (German) and right-to-left mirroring (Arabic, Urdu, Hebrew). Localisation (l10n) is the adaptation itself: translation by humans who understand finance terminology, local payment methods, address/phone formats, imagery, legal disclosures and support hours. Confusing the two produces products that are translated but unusable — dates in the wrong order, currency symbols misplaced, names truncated, KYC documents that do not exist in that country.
+
+Fintech localisation is deeper than language: local rails (UPI, Pix, PayNow, SEPA), local licensing and disclosures, tax documents, festival/seasonality patterns, and trust cues (local bank partnerships, local-language support). A Singapore launch from an Indian product, for example, changes identity verification (Singpass/Myinfo), payment rails, regulator (MAS) expectations and customer language mix — the product strategy changes, not just strings.
+
+Engineering practices PMs should insist on: pseudo-localisation testing (accented, lengthened strings) to expose hard-coded text and layout breakage early; pluralisation rules per language; never concatenate sentence fragments; design with longest-language and RTL variants in Figma before build.
+
+## Second worked example (numerical)
+
+Text-expansion arithmetic: an English button 'Pay now' (7 chars) becomes German 'Jetzt bezahlen' (14) — 2× length; Hindi and Tamil renderings often need more line height. If a layout is designed at 100% English width with no wrap allowance, a 35% expansion breaks it. Budget rule: design containers for $$1.4\times$$ English length, test with pseudo-localisation at +40%, and check number formats: 1,00,000 (Indian grouping) vs 100,000 (international) vs 100.000 (German) — the same amount, three readings, real money at stake.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** locale-level conversion/retention vs home market, translation coverage and defect rate, support contacts by language, local payment-method share. Decision: sequence locales by market size × localisation depth required; do not launch language without local rails, disclosures and support.
+
+## Practice questions with solutions
+
+**P1. Translate the app to launch in a new country — sufficient?**
+
+Solution: No: payment rails, KYC, licensing, disclosures, formats, support and trust cues localise too. Scope l10n as product work, not string translation.
+
+**P2. How do you catch i18n bugs early?**
+
+Solution: Pseudo-localisation builds, RTL and long-language design variants, locale format tests for dates/numbers/currency in QA.
+
+**P3. RTL support — what actually changes?**
+
+Solution: Layout mirroring, icon directionality, text alignment, number/phone handling inside RTL text; test with native speakers, not just mirrored screenshots.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: locale is more than language — a Spanish speaker in Spain vs Mexico differs in formats, payment methods and regulation. Plan data residency and support coverage per market, and price localisation depth into market-entry business cases. Machine translation with human post-editing suits some content; legal disclosures and error messages around money need professional localisation. Checklist: i18n architecture (strings, formats, RTL, expansion), local rails/KYC/disclosures, support in language, pseudo-localisation testing, locale-level metrics. Launch markets in sequence of localisation depth you can actually fund.
+
+## Worked decision scenario
+
+Scenario: launching in the UAE from India. Language adds Arabic with RTL layouts; currency, date formats and weekend days differ; payment methods and licensing change; support needs Arabic coverage. Treating this as translation would ship a broken product; treating it as localisation scopes engineering, compliance and operations correctly. Market-entry plans must budget l10n depth explicitly.
+
+Deeper cut — localisation operations: translation memory and terminology glossaries keep finance terms consistent (settlement, payout, chargeback have precise meanings that casual translation destroys). String freeze periods before release, in-context review with screenshots, and native-speaker QA on real devices catch what spreadsheets miss. Legal review per market for disclosures, fee presentation and marketing claims is not optional. Support macros, help centre and IVR localise alongside the app, or users hit a language cliff exactly when they need help. Measure locale quality by task completion and support contact rate per locale, not by string coverage percentage.
+
 ## Cheat sheet
 
 - i18n = readiness; l10n = per-locale adaptation; locale = language + region.
 - Externalise strings, ICU plurals, CLDR formats, +30% expansion budget.
 - Unambiguous finance dates (03 Apr 2026); Indian grouping 1,00,000.
 - RTL mirrors layout, not numbers; localise payments/legal, not only text.
+
+## Sources
+
+- [W3C — internationalisation techniques](https://www.w3.org/International/)
+- [Unicode Consortium — CLDR locale data](https://cldr.unicode.org/)
+- [GOV.UK — designing for different languages and cultures](https://www.gov.uk/service-manual)

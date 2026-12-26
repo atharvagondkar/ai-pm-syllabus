@@ -92,9 +92,80 @@ Trade-off: some AAA criteria conflict with other needs (e.g. very high contrast 
 
 **Q5: Where does accessibility live in your process?** A: Design-system components, story acceptance criteria, CI checks, release checklist — continuous, not a phase.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="accessibility (WCAG basics) diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">Perceivable</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">see/hear</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">Operable</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">navigate</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Understandable</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">clear</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">Robust</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">assistive tech</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Test</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">with users</text>
+</svg>
+
+*Figure: accessibility (WCAG basics) — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+WCAG organises accessibility under four principles — Perceivable, Operable, Understandable, Robust (POUR) — with A, AA and AAA conformance levels; AA is the usual legal and product target (and the level referenced by most regulations, including India's RPwD Act framework and the European Accessibility Act). Concrete AA requirements PMs should know: text contrast 4.5:1 (3:1 large text), focus visible and logical tab order, full keyboard operability, labels and instructions for inputs, error identification in text (not colour alone), alt text for meaningful images, captions for video, target sizes, and no content that flashes dangerously. WCAG 2.2 adds criteria such as target size minimum and dragging alternatives.
+
+Accessibility is market access, not charity: roughly one in six people globally lives with significant disability (WHO), plus situational impairments — bright sunlight, one-handed use, noisy environments, ageing vision. In finance, inaccessible flows exclude users from essential services and create regulatory and reputational risk. Retrofitting costs multiples of building accessibly via design-system components with correct semantics from the start.
+
+PM responsibilities: put AA in acceptance criteria, test with keyboard and screen reader (VoiceOver/TalkBack/NVDA), include disabled users in research, and never accept 'we will fix accessibility later' without a dated plan — later rarely comes.
+
+## Second worked example (numerical)
+
+Contrast arithmetic: contrast ratio $$= \frac{L_1 + 0.05}{L_2 + 0.05}$$ where L is relative luminance. Mid-grey text (#777777) on white gives ~4.48:1 — just under AA's 4.5:1 for normal text; #767676 gives ~4.54:1 and passes. The lesson: near-miss greys beloved of visual design fail measurably, and automated checkers catch this class instantly — run them in CI rather than debating taste. Market sizing: if 15% of your addressable users face vision/motor/cognitive barriers and your flow excludes half of them, you have capped growth by ~7.5% before competitors do anything.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** WCAG AA audit pass rate, automated checker violations in CI, keyboard/screen-reader task completion, accessibility support complaints. Decision: AA in definition-of-done; design-system components carry accessibility so product teams inherit it.
+
+## Practice questions with solutions
+
+**P1. Design proposes light grey text for elegance. Response?**
+
+Solution: Show the contrast ratio against AA 4.5:1, offer darker alternatives that keep hierarchy, and record accessibility as acceptance criteria, not preference.
+
+**P2. How do you test accessibility without a specialist team?**
+
+Solution: Keyboard-only flow completion, screen-reader pass, automated checkers (axe/Lighthouse), zoom to 200%, and recruit disabled users for research.
+
+**P3. Is AA legally required for your product?**
+
+Solution: Depends on jurisdiction and sector — EU Accessibility Act, ADA case law in the US, RPwD in India; treat AA as baseline and get legal advice for specifics.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: cognitive accessibility is underweighted — plain language, consistent navigation, forgiving error recovery and enough time to complete tasks help everyone, including stressed users moving money. Accessibility overlaps with localisation and low-end-device performance: the same discipline of designing for constraints. Include accessibility in vendor/partner evaluation; an inaccessible KYC SDK blocks your compliance. Checklist: AA criteria in definition-of-done, automated checks in CI, keyboard/screen-reader testing, disabled users in research, vendor accessibility verified. Accessibility debt, like technical debt, compounds — pay it in components, not patches.
+
+## Worked decision scenario
+
+Scenario: a payments flow fails keyboard navigation at the OTP step, excluding motor-impaired users at the final moment. Fix in the design-system OTP component propagates to every flow using it. Accessibility in components is leverage: one fix, everywhere. PM acceptance criteria including keyboard and screen-reader completion would have caught it before release.
+
 ## Cheat sheet
 
 - WCAG POUR principles; AA is the target; contrast 4.5:1 text, 3:1 large/UI.
 - Keyboard operable, visible focus, labelled inputs, text errors, no colour-only meaning.
 - Targets ≥24 CSS px (WCAG 2.2 AA, exceptions apply), ~44pt iOS / 48dp Android guidance; warn before timeouts.
 - Build into design system; test with tools + keyboard + screen reader + real users.
+
+## Sources
+
+- [W3C — Web Content Accessibility Guidelines 2.2](https://www.w3.org/TR/WCAG22/)
+- [W3C Web Accessibility Initiative — POUR principles](https://www.w3.org/WAI/)
+- [GOV.UK — accessibility requirements for services](https://www.gov.uk/service-manual/helping-people-to-use-your-service/making-your-service-accessible-an-introduction)

@@ -80,9 +80,82 @@ Trade-off: prominence is zero-sum. Every stakeholder's feature cannot be top-lev
 
 **Q5: IA for a product that will grow 10x in features?** A: Group by stable user jobs, set governance for new items, invest in search and cross-linking, and review analytics quarterly for dead ends.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="information architecture diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">Content</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">inventory</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">Group</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">by user mental model</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Label</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">in user language</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">Navigate</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">findability</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Test</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">tree/card sort</text>
+</svg>
+
+*Figure: information architecture — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+Information architecture (IA) is how content and functions are organised, labelled and navigated so users can find and understand them. It is invisible when right and blamed on users when wrong. Core methods: content inventory (what exists), card sorting (how users group it), tree testing (can users find items in a proposed hierarchy without visual design helping), and labelling in the user's vocabulary — merchants think payouts and settlements, not disbursement ledger entries. IA decisions include hierarchy depth vs breadth, faceted classification vs single tree, search vs browse balance, and where cross-cutting items (statements, disputes, settings) live.
+
+Finance products accumulate IA debt as features bolt on: twelve menu items, three places to see transactions, settings split between profile and business tabs. Symptoms are measurable — search usage for navigational queries, support tickets asking where things are, low feature discovery despite demand. The fix is rarely a visual redesign; it is re-grouping around user tasks (get paid, pay out, reconcile, borrow, prove compliance) rather than internal org structure (the Conway's-law menu).
+
+For AI assistants, IA becomes capability architecture: what the assistant can do, how users discover it, and how answers cite sources. An assistant that can do everything but reveals nothing has the same findability failure as a buried menu item.
+
+## Second worked example (numerical)
+
+Tree-test arithmetic (hypothetical): 80 participants asked to find 'download last month's settlement report'. Success 46/80 = 57.5%, directness (no backtracking) 40%. After regrouping under Reports with user-language labels, success 71/80 = 88.8%. Support tickets on this topic were 900/month at ₹220 handling cost = ₹1.98 lakh/month; if findability improvement halves tickets, saving ~₹99,000/month. IA work pays in support deflection and feature adoption, both measurable before any visual redesign: $$\text{saving} = \text{tickets} \times \text{cost/ticket} \times \text{deflection rate}$$.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** tree-test success/directness, search-vs-browse ratio, navigational support tickets, feature discovery rate. Decision: test IA with tree tests before visual design; label with user language from interviews and search logs.
+
+## Practice questions with solutions
+
+**P1. Users cannot find a feature you shipped. First checks?**
+
+Solution: Search logs, tree test the current hierarchy, check labelling against user vocabulary — before concluding users do not want it.
+
+**P2. Card sort results conflict with your org structure. Who wins?**
+
+Solution: Users' mental model wins for navigation; org structure is an internal concern. Map ownership behind the scenes.
+
+**P3. How deep should navigation go?**
+
+Solution: As shallow as comprehension allows; breadth with clear labels beats deep nesting. Validate with tree testing, not opinion.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: search logs are IA evidence — navigational queries reveal labels users expect and items they cannot find. Faceted organisation beats deep trees for large catalogues (transactions filterable by date, status, method) because users approach with different attributes. IA must survive growth: define where new features go by user task, with an owner who can say no to menu sprawl. Checklist: content inventory current, card-sort/tree-test evidence, labels in user language, search-log review cadence, feature-placement rules by task. Re-test after major launches; IA decays one bolted-on feature at a time.
+
+## Worked decision scenario
+
+Scenario: merchants cannot find tax reports; search logs show queries for GST report while the menu says Compliance Documents. Rename to user language, regroup under Reports, tree-test the new structure before building. Findability success jumps in testing; support tickets fall after release. IA fixes are often labelling fixes — cheap, measurable, unglamorous, valuable.
+
+Deeper cut — IA for data-dense finance products: transactions, settlements, disputes and statements are related but distinct objects; users approach by question (did I get paid, why was this deducted, where is my tax document) rather than object type. Task-based grouping with cross-links beats object-based menus. Global search with filters by amount, date, counterparty and status becomes primary navigation at volume, so search quality — typo tolerance, reference-ID lookup, UTR search — is IA investment. Breadcrumbs and persistent context matter when users drill from settlement batch to individual transactions and back. Test IA with realistic tasks and real data volumes; a hierarchy that works with twelve items collapses with twelve thousand.
+
 ## Cheat sheet
 
 - IA = organisation + labelling + navigation + search (Rosenfeld & Morville).
 - Group by user jobs, label in user language, govern top-level prominence.
 - Card sort to discover, tree test to validate, analytics to monitor.
 - Breadth over depth; search is a safety net, not a structure.
+
+## Sources
+
+- [Nielsen Norman Group — information architecture research](https://www.nngroup.com/)
+- [Information Architecture Institute — IA resources](https://www.iainstitute.org/)
+- [GOV.UK — content design and IA guidance](https://www.gov.uk/guidance/content-design)

@@ -90,9 +90,80 @@ Trade-off: chasing a bigger segment before fit in a narrow one dilutes the produ
 
 **Q5: When do you scale acquisition spend?** A: When retention plateaus, payback is comfortably inside runway, and marginal CAC at higher spend still clears LTV with margin for error.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="product-market fit (definition, signals, false signals) diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">Segment</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">in pain</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">Must-have</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">signal</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Retention</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">curve</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">Organic</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">pull</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Economics</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">work</text>
+</svg>
+
+*Figure: product-market fit (definition, signals, false signals) — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+Product-market fit is a property of a **segment–problem–solution** triple, never of a product in the abstract. The same payments product can have fit with urban freelancers receiving cross-border income and none with rural merchants. Sean Ellis's survey question — how would you feel if you could no longer use this product, with 40% answering very disappointed as a rough benchmark — is a useful smoke alarm, not a definition. Stronger evidence is behavioural: retention curves that flatten above zero (a cohort keeps using it without bribery), organic acquisition share rising, users pulling the product into adjacent workflows, and willingness to pay or tolerate friction.
+
+False signals are the interview trap. Press coverage, waitlists, downloads, investor enthusiasm, one whale client, growth bought with unsustainable incentives, and engagement from a segment you cannot monetise or serve compliantly. In fintech, add: volume driven by regulatory arbitrage, float income in a high-rate environment, or a partner's distribution that can be switched off. Each looks like fit until the subsidy ends.
+
+Fit also decays. Competitors copy, platforms change rules, regulation shifts, the early segment saturates and the next segment has different needs. PMs should therefore state fit claims precisely: for whom, for which job, evidenced by which cohort behaviour, at what economics, and what would falsify it. Vague fit claims cannot be managed.
+
+## Second worked example (numerical)
+
+Retention-curve arithmetic (hypothetical): two cohorts of 10,000. Cohort A retains 40%, 25%, 18%, 15%, 14% at months 1–5 — flattening near 13%, suggesting a core who stay. Cohort B retains 40%, 22%, 10%, 4%, 1% — decaying to zero. Same month-1 number, opposite conclusions. If contribution is ₹150/user/month, A's stabilised 1,300 users yield ~₹195,000/month per cohort before costs; B tends to $$\lim_{t\to\infty} R_t = 0$$ and every rupee of acquisition must be re-spent. Always ask for the curve shape, not a single retention point.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** cohort retention flattening level, very-disappointed share by segment, organic/referral share of new users, net revenue retention (B2B), CAC payback by segment, support burden per retained user. Decision: before scaling spend, require fit evidence in one narrow segment; scaling a false signal just buys churn faster.
+
+## Practice questions with solutions
+
+**P1. Growth is 30% month-on-month. Is that PMF?**
+
+Solution: Not alone: check retention curve shape, incentive dependence, organic share and unit economics by segment. Paid growth with decaying cohorts is a leaky bucket filling faster.
+
+**P2. One enterprise client loves you and pays 60% of revenue. Fit?**
+
+Solution: Fit with that client, concentration risk for the company. Test whether the second and fifth similar clients buy without bespoke work before calling it segment fit.
+
+**P3. Ellis score is 45% but retention decays to zero. Which wins?**
+
+Solution: Behaviour wins. Survey intent overstates; investigate whether respondents are a tiny unrepresentative core or answering aspirationally, and segment the curve.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: fit is segment-specific and time-specific, so report it as a matrix, not a badge: segment × retention flattening × economics × organic share. Expansion segments often show weaker fit — the classic chasm between early adopters who tolerate roughness and mainstream buyers who need completeness, references and support. Pricing power is an underused fit signal: can you raise price or remove discounts without churn spiking? So is tolerance of friction: users who complete painful KYC because the value is worth it are telling you something surveys cannot. Checklist before scaling spend: retention curve flattens materially above zero, a named segment pulls the product, unit economics close without subsidy, support burden is survivable, and you can state what evidence would revoke the fit claim.
+
+## Worked decision scenario
+
+Scenario: a lending product grows disbursals 25% monthly during a festive season with zero-interest offers. Fit test: repeat borrowing without offers, repayment behaviour by cohort, acquisition cost without incentives, and whether borrowers return for a second loan at full price. If cohorts only transact when subsidised, the product has promotion-market fit. The PM decision is to cut subsidy gradually in one segment and watch retention and repayment, rather than scaling spend into a seasonal mirage.
+
 ## Cheat sheet
 
 - PMF: specific segment, repeated use, retention plateau, would-be-disappointed users.
 - Ellis benchmark ≈40% "very disappointed" among active target users.
 - Segment everything; blended numbers hide the truth.
 - False signals: bought growth, incentives, press, one big logo, polite praise.
+
+## Sources
+
+- [Sean Ellis — the 40% very-disappointed benchmark](https://www.startup-marketing.com/)
+- [Andreessen Horowitz — product-market fit canon (Marc Andreessen)](https://a16z.com/)
+- [SVPG — product-market fit and discovery](https://www.svpg.com/)

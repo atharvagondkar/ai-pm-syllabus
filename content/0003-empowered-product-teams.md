@@ -83,9 +83,80 @@ Empowerment costs more in leadership quality: vague strategy plus autonomy produ
 
 **Q5: What does a PM do differently in an empowered team?** A: Less writing of detailed specs for predetermined features, more customer evidence, assumption testing, outcome framing and stakeholder alignment on trade-offs.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="empowered product teams diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">Clear</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">outcome</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">Stable</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">team</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Discovery</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">access</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">Decision</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">rights</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Accountable</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">results</text>
+</svg>
+
+*Figure: empowered product teams — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+Empowered teams are an organisational design choice, not a morale slogan. Cagan's formulation: teams are given problems to solve (outcomes), not features to build (output), and are accountable for results. That requires four preconditions most companies skip. First, a product strategy that actually excludes things, so teams can prioritise without escalating. Second, stable membership — a team re-formed every quarter never accumulates customer or codebase knowledge. Third, direct access to customers, data and production systems; a team that must file tickets to see its own metrics cannot be accountable. Fourth, leaders who coach on evidence quality rather than overriding decisions in review meetings.
+
+The contrast is the feature factory: leadership hands down a roadmap of features with dates, teams estimate and execute, success is shipping on time, and nobody owns whether customers care. Feature factories feel controlled and produce local optimisation — every team busy, company outcomes flat. Empowered teams feel riskier to executives because the control point moves from approving solutions to setting outcomes, constraints and evidence standards.
+
+Empowerment without competence is abdication, so the model pairs autonomy with strong product leadership: clear vision, strategy, objectives, and coaching for PMs, designers and tech leads. It also needs psychological safety to kill ideas — if a team is punished for invalidating a leader's pet feature, discovery becomes theatre within one cycle.
+
+## Second worked example (numerical)
+
+Hypothetical arithmetic of stability: a new team member takes ~3 months to reach full context productivity. If a 7-person team churns 2 members per quarter, roughly $$\frac{2 \times 3}{7 \times 3} \approx 29\%$$ of team capacity is perpetually spent ramping. Empowerment maths therefore starts with retention and stable scope: the same headcount, kept together on one problem area for a year, compounds domain knowledge that no process document replaces.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** outcome attainment per team, discovery-to-delivery ratio, decision latency (days from evidence to call), team stability/attrition, percentage of roadmap items that are outcomes vs pre-specified features. Leaders decide strategy, constraints and funding; teams decide solution and sequencing within them; escalate only cross-team trade-offs.
+
+## Practice questions with solutions
+
+**P1. Leadership says teams are empowered but approves every feature. What do you do?**
+
+Solution: Name the gap with evidence, propose a bounded experiment: one team, one outcome, agreed guardrails and evidence reviews instead of feature approvals, then compare results and decision speed.
+
+**P2. How do you empower a team that lacks customer access in a bank?**
+
+Solution: Negotiate structured access: recorded calls, complaint samples, relationship-manager ride-alongs, anonymised data extracts, compliance-approved interview panels. Accountability without access is unfair and unworkable — say so plainly.
+
+**P3. What does a PM do differently on an empowered team?**
+
+Solution: Spends time on problem evidence and strategy alignment, brings options with trade-offs to the triad, and protects the team from solution dictation while holding the outcome bar.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: empowerment scales through strategy clarity, not through removing all constraints. Constraints that help: target segment, outcome, budget envelope, regulatory boundaries, platform standards. Constraints that kill: prescribed solutions, feature dates, approval gates for experiments. Leaders should review evidence quality and decision reasoning, not re-decide. A practical test of empowerment: can the team kill a leader-suggested feature with evidence and survive politically? If not, discovery will quietly stop contradicting leadership. Checklist for team health: stable membership for 2+ quarters, direct customer access weekly, outcome objective the team chose how to pursue, decision log, psychological safety to surface bad news early. Where one is missing, fix that before blaming team performance.
+
+## Worked decision scenario
+
+Scenario: an empowered team invalidates leadership's favoured AI chatbot idea, showing users want faster search and status clarity instead. Leadership's reaction in that review determines whether empowerment is real. The PM protects the team by presenting evidence quality, alternative bets with expected impact, and the cost avoided. If leadership overrides anyway, the decision and its rationale are recorded, and the team executes without sabotage — empowerment includes disagree-and-commit. Over quarters, the pattern of such moments, not the org chart, defines the culture.
+
 ## Cheat sheet
 
 - Given problems and outcomes, not features; measured on metric movement.
 - Needs strategy, triad skills, decision rights, leadership restraint.
 - 5–9 people, long-lived, own build/run/measure for their area.
 - Guardrails: compliance, architecture, budget, paired metrics against gaming.
+
+## Sources
+
+- [SVPG — Empowered product teams (Cagan)](https://www.svpg.com/)
+- [Team Topologies — team cognitive load and stream-aligned teams](https://teamtopologies.com/)
+- [Google re:Work — psychological safety research](https://rework.withgoogle.com/)

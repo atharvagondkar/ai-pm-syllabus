@@ -93,9 +93,80 @@ Trade-off: every confirmation taxes conversion; apply friction by risk (amount, 
 
 **Q5: Trust vs growth tactics?** A: Dark patterns borrow conversion from trust and repay with churn, complaints and regulation. In finance, trust compounds; tricks do not.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="trust design in finance (confirmations, receipts, reversibility) diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">Before</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">amount/fee/recipient</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">Confirm</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">explicit consent</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">During</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">status clarity</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">After</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">receipt/record</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Undo</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">reversibility window</text>
+</svg>
+
+*Figure: trust design in finance (confirmations, receipts, reversibility) — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+Trust in finance UX is engineered through predictability: users must always know what will happen, what happened, and how to undo or get help. Before commitment: amount, fees, exchange rate, recipient identity (name confirmation against account), timeline and total debit — no surprises after the tap. Confirmation proportional to risk: one tap for small familiar payments, explicit review and authentication for large/new recipients. During: unambiguous status (initiated, processing with bank, completed, failed — with money location at each stage). After: instant receipt with reference ID, downloadable statement entry, notifications on both sides. Reversibility: cancel windows where rails allow, clear refund paths and timelines where they do not, dispute entry points that do not require hunting.
+
+Trust also has a negative space: no dark patterns, no hidden fees, no fake urgency, no burying the complaint channel. Regulators increasingly codify this — clear disclosure, cooling-off, grievance timelines — so trust design is compliance design. For AI money features, add: show reasoning/sources, confidence, human override, and an audit trail the user can inspect; an agent that moves money without a readable record will not be trusted twice.
+
+Measure trust behaviourally: repeat usage after a failure, dispute rates, complaint themes, and whether users verify recipient details when given the chance.
+
+## Second worked example (numerical)
+
+Confirmation-of-payee arithmetic (hypothetical, modelled on UK experience): misdirected payments from wrong account details cost users heavily and are often irrecoverable. If name-check warnings intercept even 30% of 2,000 monthly misdirected attempts averaging ₹18,000, prevented loss $$= 2{,}000 \times 0.3 \times 18{,}000 = ₹1.08\text{ crore/month}$$ of customer harm avoided, against minor friction on legitimate payments. Trust features with this asymmetry — small friction, large harm prevention — should never be cut for conversion without quantifying both sides.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** misdirected-payment rate, dispute/chargeback rate, complaint rate and resolution time, repeat-after-failure retention, receipt/notification delivery. Decision: risk-proportional confirmation; every money movement gets status, receipt and a visible help/dispute path.
+
+## Practice questions with solutions
+
+**P1. Growth wants one-tap payments with no review screen. Response?**
+
+Solution: Risk-tier it: one tap for small payments to known recipients, review + name confirmation for new/large ones; quantify fraud/misdirection harm vs conversion gain.
+
+**P2. A refund takes 5 days via the rail. UX obligations?**
+
+Solution: Say so up front with dates, show status stages, notify on credit, and never imply instant when it is not; ambiguity drives support calls and distrust.
+
+**P3. Trust design for an AI agent paying bills?**
+
+Solution: Spending limits, pre-approval thresholds, readable action log, instant undo window, and human escalation — autonomy inside a visible envelope.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: trust is cumulative and asymmetric — built slowly through predictable behaviour, lost in one ambiguous money moment. Design for the anxious user: first large transaction, first failure, first dispute; if those moments are handled transparently, routine usage inherits confidence. Social proof and regulatory badges help only when the underlying experience confirms them. Checklist: pre-commitment disclosure complete, recipient verification, status never ambiguous, receipts instant, reversibility/refund paths visible, complaint channel findable, AI actions logged and overridable. Audit trust moments after every incident; they are your real brand.
+
+## Worked decision scenario
+
+Scenario: first large transfer to a new recipient triggers name confirmation, fee and timeline disclosure, and a cooling-off option. Friction is deliberate and explained. Users who complete it show higher subsequent retention than one-tap users, because confidence compounds. Trust design sometimes adds steps; measure retention and harm prevented, not only conversion.
+
 ## Cheat sheet
 
 - Before: payee verification, total cost, timing. During: explicit status. After: receipt with reference. Recovery: undo/refund/dispute.
 - Friction ∝ amount × irreversibility × new-payee risk.
 - No surprise fees, no ambiguous states, no success without a record.
 - Measure abandonment, disputes, support per 1,000 transactions, post-failure repeat.
+
+## Sources
+
+- [UK Payment Systems Regulator — Confirmation of Payee](https://www.psr.org.uk/)
+- [CFPB — consumer finance guidance and complaints](https://www.consumerfinance.gov/)
+- [Nielsen Norman Group — trust and credibility in UX](https://www.nngroup.com/)

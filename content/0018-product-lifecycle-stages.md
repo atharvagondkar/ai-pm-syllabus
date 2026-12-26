@@ -90,9 +90,82 @@ Trade-off: harvesting maturity funds innovation but starves the core if overdone
 
 **Q5: Can a declining product be revived?** A: Sometimes via new segment, platform repositioning or regulation change — but demand evidence, not nostalgia, must justify reinvestment.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="product lifecycle stages diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">Introduction</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">educate</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">Growth</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">scale</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Maturity</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">optimise</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">Decline</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">harvest/exit</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Renewal</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">new S-curve</text>
+</svg>
+
+*Figure: product lifecycle stages — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+Product lifecycle stages — introduction, growth, maturity, decline — describe shifting PM work, not just sales curves. Introduction: educate a narrow segment, tolerate manual operations, optimise learning speed. Growth: scale acquisition and operations, fight reliability and fraud at volume, expand segments carefully. Maturity: optimise conversion, pricing, cost-to-serve and retention; competitors are feature-complete, so differentiation moves to distribution, trust and ecosystem. Decline: harvest cash, manage migration, or exit gracefully — especially in finance, where wind-down must protect customer funds, records and regulatory obligations.
+
+The S-curve view prevents two errors: applying maturity tactics (cost-cutting, feature parity) to an introduction product that needs evangelism, and applying growth spending to a mature product whose market is saturated. Portfolio management overlays lifecycles: mature products fund introduction bets; the PM question is always which curve each product is on and what evidence says so.
+
+Technology shifts reset lifecycles: a mature rules-based fraud product faces a new S-curve from ML/AI approaches; the incumbent's distribution and data are advantages only if the organisation lets the new curve cannibalise the old. Lifecycle thinking in interviews signals you can match strategy to stage rather than reciting growth tactics universally.
+
+## Second worked example (numerical)
+
+Hypothetical stage diagnosis: market growth 4%/year, your share flat at 22%, acquisition cost rising 15%/year, feature requests mostly parity, churn stable. That is maturity: incremental CAC now buys share from competitors at rising prices. If contribution per user is ₹1,200/year and CAC has risen ₹800 → ₹1,400, payback $$= 1400/(1200/12) = 14 \text{ months}$$ versus 8 months before — shift spend to retention, pricing and cost-to-serve, and fund the next S-curve from margin.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** market growth vs your growth, share trend, CAC trend, retention and pricing power by stage. Decision: match investment type to stage; review portfolio balance so mature cash cows fund introduction bets without starving either.
+
+## Practice questions with solutions
+
+**P1. Growth slowed from 40% to 6%. Panic?**
+
+Solution: Diagnose stage: market saturation, segment exhaustion or product problem. Maturity tactics differ from fixing a broken growth engine.
+
+**P2. When do you kill a declining finance product?**
+
+Solution: When harvest value < maintenance, risk and opportunity cost — with a customer-protection wind-down plan for funds, data and complaints.
+
+**P3. How does AI reset a mature product's lifecycle?**
+
+Solution: It can start a new S-curve (copilots, automation) on top of mature distribution/data; manage cannibalisation deliberately rather than defending the old curve.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: lifecycle stage is diagnosed per segment and geography, not globally — a product mature in India may be in introduction in Singapore, needing different teams and tactics simultaneously. Decline management in finance includes regulatory wind-down duties: customer communication, fund return, record retention, complaint handling for years after closure. Renewal bets should be funded explicitly from mature-product margin with separate metrics, or they will be starved by maturity optimisation targets. Checklist: stage evidence per segment (market growth, share, CAC trend, pricing power), tactic match, portfolio balance across stages, wind-down obligations understood. Strategy errors often are stage-diagnosis errors in disguise.
+
+## Worked decision scenario
+
+Scenario: a mature card-processing product funds an introduction-stage embedded-lending bet. Maturity team optimises cost-to-serve and retention; introduction team gets learning metrics and tolerance for manual ops. Applying maturity targets to the new bet would kill it; applying introduction spending to the mature product would waste margin. Portfolio reviews keep both honest with stage-appropriate scorecards.
+
+Deeper cut — lifecycle and pricing: introduction products price for learning and reference customers, sometimes below cost with explicit subsidy budgets and expiry. Growth products price for share while watching CAC payback deteriorate as early adopters exhaust. Maturity products defend price through bundling, switching costs and service quality rather than feature races. Decline products raise price to remaining dependent users only within ethical and regulatory bounds — in finance, exploiting locked-in customers invites intervention. Each stage also changes the team: introduction needs generalists comfortable with ambiguity, growth needs operators who scale systems, maturity needs optimisers, decline needs disciplined wind-down management. Hiring and incentives that ignore stage produce predictable conflict: growth hackers in a maturity product burn margin, optimisers in an introduction product strangle learning. In interviews, always ask which stage the product is in and what evidence supports that diagnosis; the answer predicts whether your skills match the actual job.
+
 ## Cheat sheet
 
 - Introduction → growth → maturity → decline; stage is per product-segment.
 - Fit first, then scale, then retention/margin, then harvest/migrate.
 - Moore's chasm: pragmatists need whole product and references.
 - Cash cows fund question marks; sunset dogs deliberately.
+
+## Sources
+
+- [Harvard Business Review — product life cycle concept](https://hbr.org/)
+- [SVPG — product strategy across stages](https://www.svpg.com/)
+- [McKinsey — portfolio and growth strategy](https://www.mckinsey.com/)

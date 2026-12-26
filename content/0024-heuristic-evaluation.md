@@ -87,9 +87,82 @@ Trade-off: heuristic findings are opinions until validated; severity inflation i
 
 **Q5: What would you add for fintech?** A: Trust heuristics: total cost before commitment, payee/amount confirmation, reversibility clarity, receipt with reference, timeout warnings, and findable grievance paths.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="heuristic evaluation diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">Heuristics</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">10 principles</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">Inspect</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">independently</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Severity</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">rate issues</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">Consolidate</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">findings</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Fix</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">by severity×frequency</text>
+</svg>
+
+*Figure: heuristic evaluation — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+Heuristic evaluation is expert inspection against Nielsen's ten usability heuristics: visibility of system status; match between system and real world; user control and freedom; consistency and standards; error prevention; recognition rather than recall; flexibility and efficiency; aesthetic and minimalist design; help users recognise, diagnose and recover from errors; help and documentation. Three to five evaluators inspect independently, then consolidate, rating severity by frequency, impact and persistence. It finds many issues cheaply before user testing, and gives PMs a vocabulary for critique that is not personal taste.
+
+Its limits matter: evaluators are not users, so it misses domain misunderstandings, content problems and emotional/trust issues; severity ratings are judgment, not data; and it cannot tell you whether anyone wants the feature. Pair it with usability testing for behaviour and analytics for volume. In finance, add domain heuristics: money movement must show amount, fees, recipient and reversibility before commitment; status must never be ambiguous about whether funds moved.
+
+For AI features, extend the list: the system should show confidence and sources, make override/undo obvious, disclose automation, and fail gracefully to human help. Evaluating an AI copilot with only classic heuristics misses its characteristic risks.
+
+## Second worked example (numerical)
+
+Evaluator arithmetic: Nielsen's research found a single evaluator catches roughly 35% of usability problems; the cumulative detection follows $$1-(1-0.35)^n$$ approximately — 3 evaluators ~73%, 5 evaluators ~88%. Beyond five, returns diminish; spend instead on user testing. Severity triage example: an error message users hit daily that blocks payment (severity 4) outranks a cosmetic inconsistency (severity 1) even if the latter is easier to fix — rank by severity × frequency, then by fix cost.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** issues found by severity, fix rate for severity 3–4, repeat-issue rate across releases, evaluator count. Decision: run heuristic evaluation before user testing to remove obvious issues cheaply; never present it as a substitute for observing users.
+
+## Practice questions with solutions
+
+**P1. Run a heuristic evaluation on a payment confirmation screen — top checks?**
+
+Solution: Status visibility, amount/fee/recipient clarity, error prevention (confirm before commit), undo/cancel path, plain-language errors with recovery steps.
+
+**P2. Stakeholder: experts approved it, skip user testing. Response?**
+
+Solution: Heuristics find interface violations, not whether users understand the domain or trust the flow. Test with users for behaviour and comprehension.
+
+**P3. How many evaluators and why?**
+
+Solution: Three to five independently, then consolidate — detection rises steeply to ~5, then flattens.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: severity rating should combine frequency, impact and persistence, then be validated against analytics/support volume where possible. Heuristic evaluation of a competitor's product is legitimate competitive research and often reveals category conventions users expect. Re-run evaluations after redesigns to check fixes and catch regressions. Checklist: evaluators independent first, heuristics applied systematically per screen/flow, severity rated, findings consolidated with examples, fixes prioritised by severity × frequency, re-evaluation scheduled. Expert inspection is the cheap first pass; user behaviour remains the verdict.
+
+## Worked decision scenario
+
+Scenario: heuristic pass on KYC flow finds error messages that blame users, no progress visibility, and document requirements revealed only at upload. Severity-rated fixes ship before user testing, so testing sessions spend time on comprehension and trust rather than obvious violations. Expert inspection first, user behaviour second — the sequence saves research budget for questions only users can answer.
+
+Deeper cut — heuristic evaluation in practice: brief evaluators with user goals and scenarios, not just screens, so they judge against tasks. Two passes work well — first for flow and comprehension, second for detail and consistency. Record issues with heuristic violated, location, severity and suggested fix direction, then consolidate duplicates before prioritising. Severity inflation is common; calibrate with frequency data from analytics and support. For AI interfaces add heuristics: system discloses automation, shows sources/confidence, allows correction and override, degrades gracefully, and never presents generated content as verified fact. Evaluators need example failure outputs to judge these, so prepare a failure gallery alongside the happy path.
+
 ## Cheat sheet
 
 - Nielsen's 10: status visibility, real-world match, control/freedom, consistency, error prevention, recognition over recall, flexibility, minimalism, error recovery, help.
 - 3–5 evaluators, independent, severity 0–4, evidence per issue.
 - Inspection complements, never replaces, user testing.
 - Add fintech trust heuristics: fees, confirmation, reversibility, receipts.
+
+## Sources
+
+- [Nielsen Norman Group — 10 usability heuristics](https://www.nngroup.com/articles/ten-usability-heuristics/)
+- [Nielsen Norman Group — heuristic evaluation method](https://www.nngroup.com/articles/how-to-conduct-a-heuristic-evaluation/)
+- [GOV.UK — usability and accessibility guidance](https://www.gov.uk/service-manual)

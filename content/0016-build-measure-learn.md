@@ -89,9 +89,80 @@ Trade-off: tight loops favour incremental, measurable changes and can underinves
 
 **Q5: When do you stop iterating and pivot?** A: When repeated cycles fail to move the driver metric toward viability despite competent execution, or learning shows a different segment/problem is stronger. Set the review point in advance.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="build-measure-learn diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">Hypothesis</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">stated</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">Build</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">smallest test</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Measure</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">behaviour</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">Learn</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">verdict</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Next</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">bet</text>
+</svg>
+
+*Figure: build-measure-learn — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+Build–measure–learn is a loop for converting opinions into evidence, and its most common corruption is running it backwards: build a big thing, measure whatever moved, learn a story that justifies it. Run correctly it starts with a falsifiable hypothesis — for [segment], [change] will move [metric] by [amount] within [window], because [mechanism] — then builds the smallest test capable of refuting it, measures behaviour (not opinions), and records a verdict that changes the next bet. Learning that does not change a decision is trivia.
+
+The loop's speed is the strategy: validated learning per unit time compounds. That requires instrumentation before launch, pre-registered metrics and thresholds, and small batch sizes. It also requires honest accounting of what was learned when results are null — a well-run test that kills an idea has produced value equal to the build cost avoided.
+
+In AI products the loop gains an offline inner cycle: build (prompt/model change), measure (eval set, golden cases, cost/latency), learn (failure clusters), then an outer online cycle with shadow/canary exposure and business metrics. PMs who only run the outer loop ship regressions; those who only run the inner loop optimise evals that may not matter to users.
+
+## Second worked example (numerical)
+
+Hypothetical loop maths: Team A runs 2 big releases/quarter, each with 50% chance of moving the metric; expected successes = 1, learning events = 2. Team B runs 12 small tests/quarter, each 30% success; expected successes = 3.6, learning events = 12. Even at lower hit rate, $$E[\text{successes}] = n \times p$$ favours cadence when tests are cheap and independent. The constraint is measurement quality: underpowered tests produce noise, so batch size must stay above the detectable-effect floor.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** cycle time idea→verdict, tests per quarter, hypothesis pre-registration rate, kill rate, metric movement per test. Decision: fund loop speed (instrumentation, feature flags, eval sets) as infrastructure, not overhead.
+
+## Practice questions with solutions
+
+**P1. Your test result is inconclusive. What did you learn?**
+
+Solution: Possibly that the effect, if any, is smaller than your detectable threshold — report the confidence interval, decide if a bigger test is worth it, and do not claim no effect.
+
+**P2. Leadership wants learning without small releases. Response?**
+
+Solution: Explain batch-size risk with the cadence maths and propose flag-guarded small exposures with guardrail metrics.
+
+**P3. Where do evals fit build–measure–learn for AI?**
+
+Solution: Offline evals are the fast inner loop; online metrics and human review are the outer loop. Both need pre-set thresholds.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: loop speed is limited by measurement latency — retention effects take weeks, fraud labels arrive months later. Design leading indicators validated against lagging outcomes so the loop can turn faster without fooling itself. Also guard against local optimisation: each test improving its metric while degrading trust, quality or another segment; guardrail metrics and periodic holistic review counter this. Record learnings in a searchable experiment registry so the organisation does not re-run killed ideas annually. Checklist: hypothesis with mechanism and threshold, smallest test, instrumentation verified, guardrails, verdict recorded, next bet changed by the result. A loop that never kills anything is not learning.
+
+## Worked decision scenario
+
+Scenario: hypothesis — showing refund timeline at payment failure reduces support contacts 15% within four weeks. Build: status timeline behind a flag for 20% of failures. Measure: contacts per 1,000 failures, retry success, CSAT on failure flows. Learn: contacts down 11%, retry success up; verdict scale with improved copy. The loop's discipline — threshold, guardrails, verdict — is what separates learning from shipping and hoping.
+
 ## Cheat sheet
 
 - Plan backwards: learn → measure → build; hypothesis with metric and threshold.
 - Actionable metrics: cohort-based, per-unit, tied to the hypothesis; vanity metrics banned.
 - Speed of loop beats size of build; record every decision and result.
 - Persevere, pivot or stop is the output of each cycle — not a status update.
+
+## Sources
+
+- [Eric Ries — build-measure-learn (Lean Startup)](https://theleanstartup.com/principles)
+- [SVPG — discovery and delivery loops](https://www.svpg.com/)
+- [Product Talk — assumption testing cadence](https://www.producttalk.org/)

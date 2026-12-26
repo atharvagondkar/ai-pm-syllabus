@@ -97,9 +97,82 @@ Trade-off: spec depth vs speed. Match to reversibility and blast radius: irrever
 
 **Q5: PRD vs user stories?** A: PRD holds the whole — why, scope, rules, rollout; stories slice delivery with acceptance criteria. They complement, not compete.
 
+## Visual diagram
+
+<svg viewBox="0 0 720 170" width="100%" height="auto" role="img" aria-label="PRDs and product specs (problem, users, scope/non-scope, requirements, acceptance criteria, metrics, risks, rollout) diagram" style="max-width:720px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="77" y="76" text-anchor="middle" fill="currentColor" font-size="14">Problem</text>
+<text x="77" y="96" text-anchor="middle" fill="currentColor" font-size="14">evidence</text>
+<line x1="137" y1="81" x2="159" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="162" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="218" y="76" text-anchor="middle" fill="currentColor" font-size="14">Users</text>
+<text x="218" y="96" text-anchor="middle" fill="currentColor" font-size="14">segment</text>
+<line x1="278" y1="81" x2="300" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="303" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="360" y="76" text-anchor="middle" fill="currentColor" font-size="14">Scope</text>
+<text x="360" y="96" text-anchor="middle" fill="currentColor" font-size="14">non-scope</text>
+<line x1="420" y1="81" x2="442" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="445" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="502" y="76" text-anchor="middle" fill="currentColor" font-size="14">Requirements</text>
+<text x="502" y="96" text-anchor="middle" fill="currentColor" font-size="14">acceptance</text>
+<line x1="561" y1="81" x2="583" y2="81" stroke="currentColor" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="586" y="45" width="114" height="72" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/>
+<text x="643" y="76" text-anchor="middle" fill="currentColor" font-size="14">Metrics</text>
+<text x="643" y="96" text-anchor="middle" fill="currentColor" font-size="14">risks/rollout</text>
+</svg>
+
+*Figure: PRDs and product specs (problem, users, scope/non-scope, requirements, acceptance criteria, metrics, risks, rollout) — flow from left to right; each stage feeds evidence into the next.*
+
+## Expert deep dive
+
+A PRD/product spec exists to align a team on problem, users, scope and success before build — not to document every pixel. Strong structure: problem with evidence, target segment, outcome metric and guardrails, scope and explicit non-scope, user stories/flows, functional and non-functional requirements (performance, security, accessibility, compliance), acceptance criteria testable by QA, analytics/instrumentation plan, risks and open questions, rollout plan (flags, phased release, rollback), and decision log. Length follows risk: a two-page spec for a small feature, a thorough document for a regulated money movement.
+
+Anti-patterns: solution-first specs that never state the problem; requirements as vague adjectives (fast, intuitive) without thresholds; acceptance criteria that restate the feature; missing error/empty/edge states; no instrumentation, so launch teaches nothing; and specs written once and never updated as discovery learns — the document should be the current truth, versioned, with changes highlighted.
+
+AI PRDs add: model behaviour specification via eval sets and thresholds, failure taxonomy, human-in-the-loop design, cost/latency budgets, data requirements and privacy, monitoring and rollback triggers. The eval set is the acceptance criteria for probabilistic behaviour; without it, 'the AI should be accurate' is untestable.
+
+## Second worked example (numerical)
+
+Acceptance-criteria arithmetic: 'fast' becomes p95 latency ≤ 800 ms at 200 requests/second; 'accurate' becomes precision ≥ 92% and recall ≥ 85% on a 1,000-case golden set. Sample-size check: at 1,000 cases and 90% observed accuracy, margin of error $$\approx 1.96\sqrt{0.9\times0.1/1000} \approx 1.9\text{ points}$$ — so a threshold of 92% cannot be verified with a 200-case set (MoE ~4.2 points). Specifying thresholds forces eval-set sizing, which is real product work.
+
+## PM metrics and decisions
+
+**Metrics and decisions:** spec completeness checklist pass, mid-build clarification rate, acceptance-test pass rate, post-launch metric instrumentation verified. Decision: no build start without problem, non-scope, acceptance criteria and instrumentation; update the spec as decisions change.
+
+## Practice questions with solutions
+
+**P1. Engineering says your PRD is too vague / too detailed. Calibration?**
+
+Solution: Match depth to risk and reversibility; detail acceptance criteria and edge cases, leave implementation and visual craft to owners.
+
+**P2. Write acceptance criteria for instant refunds.**
+
+Solution: Amount limits, eligible rails, timeline shown to user, status states, failure handling, notifications, reconciliation entries, fraud checks — each testable.
+
+**P3. What replaces functional requirements for an AI feature?**
+
+Solution: Eval-set thresholds, failure taxonomy, latency/cost budgets, human-review rules and monitoring — behaviour specified statistically.
+
+## Advanced nuance and decision checklist
+
+Advanced nuance: specs should include what happens after launch — instrumentation, success review date, rollback triggers, support readiness, documentation and training. Non-functional requirements (latency, availability, security, accessibility, data retention) belong in every spec at the right depth, not as boilerplate nobody reads. Open questions with owners and dates prevent silent assumptions. Checklist: problem/evidence, segment, scope/non-scope, requirements with thresholds, acceptance criteria, states and edge cases, analytics, risks, rollout/rollback, decision log. A spec is alignment made durable; update it or delete it.
+
+## Worked decision scenario
+
+Scenario: spec for AI support agent includes eval thresholds, escalation rules, cost per resolution budget, and rollback triggers alongside flows. Launch review checks eval results like acceptance tests. When quality dips post-launch, monitoring catches it and rollback criteria, written in advance, remove debate. AI specs are behaviour contracts, not feature lists.
+
+Deeper cut — spec review process: circulate for async comment with a decision deadline, then meet only on unresolved questions. Reviewers should include design, engineering, data, risk/compliance, support and go-to-market for customer-facing changes; late discovery by any of them is expensive. Acceptance criteria become test cases; analytics events become dashboards verified in staging. Version the spec and highlight changes after build starts, with scope-change consequences stated. For regulated features, retain spec versions as audit evidence of what was intended and approved. A spec that nobody reviews is documentation; a spec that forces decisions before build is product management.
+
 ## Cheat sheet
 
 - Problem/evidence → users → metrics → scope/non-scope → requirements → acceptance criteria → risks → rollout → review.
 - Testable requirements, worked numeric examples, error states specified.
 - Depth ∝ risk and irreversibility; version changes, log decisions.
 - Non-scope and instrumentation are not optional sections.
+
+## Sources
+
+- [SVPG — product specs and discovery](https://www.svpg.com/)
+- [Atlassian — product requirements documents guide](https://www.atlassian.com/agile/product-management/requirements)
+- [GOV.UK — service manual: writing specifications](https://www.gov.uk/service-manual)
