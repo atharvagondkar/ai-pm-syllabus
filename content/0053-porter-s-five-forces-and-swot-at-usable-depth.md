@@ -7,61 +7,74 @@ order: 53
 
 > A5. Strategy, business and growth [P0/L2]
 
-## Why this matters
+## Definition
+Porter's five forces analyse industry profitability through competitive rivalry, threat of new entrants, threat of substitutes, bargaining power of buyers, and bargaining power of suppliers. SWOT inventories internal strengths and weaknesses against external opportunities and threats. Used properly, five forces explain where profit pools sit and whether a market is structurally attractive; SWOT organises what a specific firm should do about its position. Both fail when filled with generic adjectives instead of evidence.
 
-Porter’s five forces and SWOT at usable depth is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Two industries with identical growth can have opposite economics: one where buyers are fragmented and switching is painful, another where a platform owner sets prices and rivals compete margins to zero. Five forces force that structural question before product enthusiasm. SWOT's value is matching: a strength only matters if it addresses an opportunity or neutralises a threat; lists that never combine into choices are decoration.
 
-## Core intuition
+## How it works / Formal theory
+Assess each force with observable drivers:
 
-Porter’s five forces and SWOT at usable depth — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```
+Rivalry:        number/size of competitors, growth rate, exit barriers,
+                fixed-cost intensity, differentiation
+Entrants:       capital needs, regulation/licences, network effects,
+                distribution access, switching costs
+Substitutes:    price-performance of alternatives incl. manual process
+Buyer power:    concentration, volume share, switching cost, price sensitivity
+Supplier power: concentration, uniqueness, switching cost, forward integration
+Scoring each force (weak/moderate/strong) with evidence -> where profit
+accrues and which strategic moves could shift a force in your favour
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+SWOT then converts to TOWS matching: strength-opportunity strategies (attack), weakness-opportunity (build or partner), strength-threat (defend), weakness-threat (avoid or exit). In payments, for example, schemes and large issuing banks hold supplier-like power over processors; buyer power concentrates in large merchants who multi-home across acquirers; substitutes include cash, bank transfers, and account-to-account rails. The PM use is concrete: which force does this feature shift? A reconciliation product reduces buyer price sensitivity by raising switching costs; a distribution partnership weakens entrant threat.
 
-## Deep dive
+## Diagram
 
-- **Definition** — state Porter’s five forces and SWOT at usable depth in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
+[Industry attractiveness]
+  +-- [5 forces: rivalry, entrants,]
+  +-- [substitutes, buyer/supplier power]
+  +-- [SWOT: internal vs external]
+  +-- [Implication -> roadmap bets]
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: analysing merchant acquiring for small businesses. Rivalry strong (many acquirers, low differentiation on price), buyer power moderate (fragmented merchants but easy switching), supplier power strong (schemes set interchange and rules), entrants moderate (licensing and risk capability are barriers, but aggregators lower them), substitutes growing (account-to-account payments, wallets). Conclusion: pure processing margins compress; profit migrates to software, risk services, and embedded finance around the transaction. A SWOT for one acquirer — strength in vertical software, weakness in brand, opportunity in embedded lending, threat from platform entrants — yields the matching strategy: deepen vertical software and lending rather than cut processing price.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Porter’s five forces and SWOT at usable depth into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Tool | Question answered | Limitation |
+|---|---|---|
+| Five forces | Is this industry structurally profitable? | Static, industry-level |
+| SWOT/TOWS | What should this firm do? | Easily becomes adjective lists |
+| PESTLE | Macro forces shaping the market | Too broad for product choices |
+| Value chain analysis | Where margin is created/captured | Data-hungry |
+| Competitor teardown | What rivals offer and charge | Misses structural power |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- SWOT entries like "strong team" and "growing market" with no evidence or implication.
+- Analysing forces at the wrong level: "fintech" instead of the specific segment and geography served.
+- Ignoring substitutes outside the category, such as spreadsheets or cash.
+- Treating forces as fixed; strategy often aims to shift one, for example raising switching costs.
+- Completing the framework and changing no decision — analysis as ritual.
 
-Suppose a team must apply Porter’s five forces and SWOT at usable depth under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Interview follow-ups
+**Q1. Apply five forces to food delivery.** Rivalry intense, buyer power high (low switching), supplier power in restaurants and riders, substitutes home cooking and direct ordering; profit pools are thin, hence fees and ads.
+**Q2. SWOT versus five forces?** Five forces reads the industry structure; SWOT reads the firm's position within it; use forces first, then match.
+**Q3. How can a product shift a force?** Raise switching costs, aggregate fragmented buyers, build distribution, or secure scarce supply exclusively.
+**Q4. Biggest misuse of SWOT?** Unweighted, unevidenced lists never combined into choices.
+**Q5. When is a market unattractive despite growth?** When buyers or suppliers capture the value and rivalry passes efficiency gains to customers as lower prices.
 
-## Follow-up questions to expect
+## Signals & measurement
+Revisit the analysis when structural facts move: new regulation, a platform entrant, substitute price-performance crossing thresholds, or buyer consolidation. Between reviews, monitor the indicators named in your scoring — rival pricing behaviour, entrant funding, switching rates — so the next assessment starts from evidence. The test of the exercise remains decision impact: if no roadmap, pricing, or partnership choice changed because of the analysis, it was ritual, and the next iteration should be shorter and sharper.
 
-- How would you measure whether Porter’s five forces and SWOT at usable depth is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## PM practice notes
+Keep the analysis to one page with evidence per force and a stated implication; length invites filler. Revisit when a structural fact changes — new regulation, a platform entrant, a substitute crossing price-performance thresholds — rather than on a calendar ritual. In roadmap terms, tag major bets with the force they shift, which gives executives a portfolio view of whether the product is building structural advantage or merely adding features. Teach the team the vocabulary; shared structural language improves everyday prioritisation arguments.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Porter’s five forces and SWOT at usable depth in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Five forces: rivalry, entrants, substitutes, buyer power, supplier power.
+- Evidence per force; conclude where profit accrues.
+- SWOT only counts when matched into TOWS choices.
+- Strategy can shift a force: switching costs, aggregation, distribution.
+- Analyse the specific segment and geography, not the whole industry.

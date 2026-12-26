@@ -7,61 +7,78 @@ order: 98
 
 > B2. Deep learning, NLP, vision, speech foundations [P1/L1–L2]
 
-## Why this matters
+## Definition
 
-Tokenisation (BPE), word embeddings to contextual embeddings is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+Tokenisation splits text into units (tokens) a model can process. Modern LLM tokenisers use subword algorithms — byte-pair encoding (BPE), WordPiece, SentencePiece/Unigram — learned from corpus statistics: frequent words become single tokens, rare words split into pieces, so vocabulary stays bounded (commonly tens of thousands to a few hundred thousand tokens; verify per model) with no unknown words. Word embeddings (word2vec, GloVe) assign one static vector per word type. Contextual embeddings (ELMo, BERT, GPT-style models) compute a vector per token occurrence, depending on surrounding context, so "bank" in "river bank" and "bank account" gets different representations.
 
-## Core intuition
+## Intuition
 
-Tokenisation (BPE), word embeddings to contextual embeddings — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Tokenisation is the model's alphabet and its billing unit. English averages roughly 4 characters or 0.75 words per token; code, numbers, and many non-English languages tokenise less efficiently, costing more and performing worse — a product equity issue. Subwords explain LLM quirks: struggling to count letters in a word (it sees chunks, not characters), arithmetic fragility (numbers split inconsistently), and why rare names get mangled. Contextual embeddings were the breakthrough that made one pre-trained model useful for almost every language task: meaning became a function of context, computed by transformer layers.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works
 
-## Deep dive
+BPE training: start with characters/bytes; repeatedly merge the most frequent adjacent pair; after N merges, the merge list defines tokenisation. Inference applies merges greedily by rank. Byte-level BPE (GPT family) guarantees any text is representable. Vocabulary size trades sequence length (larger vocab → fewer tokens, faster/cheaper) against embedding table size and rare-token under-training.
 
-- **Definition** — state Tokenisation (BPE), word embeddings to contextual embeddings in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Static embeddings: word2vec (skip-gram/CBOW) and GloVe learned vectors from co-occurrence; one vector per word, polysemy conflated, out-of-vocabulary words unhandled. Contextual: transformer layers mix information across the sequence via attention; each layer's token vectors encode progressively more abstract context. Sentence/document embeddings pool token vectors or use dedicated embedding models trained contrastively for retrieval.
 
-## How to reason about it in an interview
+PM implications: context windows and pricing are in tokens — a 1,000-word document ≈ 1,300 English tokens, more in Hindi or Tamil script depending on tokeniser; latency scales with tokens generated; prompt design must budget tokens; multilingual products must test tokenisation cost/quality per language; structured data (JSON, IDs, account numbers) tokenises expensively and error-prone — validate formats in code, not by asking the model.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Tokenisation (BPE), word embeddings to contextual embeddings into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
+
+```text
+        [Raw text (bytes/chars)]
+            |
+            v
+        [BPE merges frequent pairs]
+            |
+            v
+        [Subword tokens, bounded vocab]
+            |
+            v
+        [Embeddings: static->contextual]
+            |
+            v
+        [Model consumes token vectors]
+```
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply Tokenisation (BPE), word embeddings to contextual embeddings under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a support copilot processes 2,000,000 conversations/month, average prompt+completion 1,800 tokens at a blended hypothetical $3 per million tokens = $10,800/month. Analysis shows 40% of prompt tokens are a static policy document pasted into every request. Moving to retrieval of only relevant policy sections cuts average prompt by 600 tokens: saving 2,000,000 × 600 × $3/1M = $3,600/month and reducing latency. Separately, Hindi conversations average 2.1× tokens of equivalent English with the chosen tokeniser — cost per resolved ticket is materially higher for Hindi users, informing model selection (a tokeniser with better Indic coverage) and pricing assumptions. Token economics is product economics.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Tokenisation (BPE), word embeddings to contextual embeddings is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Representation | Context-sensitive? | OOV handling | Typical use |
+|---|---|---|---|
+| Word-level + static embeddings | No | Fails on unseen words | Legacy NLP, small models |
+| Subword tokenisation (BPE) | Input encoding only | Any text representable | All modern LLMs |
+| Contextual embeddings (transformer) | Yes, per occurrence | Via subwords | Classification, extraction, generation |
+| Sentence embeddings | Whole-text vector | Via subwords | Search, clustering, RAG |
+| Character/byte models | Yes | Perfect | Research; long sequences costly |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- Budgeting context/cost in words or characters instead of tokens, per language.
+- Expecting reliable letter-counting, spelling or arithmetic from subword models without tools.
+- Pasting entire documents into prompts when retrieval would cut tokens and improve focus.
+- Ignoring tokeniser differences when switching models: same text, different token counts and costs.
+- Truncation silently cutting the end of long inputs — often where the question or latest message sits.
+
+## Interview follow-ups
+
+**Q: Why subword tokenisation?** A: It balances vocabulary size against coverage: common words are single tokens, rare words decompose into known pieces, nothing is truly out-of-vocabulary. The cost is quirks with characters, numbers and uneven efficiency across languages.
+
+**Q: Static vs contextual embeddings?** A: Static gives one vector per word regardless of sense; contextual computes meaning from surroundings, which is why pre-trained transformers transfer across tasks. Sentence embeddings extend this to whole texts for retrieval.
+
+**Q: How do tokens affect product decisions?** A: Pricing, latency, context limits, multilingual cost equity and prompt architecture (retrieval vs stuffing). I budget tokens per request like any other unit cost and monitor tokens per successful outcome.
+
+**Q: Why do LLMs miscount letters?** A: They read subword chunks, not characters; "strawberry" may be three tokens with no explicit letter inventory. Tool use or character-aware prompting fixes specific cases; expecting native character reasoning is a category error.
+
+A practical tokenisation audit for any LLM feature: measure tokens per request by language and by content type (prose, code, JSON, tables), identify the largest prompt components, and test truncation behaviour at context limits. Numbers, dates and identifiers deserve explicit tests, since inconsistent splitting undermines arithmetic and exact-match behaviour. When comparing models, normalise cost by task success rather than by token price alone — a tokeniser that represents your users' languages efficiently can outweigh a lower headline price per million tokens.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Tokenisation (BPE), word embeddings to contextual embeddings in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- BPE merges frequent pairs; vocab ~30k–200k; English ≈ 0.75 words/token.
+- Tokens = billing + latency + context unit; measure per language.
+- Static embeddings: one vector/word. Contextual: vector per occurrence.
+- Retrieval beats prompt-stuffing on cost, latency and focus.
+- Numbers/IDs/JSON tokenise badly: validate in code.

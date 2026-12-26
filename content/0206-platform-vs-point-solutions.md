@@ -7,61 +7,64 @@ order: 206
 
 > B9. AI strategy, economics and transformation [P0/L2]
 
-## Why this matters
+## Definition
+Platform versus point solutions is the choice between building a broad AI platform — shared models, data, evals, guardrails and tooling serving many use cases — and focused point solutions that solve one workflow deeply. Platforms promise leverage and consistency; point solutions promise speed, depth and clear ROI. Most organisations need a sequence, not a side.
 
-platform vs point solutions is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Platforms built before use cases exist become elegant infrastructure nobody uses. Point solutions built without shared foundations become a patchwork of inconsistent quality, duplicated cost and ungovernable risk. The tension is timing: prove value in points, extract platform from what repeats, and resist both premature abstraction and permanent fragmentation.
 
-## Core intuition
+## Diagram
 
-platform vs point solutions — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```text
+Point solution (one workflow, deep) vs platform (many workflows, shared)
+Platform wins when shared data/identity/evals compound across uses
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Assess with three questions. **Repetition**: how many use cases share the same capabilities — retrieval, extraction, guardrails, evals, human review? Shared needs justify platform investment. **Depth**: does winning require workflow-specific data, integrations and UX that a generic platform dilutes? **Governance**: do risk, regulation or brand require consistent controls across uses? A common maturity path: stage 1, point solutions with lightweight shared standards (gateway, eval format, logging); stage 2, platform team productises the repeated 70% with internal SLAs and developer experience; stage 3, platform enables new points in weeks. Vendor-side, the same choice appears as product strategy: horizontal platform (larger market, harder differentiation, longer sales) versus vertical point (clear ROI, faster wins, expansion path into adjacent workflows). Economics differ: platforms carry fixed cost amortised over use cases; points carry duplicated cost but direct revenue attribution. Measure platform success by use-case velocity and quality, never by platform features shipped.
 
-## Deep dive
-
-- **Definition** — state platform vs point solutions in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
-
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break platform vs point solutions into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```
+build platform capability when: (# use cases × duplicated cost) > platform cost + coordination cost
+and at least two real use cases already need it
+```
 
 ## Worked example (hypothetical)
+Hypothetical: an insurer builds three point solutions — claims triage, document extraction, agent copilot — each with its own retrieval, guardrails and evals. Duplicated spend is $600k yearly and quality is inconsistent; a regulator finding on one cannot be checked across others. They extract a platform: shared gateway, document pipeline, eval harness, review queue. Fourth use case (underwriting assistant) ships in 5 weeks instead of 5 months (hypothetical), reusing 70% of components. Points kept their workflow UX and domain data; the platform owned the repeated substrate.
 
-Suppose a team must apply platform vs point solutions under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Comparisons & trade-offs
+| Dimension | Platform | Point solution |
+|---|---|---|
+| Time to first value | Slow | Fast |
+| Marginal use-case cost | Low after investment | Duplicated each time |
+| Depth of workflow fit | Generic risk | Deep |
+| Governance consistency | High | Fragmented |
+| ROI attribution | Diffuse | Direct |
+| Failure mode | Unused infrastructure | Ungovernable patchwork |
 
-## Follow-up questions to expect
+## Failure modes & traps
+- **Platform-first vanity**: 18 months building for hypothetical use cases while competitors ship points that learn from users.
+- **Lowest-common-denominator platform**: abstraction so generic every team builds workarounds.
+- **Point-solution sprawl**: dozens of pilots, none production-grade, each a security and quality review.
+- **Internal platform without customers**: no SLAs, no DX investment, adoption mandated rather than earned.
+- **Vendor platform lock-in**: buying a platform whose roadmap and pricing then govern your product.
 
-- How would you measure whether platform vs point solutions is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Platform or point solution first?** A: Point first to prove value and learn requirements, with shared standards from day one; platformise what demonstrably repeats across two or more production uses.
+**Q: How do you fund a platform with diffuse ROI?** A: Chargeback or showback, velocity metrics for consuming teams, and duplicated-cost elimination; review against the counterfactual.
+**Q: When should a vendor go platform?** A: When customers demand adjacent workflows, data compounds across them, and distribution supports longer sales; otherwise depth wins.
+**Q: What belongs in the platform layer?** A: Gateway, identity/policy, retrieval and document pipelines, eval harness, guardrails, review queues, observability — not workflow UX or domain logic.
 
 ## Cheat sheet
+- Prove value in points; extract platform from repetition.
+- Platformise after two real use cases share a need.
+- Platform owns substrate; points own workflow and domain data.
+- Measure platform by consumer velocity and quality.
+- Standards early (gateway, evals, logging) prevent sprawl.
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+## Metrics and rollout
+Track duplicated-cost elimination, time-to-launch for new use cases, platform adoption share, consumer-team satisfaction, and quality consistency across points. Govern with a platform roadmap driven by consuming teams' needs, funded as product rather than overhead. Roll out platform capabilities incrementally behind the point solutions already in production, migrating one capability at a time with eval parity checks. Sunset point-level duplicates explicitly; a platform that coexists forever with the duplicates it replaced has added cost, not leverage.
 
-## Mastery check
+## Sequencing and funding
+Fund points from business outcomes and platform from the duplicated cost and velocity it demonstrably removes; mixing the budgets hides both. Set explicit platform adoption targets with dates, and sunset duplicated point-level components as platform equivalents reach parity. Staff the platform with product management and developer-experience skills, not only infrastructure engineers. For vendors, the platform-versus-point choice also shapes sales motion: points sell to workflow owners on ROI, platforms sell to technology leadership on consolidation — different buyers, cycles and proof points. Choosing consciously beats drifting into a platform story that point-solution evidence cannot support.
 
-- Explain platform vs point solutions in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+A useful test for platform readiness is the second-use-case test: when a second team independently builds the same capability, the platform case is proven; before that, it is speculation. Keep a visible backlog of candidate platform capabilities ranked by duplicated cost and risk, and promote from it as evidence arrives.

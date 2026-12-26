@@ -7,61 +7,88 @@ order: 31
 
 > A2. Product sense, design and UX [P0/L2]
 
-## Why this matters
+## Definition
 
-design systems awareness is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+A design system is the shared library of reusable components, design tokens (colour, typography, spacing values), patterns, guidelines and code that lets teams build consistent interfaces fast. Brad Frost's Atomic Design (2013) organises it from atoms (buttons, inputs) through molecules (search box) and organisms (header) to templates and pages. Mature public examples: Google's Material Design, Apple's Human Interface Guidelines, Atlassian, Shopify Polaris, IBM Carbon. The system exists in two synced forms: design assets (Figma libraries) and production code components, governed by versioning and contribution rules.
 
-## Core intuition
+For a PM, the design system is leverage and constraint: features built from system components ship faster, look coherent, inherit accessibility and localisation fixes — and requests that break the system carry a visible cost that must be justified.
 
-design systems awareness — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Intuition
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+A design system is a well-run kitchen's mise en place plus its recipe book: prepped ingredients, standard portions, plating rules. Any cook can produce a consistent dish quickly; a new dish reuses most components. Without it, every cook chops their own onions, seasons differently, and the restaurant's food varies by who is on shift — which is exactly how products with five button styles and three date pickers happen.
 
-## Deep dive
+## How it works / Formal theory
 
-- **Definition** — state design systems awareness in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Layers: **tokens** (named values: color.primary, spacing.4, font.body — the single source that makes rebranding or dark mode a token swap), **components** (button, input, card, modal with states and variants), **patterns** (form layout, empty state, confirmation flow), **guidelines** (voice, accessibility, motion, content rules), and **governance** (who contributes, review, versioning, deprecation, adoption metrics).
 
-## How to reason about it in an interview
+```text
+Value = (screens built from components / total screens)  [adoption]
+        x speed + consistency + inherited a11y/l10n fixes
+Cost  = system team + governance + occasional constraint friction
+Snowflake rule: a one-off component must justify its lifetime
+  maintenance, or be contributed back to the system properly
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break design systems awareness into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+PM responsibilities: prioritise system investment against feature work with evidence (design/engineering hours saved, defect and inconsistency reduction), enforce usage in reviews, plan migrations when the system versions, and treat system gaps discovered in feature work as backlog items, not silent one-offs. Adoption is the health metric; a beautiful unused system is a museum.
 
-## Worked example (hypothetical)
+Accessibility and localisation compound through the system: fix contrast or focus behaviour in the button component once, every screen improves; tokenised spacing and flexible components absorb text expansion and RTL.
 
-Suppose a team must apply design systems awareness under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Diagram
 
-## Follow-up questions to expect
+```text
++---------------+
+| Design tokens |
+  +-----------------------+
+  | Components + patterns |
+    +---------------------------+
+    | Guidelines + code library |
+      +-------------------------+
+      | Product screens inherit |
+        +-------------------------------+
+        | Governance + adoption metrics |
+        +-------------------------------+
+```
 
-- How would you measure whether design systems awareness is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: a fintech with four products audits its UI and finds 17 button styles, 6 date pickers and 3 shades of brand blue; a new screen takes design 3 days and engineering 5, largely reconciling inconsistencies. The company funds a two-person design-system pod for two quarters: tokens, 28 core components in Figma and code, form and empty-state patterns, contribution guide. Adoption reaches 82% of new screens within six months; new-screen design time falls to 1 day, engineering to 2.5; an accessibility fix to focus states ships once and covers 140 screens; the rebrand the following year is a token change plus QA, not a redesign (all hypothetical). Feature teams initially resist two constraints (one modal pattern, one table component) until their own delivery speed becomes the argument.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Approach | Speed (later) | Consistency | Cost/risk |
+|---|---|---|---|
+| No system, per-team UI | Slow, rework | Poor, drifts | Hidden tax on every feature |
+| Style guide only (docs, no code) | Medium | Visual only | Design/code drift |
+| Full design system (tokens+components+code) | Fast | High | Upfront investment, governance |
+| Adopt Material/Apple/platform system | Fast start | Platform-native feel | Brand differentiation limits |
+| Multi-brand system (theming via tokens) | Fast across brands | High per brand | Token discipline required |
+
+Trade-off: systems constrain novelty; genuinely new interaction models may need to break patterns — do it deliberately, then feed the learning back as a new pattern.
+
+## Failure modes & traps
+
+- Building the system in isolation for a year with no consuming product; adoption never arrives.
+- Figma-only system with no code components: designs look consistent, production drifts.
+- Snowflake components per feature, quietly forking the system into incoherence.
+- No versioning or migration path, so teams pin old versions forever.
+- Treating the system team as a ticket queue for one-off requests instead of a product with adoption metrics.
+- PMs approving off-system designs for speed, then paying the inconsistency tax with interest.
+
+## Interview follow-ups
+
+**Q1: Why invest in a design system?** A: Speed, consistency, inherited accessibility/localisation, cheaper rebrands. Evidence: audit inconsistency, measure screen build time before/after, track adoption.
+
+**Q2: How do you measure system health?** A: Component adoption rate in new screens, design-to-dev cycle time, inconsistency defects, version spread across products, contributor count.
+
+**Q3: A feature needs an off-system component. Decision?** A: Check if the pattern generalises — then contribute it properly; if truly one-off, time-box it, log the debt, and price its maintenance. Never silently fork.
+
+**Q4: Build or adopt Material/Apple?** A: Adopt platform systems for speed and native feel unless brand differentiation or multi-platform consistency justifies a custom layer, often tokens over platform components.
+
+**Q5: PM role in the system?** A: Fund it with evidence, enforce usage in reviews, prioritise gaps from feature work, plan migrations, and report adoption like any product metric.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain design systems awareness in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Tokens → components → patterns → guidelines → governance (Atomic Design lineage).
+- Adoption is the health metric; unused system = museum.
+- Accessibility, localisation and rebrand fixes compound through components.
+- Snowflakes must justify lifetime cost or be contributed back.

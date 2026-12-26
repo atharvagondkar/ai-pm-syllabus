@@ -7,61 +7,80 @@ order: 50
 
 > A5. Strategy, business and growth [P0/L2]
 
-## Why this matters
+## Definition
+Company strategy is the set of choices about where to compete, how to win, and what to refuse, made under resource constraints. Product strategy translates it for a product or portfolio: target customer and problem, value proposition, differentiation, sequencing of bets, and the metrics that prove the thesis. Richard Rumelt's kernel — diagnosis, guiding policy, coherent actions — and Roger Martin's choice cascade (winning aspiration, where to play, how to win, capabilities, management systems) are the two most usable frames.
 
-Company and product strategy is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Strategy is what makes prioritisation possible. Without it, every customer request and competitor feature is equally urgent, and the roadmap becomes a negotiated list rather than a bet. A real strategy excludes: segments not served, features not built, geographies deferred. If a strategy document offends nobody and forbids nothing, it is a wish list wearing strategy vocabulary.
 
-## Core intuition
+## How it works / Formal theory
+Rumelt's kernel disciplines the work:
 
-Company and product strategy — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```
+Diagnosis:     what is actually going on (market, customer, our position)
+Guiding policy: the approach chosen to deal with the diagnosis
+Coherent actions: resourced steps that reinforce each other
+Test: if actions do not follow from policy, or policy from diagnosis,
+      it is not strategy yet
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Martin's cascade forces consistency between where-to-play (segments, geographies, channels) and how-to-win (cost, differentiation, network effects, service). Product strategy adds a time dimension: sequence bets so early wins fund or de-risk later ones, and state the assumptions whose failure would invalidate the thesis, with signals to watch. Good strategy also names the trade-off explicitly — serving enterprise compliance depth means slower consumer feature velocity — because unacknowledged trade-offs get relitigated at every roadmap review. Strategy is revised on evidence cadence (quarterly signals, annual reset), not rewritten whenever a competitor ships.
 
-## Deep dive
+## Diagram
 
-- **Definition** — state Company and product strategy in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
+        [Where to play: segment/market]
+            |
+            v
+        [How to win: advantage]
+            |
+            v
+        [Capabilities + systems needed]
+            |
+            v
+        [Roadmap bets aligned]
+            |
+            v
+        [Metrics prove / refute thesis]
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a payments company diagnoses that mid-market merchants churn over reconciliation pain, not checkout conversion, where it already matches rivals. Guiding policy: win on finance-operations depth for merchants doing $1–50M volume, refusing enterprise customisation and consumer wallets. Coherent actions: automated reconciliation, accounting integrations, a finance-ops support pod, pricing tied to reconciled volume. Metric thesis: churn falls from 2.1% to 1.4% monthly within a year and expansion revenue rises. When a large prospect demands bespoke enterprise features, the strategy supplies the no — and the reason — in one sentence.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Company and product strategy into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Frame | Strength | Weakness |
+|---|---|---|
+| Rumelt kernel | Diagnosis discipline, coherence test | Less guidance on market choice |
+| Martin choice cascade | Where/how consistency | Can become workshop theatre |
+| Vision/mission statements | Motivation, hiring signal | No choices, no exclusions |
+| OKRs alone | Measurable goals | Goals without a theory of winning |
+| Roadmap as strategy | Concrete, visible | Sequence without rationale |
+| Blue Ocean canvas | Differentiation visualisation | Weak on capabilities and cost |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- Strategy as ambition: "be the leading platform" with no diagnosis or exclusions.
+- Copying a competitor's roadmap, which guarantees arriving second at their chosen game.
+- Incoherent actions: premium positioning funded like a cost-leadership play.
+- Strategy written once and never connected to roadmap, hiring, or budget decisions.
+- Confusing a goal (grow 30%) with a strategy (the choices that make growth plausible).
+- Refusing to revise when diagnosis evidence changes, defending sunk cost as conviction.
 
-Suppose a team must apply Company and product strategy under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Interview follow-ups
+**Q1. How do you build product strategy for a new area?** Diagnose customer pain and market structure, choose where to play and how to win, sequence bets, state assumptions and kill signals.
+**Q2. Strategy versus roadmap?** Strategy is choices and rationale; roadmap is the sequenced expression of those choices over time.
+**Q3. Leadership wants to serve every segment. Response?** Price the dilution: show capacity maths and what quality or speed each segment loses; force an explicit ranking.
+**Q4. How do you know strategy is working?** Leading signals tied to the thesis — win rate in target segment, churn cause mix — not only lagging revenue.
+**Q5. When do you change strategy?** When diagnosis facts change materially, not when execution gets hard; distinguish thesis failure from execution failure.
 
-## Follow-up questions to expect
+## Signals & measurement
+Test strategy against allocation: percentage of roadmap capacity serving each strategic bet, hiring aligned to required capabilities, and deals declined for fit. A strategy that never causes a no is not operating. Review assumption signals quarterly — segment win rates, churn causes, competitor moves — and distinguish thesis failure from execution failure before revising direction.
 
-- How would you measure whether Company and product strategy is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## PM practice notes
+Write strategy in a short document the team can actually cite in prioritisation arguments; if nobody quotes it, it is decoration. Link every roadmap item to a strategic bet or label it maintenance, and review the ratio quarterly — drift toward unlabelled work is the earliest sign strategy is decaying. Communicate exclusions as proudly as inclusions, especially to sales, who need the no with its reason before they are in front of a customer. Revisit assumptions on a fixed cadence with fresh customer and market evidence, and record what changed and why, so revisions look like learning rather than whiplash.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Company and product strategy in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Rumelt: diagnosis, guiding policy, coherent actions.
+- Martin: where to play and how to win must be consistent.
+- Strategy excludes; a document forbidding nothing is a wish list.
+- State assumptions and the signals that would invalidate them.
+- Roadmap expresses strategy; it is not a substitute for it.

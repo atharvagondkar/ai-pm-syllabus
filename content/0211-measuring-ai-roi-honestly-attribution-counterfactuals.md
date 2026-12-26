@@ -7,61 +7,63 @@ order: 211
 
 > B9. AI strategy, economics and transformation [P0/L2]
 
-## Why this matters
+## Definition
+Measuring AI ROI honestly means estimating the causal value an AI feature creates — revenue, cost saved, risk reduced — net of all costs, against a credible counterfactual of what would have happened without it. It resists the common inflations: counting gross time saved as cash, attributing all improvement to AI, and ignoring inference, review and failure costs.
 
-measuring AI ROI honestly (attribution, counterfactuals) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+AI business cases are easy to inflate because benefits are vivid (hours saved, tickets deflected) and costs are diffuse (inference, human review, errors, governance). Honest ROI is a discipline of counterfactuals: compared with what, measured how, over what period, including which costs. Without that discipline, portfolios fill with features that demo well and return nothing.
 
-## Core intuition
+## Diagram
 
-measuring AI ROI honestly (attribution, counterfactuals) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```text
+Benefits (evidenced, counterfactual) - total cost of ownership
+  divided by TCO = net ROI; time saved x realisation factor (<=1)
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Build the calculation in layers. **Benefits**: time saved × loaded cost × realisation factor (saved minutes become value only if redeployed or headcount avoided — apply a haircut, often 30–60%); revenue uplift from conversion or retention with attribution method stated; risk reduction as expected-loss change. **Costs**: build and maintenance, inference at actual usage, human review and correction time, error remediation, governance and eval operations, change management. **Counterfactual methods**, strongest first: randomised holdout/A-B test; staggered rollout difference-in-differences; matched cohorts; before-after with seasonality controls; vendor benchmarks last. Beware selection bias (enthusiastic teams adopt first), novelty effects, and Goodharting the metric (deflection up, satisfaction down). Report ROI as a range with assumptions, payback period, and sensitivity to adoption and inference price. Separate leading indicators (usage, acceptance rate) from lagging value (cost per case, revenue), and pre-register the measurement plan before launch so success criteria cannot drift.
 
-## Deep dive
-
-- **Definition** — state measuring AI ROI honestly (attribution, counterfactuals) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
-
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break measuring AI ROI honestly (attribution, counterfactuals) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```
+net ROI = (realised benefits − total cost of ownership) ÷ total cost of ownership
+time-saved value = minutes saved × loaded rate × realisation factor (≤1, evidenced)
+```
 
 ## Worked example (hypothetical)
+Hypothetical: AI drafts support replies. Vendor claim: 5 minutes saved × 100,000 replies × $0.50/minute = $250k yearly. Honest measurement: randomised holdout shows handle time down 18% (not the claimed 40%), edit time included; realisation factor 0.5 because staffing unchanged but backlog cleared; inference $28k, review overhead $12k, build amortisation $40k. Realised benefit ≈ $250k × (18/40) × 0.5 ≈ $56k against $80k cost — negative in year one. Decision: expand to higher-volume queues and renegotiate pricing, or stop. The honest number changed the decision; the vendor number would have scaled a loss.
 
-Suppose a team must apply measuring AI ROI honestly (attribution, counterfactuals) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Comparisons & trade-offs
+| Method | Credibility | Effort | Weakness |
+|---|---|---|---|
+| Randomised holdout | Highest | Medium | Needs volume, patience |
+| Staggered rollout DiD | High | Medium | Rollout order bias |
+| Matched cohorts | Medium | Medium | Unobserved differences |
+| Before–after | Low–medium | Low | Seasonality, confounders |
+| Vendor benchmark / survey | Low | Low | Inflation, self-report bias |
 
-## Follow-up questions to expect
+## Failure modes & traps
+- **Minutes-to-money alchemy**: every saved minute booked as cash with no realisation evidence.
+- **Gross deflection**: tickets "deflected" that return angrier through another channel.
+- **Cost amnesia**: inference, review, errors and governance excluded from the denominator.
+- **Attribution theft**: AI credited for improvements from process changes, staffing or seasonality.
+- **Survivor reporting**: successful pilots publicised, failed ones quietly dropped from the portfolio average.
 
-- How would you measure whether measuring AI ROI honestly (attribution, counterfactuals) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: How do you prove an AI feature's ROI?** A: Pre-registered measurement with holdout or staggered rollout, total cost including inference and review, realisation haircuts on time saved, reported as a range.
+**Q: Executives want a single ROI number. Response?** A: Give the range, the key assumptions and what would change the answer; a false-precision point estimate is how bad portfolios happen.
+**Q: Time saved but no headcount change — value?** A: Only if redeployed to measurable output: backlog, quality, growth capacity. Otherwise it is convenience, priced accordingly.
+**Q: When do you kill an AI feature on ROI?** A: When honest measurement shows negative return with no credible path via adoption, cost or pricing changes — pre-agreed thresholds make this easier.
 
 ## Cheat sheet
+- Counterfactual first: holdout > staggered > matched > before-after.
+- Haircut time saved by realisation factor; include all costs.
+- Inference, review, errors, governance belong in the denominator.
+- Pre-register success criteria; report ranges with assumptions.
+- Deflection without satisfaction is cost-shifting, not value.
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+## Metrics and rollout
+Maintain a portfolio ROI register with method, assumptions and realised-versus-forecast tracking per initiative; review quarterly and publish misses as visibly as wins. Roll out measurement with the feature — holdouts and instrumentation are launch requirements, not afterthoughts. Tie continued funding to measured value gates. Over time, forecast accuracy itself becomes a managed metric, improving every subsequent business case.
 
-## Mastery check
+## Portfolio-level honesty
+Individual ROI claims aggregate into portfolio decisions, so apply consistent methods across initiatives: same realisation factors, same cost categories, same attribution standards. Track forecast versus realised value and publish the calibration; teams that consistently overclaim should face higher evidence bars. Include option value explicitly where learning or position justifies near-term negative return, rather than inflating benefits to hide it. Sunset reviews matter: features whose ROI decays as usage patterns or model prices change should be repriced, rescoped or retired. Honest measurement is ultimately a capital-allocation system, directing spend toward AI that demonstrably pays.
 
-- Explain measuring AI ROI honestly (attribution, counterfactuals) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+A practical reporting template fits one page: benefit definition and counterfactual method, realised benefit with realisation factor, full cost breakdown, net ROI range, payback period, and the two assumptions that most move the answer. If a team cannot fill that page, the ROI claim is not ready for a funding decision.

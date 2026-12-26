@@ -3,65 +3,92 @@ title: live data → tools/APIs)
 group: TRACK B — AI Product Management (core to frontier)
 order: 143
 ---
-# live data → tools/APIs)
+# Live data: tools/APIs
 
-> B5. Search, RAG and knowledge systems [P0/L2, P1/L3]
+## Definition
 
-## Why this matters
+When answers depend on live or transactional data — account balances, order status, inventory, prices, calendar availability, ticket state — the correct mechanism is tool/API access, not retrieval over documents or model memory. The model calls governed APIs through tool calling, receives current state, and answers or acts on it. This is the third leg of the classic triage: static knowledge may be stuffed, large changing knowledge retrieved, behaviour fine-tuned, and live state fetched through tools at request time.
 
-live data → tools/APIs) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+No document, however fresh, tells you your current bank balance; you query the ledger. Indexing balances into a vector store would be stale on arrival and a security nightmare. Live-data questions need a phone call to the system of record, made with the user's credentials, at the moment of asking. Tools are that phone call, with the model deciding when to dial and your code controlling the line.
 
-live data → tools/APIs) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## How it works
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Design starts by classifying data by volatility and authority. Reference data (policies, manuals) changes slowly and suits retrieval. Operational data (balances, statuses, availability) changes constantly and has a system of record; it must be fetched live, with the API's own authorisation enforcing what the user may see. Derived data (metrics, aggregates) comes through semantic layers or analytics APIs with governed definitions.
 
-## Deep dive
+Tool design for live data emphasises contracts: precise parameters with enums and formats, bounded result sizes, pagination, explicit freshness timestamps in results, and errors the model can act on. Read tools and write tools are governed differently — writes need idempotency keys, confirmation for irreversible actions, and audit logs. Caching is allowed only with TTLs matched to volatility and permission-scoped keys; a cached balance shown as current is a trust-destroying bug.
 
-- **Definition** — state live data → tools/APIs) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```
+classify data: static knowledge -> stuff/RAG | behaviour -> fine-tune
+               live/transactional state -> tools/APIs (system of record)
+tool result carries: value + timestamp + source; answer states "as of" when relevant
+governance: user-scoped auth, least privilege, idempotent writes, audit log
+```
 
-## How to reason about it in an interview
+Latency and failure handling are product decisions: tool calls add hops, APIs time out, and partial data must produce honest partial answers ("I could check your orders but the payments service is unavailable") rather than invention. Rate limits and cost per call belong in the design, especially when models may call tools in loops; step budgets and result-size caps protect both.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break live data → tools/APIs) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
+        [Need live/private data?]
+            |
+            v
+        [Tool/API call authorised]
+            |
+            v
+        [Fresh result returned]
+            |
+            v
+        < Model answers from result >
+            |
+            v
+        [No stale memorised facts]
+```
 
-Suppose a team must apply live data → tools/APIs) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: a retail assistant initially answers order-status questions from a nightly-synced document index; 14% of answers are stale, generating "where is my parcel" contacts the assistant was meant to deflect. Replacing the index with a live `get_order_status` tool — user-scoped, returning status, carrier, and timestamp — cuts stale answers to near zero and deflection rises. A write tool for address changes ships later with confirmation and idempotency after read tools prove reliable. Hypothetical numbers; the mechanism correction — live state from the system of record — is the lesson.
 
-- How would you measure whether live data → tools/APIs) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+API readiness is often the real project timeline. Legacy systems may lack user-scoped auth, rate-limit headroom, or stable contracts; building a governed tool layer over them — with caching where safe, circuit breakers, and contract tests — is platform work that benefits every future agent. Agree SLAs and error semantics with API owners before launch, and instrument tool calls as first-class product analytics: call volume, error classes, latency, and the share of conversations resolved without human help. When an API deprecates, tool versioning and regression tests prevent silent agent breakage.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Data type | Mechanism | Freshness | Main risk |
+|---|---|---|---|
+| Static knowledge | Context stuffing | Manual updates | Rot at scale |
+| Large changing knowledge | RAG retrieval | Ingestion lag | Stale/unauthorised chunks |
+| Live transactional state | Tools/APIs | Real-time | Auth, latency, API failure |
+| Behaviour/format | Fine-tuning | Until retrained | Forgetting, stale habits |
+| Governed metrics | Semantic layer | Warehouse lag | Definition drift |
+
+Freshness communication is part of the answer, not metadata for engineers. "Balance as of 14:32" or "2 rooms left at this price, checked just now" lets users judge how much to trust and whether to act quickly. Where data may have changed since fetching — long conversations, delayed confirmations — re-fetch before consequential actions rather than acting on conversational memory. Designing these re-check points is product judgement about where staleness becomes harm.
+
+## Failure modes & traps
+
+- Indexing live state into RAG and answering from stale snapshots.
+- Tool results without timestamps, so old cached values pose as current.
+- Broad service-account credentials instead of user-scoped authorisation.
+- Write tools without idempotency or confirmation; retries double-act.
+- No partial-failure behaviour, so API outages become hallucinations.
+- Unbounded tool loops burning rate limits and budget.
+
+## Interview follow-ups
+
+**Q1. RAG or tools for order status?** Tools: live transactional state belongs to the system of record, fetched user-scoped at request time.
+
+**Q2. How do you classify data for mechanism choice?** By volatility, authority, and permission shape: static, changing knowledge, live state, behaviour, governed metrics.
+
+**Q3. How do you govern write tools?** Idempotency keys, confirmation for irreversible actions, least privilege, audit logs, and step budgets.
+
+**Q4. What happens when the API fails?** Honest partial answers with stated limits, never invention; fallback paths designed in advance.
+
+**Q5. Can you cache live data?** Only with TTLs matched to volatility, permission-scoped keys, and timestamps shown to users.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain live data → tools/APIs) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Live state → tools/APIs; never index balances into RAG.
+- Tool results carry value + timestamp + source.
+- User-scoped auth, least privilege, idempotent writes, audit.
+- Design partial-failure honesty; cap tool loops and result sizes.
+- Triage: stuff static, retrieve changing, tune behaviour, call for live.

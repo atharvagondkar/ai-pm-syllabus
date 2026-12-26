@@ -3,64 +3,77 @@ title: agent failure modes (loops, tool misuse, compounding errors, runaway cost
 group: TRACK B — AI Product Management (core to frontier)
 order: 161
 ---
-# agent failure modes (loops, tool misuse, compounding errors, runaway cost
 
-> B6. Agents and agentic workflows [P0/L2, P1/L3]
+# Agent failure modes (loops, tool misuse, compounding errors, runaway cost)
 
-## Why this matters
+## Definition
+Agent failure modes are the characteristic ways autonomous, multi-step systems go wrong beyond single-response errors: loops that repeat actions without progress, tool misuse (wrong tool, wrong arguments, right tool for the wrong goal), compounding errors where an early mistake poisons later steps, and runaway cost where token, time or money spend escapes its budget. They arise from autonomy plus iteration: the system acts on its own outputs.
 
-agent failure modes (loops, tool misuse, compounding errors, runaway cost is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A chatbot's mistake is a wrong sentence. An agent's mistake is a wrong sentence it then believes, acts on, spends money on, and uses as evidence for the next step. Like a rumour inside a company, errors gain authority as they circulate. Designing agents means designing circuit breakers for your own system's momentum.
 
-## Core intuition
+## Diagram
 
-agent failure modes (loops, tool misuse, compounding errors, runaway cost) and stop conditions
+```text
+Step 1 ok -> Step 2 ok -> ... -> Step n   (success prob multiplies)
+Failure modes: loop | wrong tool | compounding error | runaway cost
+Guards: verifier, step/cost caps, loop detection, kill switch
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Loops: the agent retries a failing action, oscillates between two states, or re-plans identically because the observation never changes. Detection is mechanical: hash recent action-observation pairs, cap steps, and require progress signals. Tool misuse spans selection errors, argument errors, and semantic misuse — using a send-email tool to "test" an address, or a delete tool where archive existed. Least-privilege tool design (separate read/write, no destructive tool when a reversible one suffices) prevents whole classes.
 
-## Deep dive
+Compounding is arithmetic. With per-step success p over n steps, task success is p^n if errors are fatal, and worse, early errors are often not detected because later steps treat them as ground truth.
 
-- **Agent failure modes (loops** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Compounding errors, runaway cost) and stop conditions** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```
+p=0.98, n=25 -> 0.60 task success (illustrative, assuming independent steps)
+with a verifier catching 80% of step errors: effective p ~ 0.996 -> 0.90
+```
 
-## How to reason about it in an interview
+Verification and checkpointing therefore beat raw model quality for long tasks. Runaway cost has three drivers: loops, context growth (each step re-sends a longer history, so cost per step rises), and fan-out (subagents spawning subagents). Budgets must be enforced in the runtime across tokens, calls, time and money, with graceful degradation — summarise, narrow scope, escalate — rather than a hard crash at the cap.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break agent failure modes (loops, tool misuse, compounding errors, runaway cost into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+A failure taxonomy with counts is the management tool: classify every failed task (loop, tool selection, arguments, stale data, permission, external failure, reasoning) and fix the largest cluster first. Without counts, teams fix whichever failure they last saw in a demo.
 
-## Worked example (hypothetical)
+## Worked example
+Hypothetical: a research agent occasionally costs 40x the median task. Tracing 200 tasks: median cost Rs 18, but 6 tasks exceed Rs 500. All six looped: a search tool returned empty results, the agent rephrased and retried 60+ times, context ballooning each turn. Fixes: identical-action detection after 3 repeats, a per-task budget with escalation to a summary of findings so far, empty-result guidance in the tool response ("no results; try broader terms or conclude"), and context pruning. P99 cost falls from Rs 640 to Rs 95, median unchanged, task quality unchanged. The tail was a harness problem wearing a model costume.
 
-Suppose a team must apply agent failure modes (loops, tool misuse, compounding errors, runaway cost under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Comparisons & trade-offs
+| Failure | Signature | Detection | Primary fix |
+|---|---|---|---|
+| Loop | Repeated action-observation pairs | Hashing, step caps | Progress checks, forced replan/escalate |
+| Tool misuse | Wrong tool/args, destructive choice | Argument validation, audit | Least-privilege tools, caps, approvals |
+| Compounding error | Early false "fact" drives later steps | Verifier steps, provenance | Checkpoints, evidence requirements |
+| Runaway cost | Tail cost/time explosion | Budget meters, p99 alerts | Runtime budgets, context pruning |
+| Silent partial failure | Task "done", subtask skipped | Completion criteria checks | Explicit done-conditions |
 
-## Follow-up questions to expect
+## Failure modes & traps
+- **Step cap as only breaker:** stops loops but discards work; pair caps with escalation that preserves partial results.
+- **Retrying non-idempotent tools** inside loops, multiplying side effects.
+- **Context as error amplifier:** a wrong early conclusion sits in history, cited by every later step. Mark unverified claims; require evidence links.
+- **Budget in the prompt:** the model cannot meter itself; enforce in runtime.
+- **Averages hiding tails:** mean cost fine, p99 catastrophic. Monitor distributions.
+- **Fixing anecdotes:** no failure taxonomy, so effort follows recency and volume of complaint, not frequency or severity.
 
-- How would you measure whether agent failure modes (loops, tool misuse, compounding errors, runaway cost is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Interview follow-ups
+**Q: An agent task succeeds 60% of the time. First move?**
+A: Trace and classify failures before touching the model. With 25 steps, 98% per-step reliability already explains 60%; look for loops, tool errors and unverified early assumptions.
 
-## Common traps
+**Q: How do you prevent loops?**
+A: Detect repeated action-observation pairs, cap steps and retries per tool, require progress signals, and escalate with partial results preserved rather than crashing.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+**Q: How do you bound cost?**
+A: Runtime budgets on tokens, calls, time and money per task, context pruning, fan-out caps, and p99 cost alerting. Degrade gracefully at the cap.
+
+**Q: Tool misuse versus reasoning error?**
+A: Misuse is often a design problem: too many similar tools, destructive tools where reversible ones exist, weak schemas. Fix the toolset before blaming the model.
+
+**Q: What verification is worth its cost?**
+A: Verifiers on irreversible or consequential steps — amounts, recipients, completion criteria. Cheap programmatic checks first, model critics where judgement is needed.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain agent failure modes (loops, tool misuse, compounding errors, runaway cost in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Autonomy plus iteration creates loops, misuse, compounding and runaway cost.
+- Task success ~ p^n; verification raises effective p more than model swaps.
+- Detect loops mechanically; escalate with partial work preserved.
+- Least-privilege, reversible-first tool design prevents misuse classes.
+- Budgets enforced in runtime; watch p99 cost, not the mean.
+- Classify failures with counts; fix the largest cluster first.

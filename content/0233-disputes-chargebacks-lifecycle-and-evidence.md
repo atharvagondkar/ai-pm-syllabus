@@ -5,63 +5,74 @@ order: 233
 ---
 # disputes/chargebacks lifecycle and evidence
 
-> D1. Payments and banking [P0/L2]
+## Definition
 
-## Why this matters
+A payment dispute begins when a cardholder questions a transaction with their issuer; a chargeback is the formal reversal of funds from merchant to issuer through the scheme when the dispute is pursued under scheme rules. The lifecycle runs: cardholder complaint → issuer investigation and possible temporary credit → chargeback filed with a reason code → acquirer debits the merchant → merchant may accept or represent (submit evidence to fight the chargeback) → issuer decides → possible pre-arbitration and arbitration by the scheme. Reason codes group into fraud (unauthorised), authorisation errors, processing errors (duplicate, wrong amount), and consumer disputes (goods not received, not as described, cancelled recurring).
 
-disputes/chargebacks lifecycle and evidence is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Chargebacks are consumer protection with teeth: they let cardholders reverse payments without suing merchants, and they discipline merchants who ship late, describe poorly, or make refunds hard to find. The same teeth bite honest merchants through first-party misuse — customers who received goods yet claim otherwise — so the product craft is two-sided: make legitimate refunds easier than disputes, make evidence capture automatic, and make representment selective, fighting only cases where evidence is strong and value justifies the operational cost.
 
-disputes/chargebacks lifecycle and evidence — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+Cardholder disputes -> issuer chargeback -> acquirer -> merchant
+Merchant evidence (representment) -> win/lose -> funds move accordingly
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **Definition** — state disputes/chargebacks lifecycle and evidence in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Timelines are scheme-defined: cardholders generally have up to 120 days from transaction or expected delivery to dispute; merchants typically have around 30-45 days to respond to a chargeback with evidence; arbitration is expensive and rare. Evidence standards vary by reason code: for goods-not-received, proof of delivery to the cardholder's address; for digital goods, download/access logs tied to the account; for cancelled recurring, proof of cancellation policy acceptance and service usage after the disputed charge; for fraud claims, 3-D Secure authentication results and AVS/CVV matches. Alert and pre-dispute services (for example issuer alerts via networks such as Ethoca/Verifi) let merchants refund before a chargeback is filed, protecting ratios. Economics:
 
-## How to reason about it in an interview
+```
+Net representment value = P(win) x amount - evidence/ops cost - fees at risk
+Chargeback ratio        = chargebacks / transactions (monthly, scheme-monitored)
+True dispute cost       = amount + chargeback fee + ops time + ratio/programme risk
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break disputes/chargebacks lifecycle and evidence into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Worked example
 
-## Worked example (hypothetical)
+Hypothetical: a subscription merchant processes 100,000 transactions monthly with 800 chargebacks — a 0.8% ratio, near programme thresholds. Analysis shows 45% are "cancelled recurring" from customers who could not find the cancel button. Adding one-click cancellation, renewal reminders, and pre-dispute alerts with instant refunds cuts that category by two-thirds, bringing the ratio to roughly 0.56% and saving an assumed $15 fee plus amount on ~240 chargebacks monthly. Representment is reserved for high-value cases with delivery proof, where an assumed 60% win rate on $120 average tickets clearly beats ops cost; fighting $12 charges with weak evidence does not.
 
-Suppose a team must apply disputes/chargebacks lifecycle and evidence under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Prevention economics deserve emphasis because representment is the most visible but least efficient lever. Issuer alert services, clear descriptors, accessible refunds, and proactive delivery communication stop disputes before they become chargebacks, protecting both money and ratio. Friendly-fraud detection adds another layer: recognising repeat disputers, matching dispute claims against usage and delivery evidence, and sharing signals through industry databases where permitted. Product teams should instrument the full funnel — customer contacts, refund requests, alerts received, chargebacks filed, representments won — because each stage has a different cost and a different fix. A merchant who only counts chargebacks is managing the last, most expensive stage of a problem that began with a confusing descriptor or an unanswered support email weeks earlier.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether disputes/chargebacks lifecycle and evidence is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Response | When it wins | Cost | Effect on ratio |
+|---|---|---|---|
+| Refund before chargeback (alerts) | Customer already complaining to issuer | Amount only | Prevents chargeback |
+| Accept chargeback | Weak evidence, low value | Amount + fee | Counts against ratio |
+| Represent with evidence | Strong proof, higher value | Ops time, possible fees | Reversed if won |
+| Fix root cause (UX, descriptors) | Recurring category pattern | Product effort | Durable reduction |
+| Arbitration | Large amount, clear rule breach | High scheme fees | Final word |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- Unrecognisable billing descriptors — customers dispute charges they actually made; descriptor clarity is the cheapest dispute prevention.
+- Refund paths harder than disputing, training customers to call their bank first.
+- Evidence submitted as unstructured dumps instead of reason-code-specific proof with a concise summary.
+- Missing representment deadlines because chargeback notifications sit in an unmonitored inbox or dashboard.
+- Fighting every chargeback regardless of value or evidence, burning ops budget and issuer goodwill.
+- Treating first-party misuse as pure fraud to block, without improving cancellation, trial, and renewal communication that causes much of it.
+
+## Interview follow-ups
+
+**Q: How would you cut a merchant's chargeback ratio in half?**
+A: Decompose by reason code, fix the top category's root cause (descriptor, cancellation UX, delivery communication), add pre-dispute alerts with fast refunds, then represent selectively with strong evidence.
+
+**Q: What evidence wins a goods-not-received representment?**
+A: Proof of delivery to the cardholder's address on or before the dispute date, order and tracking records, and customer communications — organised against the reason code's specific requirements.
+
+**Q: Why do issuers give temporary credit during investigation?**
+A: Consumer-protection rules and scheme timelines require it in many markets; it also means merchants feel the debit before final adjudication, so cash-flow impact precedes the decision.
+
+**Q: How does 3-D Secure change dispute outcomes?**
+A: Authenticated transactions shift fraud liability to the issuer and many fraud chargebacks become invalid, though consumer-dispute categories remain merchant responsibility.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain disputes/chargebacks lifecycle and evidence in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Lifecycle: complaint → issuer credit → chargeback + reason code → merchant debit → representment → decision/arbitration.
+- Cardholder window ~120 days; merchant response ~30-45 days; deadlines are unforgiving.
+- Prevention beats representment: clear descriptors, easy refunds/cancellation, pre-dispute alerts.
+- Fight where P(win) x amount exceeds ops cost; evidence must match the reason code.
+- Ratio near ~1% triggers scheme programmes — protect it like revenue.

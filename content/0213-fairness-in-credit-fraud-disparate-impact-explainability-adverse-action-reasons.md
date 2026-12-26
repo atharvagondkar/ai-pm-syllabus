@@ -7,61 +7,62 @@ order: 213
 
 > B10. Responsible AI, safety, security, privacy, governance [P0/L2]
 
-## Why this matters
+## Definition
+Fairness in credit and fraud AI means decision systems do not unjustifiably disadvantage protected or vulnerable groups, that adverse decisions come with accurate reasons, and that affected people can appeal to a human. It covers disparate impact measurement, proxy discrimination, explainability duties such as adverse-action reasons, and the design of recourse.
 
-fairness in credit/fraud (disparate impact, explainability, adverse-action reasons, appeal paths) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A model can be accurate on average and unfair in distribution: approving credit at different rates for equally creditworthy groups, or flagging fraud in ways that freeze one community's accounts more often. Because historical data encodes historical inequity, "the data says so" is not a defence — legally, ethically or commercially, since excluded customers are also lost revenue.
 
-## Core intuition
+## Diagram
 
-fairness in credit/fraud (disparate impact, explainability, adverse-action reasons, appeal paths) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```text
+Decisions by group -> approval/pricing/error rates compared
+Adverse impact ratio < 0.8 -> investigate (screen, not verdict)
++ explainability, adverse-action reasons, appeal path
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Measure outcomes by group: approval rates, pricing, limits, fraud-flag and false-positive rates, error rates. Key metrics: **demographic parity difference** and the **four-fifths (80%) rule** from US employment law used only as a screening heuristic (it is not itself the legal test for credit decisions) — selection rate for a group below 80% of the highest group's rate signals adverse impact; **equal opportunity** (equal true-positive rates) and **equalised odds** for error balance. No single metric suffices; fairness criteria can be mathematically incompatible when base rates differ, so the choice must be explicit and justified. Hunt proxies: postcode, name, device, language and transaction patterns can reconstruct protected attributes even when those attributes are excluded. Mitigations: representative data, feature review, reweighting, threshold analysis, constrained optimisation, and human review for borderline adverse cases. Explainability: adverse-action reasons must be specific and accurate — the actual top factors (e.g. "high utilisation", "recent missed payments"), generated from the decision logic, not plausible text from an LLM. US ECOA/Regulation B, EU AI Act high-risk duties for credit scoring, and Singapore MAS FEAT principles all push in this direction. Appeal paths need real power to overturn, with outcomes fed back into monitoring.
 
-## Deep dive
-
-- **Definition** — state fairness in credit/fraud (disparate impact, explainability, adverse-action reasons, appeal paths) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
-
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break fairness in credit/fraud (disparate impact, explainability, adverse-action reasons, appeal paths) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```
+adverse impact ratio = selection rate (group) ÷ selection rate (reference group)
+ratio < 0.8 → investigate; it is a screen, not a verdict
+```
 
 ## Worked example (hypothetical)
+Hypothetical: a lender's model approves 62% of majority-group applicants and 44% of a minority group: ratio 0.71, below the 0.8 screen. Investigation finds postcode and thin-file penalties acting as proxies, plus training labels from historically stricter manual underwriting. Fixes: remove postcode, add alternative data (rent, utilities) with consent, reweight training data, human review for near-threshold declines. Hypothetical result: approval gap narrows to ratio 0.86, default rate unchanged, and 9% more customers approved — fairness work that also grew the book. Adverse-action letters now cite the top three real factors with appeal instructions.
 
-Suppose a team must apply fairness in credit/fraud (disparate impact, explainability, adverse-action reasons, appeal paths) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Comparisons & trade-offs
+| Approach | Strength | Limit |
+|---|---|---|
+| Exclude protected attributes | Simple, necessary | Proxies reconstruct them |
+| Outcome monitoring by group | Detects real impact | Needs lawful group data, care |
+| Fairness-constrained training | Direct optimisation | Metric choice is a value judgement |
+| Human review of declines | Catches model blind spots | Cost, reviewer bias |
+| Alternative data | Includes thin-file customers | New proxies, consent needs |
 
-## Follow-up questions to expect
+## Failure modes & traps
+- **Fairness through blindness**: removing the attribute while proxies carry the signal.
+- **Explanation theatre**: fluent LLM reasons that do not reflect the actual decision factors — a compliance failure.
+- **Average accuracy defence**: strong overall performance hiding segment harm.
+- **Appeal path in name only**: no human power to overturn, no feedback into the model.
+- **Fraud-side blindness**: fairness checked for credit approvals but not for fraud freezes and false positives.
 
-- How would you measure whether fairness in credit/fraud (disparate impact, explainability, adverse-action reasons, appeal paths) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: How do you test a credit model for fairness?** A: Outcome and error rates by group, adverse-impact ratio as a screen, proxy analysis, and stability over time; investigate gaps to root cause in data, features or labels.
+**Q: Fairness metrics conflict. What do you do?** A: Make the trade-off explicit with risk and compliance, choose criteria fitting the decision's harm, document the reasoning.
+**Q: How do you generate adverse-action reasons?** A: From the decision model's actual top factors via reason codes, validated for accuracy; never free-generated text.
+**Q: Does fairness cost accuracy?** A: Sometimes marginally, often not — removing proxies and adding alternative data can improve both; measure rather than assume.
 
 ## Cheat sheet
+- Monitor approvals, pricing, errors and fraud flags by group.
+- Four-fifths rule is a screen; investigate below 0.8.
+- Proxies reconstruct protected attributes — hunt them.
+- Reasons must be the real top factors; appeals must be able to overturn.
+- ECOA, EU AI Act and MAS FEAT set the direction of travel.
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+## Metrics and rollout
+Put fairness metrics into model monitoring with alert thresholds and review cadence, segmented by product and channel. Roll out changes with champion–challenger testing that reports fairness alongside accuracy and profit. Train frontline staff on reasons and appeals so customers hear consistent explanations. Report fairness outcomes to governance committees with the same seriousness as credit losses; what gets reported gets managed.
 
-## Mastery check
-
-- Explain fairness in credit/fraud (disparate impact, explainability, adverse-action reasons, appeal paths) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+## Governance and customer recourse
+Fairness work needs governance: named owner, monitoring cadence, thresholds that trigger investigation, and reporting to risk committees. Customer-facing recourse completes the system — clear decline reasons, a human appeal channel with response-time commitments, and guidance on what would change the outcome. Track appeal overturn rates by segment; a high overturn rate signals model or data problems, and differential overturn rates signal fairness problems in the appeal process itself. Engage compliance and legal early on group-data collection for monitoring, which is itself regulated. Fairness is maintained continuously, not certified once at launch.

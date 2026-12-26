@@ -5,63 +5,89 @@ order: 264
 ---
 # reference readiness
 
-> E1. Narrative and behavioural [P0/L3]
+## Definition
 
-## Why this matters
+Reference readiness means having professional referees who are identified, briefed, and able to speak specifically about your work before an employer asks for them. A reference check is a structured verification — typically two or three referees, often including a recent manager — covering your role, scope, strengths, development areas, and whether they would hire you again. Readiness is the difference between scrambling for names at offer stage and handing over people who are prepared and consistent with your narrative.
 
-reference readiness is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+References rarely win offers, but they can lose them. A lukewarm, surprised, or contradictory referee creates doubt at the exact moment a hiring manager is seeking confirmation. Conversely, a referee who gives specific examples matching the stories you told — same project, same metric, same role for you in it — closes the loop. Treat references as the audit trail for your interview claims: everything you asserted should be confirmable by someone who was there.
 
-reference readiness — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+References: recent manager | skip-level | peer PM | eng/data partner
+  | risk/design/ops partner -- briefed, consistent with your stories
+```
 
-## Deep dive
+## How it works
 
-- **Definition** — state reference readiness in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Build a referee bench before you need it, ideally four to five people covering different angles:
 
-## How to reason about it in an interview
+```
+1. Recent manager      - scope, performance, growth, would-rehire
+2. Skip-level / senior - strategic impact, visibility
+3. Peer PM or partner  - collaboration, conflict handling
+4. Engineering/data    - technical credibility, working style
+5. Cross-functional    - risk, design, operations partner
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break reference readiness into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+For each person: confirm willingness in advance, agree the contact channel they prefer, and brief them with a short note — the role you are pursuing, the two or three themes you emphasised, and the specific projects they witnessed. Briefing is not scripting; referees must speak in their own words, and employers detect coaching. The brief exists so they recall the right examples rather than improvising vaguely.
+
+Timing and consent matter. Do not offer a current manager as a referee before you are ready for them to know you are leaving; most employers accept a former manager or a peer until offer stage, and many will agree to check the current manager last, after a conditional offer. Ask the recruiter exactly who they need — some firms require a manager from the last two roles; regulated firms may run more extensive checks. Also confirm what each referee is permitted to say: some employers restrict staff to confirming dates and title through HR, which is itself useful to know early.
+
+Keep referees warm during a long search with brief updates, and always tell them before their details are passed on — a surprise call from a stranger is how good referees give flat answers.
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply reference readiness under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: you are at final stage for an AI PM role. Your bench: a former manager from two years ago (willing, briefed on the fraud-queue project and your role in the rollback decision), an engineering lead who partnered on the eval platform, and a risk manager who can speak to approval discipline. Your current manager does not yet know you are searching. You tell the recruiter: "Two referees now, current manager after conditional offer — is that acceptable?" They agree, as most do. You send each referee a five-line brief: role, firm type, themes (eval rigour, risk partnership), and the project they saw. When called, the former manager independently cites the same catch-rate numbers you quoted in interviews. Consistency, not superlatives, is what lands.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether reference readiness is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Referee choice | Strength | Weakness |
+| --- | --- | --- |
+| Recent manager | Authoritative on scope and performance | May not know you are leaving |
+| Former manager | Safe, usually candid | Slightly dated view |
+| Peer/partner | Collaboration evidence | Cannot confirm level or rating |
+| Senior leader | Impact and visibility | May know you only loosely |
+| Direct report | Leadership style | Rarely requested; can look staged |
+| HR-only confirmation | Verifies dates/title | No qualitative signal |
 
-## Common traps
+The trade-off is candour versus safety. The most authoritative referee (current manager) carries disclosure risk; the safest (old peer) carries weight risk. Sequence them: safe and strong first, current manager last under conditional offer, and negotiate that sequence explicitly with the recruiter rather than hoping.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Surprising your referees:** they get a cold call, give guarded answers, and resent it.
+- **Unbriefed vagueness:** "They were great, a team player" with no example reads as lukewarm.
+- **Narrative mismatch:** referee describes your role as programme coordination while you sold product ownership.
+- **Referee who cannot speak:** discovering at offer stage that their employer's policy forbids references.
+- **Only friends:** peers with no seniority and no direct observation of your work.
+- **Stale contact details** causing delays that look like evasion.
+- **Asking referees to exaggerate:** puts them at risk and usually backfires under follow-up questioning.
+- **Forgetting to thank and update them** afterwards, burning the bench for next time.
+
+## Interview follow-ups
+
+**Q: "Can we speak to your current manager?"**
+Model answer: explain timing honestly — they do not know yet; offer former manager and partners now, current manager after conditional offer, and ask if that sequence works.
+
+**Q: "Who would give you the most critical reference, and what would they say?"**
+Model answer: name a real development area a referee would plausibly raise, and what you have done about it. Predicting criticism accurately signals self-awareness.
+
+**Q: "What will your manager say your biggest weakness is?"**
+Model answer: align with what you said in interviews; inconsistency between your answer and the reference is the red flag, not the weakness itself.
+
+**Q: "Why is your previous manager not a referee?"**
+Model answer: give a factual, non-bitter reason — they left the company, policy restricts them, or you offer the skip-level instead.
+
+**Q: "May we contact references before the final round?"**
+Model answer: agree if your bench is ready; if disclosure is the issue, negotiate order rather than refusing outright.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain reference readiness in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Bench of four to five: manager, senior, peer, engineering/data, cross-functional.
+- Confirm willingness, preferred contact, and any employer policy limits early.
+- Brief with role, themes, and witnessed projects — never script answers.
+- Current manager last, after conditional offer; negotiate the sequence openly.
+- Warn referees before every handover; update and thank them after.
+- Reference content must match interview claims, especially role and metrics.

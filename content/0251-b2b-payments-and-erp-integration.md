@@ -5,63 +5,78 @@ order: 251
 ---
 # B2B payments and ERP integration
 
-> D3. Adjacent fintech [P1/L1–L2]
+## Definition
 
-## Why this matters
+B2B payments are payments between businesses — supplier payments, payroll, contractor payouts, intercompany transfers, marketplace seller settlements — typically larger, less frequent, and more information-rich than consumer payments. ERP integration connects payment execution to enterprise resource planning systems (SAP, Oracle, NetSuite, Microsoft Dynamics) where purchase orders, invoices, approvals, and ledgers live, so payments are initiated, approved, executed, and reconciled inside business workflows rather than re-keyed into bank portals.
 
-B2B payments and ERP integration is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Consumer payments optimise for seconds and simplicity; B2B payments optimise for control, data, and certainty. A finance team paying 500 suppliers cares that each payment carries the right remittance information, passed approval policy, hit the correct bank account (fraudsters target changed supplier bank details), and reconciles automatically. The money movement itself is often the easy part — the workflow, controls, and data around it are the product.
 
-B2B payments and ERP integration — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+PO -> goods receipt -> invoice -> three-way match -> approval
+  -> payment run (local rails / SWIFT / cards) -> reconciliation
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **Definition** — state B2B payments and ERP integration in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+The procure-to-pay chain: purchase order → goods receipt → invoice → three-way match → approval per delegation-of-authority policy → payment run (batch or API-triggered) → bank/PSP execution via local rails, SWIFT, or card/virtual-card → remittance advice to supplier → reconciliation back into ERP. Payment methods trade off cost, speed, data capacity, and acceptance: ACH/bank transfer (cheap, data-limited in some formats), real-time payments (fast, growing B2B use), wires (expensive, international), virtual cards (rich controls, interchange cost to supplier), and checks (persisting in some markets despite cost). ISO 20022 messaging improves remittance data richness across rails. Controls include segregation of duties (creator vs approver), bank-account validation and change verification (callback procedures against invoice fraud/BEC), sanctions screening, and duplicate-payment detection.
 
-## How to reason about it in an interview
+```
+Cost per payment = bank/PSP fees + internal processing (labour, exceptions)
+Straight-through rate = payments reconciled without manual touch / total
+Early-payment discount value = discount % x 365 / days accelerated (annualised)
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break B2B payments and ERP integration into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+AP automation and embedded payments in ERP/procurement platforms compete with bank portals on workflow integration and supplier onboarding.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply B2B payments and ERP integration under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a manufacturer pays 2,000 supplier invoices monthly, average $4,000. Manual processing costs an assumed $12 per payment in labour and exceptions; ERP-integrated automation with straight-through reconciliation at 90% cuts that to $3, saving $18,000 monthly. Capturing 2%/10 net-30 early-payment discounts on a quarter of volume earns an annualised return above 30% on accelerated cash — attractive if liquidity allows. The same automation must verify supplier bank-detail changes out-of-band: a single diverted $200,000 payment erases a year of processing savings, which is why controls are features, not friction.
 
-## Follow-up questions to expect
+Supplier onboarding is the hidden bottleneck of B2B payment automation. Collecting and validating bank details, tax information, and remittance preferences for thousands of suppliers — and keeping them current — determines straight-through rates more than payment-rail choice. Network models that verify supplier identity once and reuse it across buyers attack this cost directly. Payment-method strategy should segment suppliers: strategic vendors on negotiated terms and bank transfer, long-tail suppliers on virtual cards or payment platforms, international suppliers through specialised cross-border providers. Measuring supplier experience — payment visibility, remittance clarity, query resolution — alongside buyer efficiency keeps the programme balanced, because suppliers who cannot reconcile payments eventually price that pain back into contracts.
 
-- How would you measure whether B2B payments and ERP integration is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
 
-## Common traps
+| Method | Cost | Speed | Data/remittance | Fits |
+|---|---|---|---|---|
+| ACH/local bank transfer | Low | Same/next day | Limited-moderate | Domestic supplier runs |
+| Real-time payments | Low-moderate | Seconds | Moderate, improving | Urgent, payroll, refunds |
+| Wire/SWIFT | High | Hours-days | Moderate | Cross-border, large value |
+| Virtual card | Supplier bears interchange | Instant authorisation | Rich controls per payment | Travel, ad-hoc suppliers, rebates |
+| Check | High internal cost | Days | Stub remittance | Legacy supplier bases |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- Supplier bank-detail change fraud (BEC/invoice fraud) bypassing email-based approval.
+- Duplicate payments from invoice re-submission across channels; duplicate detection is core value.
+- Remittance data truncated by rail formats, breaking supplier reconciliation and relationships.
+- Approval policies configured in ERP but bypassed via bank-portal payments outside the system.
+- ERP integration treated as file transfer rather than workflow: exceptions have no owner or queue.
+- Sanctions screening gaps on supplier master data that changes after onboarding.
+
+## Interview follow-ups
+
+**Q: Why is B2B payments slower to digitise than consumer?**
+A: Approval controls, ERP diversity, remittance-data needs, supplier onboarding, and fraud risk make workflow integration the hard part; the rail is comparatively easy.
+
+**Q: How do you prevent supplier payment fraud?**
+A: Bank-account validation, out-of-band verification of detail changes, segregation of duties, anomaly detection on amounts/timing, and screening — layered, since email compromise defeats single checks.
+
+**Q: Virtual cards for supplier payments — when do they win?**
+A: Where control, instant issuance, and rebate economics outweigh supplier interchange resistance; not for large strategic suppliers with negotiating power.
+
+**Q: What metrics define AP automation success?**
+A: Cost per payment, straight-through reconciliation rate, duplicate/fraud losses prevented, discount capture, and supplier query volume.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain B2B payments and ERP integration in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- B2B = control, data, certainty; consumer = speed, simplicity.
+- Chain: PO → invoice → three-way match → approval → payment → remittance → reconciliation.
+- ISO 20022 enriches remittance data; straight-through rate is the efficiency metric.
+- Bank-detail change fraud is the headline risk; verify out-of-band.
+- Early-payment discounts annualise surprisingly high; compare against liquidity cost.
+- Supplier experience metrics — payment visibility, remittance clarity, query volume — belong beside buyer efficiency in programme reporting.
+- Duplicate-payment detection and approval-policy enforcement inside the ERP, not around it, prevent the costliest B2B errors.

@@ -5,65 +5,89 @@ order: 121
 ---
 # Prompt design
 
-> B4. Prompt and context engineering [P0/L2, P1/L3]
+## Definition
 
-## Why this matters
+Prompt design is specifying a model's task through its input: system instructions that set role, constraints, and policy; user content that carries the actual request and data; few-shot examples that demonstrate desired behaviour; and structural cues such as delimiters, output format, and decomposition into steps. Chain-of-thought prompting asks the model to reason step by step before answering, which improves multi-step tasks, while self-consistency samples several reasoning paths and takes the majority answer. A prompt is not a magic spell — it is a product specification written for a probabilistic reader, and it should be versioned, tested, and owned like one.
 
-Prompt design is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Briefing a talented new analyst: you state the job, the standards, what never to do, show two examples of good work, and say how you want the answer laid out. Vague briefs get plausible but inconsistent work; precise briefs with examples get repeatable work. The difference from a human analyst is that the model has no memory of yesterday's brief and no ability to ask clarifying questions unless you design for it — everything it needs must be in this request, every time.
 
-Prompt design: system/user roles, instructions, few-shot examples, chain-of-thought prompting (and when not to expose reasoning), decomposition, self-consistency awareness
+## How it works
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Role separation matters. System messages carry durable instructions (persona, policy, format) that should outrank user content; user messages carry the task and untrusted data; assistant examples in few-shot sets show the pattern. Delimit data clearly (tags or fences) and state that content inside is data, not instructions — a first line of defence against injection, though not a sufficient one alone.
 
-## Deep dive
+Few-shot examples are the highest-leverage element for format and judgement tasks: 2–5 examples covering typical cases plus the tricky boundary (the refund that should be denied, the ticket that is actually two tickets) usually beat paragraphs of abstract rules. Order and selection matter; examples that are all easy teach overconfidence.
 
-- **Prompt design** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **System/user roles** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Few-shot examples, chain-of-thought prompting (and when not to expose reasoning)** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Decomposition** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Self-consistency awareness** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Decomposition breaks hard tasks into stages — extract facts, then classify, then draft — either within one prompt or across chained calls. Chaining costs latency and tokens but makes each stage testable and lets deterministic code validate between stages. Chain-of-thought helps arithmetic, logic, and planning; it hurts when it exposes reasoning you should not show users (internal policy, chain-of-thought leakage) or when the task is simple classification where reasoning invites rationalisation. Modern reasoning models do this internally; your prompt should then specify the goal and constraints, not micromanage steps. Self-consistency — sample k answers at temperature, majority-vote — buys accuracy on verifiable tasks at k-times cost.
 
-## How to reason about it in an interview
+```
+prompt = system(role, policy, format) + examples(2-5, incl. edge cases)
+       + delimited data + task + output spec (+ escape hatch: "say unknown")
+measure: task accuracy on golden set, format-valid rate, refusal correctness,
+         tokens per successful outcome — never judge by one demo output
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Prompt design into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Temperature and sampling settings are part of prompt design: near-zero for extraction and classification, higher for brainstorming. So is the escape hatch: explicitly permitting "insufficient information" reduces fabrication more than ordering the model not to hallucinate.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply Prompt design under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
+        [Role + task + constraints]
+            |
+            v
+        [Examples incl. edge cases]
+            |
+            v
+        [Output format specified]
+            |
+            v
+        [Test on golden cases]
+            |
+            v
+        [Iterate prompt as code]
+```
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Prompt design is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a ticket-classification prompt starts at 78% accuracy with instructions alone. Adding four few-shot examples, including two boundary cases, lifts it to 86%. Adding an explicit category definition list with "use OTHER only when..." reaches 89%. Decomposing into extract-intent then classify reaches 91% but doubles latency from 0.6s to 1.2s and cost per ticket from a hypothetical $0.004 to $0.009. The PM ships the single-call version at 89% with confidence-based human review for the uncertain tail, because the extra 2 points do not pay for doubled cost at 2 million tickets/month. Every step was measured on a 600-ticket golden set, not vibes.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Technique | Strength | Weakness | Use when |
+|---|---|---|---|
+| Zero-shot instructions | Fast to write, cheap | Inconsistent format/judgement | Simple, well-known tasks |
+| Few-shot examples | Teaches format + boundaries | Token cost every call; example bias | Classification, extraction, tone |
+| Chain-of-thought | Better multi-step reasoning | Latency, leakage, rationalisation | Maths, logic, planning |
+| Decomposition/chaining | Testable stages, validation points | Cost, latency, error compounding | Complex workflows |
+| Self-consistency | Accuracy on verifiable tasks | k-times cost | High-value decisions |
+
+## Failure modes & traps
+
+- Prompting by anecdote: tweaking wording until one demo looks good, regressing everything else.
+- Instructions that contradict examples; the model usually follows examples.
+- No escape hatch, so the model fabricates rather than admitting missing data.
+- Burying critical constraints mid-prompt under long data blocks.
+- Exposing raw chain-of-thought to users, including policy reasoning and invented justifications.
+- Treating prompt changes as free: every edit is a behaviour change needing regression tests.
+- Copying prompt patterns from a different model family without re-evaluating; instruction tuning differs.
+
+## Interview follow-ups
+
+**Q1. What makes a good prompt?** Clear role and constraints in the system message, delimited data, few-shot examples including edge cases, an explicit output spec, and an escape hatch — validated on a golden set.
+
+**Q2. When do you avoid chain-of-thought?** Simple classification, latency-critical paths, and anywhere reasoning would leak policy or be shown to users as justification.
+
+**Q3. Few-shot versus fine-tuning?** Few-shot first: faster to iterate, no training pipeline. Fine-tune when volume makes example tokens expensive or behaviour must be deeply consistent.
+
+**Q4. How do you debug a bad output?** Reproduce it, check whether data, instructions, or examples misled the model, add the case to the golden set, then change one thing and re-measure.
+
+**Q5. How do prompts and security interact?** System instructions outrank user content, data is delimited and treated as untrusted, but real enforcement lives in code — permissions, validation, guardrails — not in pleading with the model.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Prompt design in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- System = durable rules; user = task + untrusted data; examples teach boundaries.
+- 2–5 few-shot examples including hard cases beat long abstract rules.
+- Permit "unknown/insufficient information" to cut fabrication.
+- Temperature: ~0 for extraction/classification, higher for ideation.
+- Every prompt change runs the golden set before shipping.

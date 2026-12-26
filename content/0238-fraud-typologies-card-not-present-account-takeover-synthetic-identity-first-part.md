@@ -5,65 +5,72 @@ order: 238
 ---
 # Fraud typologies (card-not-present, account takeover, synthetic identity, first-party misuse, scams/social engineering,
 
-> D2. Risk, fraud, credit, compliance [P0/L2]
+## Definition
 
-## Why this matters
+Fraud typologies are the recurring patterns by which payments fraud is committed. Card-not-present (CNP) fraud uses stolen card details online where no physical card is presented. Account takeover (ATO) compromises a victim's account credentials to transact or change payout details. Synthetic identity fraud fabricates a person from real and invented data to open accounts and build credit before busting out. First-party misuse (often called friendly fraud) is the genuine customer disputing a legitimate transaction. Scams and social engineering manipulate the victim into authorising payment themselves. Merchant fraud involves fake or collusive merchants laundering transactions or vanishing with settlement funds.
 
-Fraud typologies (card-not-present, account takeover, synthetic identity, first-party misuse, scams/social engineering, is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Each typology attacks a different assumption. CNP attacks "possession of card details equals the cardholder". ATO attacks "correct password equals the account owner". Synthetic identity attacks "this applicant is a real person who will repay". First-party misuse attacks "the customer is honest". Scams attack "authorised means intended". Merchant fraud attacks "the business is genuine". Defences only work when matched to the broken assumption — stronger card authentication does little against a victim being coached through a payment by a scammer, and the product metrics must separate these categories or improvements in one hide deterioration in another.
 
-Fraud typologies (card-not-present, account takeover, synthetic identity, first-party misuse, scams/social engineering, merchant fraud)
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+Fraud types: card-not-present | account takeover | synthetic identity
+  | first-party misuse | scams; loss rate (bps) vs false positives
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **Fraud typologies (card-not-present** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Account takeover** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Synthetic identity** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **First-party misuse** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Scams/social engineering, merchant fraud)** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+CNP fraud monetises breached or phished card data, often tested with small transactions then scaled; defences are tokenisation, 3-D Secure, velocity checks, and ML scoring. ATO uses credential stuffing from breach corpora, phishing, and SIM-swap to defeat OTPs; defences are MFA, device recognition, breached-password screening, and step-up checks on sensitive changes like new payees or payout accounts. Synthetic identity exploits thin-file credit systems, aging accounts with small good behaviour before maxing out (bust-out); defences are identity-graph analytics, document/liveness verification, and bureau header data. First-party misuse hides inside dispute systems; defences are clear descriptors, easy refunds/cancellation, and evidence-based representment. Scams (investment, romance, impersonation, authorised push payment) exploit urgency and authority; defences are payee-name confirmation, warnings tuned to scam type, cooling-off periods, and behavioural analytics. Merchant fraud includes transaction laundering (processing for hidden businesses) and bust-out merchants; defences are KYB, category monitoring, and reserves.
 
-## How to reason about it in an interview
+```
+Fraud loss rate (bps) = fraud losses / processed volume x 10,000
+Detection trade-off:   catch rate vs false-positive (good customers blocked)
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Fraud typologies (card-not-present, account takeover, synthetic identity, first-party misuse, scams/social engineering, into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Worked example
 
-## Worked example (hypothetical)
+Hypothetical: a payments firm sees fraud losses of 18 bps of volume. Decomposition shows CNP at 7 bps, ATO-driven payout fraud at 5 bps, first-party misuse at 4 bps, and scams at 2 bps. A single "tighten the ML threshold" project would cut CNP but raise false declines. Instead: 3-D Secure with risk-based exemptions targets CNP; device binding plus step-up verification on payout-account changes targets ATO; descriptor and cancellation fixes target first-party misuse; payee confirmation and scam warnings target authorised scams. Each intervention has its own metric, so the firm can see total loss fall to an assumed 11 bps without approval rates collapsing.
 
-Suppose a team must apply Fraud typologies (card-not-present, account takeover, synthetic identity, first-party misuse, scams/social engineering, under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Comparisons & trade-offs
 
-## Follow-up questions to expect
+| Typology | Broken assumption | Primary defence | Metric to watch |
+|---|---|---|---|
+| CNP fraud | Card details = cardholder | Tokenisation, 3DS, ML scoring | CNP fraud bps, approval rate |
+| Account takeover | Password = owner | MFA, device signals, step-up | ATO rate, credential-stuffing blocks |
+| Synthetic identity | Applicant is real | Identity graph, doc/liveness checks | Bust-out losses, thin-file approvals |
+| First-party misuse | Customer is honest | Descriptors, easy refunds, evidence | Dispute rate by reason code |
+| Scams/APP | Authorised = intended | Payee confirmation, warnings, delays | Scam losses, warning override rate |
+| Merchant fraud | Business is genuine | KYB, monitoring, reserves | Merchant loss, laundering signals |
 
-- How would you measure whether Fraud typologies (card-not-present, account takeover, synthetic identity, first-party misuse, scams/social engineering, is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Failure modes & traps
 
-## Common traps
+- One blended fraud rate hiding typology shifts — attackers move to whichever door is unwatched.
+- Defences that punish good customers (blanket challenges, hard declines) while fraud adapts around them.
+- Treating scam victims as careless users rather than designing friction at the moment of manipulation.
+- OTP-only security against SIM-swap and real-time phishing kits that relay codes instantly.
+- Synthetic-identity losses booked as ordinary credit losses, so fraud controls never see the pattern.
+- Merchant onboarding speed prioritised until laundering or bust-out losses force abrupt terminations.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+
+**Q: Fraud is up 30% quarter on quarter. First moves?**
+A: Decompose by typology, channel, geography, and entry point; check for a single attack campaign or control change; measure false-positive impact alongside losses before tightening anything globally.
+
+**Q: Why doesn't 3-D Secure stop scams?**
+A: The victim authenticates willingly under manipulation. Scam defence needs payee confirmation, contextual warnings, behavioural signals, and sometimes deliberate delay — friction aimed at the deception, not identity.
+
+**Q: How do you distinguish first-party misuse from true fraud?**
+A: Evidence: device/account history, delivery and usage records, prior undisputed transactions, and dispute patterns. Then fix causes — descriptors, cancellation — before labelling customers.
+
+**Q: What makes synthetic identity hard to catch at onboarding?**
+A: The identity has no victim to complain and may have a manufactured credit file. Detection relies on data inconsistencies, shared attributes across applications, and behaviour over time.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Fraud typologies (card-not-present, account takeover, synthetic identity, first-party misuse, scams/social engineering, in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Typologies: CNP, ATO, synthetic identity, first-party misuse, scams/APP, merchant fraud.
+- Each breaks a different assumption; match defence and metric to typology.
+- Fraud rate in bps of volume; always pair with approval/false-positive rates.
+- Authorised ≠ intended: scams need anti-manipulation friction, not just authentication.
+- Attackers shift typologies; blended metrics hide the movement.

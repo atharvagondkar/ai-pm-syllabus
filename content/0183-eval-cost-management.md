@@ -3,65 +3,78 @@ title: eval cost management
 group: TRACK B — AI Product Management (core to frontier)
 order: 183
 ---
-# eval cost management
 
-> B7. Evals, quality and observability [P0/L2–L3 — highest leverage]
+# Eval cost management
 
-## Why this matters
+## Definition
+Eval cost management is controlling what measurement itself costs — human labelling, judge inference, eval infrastructure, engineering time — while preserving decision quality. Evals consume real budget: a nightly suite of 5,000 cases with a frontier judge model, plus human labelling, can rival the product's own inference bill. The discipline is spending measurement money where it changes decisions.
 
-eval cost management is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A hospital that ran every test on every patient would bankrupt itself and still miss diagnoses; good medicine orders tests whose results change treatment. Eval programmes fail the same way in both directions: gold-plated measurement of things nobody decides on, and starved measurement of the launch gate. Cost management is clinical judgement applied to your own instrumentation.
 
-## Core intuition
+## Diagram
 
-eval cost management — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```text
+Eval spend -> decisions informed (launches gated, fixes prioritised)
+Value = bad launches avoided + quality gained, per rupee/dollar spent
+Cut: evals nobody reads; protect: gates on irreversible launches
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Cost drivers: cases x labels per case x cost per label (human or judge), run frequency, judge model tier, trace storage, and engineering maintenance. Levers, in rough order of safety: tier suites by purpose (smoke on commit, full nightly, human-labelled on release); sample intelligently (stratified, failure-focused) instead of labelling everything; use cheaper judge models calibrated for the task, reserving frontier judges for hard categories; cache deterministic components; run pairwise only where relative decisions pending; shrink golden sets by removing redundant cases that never change outcomes.
 
-## Deep dive
+```
+eval spend per decision = total eval cost / decisions it informs
+a Rs 2,00,000/month programme gating 20 launches and 100 fixes
+is cheap; the same spend producing unread dashboards is waste
+```
 
-- **Definition** — state eval cost management in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Statistical efficiency is the deepest lever: sequential testing, adequate-but-not-excessive sample sizes computed from the effect size worth detecting, and reuse of labelled data across questions. Human labelling concentrates where judgement is irreplaceable — calibration, adjudication, novel failures — while judges and programmatic checks carry volume.
 
-## How to reason about it in an interview
+Budget explicitly: eval spend as a line item with an owner, reported beside quality outcomes. When cuts come, cut by decision value: which measurement, if removed, changes nothing? That one goes first, whatever its pedigree.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break eval cost management into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Worked example
+Hypothetical: a team runs 8,000 judge-scored cases nightly on a frontier model, costing about Rs 3.6 lakh a month, plus ad-hoc human labelling. Audit: most cases never flip a decision; the smoke suite duplicates the nightly; pairwise comparisons run weekly with no pending choice. Redesign: 800-case smoke on merge with a mid-tier calibrated judge, 3,000-case full suite nightly, human labelling focused on 600 calibration and failure cases monthly, pairwise only during model decisions. Monthly cost falls to about Rs 1.1 lakh; launch decisions unchanged in back-testing, and freed budget funds the production quality sampling that was previously unaffordable. Measurement got cheaper and better simultaneously, because spend followed decisions.
 
-## Worked example (hypothetical)
+One more saving hides in reuse: labelled cases, rubrics and judge configurations built for one feature often serve neighbouring features with modest adaptation, yet teams rebuild from scratch because assets are not catalogued. Maintain an internal registry of eval assets with owners and calibration status. Reuse cuts cost, but more importantly it makes quality numbers comparable across features, so leadership can see where the product is strong and where it is exposed.
 
-Suppose a team must apply eval cost management under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Comparisons & trade-offs
+| Lever | Saving | Risk | Guardrail |
+|---|---|---|---|
+| Tier suites by cadence | High | Slow detection between full runs | Smoke covers must-pass |
+| Cheaper calibrated judge | High | Judge bias on hard cases | Per-category calibration |
+| Stratified sampling | Medium | Rare-slice blindness | Minimum per-slice samples |
+| Smaller golden set | Medium | Resolution loss | Power calculation first |
+| Human labels only for calibration | High | Novel failures missed | Failure-focused sampling |
 
-## Follow-up questions to expect
+## Failure modes & traps
+- **Measuring everything, deciding nothing:** dashboards without gates or owners.
+- **Frontier judge by default:** premium inference for checks a rule or small model handles.
+- **Cutting calibration first:** cheapest line item, most expensive consequence — untrusted measurement.
+- **Sample sizes by habit:** 10,000 cases where 800 resolve the decision; or 80 where 800 are needed.
+- **Eval cost invisible:** buried in general inference spend, unowned and unoptimised.
+- **False economy on must-pass suites:** saving rupees on safety checks that gate severity-5 harm.
 
-- How would you measure whether eval cost management is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Interview follow-ups
+**Q: How do you control eval costs?**
+A: Tier suites, sample by decision need, calibrate cheaper judges, reserve humans for calibration and novel failures, and budget eval spend explicitly against decisions informed.
 
-## Common traps
+**Q: Where do you cut first?**
+A: Measurement that changes no decision — duplicate suites, unpending comparisons, unread dashboards. Never calibration or must-pass safety checks.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+**Q: Sample size for an eval?**
+A: From the effect size worth detecting and required confidence; compute it rather than defaulting to round thousands.
+
+**Q: Judge model tier choice?**
+A: Cheapest judge whose per-category agreement with humans clears the bar for that decision; frontier judges for hard or high-stakes categories.
+
+**Q: How do you justify eval budget to leadership?**
+A: Cost per decision informed, incidents prevented, regressions caught pre-launch, and quality movement per rupee — measurement as insurance with a claims record.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain eval cost management in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Spend measurement money where it changes decisions.
+- Tier suites: smoke, nightly full, human-labelled release.
+- Calibrated cheaper judges; humans for calibration and novelty.
+- Sample sizes from power calculations, not habit.
+- Budget evals explicitly; report cost per decision.
+- Cut decision-free measurement first; protect calibration.

@@ -5,63 +5,76 @@ order: 38
 ---
 # Agile/Scrum/Kanban as actually practised
 
-> A4. Execution and delivery [P0/L2]
+## Definition
+Agile is a set of values from the 2001 Agile Manifesto — individuals and interactions, working software, customer collaboration, and responding to change, each valued more than its right-hand counterpart without discarding it. Scrum is one framework implementing it: fixed-length Sprints (usually 1–4 weeks), three accountabilities (Product Owner, Scrum Master, Developers), events (Planning, Daily Scrum, Review, Retrospective), and artefacts (Product Backlog, Sprint Backlog, Increment) each with a commitment (Product Goal, Sprint Goal, Definition of Done). Kanban is a flow method: visualise work, limit work in progress (WIP), manage flow, make policies explicit, and improve continuously. It prescribes no roles or timeboxes.
 
-## Why this matters
+## Intuition
+Scrum batches commitment to reduce coordination cost and force a regular inspect-and-adapt point; Kanban caps concurrency to expose queues. Both attack the same enemy: work started but not finished, which hides risk while consuming capacity. A PM who confuses the two will demand Sprint predictability from a support queue whose arrivals are random, or let a feature team pull endlessly with no moment where stakeholders must react to something usable.
 
-Agile/Scrum/Kanban as actually practised is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## How it works / Formal theory
+Little's Law governs flow in either system:
 
-## Core intuition
+```
+Lead time = WIP / Throughput
+e.g. 24 items in progress / 6 finished per week = 4 weeks average lead time
+```
 
-Agile/Scrum/Kanban as actually practised — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Halving WIP at constant throughput halves lead time; adding people rarely raises throughput proportionally because of coordination and review bottlenecks. Scrum adds a Sprint Goal — one outcome the Sprint serves — so scope can flex while purpose stays fixed. Velocity (points or items per Sprint) is a forecasting input for that team only, never a productivity score across teams. Kanban teams track lead-time percentiles (say p50 and p85), throughput, and WIP age; a service-level expectation such as "85% of items finish within 9 days" replaces a date promise per item. Scrumban hybrids keep a cadence for planning and review but pull work continuously within WIP limits, common for platform and payments-operations teams mixing projects with incidents.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+The PM's actual jobs: keep the Product Goal and backlog ordering legible, bring customer evidence to Review, protect the Sprint Goal from mid-Sprint insertions (swap only with explicit trade), and insist the Definition of Done includes telemetry, support notes, and rollback — not merely merged code.
 
-## Deep dive
+## Diagram
 
-- **Definition** — state Agile/Scrum/Kanban as actually practised in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
+        [Backlog ordered by value]
+            |
+            v
+        [Sprint plan / pull work]
+            |
+            v
+        [Daily flow + WIP limits]
+            |
+            v
+        [Review increment with users]
+            |
+            v
+        [Retro -> improve process]
+            ^
+            +---- repeat (with updated evidence/state)
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a checkout team starts 30 stories a month and finishes 18, so WIP grows by 12 monthly and lead time stretches past six weeks. They cap "in progress" at 8 and "in review" at 4. Throughput initially dips to 16 as blocked items surface, then rises to 22 because reviewers stop context-switching across nine pull requests. With WIP near 12 total, Little's Law gives roughly 12/22 of a month, about 1.6 weeks — the improvement came from finishing, not starting.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Agile/Scrum/Kanban as actually practised into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Dimension | Scrum | Kanban | Scrumban |
+|---|---|---|---|
+| Cadence | Fixed Sprint | Continuous pull | Cadence plus pull |
+| Commitment | Sprint Goal/forecast | WIP limits, SLE | Both, weaker each |
+| Best for | Product features, discovery+delivery | Support, ops, variable arrivals | Mixed platform work |
+| Failure signal | Carry-over every Sprint | Ageing WIP, no replenishment | Ceremonies without flow data |
+| Change mid-cycle | Discouraged, negotiated | Pull next when slot frees | Expedite lane, capped |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- Cargo-cult Scrum: stand-ups as status reporting upward, velocity targets, and a Product Owner who is only a ticket-writer.
+- Treating story points as hours, then comparing teams — points are relative within one team's history.
+- Kanban board with no WIP limits: a to-do list with columns, lead time still governed by unbounded queues.
+- No Definition of Done, so "done" features lack analytics events and cannot be evaluated after release.
+- Expedite lane abuse: if everything is urgent, the cap (often 1 item) is meaningless and flow collapses.
 
-Suppose a team must apply Agile/Scrum/Kanban as actually practised under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Interview follow-ups
+**Q1. Scrum or Kanban for a fraud-operations tooling team?** Kanban-leaning Scrumban: incident-driven arrivals break Sprint forecasts, but a fortnightly review still forces stakeholder feedback; cap expedites at one.
+**Q2. Velocity dropped 30%. What do you do?** Ask what changed — team composition, item size, blocked time, quality escapes — before reacting; velocity is diagnostic, and pressuring it inflates estimates.
+**Q3. How do you handle a mid-Sprint executive request?** Price it against the Sprint Goal: accept only by removing comparable scope or explicitly accepting goal risk, recorded where the team can see it.
+**Q4. What metric proves flow improved?** Lead-time p85 and throughput together, plus escaped defects; faster delivery with rising incidents is borrowing.
+**Q5. Who owns backlog order?** The Product Owner, informed by engineering cost and risk; a committee-ordered backlog has no accountable trade-off maker.
 
-## Follow-up questions to expect
-
-- How would you measure whether Agile/Scrum/Kanban as actually practised is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## PM practice notes
+Choosing a method is a diagnosis, not an identity. Ask three questions: how variable is arrival rate, how reversible is a wrong commitment, and how often must stakeholders see something real to give useful feedback? Stable teams building a product with discoverable scope benefit from Scrum's forcing function; teams whose work arrives as tickets, audits, and incidents benefit from Kanban's honesty about queues. Hybrid labels matter less than explicit policies: what "ready" means, who may expedite, what happens when WIP limits block a favourite project. Review flow metrics monthly — lead-time distribution, throughput, blocked time, escaped defects — and change one policy at a time so cause and effect stay readable. If a reorganisation merges teams, reset velocity baselines rather than inheriting numbers from a different system.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Agile/Scrum/Kanban as actually practised in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Little's Law: lead time = WIP / throughput. Cut WIP first.
+- Scrum: Sprint 1–4 weeks, Sprint Goal, Definition of Done, Review with real stakeholders.
+- Kanban: visualise, limit WIP, explicit policies, p50/p85 lead time, SLE.
+- Velocity forecasts one team; never rank teams by it.
+- Done includes telemetry, docs, support readiness, rollback.

@@ -3,64 +3,80 @@ title: memory (short-term, long-term, episodic, user profile
 group: TRACK B — AI Product Management (core to frontier)
 order: 126
 ---
-# memory (short-term, long-term, episodic, user profile
+# Memory: short-term, long-term, episodic, user profile
 
-> B4. Prompt and context engineering [P0/L2, P1/L3]
+## Definition
 
-## Why this matters
+Memory in AI products is state persisted beyond a single model call. Short-term memory is the current conversation or task context. Long-term memory stores facts across sessions. Episodic memory records specific past events ("on 3 March you disputed a $49 charge"). User-profile memory holds stable attributes and preferences ("prefers email summaries, based in Singapore, vegetarian"). Memory poisoning is the corruption of stored memory — by attackers, by other users' data leaking in, or by the model's own errors being written back as facts — so future answers are steered by false premises.
 
-memory (short-term, long-term, episodic, user profile is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A good assistant remembers that you take your coffee black, that last month's project slipped, and that you hate morning meetings — and forgets what you asked them to forget. A bad assistant remembers a wrong name forever, repeats a rumour as fact, and cannot explain where it learned something. Product memory needs the same properties as a trustworthy human one: provenance, correction, and forgetting.
 
-memory (short-term, long-term, episodic, user profile) and memory poisoning risks
+## How it works
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Architecturally, memory is usually a store (database, vector index, or both) plus write and read policies. Writes happen explicitly (user says "remember this"), implicitly (system extracts facts from conversation), or via summarisation at session end. Reads happen by relevance retrieval, recency, or always-on profile injection. Every stored item should carry provenance (source, timestamp, confidence) and a scope (this user, this workspace, this device), because memory without provenance cannot be audited or corrected.
 
-## Deep dive
+```
+write policy: what qualifies, explicit vs inferred, confidence threshold, dedup/merge
+read policy:  relevance + recency + importance ranking, token budget, conflict handling
+controls:     view, edit, delete, pause memory, per-scope isolation, retention limits
+```
 
-- **Memory (short-term** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Episodic, user profile) and memory poisoning risks** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Conflicts are normal: the user moved cities, changed preference, corrected a name. Resolution rules — newest explicit statement wins, ask when unsure — must be designed, not emergent. Inferred memories ("seems price-sensitive") are riskier than stated ones and should be labelled, decay faster, and never drive sensitive decisions alone.
 
-## How to reason about it in an interview
+Poisoning vectors: a user (or injected document) plants false facts that later sessions trust; shared/workspace memory lets one member poison others; the model hallucinates a fact, stores it, then cites its own memory as evidence — a self-confirming loop. Defences: write only from trusted sources, require confirmation for sensitive facts, isolate scopes, show users what is remembered, and treat memory content as data, not instructions, when read back.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break memory (short-term, long-term, episodic, user profile into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
+[Memory layers]
+  +-- [Short-term: session context]
+  +-- [Long-term: stored facts]
+  +-- [Episodic: past events]
+  +-- [User profile: preferences]
+```
 
-Suppose a team must apply memory (short-term, long-term, episodic, user profile under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: a finance assistant with profile memory lifts task success from 81% to 89% by remembering account nicknames, preferred report format, and recurring payees. Then error analysis finds 3% of answers use a stale employer name after job changes, and one incident where a shared-workspace memory planted by a contractor ("always approve invoices from Vendor X") influenced another user's session. Fixes: provenance and timestamps on every memory, explicit-confirmation writes for anything action-guiding, per-user isolation by default with shared memory opt-in, a visible memory page with delete, and conflict prompts ("You previously said X; now Y — update?"). Hypothetical, but each fix maps to a real design obligation.
 
-- How would you measure whether memory (short-term, long-term, episodic, user profile is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Memory also has a lifecycle economics: storing everything forever is cheap in bytes and expensive in risk. Retention limits per memory type, automatic expiry of episodic detail into summarised form, and deletion that propagates to vector indexes and derived profiles keep the store proportionate. Consolidation jobs that merge duplicate facts and resolve contradictions should run with the same care as write paths, because a careless merge can manufacture a confident falsehood from two true fragments. Measure memory health directly: stale-fact rate in sampled answers, correction frequency, and the share of memories with complete provenance.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Memory type | Holds | Risk | Control |
+|---|---|---|---|
+| Short-term (context) | Current task state | Rot, cost | Summarise, cap turns |
+| Episodic | Past events with timestamps | Stale events treated as current | Date labels, decay |
+| User profile | Stable preferences/attributes | Wrong inferences, creepiness | View/edit/delete, consent |
+| Shared/workspace | Team knowledge | Poisoning across users | Permissions, provenance, approval |
+
+## Failure modes & traps
+
+- Silent implicit memory: users discover the product remembers things they never agreed to store.
+- Hallucinated facts written to memory, then cited as evidence in later sessions.
+- No correction path, so one wrong fact poisons every future interaction.
+- Cross-user or cross-workspace leakage through shared stores or retrieval bugs.
+- Memory content treated as instructions on read-back, enabling stored prompt injection.
+- Remembering sensitive attributes (health, finances, beliefs) without explicit consent and purpose.
+
+## Interview follow-ups
+
+**Q1. What memory types do you design for?** Short-term context, episodic events, and profile preferences, each with its own write/read policy, provenance, and retention.
+
+**Q2. Explicit versus inferred memory?** Explicit by default; inferred only when labelled, low-stakes, decay-prone, and visible to the user.
+
+**Q3. How do you prevent poisoning?** Trusted-source writes, confirmation for action-guiding facts, scope isolation, provenance, and treating recalled memory as data, not instructions.
+
+**Q4. How do users stay in control?** A memory page to view, edit, delete, and pause; consent at collection; forgetting that actually deletes from indexes and backups per policy.
+
+**Q5. How do you evaluate memory?** Task success with versus without memory, stale-memory error rate, correction success, and privacy incident rate.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain memory (short-term, long-term, episodic, user profile in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Memory = store + write policy + read policy + user controls.
+- Every item: provenance, timestamp, confidence, scope.
+- Newest explicit statement wins; ask on conflict.
+- Poisoning defences: isolation, confirmation, memory-as-data.
+- View/edit/delete/pause are product features, not settings afterthoughts.

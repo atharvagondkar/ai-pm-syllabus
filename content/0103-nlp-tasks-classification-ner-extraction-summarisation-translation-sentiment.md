@@ -7,61 +7,70 @@ order: 103
 
 > B2. Deep learning, NLP, vision, speech foundations [P1/L1–L2]
 
-## Why this matters
+## Definition
 
-NLP tasks (classification, NER, extraction, summarisation, translation, sentiment) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+Core NLP tasks: text classification (assign labels: intent, topic, toxicity), named entity recognition (NER: find spans like person, organisation, amount, date and type them), information extraction (structured fields/relations from unstructured text: invoice number, due date, counterparty), summarisation (condense while preserving key content; extractive selects sentences, abstractive generates new text), translation (meaning-preserving conversion between languages), and sentiment analysis (polarity/emotion, ideally aspect-based: sentiment toward price vs service). Modern LLMs perform all of these via prompting; dedicated encoder/seq2seq models still win on cost, latency and consistency at volume.
 
-## Core intuition
+## Intuition
 
-NLP tasks (classification, NER, extraction, summarisation, translation, sentiment) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+These tasks convert unstructured language — where most business information lives — into structured signals systems can act on. The PM distinction that matters is error cost asymmetry per task: a misclassified ticket costs a reroute; a mis-extracted payment amount costs money; a summary that omits a liability clause costs legal exposure; a mistranslated disclosure costs compliance. Task choice follows the downstream action: if a system will act on the output, prefer structured extraction with validation over free-text generation.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works
 
-## Deep dive
+Classification: fine-tuned encoders or LLM prompting; metrics precision/recall/F1 per class, confusion analysis; watch label taxonomy design (overlapping intents destroy agreement). NER/extraction: sequence labelling (BIO tagging) with encoders, or LLM structured output with JSON schema; metrics span-level precision/recall/F1, field-level exact-match accuracy; validate extracted values in code (formats, ranges, checksums) and route low-confidence fields to human review. Summarisation: abstractive LLMs with length/audience controls; evaluation via rubric (coverage, faithfulness, conciseness) and human/LLM judging; faithfulness — no invented facts — is the hard metric. Translation: neural MT or LLM; BLEU/chrF for regression tracking, human evaluation for quality; domain glossaries and do-not-translate lists for product/legal terms. Sentiment: aspect-based extraction beats document polarity; sarcasm, mixed sentiment and domain slang limit accuracy; calibrate against human-labelled samples per domain.
 
-- **Definition** — state NLP tasks (classification, NER, extraction, summarisation, translation, sentiment) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Cross-cutting: multilingual performance varies sharply by language resource level — test per language, not in aggregate. Privacy: text often contains PII; redaction before API calls, retention terms, regional processing. Human-in-the-loop design: confidence thresholds, review queues, correction capture feeding evaluation sets.
 
-## How to reason about it in an interview
+## Diagram
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break NLP tasks (classification, NER, extraction, summarisation, translation, sentiment) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
+[Text input]
+  +-- [Classify / extract entities]
+  +-- [Summarise / translate]
+  +-- [Sentiment / intent routing]
+  +-- [Evaluate per task + slice]
+```
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply NLP tasks (classification, NER, extraction, summarisation, translation, sentiment) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: accounts-payable automation extracting vendor, invoice number, amount, tax, due date from emailed invoices. Pipeline: OCR/document parsing → LLM structured extraction with schema → code validation (amount arithmetic, date sanity, vendor master match) → human review for low-confidence or validation-failed fields. Golden set: 1,200 invoices with verified fields. Field accuracy: vendor 98.7%, amount 97.9%, due date 96.4%. Straight-through processing (no human touch) 81% of invoices; review queue handles the rest at ~40 seconds each. Hypothetical economics: manual processing ₹180/invoice → blended ₹52/invoice. The PM insight: value came from validation + review routing design, not raw extraction accuracy; chasing 99.9% model accuracy would cost more than the review queue.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether NLP tasks (classification, NER, extraction, summarisation, translation, sentiment) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Task | Output | Key metric | Main risk |
+|---|---|---|---|
+| Classification | Label | Per-class F1 | Taxonomy overlap, drift |
+| NER | Typed spans | Span F1 | Boundary errors, rare entities |
+| Extraction | Structured fields | Field exact-match | Silent wrong values acted upon |
+| Summarisation | Condensed text | Faithfulness rubric | Omission/invention of key facts |
+| Translation | Target-language text | chrF + human eval | Legal/nuance mistranslation |
+| Sentiment | Polarity/aspect scores | Accuracy vs human labels | Sarcasm, domain shift |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- Acting on extracted values without validation or confidence routing.
+- Summaries evaluated for fluency while faithfulness goes unmeasured.
+- Aggregate multilingual metrics hiding a failing language.
+- Sentiment dashboards driving decisions despite 70% accuracy on domain text.
+- Label taxonomies designed in a workshop, never tested for annotator agreement.
+- Sending PII-laden text to external APIs without redaction/retention review.
+
+## Interview follow-ups
+
+**Q: LLM prompting vs fine-tuned models for extraction?** A: Prompting for speed and flexibility, structured outputs plus validation; fine-tuned encoders/small models when volume, latency or consistency demands. Either way, field-level golden sets and human review routing decide production readiness.
+
+**Q: How do you evaluate summarisation?** A: Rubric-based human/LLM judging on coverage, faithfulness and conciseness over a representative golden set, plus targeted tests: numbers preserved, negations preserved, no invented entities. ROUGE-style overlap is a weak proxy.
+
+**Q: Sentiment analysis for product decisions — caveats?** A: Aspect-based over global polarity, domain calibration, trend over absolute values, and triangulation with behavioural metrics. Sentiment is a signal, not a verdict.
+
+**Q: How do you handle low-resource languages?** A: Per-language evaluation, multilingual models with proven coverage, human review for high-stakes content, and honest product scoping — launching a language at 80% quality with disclosure beats pretending parity.
+
+Sequencing advice for a PM building NLP capability: start where structured output meets a clear action — classification for routing, extraction for operations — because value and evaluation are unambiguous. Summarisation and sentiment feel impressive in demos but need rubric evaluation and careful UX before they earn trust in workflows. Across all tasks, maintain versioned golden sets with per-class and per-language slices, refresh them as product language drifts, and track human-review overturn rates as the live quality signal. That evaluation infrastructure, reused across tasks, is worth more than any single model choice.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain NLP tasks (classification, NER, extraction, summarisation, translation, sentiment) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Structure outputs (schema + validation) whenever systems act on them.
+- Extraction: field accuracy + straight-through rate + review cost = the economics.
+- Summarisation's hard metric is faithfulness, not fluency.
+- Evaluate per language and per class; aggregates hide failures.
+- Confidence routing to humans is a feature, not an admission of defeat.

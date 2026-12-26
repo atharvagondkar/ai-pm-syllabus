@@ -3,65 +3,90 @@ title: ingestion pipelines (parsing PDFs/docs/tables, OCR, metadata, deduplicati
 group: TRACK B — AI Product Management (core to frontier)
 order: 133
 ---
-# ingestion pipelines (parsing PDFs/docs/tables, OCR, metadata, deduplication, freshness/updates, deletions)
+# Ingestion pipelines: parsing, OCR, metadata, deduplication, freshness, deletions
 
-> B5. Search, RAG and knowledge systems [P0/L2, P1/L3]
+## Definition
 
-## Why this matters
+An ingestion pipeline turns source content — PDFs, Word documents, wikis, tickets, web pages, scans — into indexed, retrievable chunks with metadata, and keeps that index correct as sources change. Stages include extraction/parsing, OCR for scanned or image content, cleaning, chunking, embedding, metadata enrichment (source, owner, dates, permissions), deduplication, and incremental updates including deletions. Ingestion quality is invisible when good and catastrophic when bad: most "the AI gave a wrong answer" incidents in enterprise RAG trace back to stale, duplicated, mis-parsed, or unauthorised content in the index.
 
-ingestion pipelines (parsing PDFs/docs/tables, OCR, metadata, deduplication, freshness/updates, deletions) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A library that buys books but shelves them randomly, keeps superseded editions beside current ones, never removes withdrawn titles, and lets anyone read restricted archives will mislead every reader, however brilliant. Ingestion is librarianship: cataloguing, shelving by rules, weeding old editions, and enforcing who may borrow what. The model is just the reader.
 
-ingestion pipelines (parsing PDFs/docs/tables, OCR, metadata, deduplication, freshness/updates, deletions) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## How it works
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Parsing is format-specific warfare. PDFs hide text in columns, headers, footers, tables, and scanned images; layout-aware parsers and OCR recover reading order and table structure, with quality varying wildly by document vintage. Office documents carry tracked changes and comments that must not leak into the index. HTML needs boilerplate stripping. Every parser needs a quality check: sample outputs, measure extraction completeness, and route low-confidence documents for better processing or exclusion.
 
-## Deep dive
+Metadata is extracted or inherited: title, author/owner, created/updated dates, version, source system, language, and access control list. Permissions must be captured at ingestion and kept in sync, because retrieval-time filtering depends on them. Deduplication uses content hashes for exact copies and similarity hashing for near-duplicates (the same policy PDF in five folders); without it, duplicates crowd retrieval results and outdated copies outvote current ones.
 
-- **Definition** — state ingestion pipelines (parsing PDFs/docs/tables, OCR, metadata, deduplication, freshness/updates, deletions) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Freshness requires change detection: webhooks or polling from source systems, incremental re-ingestion of changed documents, version supersession, and — hardest — deletions propagating to chunks, embeddings, caches, and backups per retention policy. A deleted or access-revoked document that remains retrievable is both a wrong-answer bug and a security incident.
 
-## How to reason about it in an interview
+```
+pipeline: source -> parse/OCR -> clean -> chunk -> enrich metadata+ACL
+        -> dedup -> embed -> index -> verify (counts, spot checks, freshness SLA)
+monitor: ingestion lag, parse failure rate, stale-doc count, deletion propagation time
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break ingestion pipelines (parsing PDFs/docs/tables, OCR, metadata, deduplication, freshness/updates, deletions) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Idempotency matters: re-running ingestion must not duplicate chunks. Stable document and chunk IDs derived from source identity make updates and deletions surgical instead of full re-indexes.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply ingestion pipelines (parsing PDFs/docs/tables, OCR, metadata, deduplication, freshness/updates, deletions) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
+        [Sources: PDFs/docs/tables]
+            |
+            v
+        [Parse + OCR + clean]
+            |
+            v
+        [Dedupe + metadata + ACLs]
+            |
+            v
+        [Embed + index]
+            |
+            v
+        [Freshness, updates, deletions]
+```
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether ingestion pipelines (parsing PDFs/docs/tables, OCR, metadata, deduplication, freshness/updates, deletions) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a bank's assistant answers from a policy index refreshed monthly by full re-ingestion. Audit finds 12% of indexed policies superseded, the same lending policy present in four versions, and 300 documents from a decommissioned drive whose access was revoked but content remained. Moving to event-driven incremental ingestion with version supersession, near-duplicate detection, ACL sync, and deletion propagation cuts stale-content answers from 9% to under 1% on the eval set and closes the access hole. Ingestion lag SLA: changes reflected within 15 minutes, deletions within 1 hour, both monitored and alerted. Hypothetical numbers; the failure classes are standard.
 
-## Common traps
+Ingestion also needs backfill and replay discipline. When a parser improves or chunking strategy changes, reprocessing the corpus must be planned like a migration: shadow index, quality comparison on the eval set, cutover, rollback path. Source-system owners are stakeholders, not just data providers — agreements on change notification, ACL semantics, and retention prevent silent breakage when a wiki reorganises or a drive changes sharing defaults. The pipeline's runbook should name, per source, the owner, sync method, freshness SLA, and escalation path when checks fail.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Approach | Strength | Weakness | Use when |
+|---|---|---|---|
+| Periodic full re-index | Simple, self-healing | Stale between runs, costly | Small, slow-changing corpora |
+| Incremental/event-driven | Fresh, efficient | Sync bugs, deletion complexity | Production enterprise RAG |
+| Layout-aware parsing + OCR | Tables/scans usable | Cost, latency, errors | PDFs, forms, archives |
+| Aggressive dedup | Cleaner retrieval | May merge distinct versions | Messy shared drives |
+
+## Failure modes & traps
+
+- Superseded versions indexed beside current ones; the model blends or picks the old policy.
+- Deletions and permission revocations not propagating to the index.
+- OCR errors in numbers and names indexed as truth.
+- Headers, footers, and boilerplate polluting chunks and embeddings.
+- Tracked changes/comments from documents leaking into searchable text.
+- No ingestion monitoring, so a broken connector silently freezes the corpus.
+
+## Interview follow-ups
+
+**Q1. Why does ingestion deserve PM attention?** Answer quality, freshness, and access safety are determined there; model choice cannot fix a corrupt corpus.
+
+**Q2. How do you keep the index fresh?** Event-driven incremental updates, version supersession, monitored lag SLAs, and deletion propagation with verification.
+
+**Q3. How do you handle duplicates?** Exact and near-duplicate detection, canonical source selection, and supersession rules so one current version wins.
+
+**Q4. What metadata is non-negotiable?** Source, owner, dates/version, language, and ACL — filtering, citation, and audit depend on them.
+
+**Q5. How do you validate parsing quality?** Sampled extraction checks per format, parse-failure metrics, and retrieval evals sliced by document type.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain ingestion pipelines (parsing PDFs/docs/tables, OCR, metadata, deduplication, freshness/updates, deletions) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Ingestion determines freshness, authority, and access safety.
+- Parse layout-aware; OCR with quality checks; strip boilerplate.
+- Metadata + ACL captured at ingestion, kept in sync.
+- Dedup exact and near copies; supersede old versions.
+- Deletions propagate everywhere; monitor lag and failures.

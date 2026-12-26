@@ -3,65 +3,87 @@ title: guardrail/classifier models
 group: TRACK B — AI Product Management (core to frontier)
 order: 118
 ---
-# guardrail/classifier models
+# Guardrail/classifier models
 
-> B3. LLM and foundation-model fluency [P0/L2]
+## Definition
 
-## Why this matters
+Guardrail models are smaller, specialised models that inspect inputs, outputs, or tool calls and classify them against policy: prompt injection, jailbreak attempts, PII leakage, toxicity, off-topic requests, or domain-specific violations such as unapproved financial advice. They output a label or score, and your system decides the action — allow, block, redact, rewrite, or escalate. They differ from the main model's built-in safety training because they are explicit, tunable, and auditable layers you control, with thresholds you set per use case.
 
-guardrail/classifier models is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A bank does not rely on tellers' good intentions alone; it has fraud screens on transactions, dual control on large transfers, and cameras. Guardrails are those screens for language: fast, narrow checks running alongside the main interaction. Like fraud screens, they trade false alarms against missed attacks, and the right balance depends on what a miss costs versus what an insulted customer costs.
 
-guardrail/classifier models — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## How it works
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Guardrails sit at several points: input classifiers screen user prompts and retrieved documents (indirect injection hides in documents, not just user text); output classifiers screen the model's reply before display; tool-call guardrails check arguments before execution. Implementation options include fine-tuned encoder classifiers, small LLMs prompted as judges, vendor moderation APIs, and deterministic checks (regex for card numbers, allowlists for URLs) — deterministic first where the pattern is exact.
 
-## Deep dive
+Each classifier needs a threshold, chosen from the cost asymmetry:
 
-- **Definition** — state guardrail/classifier models in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```
+block if score > t;  choose t to minimise  P(FP) x cost_false_block + P(FN) x cost_miss
+report: precision/recall at t, block rate, appeal/override rate, latency added
+```
 
-## How to reason about it in an interview
+Latency stacks: an input check plus output check can add 100–500 ms, so streaming responses complicate output screening — you may stream then retract, buffer sentences, or screen only high-risk features. Guardrails also need their own eval sets: attack corpora, benign-but-edgy cases (a security researcher asking about injection, a clinician discussing self-harm professionally), and multilingual variants, because classifiers trained mostly on English degrade elsewhere. Finally, guardrails must fail in a chosen direction: fail-closed (block when the checker errors) for payments, fail-open with logging for low-risk drafting.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break guardrail/classifier models into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
+        [User input screened]
+            |
+            v
+        [Rules + classifier guardrails]
+            |
+            v
+        [Model generates]
+            |
+            v
+        [Output guardrails check]
+            |
+            v
+        [Allow / block / escalate]
+```
 
-Suppose a team must apply guardrail/classifier models under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: a customer-support assistant faces prompt-injection attempts in 0.3% of 1 million monthly chats (3,000 attacks). An input classifier with 95% recall catches 2,850; at its chosen threshold it also false-blocks 0.1% of legitimate chats (about 1,000 users). Tightening the threshold to halve false blocks drops recall to 88%, letting 360 attacks through to the main model, which itself resists most. The PM decision weighs the support cost of 1,000 annoyed users against residual attack risk after defence-in-depth, and adds a soft path — warn and continue in restricted mode — instead of a hard block for mid-range scores. Hypothetical numbers; the threshold conversation is the job.
 
-- How would you measure whether guardrail/classifier models is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Guardrails also interact with product tone and trust. A hard block with no explanation teaches users to route around the system; a brief reason plus a legitimate alternative path ("I cannot share account details here, but I can verify you and continue in the app") preserves both safety and relationship. Appeal and override data should feed threshold reviews monthly: if human reviewers overturn a category of blocks at high rate, the classifier or policy definition is wrong, not the users. Finally, guardrail decisions belong in the same audit trail as model outputs, so an incident review can reconstruct what was screened, what scored what, and which threshold version was live.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Layer | Strength | Weakness | Best for |
+|---|---|---|---|
+| Main model safety training | Always on, contextual | Opaque, not tunable | Baseline behaviour |
+| Classifier guardrails | Tunable thresholds, auditable scores | False positives, extra latency, own drift | Injection, PII, policy topics |
+| Deterministic rules | Exact, fast, explainable | Brittle to paraphrase | Card numbers, banned URLs, formats |
+| Human review | Judgement | Slow, expensive | High-value or ambiguous cases |
+
+## Failure modes & traps
+
+- One global threshold for every feature, ignoring that blocking a payment instruction and blocking a poem have different costs.
+- Screening user input but not retrieved documents or tool results, where indirect injection actually lives.
+- Guardrail evals with only obvious attacks; real attackers paraphrase, encode, and switch languages.
+- False-positive blindness: nobody measures legitimate users blocked, so the threshold only ever tightens after incidents.
+- Streaming output before screening, then being unable to unsend a leaked secret.
+- Treating the guardrail score as truth in logs and appeals, with no human override path.
+
+## Interview follow-ups
+
+**Q1. Why not rely on the model's own safety?** I need tunable, measurable, auditable policy per feature, with thresholds set by my error costs — built-in safety is a baseline, not a control surface.
+
+**Q2. How do you set a threshold?** From labelled eval data and the FP/FN cost ratio, with a soft-action band between allow and block.
+
+**Q3. Where do guardrails sit?** Input, retrieved content, tool calls, and output — each with its own policy and fail direction.
+
+**Q4. How do you handle latency?** Small fast classifiers, parallel checks, sentence-level buffering for streaming, and screening depth matched to feature risk.
+
+**Q5. How do you know guardrails work?** Attack recall, false-block rate on benign traffic, override/appeal outcomes, and red-team exercises — reviewed like any other model.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain guardrail/classifier models in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Guardrail = specialised classifier + your threshold + your action.
+- Screen inputs, retrieved docs, tool calls, and outputs.
+- Deterministic checks first for exact patterns (PII formats, allowlists).
+- Threshold from error costs; add a soft-action middle band.
+- Choose fail-open vs fail-closed per feature; measure false blocks.

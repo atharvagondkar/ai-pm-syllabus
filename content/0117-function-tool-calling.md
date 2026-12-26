@@ -3,65 +3,90 @@ title: function/tool calling
 group: TRACK B — AI Product Management (core to frontier)
 order: 117
 ---
-# function/tool calling
+# Function/tool calling
 
-> B3. LLM and foundation-model fluency [P0/L2]
+## Definition
 
-## Why this matters
+Function or tool calling lets a model request that your code run a named function with structured arguments — `get_balance(account_id)`, `search_docs(query)`, `create_ticket(...)` — instead of answering from memory. The model emits a tool call; your runtime executes it, returns the result as a new message, and the model continues. The model never executes anything itself. For a PM, tool calling is the bridge from chatbot to product: it is how AI features read live data, take actions, and become accountable to systems of record.
 
-function/tool calling is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A model without tools is a brilliant colleague locked in a room with no phone, answering from training. Tool calling gives them a phone and a directory: they can look up the actual balance, check the actual calendar, file the actual ticket. Your job as PM is writing the directory — which numbers exist, what each is for, what information a call requires — and deciding which calls need a supervisor's approval before dialling.
 
-function/tool calling — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## How it works
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+You declare tools with a name, a natural-language description, and a JSON Schema for parameters. The model chooses among answering directly, calling one tool, or calling several in parallel. Your code validates arguments, enforces permissions, executes, and returns results or structured errors. The loop repeats until the model answers or a step budget runs out.
 
-## Deep dive
+```
+declare tools (name + description + JSON Schema)
+model -> tool_call(name, args) -> validate + authorise -> execute
+      -> tool_result -> model -> ... -> final answer or step limit
+```
 
-- **Definition** — state function/tool calling in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Tool descriptions are prompts: vague descriptions cause wrong-tool selection, especially as the catalogue grows beyond roughly 10–20 tools, where retrieval over tools or grouping by domain becomes necessary. Parameter design matters equally: enums instead of free strings, explicit units and formats (ISO dates, currency codes), and required fields only when truly required. Errors must be returned in a form the model can act on — "account not found; check the ID format" beats a stack trace — with retryable versus fatal errors distinguished.
 
-## How to reason about it in an interview
+Safety lives in your runtime, not the model: authenticate the user, authorise each call against that user's permissions, make write operations idempotent where possible, log every call, and require human confirmation for irreversible or high-value actions. Parallel calls speed things up but complicate partial failure: if three calls run and one fails, the model needs to know exactly which. Latency also compounds per hop, so tool design includes payload discipline: return the fields needed, not entire records.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break function/tool calling into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
+        [Tools declared with schemas]
+            |
+            v
+        [Model emits tool call]
+            |
+            v
+        [Runtime validates + authorises]
+            |
+            v
+        [Execute, return result]
+            |
+            v
+        [Model answers or calls again]
+            ^
+            +---- repeat (with updated evidence/state)
+```
 
-Suppose a team must apply function/tool calling under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: a banking assistant answers "Why was I charged twice?" Without tools it produces a generic explanation. With tools it calls `get_recent_transactions(account, days=14)`, sees two identical $49 charges, calls `get_merchant_details` to identify a subscription renewal plus a manual purchase, and answers with specifics and a dispute option. Hypothetical pilot metrics: resolution without a human agent rises from 18% to 46%, average handle time falls 35%, but 2.1% of conversations contain a wrong-account lookup attempt blocked by authorisation checks. That last number is why the PM, not the model, owns the permission layer.
 
-- How would you measure whether function/tool calling is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+A practical rollout sequence reduces risk: start with read-only tools, prove selection and argument accuracy in shadow mode against human-handled cases, then add write tools behind confirmation, and only later consider autonomous writes within tight limits. Each stage needs its own eval slice because failure modes differ — a model that looks up flawlessly may still confirm poorly, summarise tool results inaccurately, or retry a timed-out write. Tool catalogues also need lifecycle management: versioned schemas, deprecation notices to prompt owners, and regression tests whenever a tool description changes, since a wording tweak in one description can shift selection behaviour across the whole catalogue.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Approach | Strength | Weakness | Use when |
+|---|---|---|---|
+| No tools (prompt only) | Simple, predictable | Stale, invented specifics | Drafting, summarising given text |
+| Tool calling | Live data, actions, audit trail | Wrong-tool/arg errors, latency per hop | Anything touching systems of record |
+| RAG retrieval | Grounds in documents | Cannot act or fetch live state | Knowledge questions |
+| Deterministic workflow | Fully controlled | Rigid, engineering per path | Fixed, regulated processes |
+
+## Failure modes & traps
+
+- Exposing a generic `run_sql` or `call_api` tool and hoping the model behaves; least privilege applies to tools.
+- Tool descriptions written for engineers, not the model: no guidance on when *not* to use the tool.
+- Trusting model-supplied IDs without authorisation checks — prompt injection becomes account takeover.
+- No step or cost budget, so a confused model loops through tools burning money.
+- Returning raw errors or huge payloads that flood context and confuse the next step.
+- Write tools with no idempotency key, so a retry creates two payments or tickets.
+
+## Interview follow-ups
+
+**Q1. How does tool calling actually work?** The model emits a structured request; my runtime validates, authorises, executes, and returns the result. The model proposes, the system disposes.
+
+**Q2. How do you stop the model calling the wrong tool?** Sharp descriptions with negative examples, fewer tools per context, enums, evals on tool selection, and confirmation for consequential calls.
+
+**Q3. What do you log?** Every call: user, tool, arguments, result status, latency, and the conversation trace, for audit and error analysis.
+
+**Q4. Parallel versus sequential calls?** Parallel for independent lookups; sequential when later arguments depend on earlier results. Handle partial failure explicitly.
+
+**Q5. How do you evaluate a tool-using feature?** Task success end-to-end, tool-selection accuracy, argument correctness, blocked-unauthorised rate, steps and cost per resolution.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain function/tool calling in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Model proposes calls; your runtime validates, authorises, executes.
+- Tool descriptions are prompts — write when to use and when not to.
+- Enums, ISO formats, explicit units in parameter schemas.
+- Idempotency keys on writes; confirmation on irreversible actions.
+- Budget steps/cost; log every call; eval selection + arguments + outcome.

@@ -3,65 +3,79 @@ title: autonomy envelope (permissions, budgets, approval thresholds, escalation)
 group: TRACK B — AI Product Management (core to frontier)
 order: 155
 ---
-# autonomy envelope (permissions, budgets, approval thresholds, escalation)
 
-> B6. Agents and agentic workflows [P0/L2, P1/L3]
+# Autonomy envelope (permissions, budgets, approval thresholds, escalation)
 
-## Why this matters
+## Definition
+An autonomy envelope is the explicit boundary within which an agent may act without asking: which tools and data it may use, how much money, time and compute it may spend, which actions need approval above which thresholds, and what triggers escalation to a human. It is a product and policy artefact, versioned and auditable, not a vibe in a system prompt. Everything inside the envelope is the agent's discretion; everything outside requires permission or stops.
 
-autonomy envelope (permissions, budgets, approval thresholds, escalation) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A company credit card with a limit, approved merchant categories and a manager who gets pinged above a threshold. The cardholder does not ask before every coffee, and cannot buy a car. The envelope is what lets you delegate at speed: trust is not binary, it is a shaped region, and good design makes the region as large as the evidence supports — no larger.
 
-## Core intuition
+## Diagram
 
-autonomy envelope (permissions, budgets, approval thresholds, escalation) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```text
+Proposed action -> [tool allowed? scope? amount<=threshold?
+                    budget + time left?] --all yes--> execute + log
+                                      --any no---> approval / escalate
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+An envelope has at least five dimensions. Permissions: tools, data scopes, and whether each is read or write. Budgets: tokens, tool calls, wall-clock time, and money the agent may commit. Thresholds: approval required above amount X, for recipients outside set Y, for actions affecting more than N records. Escalation triggers: low confidence, repeated failure, policy conflict, user distress, anything irreversible. Expiry: envelopes can be per-task, per-session or standing, and standing envelopes need review dates.
 
-## Deep dive
+Enforcement must live in the runtime, not the prompt. A prompt saying "never spend over Rs 10,000" is a request; a tool layer that rejects calls above the limit is a control. The model may be manipulated by injected content; the envelope check cannot be.
 
-- **Definition** — state autonomy envelope (permissions, budgets, approval thresholds, escalation) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```
+allow(action) if:
+  tool in permitted_tools AND scope within data_scope
+  AND amount <= threshold[action_type]
+  AND spent + cost <= budget AND elapsed <= time_limit
+else: require approval or escalate, with reason logged
+```
 
-## How to reason about it in an interview
+Envelope design is also a negotiation surface with customers: enterprise buyers ask exactly these questions — what can it do, what can it spend, who approves, what is logged. A clear envelope is a sales asset. Per-customer and per-role envelopes follow naturally: an intern's agent and a finance director's agent should not share one.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break autonomy envelope (permissions, budgets, approval thresholds, escalation) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Widening the envelope should be evidence-based and incremental: one dimension at a time, with monitoring on the newly permitted region and a pre-agreed rollback trigger.
 
-## Worked example (hypothetical)
+## Worked example
+Hypothetical: a procurement agent's envelope: read catalogue and inventory; create purchase orders up to Rs 25,000 per order and Rs 2,00,000 per day from approved vendors; anything above, or any new vendor, needs manager approval; escalate on price variance over 10% from last purchase; task budget 15 minutes and a fixed token cap. In its first month it places 340 orders autonomously, escalates 41, and one escalation catches a vendor price error worth Rs 18,000. Finance then raises the per-order limit to Rs 40,000 for two proven categories only. The envelope grew where evidence was strong and stayed put elsewhere — the pattern to copy.
 
-Suppose a team must apply autonomy envelope (permissions, budgets, approval thresholds, escalation) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Comparisons & trade-offs
+| Design | Speed | Risk | Overhead | Fits |
+|---|---|---|---|---|
+| Wide envelope, post-hoc audit | Fast | Higher tail risk | Low | Low-value, reversible actions |
+| Narrow envelope, many gates | Slow | Low | Reviewer cost | Regulated, irreversible actions |
+| Tiered by amount/category | Balanced | Bounded | Policy design effort | Most real deployments |
+| Prompt-only instructions | Fast | Uncontrolled | None | Never for real side effects |
 
-## Follow-up questions to expect
+## Failure modes & traps
+- **Envelope in the prompt only:** injection or model error walks straight through it. Enforce in the tool layer.
+- **One dimension forgotten:** spend capped but not time; tools capped but data scope wide open; per-action limit but no daily aggregate, so 500 small actions drain the budget.
+- **Threshold gaming:** actions split to stay under limits — by the model optimising, or by users. Aggregate limits and anomaly detection answer this.
+- **Escalation to nowhere:** triggers fire but no staffed queue receives them; the agent stalls or, worse, proceeds.
+- **Static envelope:** never widened despite evidence (value left on the table) or never narrowed after incidents.
+- **Invisible envelope:** users cannot see what the agent may do on their behalf, so trust and error reporting both suffer.
 
-- How would you measure whether autonomy envelope (permissions, budgets, approval thresholds, escalation) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Interview follow-ups
+**Q: What belongs in an autonomy envelope?**
+A: Permissions (tools, data, read/write), budgets (money, tokens, time, calls), approval thresholds, escalation triggers and expiry — enforced in the runtime and logged.
 
-## Common traps
+**Q: Why not just instruct the model in the prompt?**
+A: Prompts are advisory and manipulable; envelope checks in the tool layer are deterministic. Defence in depth uses both, but only one is a control.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+**Q: How do you widen an envelope safely?**
+A: One dimension at a time, on approval-rate and incident evidence, with monitoring on the new region and a rollback trigger agreed before widening.
+
+**Q: Per-action limit versus aggregate limit?**
+A: You need both; per-action caps bound single mistakes, aggregates bound splitting, loops and slow drains.
+
+**Q: How do enterprises evaluate your agent?**
+A: Largely by its envelope: what it can access, spend and change, who approves, and what audit trail exists. A crisp envelope shortens security review.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain autonomy envelope (permissions, budgets, approval thresholds, escalation) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Envelope = permissions + budgets + thresholds + escalation + expiry.
+- Enforce in the runtime/tool layer, never only in the prompt.
+- Cap per-action and aggregate spend, time, calls and tokens.
+- Escalation triggers need a staffed destination and a deadline policy.
+- Widen one dimension at a time on evidence; pre-agree rollback.
+- Show users the envelope; visibility is part of trust.

@@ -7,62 +7,64 @@ order: 203
 
 > B9. AI strategy, economics and transformation [P0/L2]
 
-## Why this matters
+## Definition
+Inference economics is the cost structure of running AI models in production: cost per token, per request and per successful task, driven by model size, context length, output length, batching, caching, hardware utilisation and provider pricing. It determines gross margin, pricing viability and which product designs are affordable at scale.
 
-inference economics is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Training is a headline; inference is the rent. Every user action that calls a model spends money, and AI features invert normal software economics: marginal cost is real, variable and sometimes larger than revenue per user. Products that ignore inference economics grow into losses; products that design for it — shorter contexts, smaller models, caching, asynchronous batching — turn cost into a competitive weapon.
 
-## Core intuition
+## Diagram
 
-inference economics: cost per request/task/successful outcome, token pricing, caching (prompt/semantic), batching, latency–cost–quality triangle, gross margin under AI COGS
+```text
+Cost/task = (input tok x p_in + output tok x p_out) x calls x retries
+Margin = (price - inference - infra - support) / price
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Cost drivers: **input tokens** (system prompt, history, retrieved chunks — often the hidden bulk), **output tokens** (usually priced several times input), **model tier**, **latency requirements** (real-time premium versus batch discounts, often ~50% for async), **caching** (prompt/prefix caching can cut repeated input cost sharply), and **utilisation** if self-hosting (GPU cost per hour divided by achieved throughput; idle capacity is pure loss). Unit economics:
 
-## Deep dive
+```
+cost per task = (input_tokens × p_in + output_tokens × p_out) × calls_per_task × retry_factor
+gross margin = (price − inference − infra − support) ÷ price
+```
 
-- **Inference economics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Cost per request/task/successful outcome** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Token pricing, caching (prompt/semantic)** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Batching, latency–cost–quality triangle, gross margin under AI COGS** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break inference economics into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Levers: route to smaller models, compress context, retrieve fewer and better chunks, cap output length, cache prefixes and common answers, batch offline work, use structured outputs to cut retries, and design UX that avoids speculative generation nobody reads. Measure cost per successful task, not per call: a cheap model needing three retries and a human fix may cost more than a frontier model succeeding once. Forecast with volume scenarios; usage-based features need per-user cost guardrails, rate limits and abuse controls because a single heavy user or bot can erase margin.
 
 ## Worked example (hypothetical)
+Hypothetical: document Q&A feature, 100,000 questions monthly. Naive design: 8,000 input tokens (whole document) + 500 output, frontier pricing assumed $3/$15 per million tokens: cost per question = 0.008×3 + 0.0005×15 = $0.0315, monthly $3,150. Optimised: retrieval sends 1,500 tokens, prefix cache hits on system prompt, mid-tier model at $0.50/$1.50 per million: ≈ 0.0015×0.5 + 0.0005×1.5 = $0.0015, monthly $150 — a 21× reduction with equal measured answer quality (hypothetical). The product decision was context design, not model negotiation.
 
-Suppose a team must apply inference economics under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Comparisons & trade-offs
+| Lever | Saving potential | Quality risk | Effort |
+|---|---|---|---|
+| Model routing / smaller models | 5–20× | Medium, slice-dependent | Medium |
+| Context compression, better retrieval | 2–5× | Low if done well | Medium |
+| Prompt/prefix caching | Up to ~90% of cached input | None | Low |
+| Batch/async processing | ~50% typical | None, latency only | Low |
+| Output caps, structured formats | 20–50% | Low | Low |
+| Self-hosting open weights | Varies | Ops and capability risk | High |
 
-## Follow-up questions to expect
+## Failure modes & traps
+- **Free-tier inference bleed**: unlimited AI usage on flat pricing; heavy users and bots consume margin.
+- **Context creep**: history and retrieval grow unbounded; cost per request doubles while quality flatlines or drops.
+- **Retry multiplication**: malformed outputs and agent loops silently multiply calls per task.
+- **Latency premium by default**: real-time frontier calls for work that could batch overnight.
+- **Cost measured per call**, hiding failed tasks, human fixes and support cost.
 
-- How would you measure whether inference economics is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: How do you estimate AI feature margin?** A: Tokens per task by component, calls and retries per task, model mix after routing, cache hit rate, then volume scenarios against price; include support and human-review cost.
+**Q: Usage grows 10×. What breaks first?** A: Margin if pricing is flat, rate limits, and tail latency; pre-build routing, caching, budgets and usage tiers.
+**Q: Self-host or API?** A: API until volume, data control or latency justify operating GPUs at high utilisation; self-hosting at low utilisation is usually dearer.
+**Q: How do you cut cost without hurting quality?** A: Context discipline, caching, routing with eval gates, output caps — measured on golden sets before and after.
 
 ## Cheat sheet
+- Cost/task = tokens × price × calls × retries; output tokens cost most.
+- Input context is the hidden bulk; retrieve less, cache prefixes.
+- Batch async work; reserve real-time frontier for interactive need.
+- Optimise cost per successful task, including human fixes.
+- Per-user budgets and abuse controls protect margin.
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+## Metrics and rollout
+Instrument tokens, calls, cache hits, retries and cost per task, per feature and per customer segment, with alerts on cost-per-successful-task drift. Put inference cost into product reviews next to revenue so trade-offs are visible. Roll out cost optimisations behind eval gates: shadow, canary, then full, verifying quality slices hold. Revisit pricing when model prices fall — decide explicitly whether savings drop to margin, fund quality, or lower price to grow, rather than letting the default happen by accident.
 
-## Mastery check
-
-- Explain inference economics in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+## Cost governance in practice
+Give every feature and major customer segment a visible inference budget with alerts at 50, 80 and 100 percent, and a named owner who can explain variance. Show engineers cost impact in development — token counts per test run, cost per eval — so efficiency is designed in rather than retrofitted. Finance partnership matters: forecast inference as a variable cost tied to usage drivers, with scenarios for model price changes in both directions. When costs spike, diagnose by component — context growth, retry loops, traffic mix, abuse — before reaching for quality cuts. The cheapest token is the one never sent; the most expensive is the one that produces a wrong answer requiring human repair.

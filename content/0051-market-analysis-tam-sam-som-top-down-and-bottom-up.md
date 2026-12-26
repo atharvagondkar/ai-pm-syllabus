@@ -7,61 +7,73 @@ order: 51
 
 > A5. Strategy, business and growth [P0/L2]
 
-## Why this matters
+## Definition
+Market analysis estimates the revenue opportunity for a product using three nested quantities. TAM (total addressable market) is annual revenue if every plausible customer bought. SAM (serviceable addressable market) is the slice reachable given geography, segment, regulation, and product scope. SOM (serviceable obtainable market) is the share realistically capturable in a defined period given competition, channels, and capacity. Top-down sizing starts from published industry totals and applies filters; bottom-up builds from unit counts times price.
 
-market analysis (TAM/SAM/SOM top-down and bottom-up) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+The numbers matter less than the assumptions exposed. A TAM figure is an argument about who the customer is, what they pay, and how often — dressed as arithmetic. Investors and executives probe the filters, not the headline: why this segment, why this price, why this share in three years. Bottom-up estimates are harder to inflate because each multiplier can be checked against something observable.
 
-## Core intuition
+## How it works / Formal theory
+Bottom-up template:
 
-market analysis (TAM/SAM/SOM top-down and bottom-up) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```
+TAM = number of target customers x annual revenue per customer
+SAM = TAM x fraction in served geography/segment/regulatory scope
+SOM = SAM x realistic share (from channel capacity, win rates, sales cycle)
+Example: 400k merchants x $600/yr = $240M TAM
+         35% in launch countries -> $84M SAM
+         4% share in 3 years    -> $3.4M SOM (revenue, year 3)
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Top-down cross-check: start from an industry report total, apply segment and geography percentages, and require the two methods to land within a defensible factor — if they differ by 10x, an assumption is wrong somewhere. Sanity checks include revenue per customer versus observed willingness to pay, implied market share versus the largest incumbent, and growth rate versus the underlying driver (merchant count, transaction volume). For transaction businesses, size on volume times take rate, and state gross merchandise value separately from revenue to avoid inflating by two orders of magnitude. Present ranges with named sensitivities rather than single-point false precision.
 
-## Deep dive
+## Diagram
 
-- **Definition** — state market analysis (TAM/SAM/SOM top-down and bottom-up) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
+    \----------------- TAM: all target customers ------------------/    
+                                   v                                    
+          \------------ SAM: served geo/segment -------------/          
+                                   v                                    
+                \------- SOM: obtainable share --------/                
+                                   v                                    
+                      \ Bottom-up channel check -/                      
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: expense-management software for companies of 50–500 employees in Southeast Asia. Bottom-up: roughly 180,000 such companies; price $8 per employee monthly at average 120 employees gives about $11,500 per company yearly, but realistic seat penetration of 40% reduces this to $4,600. TAM ≈ $830M. SAM restricts to three launch countries and English-first product: 45%, about $370M. SOM assumes 2% share by year three given two funded competitors: roughly $7.4M annual revenue. Top-down check: regional SaaS spend reports imply a similar order of magnitude. The sensitivity that matters most is seat penetration; halving it halves everything, so the team validates it in pilot accounts first.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break market analysis (TAM/SAM/SOM top-down and bottom-up) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Method | Strength | Weakness |
+|---|---|---|
+| Top-down | Fast, uses published data | Filter percentages easily gamed |
+| Bottom-up | Auditable assumptions | Needs unit data, slower |
+| Value-based | Ties price to customer value | Value estimates speculative |
+| Analogous market | Grounds share assumptions | Analogies may not transfer |
+| Volume x take rate | Natural for payments | GMV confused with revenue |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- TAM defined as an entire industry ("global payments is $2 trillion") with no path to the product's slice.
+- SOM share asserted without channel capacity: 10% share with two salespeople and a nine-month cycle.
+- Price assumed at list while discounts and seat penetration quietly halve realised revenue.
+- Double counting customers across segments or geographies in the unit build.
+- Static sizing for a market whose driver is growing or shrinking double digits yearly.
 
-Suppose a team must apply market analysis (TAM/SAM/SOM top-down and bottom-up) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Interview follow-ups
+**Q1. Size the market for X, live.** Define customer, count units, price from value or comparables, apply geography and segment filters, then a share grounded in channels; narrate assumptions as you go.
+**Q2. Top-down and bottom-up disagree 5x. What now?** Find the divergent assumption — usually unit count or price — and test it against an observable source.
+**Q3. Why do investors distrust TAM slides?** Because filters are chosen to flatter; credibility comes from bottom-up builds and honest SOM.
+**Q4. How does pricing change sizing?** Revenue TAM scales with price, but adoption falls; present price scenarios, not one point.
+**Q5. Sizing a brand-new category?** Use value created per customer and analogous adoption curves; widen ranges and say why.
 
-## Follow-up questions to expect
+## Signals & measurement
+Refresh sizing assumptions as actuals arrive: realised price, penetration, win rates, and channel capacity replacing estimates. Track which assumption the answer is most sensitive to and direct research there. A sizing model that is never updated becomes a fundraising artefact rather than a planning tool; the quarterly refresh is what keeps expansion sequencing honest.
 
-- How would you measure whether market analysis (TAM/SAM/SOM top-down and bottom-up) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## PM practice notes
+Keep the sizing model alive: revisit unit counts, realised price, and share quarterly as actuals replace assumptions, and track which assumption moved the answer most. Use SAM to sequence expansion — the next geography or segment is the one whose incremental SAM justifies localisation and compliance cost. In roadmap debates, SOM discipline prevents building enterprise features for a segment whose obtainable revenue cannot repay them. When presenting, show the build in one table; an audience that can see the multipliers argues about the right things.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain market analysis (TAM/SAM/SOM top-down and bottom-up) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- TAM all plausible customers, SAM reachable slice, SOM capturable share.
+- Bottom-up: units x price x penetration; cross-check top-down.
+- Payments: volume x take rate; never present GMV as revenue.
+- SOM must respect channel capacity and sales-cycle length.
+- Ranges with named sensitivities beat single-point precision.

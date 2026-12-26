@@ -5,63 +5,81 @@ order: 244
 ---
 # model risk governance in banks
 
-> D2. Risk, fraud, credit, compliance [P0/L2]
+## Definition
 
-## Why this matters
+Model risk governance in banks is the framework for identifying, validating, approving, monitoring, and retiring models — credit scoring, fraud detection, AML monitoring, pricing, capital and liquidity models, and now AI/ML systems — so that decisions based on them are sound and accountable. Model risk is the risk of loss or bad decisions from models that are wrong, misused, or misunderstood. Governance typically follows principles such as the US Federal Reserve/OCC model-risk guidance (SR 11-7, superseded by SR 26-2 in April 2026): independent validation, inventory of all models, risk tiering by materiality, ongoing monitoring, and board-level oversight.
 
-model risk governance in banks is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A model is an opinion encoded in mathematics, deployed at machine speed. When it is wrong, it is wrong thousands of times before a human notices — approving bad loans, blocking good customers, or understating capital needs. Governance exists because model builders are optimists about their own work: independent validation, challenger thinking, and monitoring against outcomes keep optimism honest. For AI product managers in banks, governance is not bureaucracy around the product; it is the licence to operate the product at all.
 
-model risk governance in banks — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+Bank model lifecycle: inventory -> validation (effective challenge)
+  -> approval -> monitoring -> change/retire; governance throughout
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **Definition** — state model risk governance in banks in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+The lifecycle: model inventory and materiality tiering → development with documented data, assumptions, and limitations → independent validation (conceptual soundness, data quality, outcomes analysis/backtesting, benchmarking against alternatives) → approval by a model risk committee with conditions of use → implementation controls → ongoing monitoring (performance, drift, override rates, population stability) → periodic revalidation and eventual retirement. Validation is independent of development in reporting line. For ML/AI models, additional concerns enter: training-data representativeness and bias, explainability for adverse decisions, third-party/vendor model opacity (including foundation-model APIs), and change frequency — a vendor silently updating a model is a model change requiring assessment.
 
-## How to reason about it in an interview
+```
+Model risk exposure ~ materiality (decisions x value) x uncertainty x usage breadth
+Population Stability Index (PSI): <0.1 stable, 0.1-0.25 watch, >0.25 significant shift
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break model risk governance in banks into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Effective challenge — validators genuinely able to block or condition deployment — is the cultural core; documentation that no one reads is not governance.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply model risk governance in banks under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a bank deploys an ML credit-scoring model expected to lift approvals 8% at constant loss. Validation finds training data over-represents prime borrowers from a low-default period, and performance on thin-file applicants is untested. Approval is granted with conditions: capped exposure for thin-file segment, monthly vintage monitoring, PSI and approval-rate tracking by segment, and revalidation after six months of outcomes. When early vintages show first-payment defaults 40% above expectation in one segment, limits tighten before losses compound. Governance did not slow the launch much; it converted an unbounded bet into a bounded experiment.
 
-## Follow-up questions to expect
+AI-specific governance is extending traditional model risk practice rather than replacing it. Inventories now capture foundation-model dependencies, prompts and retrieval configurations as model components, and evaluation datasets as validation artefacts. Monitoring shifts from pure statistical drift to task-level quality: eval-set scores, human-review agreement, complaint and override patterns, and cost/latency behaviour. Accountability remains the anchor — a named owner for each AI use case, tiered by customer impact, with authority to suspend the system. Banks that built strong model-risk culture adapt these practices quickly; banks that treated governance as paperwork discover that generative AI's speed and opacity punish exactly that weakness.
 
-- How would you measure whether model risk governance in banks is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
 
-## Common traps
+| Element | Purpose | Weak version | Strong version |
+|---|---|---|---|
+| Inventory | Know every model in use | Spreadsheet, stale | Living register with owners/tiers |
+| Validation | Independent challenge | Checklist sign-off | Outcomes analysis, benchmarking, veto power |
+| Monitoring | Catch drift/decay | Annual review | Automated metrics, thresholds, escalation |
+| Documentation | Reproducibility, audit | Builder's slide deck | Data/assumptions/limitations record |
+| Vendor models | Third-party risk | Trust the brochure | Contractual change notice, own testing |
+| Overrides | Human judgement capture | Untracked | Logged, analysed for bias/quality |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- Shadow models: spreadsheets and scripts driving decisions outside the inventory.
+- Validation captured by delivery pressure, approving with conditions nobody tracks.
+- Monitoring metrics chosen for stability rather than relevance; drift in the segment that matters goes unseen.
+- Vendor AI adopted without change notification, so behaviour shifts overnight with no revalidation trigger.
+- Explainability theatre: plausible-sounding reason codes that do not reflect actual model drivers, failing adverse-action duties.
+- Retiring models without migrating dependent decisions, leaving orphaned processes.
+
+## Interview follow-ups
+
+**Q: How does model risk governance change for foundation-model features?**
+A: Vendor opacity and silent updates, prompt/configuration as part of the model, eval-based monitoring instead of pure statistical backtesting, and use-case tiering — the framework holds, the techniques adapt.
+
+**Q: What does independent validation actually test?**
+A: Conceptual soundness, data appropriateness and quality, implementation correctness, outcomes versus predictions, sensitivity to assumptions, and comparison with simpler challenger approaches.
+
+**Q: A model performs well overall but poorly for one segment. Response?**
+A: Segment-level monitoring should surface it; restrict use, adjust cut-offs or add overlays for that segment, investigate data/bias causes, and revalidate before expanding again.
+
+**Q: How do you keep governance from killing delivery speed?**
+A: Tier by materiality so low-risk models move fast, engage validators during development rather than at the end, and pre-agree monitoring so approval conditions are cheap to satisfy.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Model risk = loss from wrong/misused models, amplified by automation speed.
+- SR 11-7 / SR 26-2 principles: inventory, independent validation, monitoring, governance, effective challenge.
+- Lifecycle: tier → develop/document → validate → approve with conditions → monitor → revalidate/retire.
+- PSI: <0.1 stable, 0.1-0.25 watch, >0.25 significant population shift.
+- Vendor/foundation models: contractual change notice + own evals are governance.
+- Segment-level outcomes matter; averages hide harm.
 
-## Mastery check
+## Sources
 
-- Explain model risk governance in banks in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Federal Reserve SR 26-2, Revised Guidance on Model Risk Management (17 April 2026, supersedes SR 11-7): https://www.federalreserve.gov/supervisionreg/srletters/SR2602.pdf

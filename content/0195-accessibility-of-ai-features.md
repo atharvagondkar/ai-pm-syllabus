@@ -7,61 +7,58 @@ order: 195
 
 > B8. AI UX and human–AI interaction [P0/L2]
 
-## Why this matters
+## Definition
+Accessibility of AI features means people with disabilities can perceive, operate and understand AI functionality equivalently: screen-reader-compatible chat, keyboard operability, captions and transcripts for voice, text alternatives for generated images, and cognitive accessibility in language and pacing. The reference standard is WCAG 2.2 (levels A/AA as the usual bar), applied to AI-specific surfaces that generic checklists miss.
 
-accessibility of AI features is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+AI features introduce new barriers: streaming text that screen readers announce chaotically, canvas-based chat with no semantics, voice-only agents excluding deaf users, generated images without alt text, and unpredictable output that punishes users who rely on consistency. Accessibility here is not compliance decoration; AI is often marketed as an assistive technology, so excluding disabled users from it is both a product failure and an irony regulators notice.
 
-## Core intuition
+## Diagram
 
-accessibility of AI features — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```text
+Same task via screen reader / voice / keyboard / captions
+  -> same outcome, not a lagging 'accessible version'
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Apply WCAG's four principles — perceivable, operable, understandable, robust — to AI specifics. **Streaming output**: use aria-live politely with throttled announcements, or announce completion with a summary; never announce token by token. Provide stop/pause for generation and for auto-playing audio. **Chat semantics**: proper roles, labelled input, message history navigable by heading or list, focus management when responses arrive. **Voice features**: full text alternative for every voice flow, captions/transcripts, visual turn indicators; never voice-only for essential tasks. **Generated media**: alt text for images (AI-generated alt text itself needs accuracy checks), captions for video, transcripts for audio. **Cognitive access**: plain-language mode, consistent placement of controls, no time limits on reading responses, ability to re-read and copy. **Input alternatives**: voice input helps motor-impaired users; switch and keyboard access must reach every AI control including feedback and approval buttons. Test with actual assistive technology — NVDA/JAWS, VoiceOver, TalkBack — and with disabled users, because automated checkers catch perhaps a third of issues. Legal context: ADA (US), European Accessibility Act, and India's RPwD Act all increasingly cover digital services; procurement in banking and government will ask for a VPAT/ACR.
 
-## Deep dive
-
-- **Definition** — state accessibility of AI features in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
-
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break accessibility of AI features into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```
+accessible AI = same task, same outcome, via the user's modality
+a separate "accessible version" that lags features is segregation, not access
+```
 
 ## Worked example (hypothetical)
+Hypothetical: a bank's AI chat launches with streaming responses. Screen-reader testing shows each token chunk announced, making answers unusable; approval buttons in agent flows are unreachable by keyboard; voice agent has no transcript. Fixes: aria-live set to announce only completed responses with a "response ready" cue, focus moves predictably, all controls keyboard-operable with visible focus, transcripts and text chat offered as equal paths. Hypothetical result: task completion for screen-reader users rises from 31% to 86% in moderated testing, and the same fixes reduce complaints from sighted keyboard users.
 
-Suppose a team must apply accessibility of AI features under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Comparisons & trade-offs
+| Barrier | Typical AI cause | Fix |
+|---|---|---|
+| Screen reader chaos | Token streaming into live region | Announce on completion, summarise |
+| Keyboard traps | Canvas/custom chat widgets | Semantic HTML, focus management |
+| Deaf exclusion | Voice-only agent | Text parity, captions, transcripts |
+| Blind exclusion | Image answers, no alt text | Alt text, data tables for charts |
+| Cognitive overload | Dense, shifting output | Plain language, stable layout, no timers |
 
-## Follow-up questions to expect
+## Failure modes & traps
+- **Alt text hallucination**: generated descriptions that invent content — worse than none for decision-making images; flag uncertainty.
+- **Accessibility as launch blocker discovered late**: retrofitting chat semantics after build costs multiples of designing them in.
+- **Testing only with checkers**: automated scans miss focus order, announcement behaviour and task completion.
+- **AI overlay widgets**: third-party "accessibility overlays" that promise compliance and deliver lawsuits; fix the product instead.
+- **Feature lag**: the accessible path missing new AI capabilities, forcing disabled users onto inferior service.
 
-- How would you measure whether accessibility of AI features is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: How do you prioritise accessibility work?** A: By task criticality and barrier severity: essential journeys (payments, support, approvals) first, tested with assistive tech and disabled users, tracked as defects not enhancements.
+**Q: Streaming vs screen readers — solution?** A: Buffer announcements: polite live region updated on completion or at sentence boundaries, with user control; visual streaming can continue independently.
+**Q: Does AI help accessibility?** A: Yes — captions, alt text, summarisation, voice control — but outputs need quality checks, and AI assistance must not become the excuse for an inaccessible base product.
+**Q: How do you prove compliance?** A: WCAG 2.2 AA audit, VPAT/ACR for enterprise sales, and task-completion metrics for assistive-tech users in release criteria.
 
 ## Cheat sheet
+- WCAG 2.2 AA applied to AI surfaces: streaming, voice, generated media, approvals.
+- Announce completed responses, not tokens; manage focus predictably.
+- Text parity for voice, transcripts/captions, alt text with accuracy checks.
+- Every AI control keyboard-operable, including feedback and stop.
+- Test with real assistive tech and disabled users; checkers alone are insufficient.
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain accessibility of AI features in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+## Metrics and rollout
+Add accessibility to release gates: keyboard-only task completion, screen-reader task completion, caption accuracy, and defect counts by severity, reported alongside quality metrics. Recruit disabled users into research panels permanently rather than one-off audits. Roll out fixes in the shared design system so every AI surface inherits them, and publish an accessibility statement with a feedback channel that actually gets answered. In regulated and enterprise markets, accessibility conformance is a sales requirement; treat the VPAT as a product artefact with an owner and a refresh cadence.

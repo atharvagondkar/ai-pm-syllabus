@@ -7,61 +7,62 @@ order: 212
 
 > B10. Responsible AI, safety, security, privacy, governance [P0/L2]
 
-## Why this matters
+## Definition
+An AI harms taxonomy is a structured catalogue of ways AI systems can hurt people and organisations: bias and unfair discrimination, hallucination and misinformation, privacy violation, security compromise, over-reliance and deskilling, exclusion, manipulation, and environmental cost. The taxonomy turns vague concern into checkable categories for design review, testing and incident classification.
 
-AI harms taxonomy (bias/fairness, hallucination harm, privacy, security, misinformation, over-reliance, exclusion) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Teams cannot mitigate harms they have not named. A taxonomy forces the question "which of these could our feature cause, to whom, how badly, and how would we know?" before launch, when fixes are cheap. It also prevents the common failure of treating safety as only content moderation while the real harm is a wrongly denied loan or a leaked document.
 
-## Core intuition
+## Diagram
 
-AI harms taxonomy (bias/fairness, hallucination harm, privacy, security, misinformation, over-reliance, exclusion) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```text
+Harm classes: bias | hallucination | privacy | security | misuse
+Priority = severity x likelihood x scale / detectability
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+For each harm class, assess likelihood, severity, affected population and detectability. **Bias/fairness**: training data and proxy variables produce disparate outcomes in credit, hiring, fraud flags. **Hallucination harm**: fabricated facts acted upon — wrong fees, invented policy, false citations. **Privacy**: memorisation, retrieval leakage across tenants, inference of sensitive traits. **Security**: prompt injection, data exfiltration via tools, excessive agency. **Misinformation**: scaled generation of false content, impersonation, deepfakes. **Over-reliance**: automation bias, deskilling, loss of human judgement capacity. **Exclusion**: language, disability, connectivity or literacy barriers locking groups out. **Manipulation**: persuasive personalisation exploiting vulnerability. Frameworks to anchor: NIST AI Risk Management Framework (govern, map, measure, manage), ISO/IEC 42001, and regulator guidance such as MAS FEAT principles in Singapore finance. For each relevant harm, define a test (bias metrics by segment, hallucination rate on golden sets, red-team scenarios), a mitigation (data fixes, guardrails, human oversight, scope limits) and a residual-risk owner who signs off.
 
-## Deep dive
-
-- **Definition** — state AI harms taxonomy (bias/fairness, hallucination harm, privacy, security, misinformation, over-reliance, exclusion) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
-
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break AI harms taxonomy (bias/fairness, hallucination harm, privacy, security, misinformation, over-reliance, exclusion) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```
+risk priority = severity × likelihood × scale ÷ detectability
+low detectability raises priority: silent harms outrank loud ones
+```
 
 ## Worked example (hypothetical)
+Hypothetical: a lender reviews an AI pre-screening tool with the taxonomy. Bias: approval-rate gap across ethnic proxies in training data — test disparate impact, mitigate with feature review and threshold analysis. Hallucination: explanation letters citing wrong reasons — constrain to reason codes from the decision engine. Privacy: documents from one applicant surfacing in another's summary — tenant isolation tests. Exclusion: English-only interface in a multilingual market — language roadmap. Over-reliance: officers rubber-stamping — seeded-error checks. Each harm gets an owner, a metric and a launch gate; two launch blockers are found that a generic safety review would have missed.
 
-Suppose a team must apply AI harms taxonomy (bias/fairness, hallucination harm, privacy, security, misinformation, over-reliance, exclusion) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Comparisons & trade-offs
+| Harm | Typical signal | Primary mitigation |
+|---|---|---|
+| Bias/discrimination | Outcome gaps by segment | Data/feature review, fairness metrics, appeal paths |
+| Hallucination | Wrong facts in sampled outputs | Retrieval grounding, verification, scope limits |
+| Privacy leakage | Cross-tenant or memorised data | Isolation, minimisation, redaction |
+| Security | Injection, exfiltration in red team | Least privilege, tool controls, screening |
+| Over-reliance | Acceptance of seeded errors | Calibration design, audit sampling |
+| Exclusion | Completion gaps by group | Accessibility, language, channel parity |
 
-## Follow-up questions to expect
+## Failure modes & traps
+- **Taxonomy as checklist theatre**: boxes ticked with no tests, metrics or owners behind them.
+- **Average-user thinking**: harms concentrate on minorities, vulnerable users and edge cases; segment the analysis.
+- **Only content harms**: focusing on offensive output while decision harms go unexamined.
+- **No incident feedback**: real harms not classified back into the taxonomy, so the catalogue never learns.
+- **Residual risk unowned**: risks noted, nobody accountable for accepting them.
 
-- How would you measure whether AI harms taxonomy (bias/fairness, hallucination harm, privacy, security, misinformation, over-reliance, exclusion) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: How do you assess AI harms for a new feature?** A: Walk the taxonomy with product, risk and domain owners; score severity, likelihood, scale and detectability; assign tests, mitigations and residual-risk owners before launch.
+**Q: Which harm worries you most in finance?** A: Silent decision harms — bias and wrong adverse outcomes — because they scale, hide in averages, and carry regulatory and redress consequences.
+**Q: How do harms connect to evals?** A: Each material harm becomes an eval slice: fairness metrics, hallucination rate, leakage tests, seeded-error acceptance.
+**Q: Who can stop a launch on harm grounds?** A: A named risk owner with pre-agreed thresholds; if nobody can say no, the taxonomy is decoration.
 
 ## Cheat sheet
+- Classes: bias, hallucination, privacy, security, misinformation, over-reliance, exclusion, manipulation.
+- Score severity × likelihood × scale ÷ detectability; silent harms rank high.
+- Every material harm: test, mitigation, owner, launch gate.
+- Anchor in NIST AI RMF / ISO 42001 / sector principles.
+- Classify incidents back into the taxonomy to keep it alive.
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+## Metrics and rollout
+Track harm indicators on the same dashboard as growth: fairness gaps, hallucination rates, leakage and injection test results, complaint themes, seeded-error acceptance. Roll out taxonomy review as a stage gate proportional to risk tier — lightweight for internal tools, deep for customer decisions. Review the taxonomy itself after incidents and regulatory updates. Publish internally which harms blocked or reshaped launches; that visibility is what makes the process real rather than ceremonial.
 
-## Mastery check
-
-- Explain AI harms taxonomy (bias/fairness, hallucination harm, privacy, security, misinformation, over-reliance, exclusion) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+## From taxonomy to engineering backlog
+Each material harm should generate concrete backlog items: an eval slice, a guardrail, a UX change, a monitoring alert, a policy decision. If a taxonomy review produces no backlog, it was theatre. Prioritise by risk score and assign owners with dates, tracking harm-mitigation work in the same system as feature work so trade-offs are visible. Revisit the taxonomy when capabilities change — agents with tool access add security and over-reliance harms that chatbots did not have; multimodal input adds privacy and exclusion considerations. The taxonomy is a living risk register, reviewed on capability change, incident and regulatory update.

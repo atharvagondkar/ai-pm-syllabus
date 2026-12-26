@@ -3,65 +3,84 @@ title: agent evaluation (trajectory evaluation, task completion, tool-call corre
 group: TRACK B — AI Product Management (core to frontier)
 order: 163
 ---
-# agent evaluation (trajectory evaluation, task completion, tool-call correctness, cost/time per task)
 
-> B6. Agents and agentic workflows [P0/L2, P1/L3]
+# Agent evaluation (trajectory evaluation, task completion, tool-call correctness, cost/time per task)
 
-## Why this matters
+## Definition
+Agent evaluation measures whether an autonomous system accomplishes tasks acceptably: task completion (did the goal get achieved, verified how), trajectory quality (were the steps sensible, safe and efficient), tool-call correctness (right tool, right arguments, right order), and cost/time per task. Unlike single-response evaluation, the unit is a multi-step episode with side effects, judged against an environment state, not just text.
 
-agent evaluation (trajectory evaluation, task completion, tool-call correctness, cost/time per task) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Grading an agent by its final message is like grading a contractor by their invoice email. You check whether the work is actually done, whether they damaged anything on the way, how long they took and what they charged. Trajectory evaluation is inspecting the workmanship; task completion is checking the roof does not leak.
 
-## Core intuition
+## Diagram
 
-agent evaluation (trajectory evaluation, task completion, tool-call correctness, cost/time per task) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```text
+Task set -> run agent -> trajectory (steps, tool calls, state)
+  -> score: completion | tool precision/recall | harmful actions
+            cost + time per task -> compare versions, slice failures
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+A sound setup: a set of tasks in a reproducible environment (sandboxed tools, seeded data), success criteria checked programmatically where possible (database state, file contents, sent messages), and scoring across dimensions rather than one number.
 
-## Deep dive
+```
+report per task set:
+  completion rate (verified state)      e.g. 82%
+  partial credit distribution           (steps/goals achieved)
+  tool-call precision/recall            (necessary vs made calls)
+  harmful-action rate                   (wrong sends, deletes, spend)
+  median + p90 cost and time per task
+  escalation appropriateness            (asked when should, acted when should)
+```
 
-- **Definition** — state agent evaluation (trajectory evaluation, task completion, tool-call correctness, cost/time per task) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Trajectory judging — human or model — assesses step quality: redundant calls, ignored evidence, unsafe shortcuts, recovery from errors. It is diagnostic gold and expensive, so sample trajectories, oversampling failures. Beware rewarding lucky completion: an agent that reaches the right state via wrong actions will fail next time; trajectory scores catch that. Equally, penalising a sound trajectory that failed on an external outage teaches the wrong lesson; label environment failures separately.
 
-## How to reason about it in an interview
+Benchmarks (web, coding, computer-use suites) are useful for capability tracking and dangerous as product targets: tasks are public, contamination creeps in, and your users' distribution differs. Build a private task set from real usage, refreshed as usage shifts, and treat public benchmarks as a sanity signal.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break agent evaluation (trajectory evaluation, task completion, tool-call correctness, cost/time per task) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Non-determinism demands repetition: run each task multiple times and report pass rates with spread. A task passed once in five is not "solved"; pass@k and pass^k (all k runs) answer different questions — capability ceiling versus production reliability.
 
-## Worked example (hypothetical)
+## Worked example
+Hypothetical: an agent resolves billing tickets in a sandbox with 120 seeded tasks. Completion by state check: 84%. Trajectory review of failures shows 6% looped on a lookup tool, 5% refunded the wrong invoice (argument error), 3% escalated unnecessarily, 2% claimed completion without acting. Tool-call precision 91%, recall 88%. Median cost Rs 14, p90 Rs 61; median time 90 seconds. Fixes target the refund argument validation first — highest harm — then loop detection. Re-run: completion 89%, harmful actions near zero, p90 cost Rs 44. Each number pointed at a different fix; a single blended score would have pointed at nothing.
 
-Suppose a team must apply agent evaluation (trajectory evaluation, task completion, tool-call correctness, cost/time per task) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Environment fidelity is the quiet determinant of agent eval validity. A sandbox whose tools always succeed, respond instantly and return clean data will certify agents that collapse against real latency, partial failures and malformed records. Inject realistic faults — timeouts, stale data, permission denials, ambiguous records — into the eval environment, and score recovery explicitly. An agent that completes 85% of clean tasks and recovers gracefully from faults is a better product than one completing 92% cleanly and failing catastrophically at the first timeout.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
+| Method | Measures | Cost | Blind spot |
+|---|---|---|---|
+| State-check completion | Real goal achievement | Environment building | Path quality, luck |
+| Trajectory judging | Step quality, safety | Human/model judge time | Final-state truth |
+| Tool-call scoring | Selection/argument precision | Logging + labels | Whether calls served the goal |
+| Public benchmarks | Capability comparison | Low | Your distribution, contamination |
+| Production metrics | Real outcomes | Instrumentation | No counterfactual, slow signal |
 
-- How would you measure whether agent evaluation (trajectory evaluation, task completion, tool-call correctness, cost/time per task) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Failure modes & traps
+- **Grading the final message:** fluent completion claims with nothing actually done.
+- **Single-run verdicts:** nondeterminism makes one run anecdote; repeat and report spread.
+- **Blended score:** completion, harm, cost averaged into meaninglessness.
+- **Benchmark chasing:** optimising public tasks while private task performance stagnates.
+- **Unsafe success counted as success:** right outcome, wrong recipient emailed on the way.
+- **Stale task set:** evaluating last quarter's usage while the product and users moved on.
 
-## Common traps
+## Interview follow-ups
+**Q: How do you evaluate an agent before launch?**
+A: Private task set in a sandboxed environment, programmatic state checks for completion, sampled trajectory judging, tool-call precision/recall, harmful-action rate, cost/time distributions, repeated runs.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+**Q: Pass@k versus pass^k?**
+A: Pass@k asks if it can succeed in k tries — capability. Pass^k asks if it succeeds every time — reliability. Production cares about the second; research headlines quote the first.
+
+**Q: Completion is high but users unhappy. Why?**
+A: Check trajectory quality, harmful side actions, latency and cost, escalation behaviour and communication quality. The goal metric may be narrower than the user's goal.
+
+**Q: How do you judge trajectories at scale?**
+A: Programmatic checks first (redundant calls, budget, policy violations), model judges calibrated against human labels for judgement calls, humans on sampled failures.
+
+**Q: How often do you refresh the task set?**
+A: Continuously from production failures and new use cases; version it so score changes are interpretable, and keep a frozen slice for trend comparison.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain agent evaluation (trajectory evaluation, task completion, tool-call correctness, cost/time per task) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Unit of evaluation is the episode: state-verified completion first.
+- Report completion, partial credit, tool precision/recall, harm, cost/time.
+- Trajectory judging catches lucky success and unsafe paths.
+- Repeat runs; pass^k is the production number.
+- Private task set from real usage; public benchmarks are a sanity check.
+- Separate environment failures from agent failures.

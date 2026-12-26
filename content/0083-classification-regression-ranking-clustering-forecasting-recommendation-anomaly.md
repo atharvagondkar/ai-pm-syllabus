@@ -7,61 +7,66 @@ order: 83
 
 > B1. AI/ML foundations [P0/L2]
 
-## Why this matters
+## Definition
 
-classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+These are the canonical ML task types. Classification assigns a discrete label (fraud/not, intent category). Regression predicts a continuous number (expected loss, delivery time). Ranking orders items by relevance or value (search results, review queues). Clustering groups similar unlabelled items. Forecasting predicts a future time-series value (transaction volume, cash demand). Recommendation selects items for a user from a large catalogue, usually retrieval plus ranking. Anomaly detection flags rare items that deviate from normal patterns (unusual transactions, system failures). Choosing the right task framing is often worth more than model tuning: the same business problem framed differently yields different data needs, metrics and failure modes.
 
-## Core intuition
+## Intuition
 
-classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Ask what decision the output drives. If the decision is yes/no with asymmetric costs, it is classification plus threshold tuning. If humans will work a queue top-down, ranking quality at the top matters more than overall accuracy. If you need a number to plan capacity, it is forecasting, and the cost of over- vs under-prediction decides which quantile to predict. If nobody knows the categories yet, clustering is exploration. Framing errors are expensive: teams build a classifier when they needed a ranking, then wonder why the operations queue is full of low-value alerts.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works
 
-## Deep dive
+Classification metrics: precision, recall, F1, ROC-AUC, PR-AUC; output should usually be a calibrated probability, with the threshold chosen from costs. Regression metrics: MAE, RMSE (penalises large errors), MAPE; predict quantiles when costs are asymmetric. Ranking metrics: precision@k, recall@k, NDCG (discounts lower positions), MRR; training can be pointwise, pairwise or listwise. Clustering: k-means, hierarchical, DBSCAN; judged by downstream usefulness and stability, not silhouette score alone. Forecasting: trend/seasonality models (exponential smoothing, Prophet-style decompositions), gradient boosting with lag features, or deep models; always compare against a naive seasonal baseline and report prediction intervals. Recommendation: candidate generation (collaborative filtering, embeddings, rules) narrowing millions to hundreds, then a ranking model scoring for predicted engagement/value, then business rules (diversity, freshness, policy). Anomaly detection: statistical thresholds, isolation forests, autoencoder reconstruction error; the operating metric is alert precision at a review capacity the team can actually staff.
 
-- **Definition** — state classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Diagram
 
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
+[Task type chosen]
+  +-- [Classify / regress / rank]
+  +-- [Cluster / forecast]
+  +-- [Recommend / detect anomaly]
+  +-- [Metric fits task + cost]
+```
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a payments ops team reviews flagged transactions; capacity 300 reviews/day, fraud base rate 0.1% of 2,000,000 daily transactions = 2,000 frauds/day. Framing A, classification at a fixed threshold: flags 5,000/day at 30% precision — the queue overflows and reviewers cherry-pick. Framing B, ranking by fraud probability × amount (expected loss): top 300 reviewed, hypothetical precision@300 = 68%, catching 204 frauds including the largest. Framing C, anomaly detection alone: flags weird-but-legitimate behaviour (a customer buying a flight) at 5% precision — alert fatigue. The PM's insight: the scarce resource is reviewer attention, so the product is a ranking with expected-loss ordering, classification probability as an input, and anomaly signals as features. Same data, three framings, wildly different value.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Task | Output | Headline metric | Classic product use |
+|---|---|---|---|
+| Classification | Label / probability | PR-AUC, precision/recall | Fraud, churn, intent |
+| Regression | Number | MAE / RMSE | Loss estimation, ETA |
+| Ranking | Ordered list | NDCG, precision@k | Search, queues, feeds |
+| Clustering | Groups | Downstream lift | Segmentation hypotheses |
+| Forecasting | Future values + interval | MAPE vs naive baseline | Capacity, cash, staffing |
+| Recommendation | Personalised shortlist | CTR, conversion, diversity | Commerce, content |
+| Anomaly detection | Rarity score | Precision at review capacity | Monitoring, AML alerts |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- Optimising accuracy on imbalanced problems: predicting "not fraud" for everything is 99.9% accurate and useless.
+- Forecasting without a naive baseline; fancy models often lose to "same as last week".
+- Clustering on whatever data is handy, then naming clusters into existence ("power users") without behavioural validation.
+- Recommendation systems optimising clicks into filter bubbles and clickbait; include diversity and long-term value metrics.
+- Anomaly alerts with no capacity planning: 10,000 alerts/day for a 5-person team means the real system is random sampling.
+
+## Interview follow-ups
+
+**Q: How do you decide the framing for a new ML feature?** A: Start from the decision and the scarce resource: binary action → classification with cost-based threshold; human queue → ranking by expected value; planning number → forecasting with intervals; unknown structure → clustering as exploration. Then check labels exist for that framing.
+
+**Q: Classification vs ranking for a fraud queue?** A: Ranking, because reviewer capacity is fixed and value concentrates at the top. I still need calibrated probabilities to compute expected loss (probability × amount) for ordering and for auto-block thresholds.
+
+**Q: How do you evaluate a forecast?** A: Backtest on rolling windows, compare MAPE/MAE against seasonal-naive, check interval coverage (do 80% intervals contain truth ~80% of the time?), and measure the business cost of over- vs under-forecasting separately.
+
+**Q: When is anomaly detection the wrong tool?** A: When labelled examples of the bad thing exist — then supervised classification/ranking will beat generic weirdness — and when "anomalous" mostly means "valuable customer behaving unusually", generating insulting false alarms.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Frame by decision + scarce resource, not by fashionable algorithm.
+- Imbalanced classification: PR-AUC and precision/recall, never raw accuracy.
+- Queues need ranking by expected value; capacity sets k.
+- Forecasts need naive baselines and prediction intervals.
+- Recommendation = retrieval → ranking → business rules.

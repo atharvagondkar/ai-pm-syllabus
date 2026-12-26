@@ -5,63 +5,80 @@ order: 235
 ---
 # treasury/liquidity basics
 
-> D1. Payments and banking [P0/L2]
+## Definition
 
-## Why this matters
+Treasury and liquidity basics concern how a financial institution or payments company ensures it always has cash, in the right currency and account, at the right time, to meet settlement obligations, customer withdrawals, and operating needs — without holding so much idle cash that returns suffer. Liquidity is the ability to convert assets to cash quickly without large loss; treasury is the function managing funding, cash positions, FX, and interest-rate risk. For payments businesses the core problem is timing mismatch: money is promised to merchants and customers before it arrives from schemes, banks, or counterparties.
 
-treasury/liquidity basics is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A payments company can be profitable and still die on a Tuesday because settlement funds land Wednesday. Treasury is the discipline of never being surprised by that Tuesday. Every product promise — instant payouts, weekend settlement, multi-currency balances — is secretly a treasury commitment to pre-fund, borrow, or hold buffers. Product managers who understand float, cut-off times, and safeguarding can price speed honestly instead of discovering its cost during a liquidity squeeze.
 
-treasury/liquidity basics — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+Inflows due vs outflows due, per currency per day -> net position
+Pre-funded balances cost float; LCR = HQLA / 30-day stressed outflows
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **Definition** — state treasury/liquidity basics in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Core concepts: intraday liquidity (funds needed within the day as payments settle in batches or real time), nostro account funding across currencies and banks, safeguarding/segregation of client money from operating money (a regulatory requirement for e-money and payment institutions in many regimes), and liquidity buffers sized to stressed outflows. Banks face formal ratios under Basel III: the Liquidity Coverage Ratio requires high-quality liquid assets at least equal to 30 days of stressed net outflows, and the Net Stable Funding Ratio matches long-term assets with stable funding. Payments firms face lighter but real versions: safeguarding audits, own-funds requirements, and settlement-bank exposure limits.
 
-## How to reason about it in an interview
+```
+LCR = high-quality liquid assets / 30-day stressed net cash outflows  (>= 100%)
+Float cost = average pre-funded balance x funding rate x days / 365
+Net settlement position = inflows due - outflows due, per currency per day
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break treasury/liquidity basics into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Cash forecasting combines known settlement calendars (scheme cycles, weekends, holidays per currency), expected volumes, refund/chargeback outflows, and FX conversion timing. Funding tools include operating cash, revolving credit facilities, intraday credit from settlement banks, and sweeping idle balances into interest-bearing or money-market placements within safeguarding rules.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply treasury/liquidity basics under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a PSP settles $10 million daily to merchants on T+1 while scheme funds arrive T+2, so it permanently pre-funds roughly one day of volume. At an assumed 5% annual funding cost, carrying $10 million costs $500,000 a year — about 1.4 basis points of the $3.65 billion annual volume, which must be recovered in pricing. Offering instant payouts to 20% of merchants adds weekend and intraday buffers, raising average pre-funding to $13 million and cost to $650,000. If instant payout is priced at an assumed 0.5% fee on that volume, it earns far more than its treasury cost — but only because someone modelled the float before launching the feature.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether treasury/liquidity basics is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Lever | Liquidity effect | Cost/risk |
+|---|---|---|
+| Larger cash buffers | Survives volume spikes, bank delays | Idle cash drag, lower return |
+| Credit facilities | Covers peaks without permanent cash | Commitment fees, covenants, renewal risk |
+| Faster merchant payout | Competitive feature | Pre-funding cost, credit exposure to merchants |
+| Multi-currency accounts | Avoids forced FX timing | Fragmented balances, more forecasting |
+| Sweeping idle balances | Earns yield on float | Must respect safeguarding; access delays |
+| Netting flows | Reduces gross funding need | Requires offsetting corridors/currencies |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- Confusing safeguarded client money with operating cash; using it for expenses is a regulatory breach, not a treasury optimisation.
+- Forecasting on average volumes and being caught by payday, sales events, or a single large merchant's payout day.
+- Ignoring currency holidays: funds in one centre cannot settle while its payment system is closed.
+- Single settlement-bank concentration — one bank's outage or de-risking decision freezes payouts.
+- Pricing instant payout as pure margin without float, fraud, and chargeback exposure during the pre-funded window.
+- FX conversion timed after payout promises, turning currency moves into losses.
+
+## Interview follow-ups
+
+**Q: Why does payout speed cost money?**
+A: Paying merchants before scheme/bank funds arrive means pre-funding from own cash or credit. The cost is balance x funding rate x time, plus risk during the window — priced into instant-payout fees.
+
+**Q: What is safeguarding and why does it matter to product?**
+A: Client funds must be segregated and protected if the firm fails. It constrains what balances can be used for, which accounts product flows can touch, and how yield on float may be earned.
+
+**Q: How would you forecast daily liquidity need?**
+A: Settlement calendars per currency, expected volumes with seasonality, known large payouts, refund/chargeback outflows, and stress scenarios — then buffer to a chosen percentile, not the mean.
+
+**Q: What do LCR and NSFR do at bank level?**
+A: LCR ensures liquid assets cover 30 days of stressed outflows; NSFR ensures stable funding for longer-term assets. Both exist so liquidity crises do not become solvency crises.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Liquidity = right cash, right currency, right account, right time.
+- Float cost = pre-funded balance x funding rate x days/365; price payout speed from it.
+- Safeguarded client money is never operating cash.
+- Basel III: LCR >= 100% (30-day stress), NSFR for stable funding.
+- Watch settlement calendars, currency holidays, and single-bank concentration.
+- Product promises about speed are treasury commitments; model them before launch.
 
-## Mastery check
+## Sources
 
-- Explain treasury/liquidity basics in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Basel Framework, Liquidity Coverage Ratio (HQLA vs 30-day stressed net outflows, minimum 100% absent stress): https://beta.bis.org/committees/bcbs/basel-framework/81477/chapter-no-footnotes.pdf

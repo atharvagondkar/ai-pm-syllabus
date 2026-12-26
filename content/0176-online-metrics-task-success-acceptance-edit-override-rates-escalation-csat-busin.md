@@ -3,65 +3,82 @@ title: online metrics (task success, acceptance/edit/override rates, escalation,
 group: TRACK B — AI Product Management (core to frontier)
 order: 176
 ---
-# online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome)
 
-> B7. Evals, quality and observability [P0/L2–L3 — highest leverage]
+# Online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome)
 
-## Why this matters
+## Definition
+Online metrics measure an AI system in real use: task success (the user's goal achieved), acceptance rate (output used as-is), edit rate and edit distance (how much users change outputs), override rate (users rejecting or reversing AI actions), escalation rate (handover to humans), CSAT, and ultimately business outcomes such as conversion, resolution cost or retention. They are the ground truth offline evals only approximate.
 
-online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Offline evals are rehearsals; online metrics are opening night, every night, with an audience that did not read your script. Users reveal what quality actually means by what they accept, fix, undo and abandon. A system can ace its golden set and still fail online if the golden set imagined the wrong users — which is why online metrics arbitrate every argument offline evals start.
 
-## Core intuition
+## Diagram
 
-online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```text
+Live usage -> task success | accept/edit/override | escalation
+           -> CSAT + business outcome -> slice by segment/intent
+High acceptance + flat outcomes = suspect automation bias
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Design a metric stack from behaviour to business. Task success needs a definition per product: ticket resolved without reopening, refund completed, draft sent. Acceptance/edit/override are the copilot trio: high acceptance with low edits suggests genuine usefulness — or automation bias, which is why acceptance must be paired with outcome quality sampling. Edit distance distinguishes cosmetic tweaks from wholesale rewrites; a draft edited 80% is a rejection wearing acceptance's clothes.
 
-## Deep dive
+Escalation rate is double-edged: too high means the AI is not coping; suspiciously low may mean users cannot reach humans. CSAT is lagging, sparse and self-selected — useful as a trend, treacherous as a target. Business outcomes close the loop but arrive slowly and confounded; attribute carefully with holdouts or phased rollouts where possible.
 
-- **Definition** — state online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```
+healthy copilot signature (illustrative):
+acceptance 65%, median edit distance 12%, override 4%
+escalation 9%, task success 88%, CSAT stable, cost/resolution -30%
+warning signature: acceptance 92%, edits ~0, outcomes flat
+-> suspect automation bias, sample output quality directly
+```
 
-## How to reason about it in an interview
+Segment everything: intent, language, user tenure, account value. Guardrail metrics — harm reports, complaint rate, latency, cost per task — sit beside success metrics with their own thresholds, because optimising success alone will eventually spend safety or money to buy it.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Worked example
+Hypothetical: an AI drafting assistant for support agents. Acceptance 71%, but median edit distance 45% and task success (resolution without reopen) unchanged from pre-AI baseline. Reading edits shows agents keep the greeting and rewrite the substantive middle — the draft saves typing, not thinking. The team retrains retrieval on resolved-ticket language and adds structured answer sections. Edit distance falls to 18%, resolution time drops 22%, reopen rate flat. Acceptance alone would have declared victory at launch; edit distance told the truth and directed the fix.
 
-## Worked example (hypothetical)
+Metric definitions need the same version control as code. When task success is redefined — a longer reopen window, a new completion criterion — trend lines break, and teams argue about whether quality moved or the ruler did. Version definitions, dual-report through transitions, and annotate dashboards. Online metrics are the ground truth only when their definitions are stable enough to trust; casual redefinition turns ground truth into opinion with decimals.
 
-Suppose a team must apply online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Comparisons & trade-offs
+| Metric | Signal speed | Truth value | Gaming risk | Watch with |
+|---|---|---|---|---|
+| Task success | Medium | High if well defined | Narrow definitions | Harm, reopen/reversal rate |
+| Acceptance rate | Fast | Medium | Automation bias | Outcome sampling |
+| Edit distance | Fast | High for copilots | Cosmetic-edit noise | Acceptance, success |
+| Override rate | Fast | High for agents | Users not noticing errors | Harm reports |
+| Escalation rate | Fast | Ambiguous direction | Blocking human access | CSAT, success |
+| CSAT | Slow, sparse | Satisfaction trend | Self-selection | Behavioural metrics |
+| Business outcome | Slowest | Ultimate | Confounding | Holdouts, phased rollout |
 
-## Follow-up questions to expect
+## Failure modes & traps
+- **Acceptance worship:** high acceptance from automation bias while outcomes stagnate.
+- **Undefined task success:** measuring activity (messages sent) instead of goals achieved.
+- **CSAT as target:** sparse, self-selected, lagging; teams optimise survey timing instead of quality.
+- **No segmentation:** harm or failure concentrated in a language or segment, invisible in totals.
+- **Guardrails unmonitored:** success bought with cost, latency or safety until the bill arrives.
+- **Attribution theatre:** business lift claimed without holdout or phased comparison.
 
-- How would you measure whether online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Interview follow-ups
+**Q: Which online metrics for a copilot?**
+A: Acceptance, edit distance, task success, time saved measured honestly, escalation, CSAT trend, and sampled output quality to check automation bias.
 
-## Common traps
+**Q: Acceptance is 92%. Celebrate?**
+A: Investigate. Pair with edit distance, outcomes and quality sampling; near-total acceptance often means users stopped checking.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+**Q: How do you define task success?**
+A: Per product, as the user's goal verifiably achieved — resolved without reopen, payment completed, draft sent — with reversal windows where relevant.
+
+**Q: Escalation rate fell after launch. Good?**
+A: Only if success and CSAT held and human access remained easy. Otherwise you may have trapped users with the AI.
+
+**Q: Connecting AI metrics to business outcomes?**
+A: Phased rollouts or holdouts, pre-agreed outcome metrics, and patience for lag; report cost per successful outcome alongside quality.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Online metrics arbitrate; offline evals only approximate.
+- Copilot trio: acceptance, edit distance, override — read together.
+- Task success means goals achieved, not activity performed.
+- Escalation and CSAT are ambiguous alone; pair with success.
+- Segment by intent, language and segment; guardrails beside success.
+- Business outcomes need holdouts or phased comparison.

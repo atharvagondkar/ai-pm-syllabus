@@ -3,64 +3,88 @@ title: model cards, benchmarks (and why public benchmarks mislead
 group: TRACK B — AI Product Management (core to frontier)
 order: 119
 ---
-# model cards, benchmarks (and why public benchmarks mislead
+# Model cards, benchmarks, and why public benchmarks mislead
 
-> B3. LLM and foundation-model fluency [P0/L2]
+## Definition
 
-## Why this matters
+A model card is the provider's disclosure document for a model: intended uses, training data summary, evaluation results, limitations, and known biases. Public benchmarks are standardised test suites — MMLU for knowledge, HumanEval/SWE-bench for coding, GSM8K/MATH for maths, arena-style human preference rankings — used to compare models. They mislead when treated as predictions of your product's performance, because of contamination (test data in training), saturation (scores bunch near the ceiling), task mismatch (your users do not ask exam questions), and selective reporting. The PM skill is building a small, private, task-specific benchmark and treating public numbers as a screening filter only.
 
-model cards, benchmarks (and why public benchmarks mislead is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A car's advertised fuel economy is measured on a test cycle; your mileage in monsoon traffic with the air-conditioning on will differ. Public benchmarks are the test cycle: useful for eliminating clearly weak options, useless for promising a customer outcome. Model cards are the owner's manual — read the limitations section, not just the headline horsepower.
 
-model cards, benchmarks (and why public benchmarks mislead — contamination, saturation, task mismatch) and building your own task benchmark
+## How it works
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Contamination happens when benchmark questions leak into web-scraped training data; the model may memorise answers, inflating scores without generalising. Saturation: when frontier models all score 88–92% on a suite, remaining differences are noise and the suite no longer discriminates. Task mismatch is the biggest trap: a model topping maths benchmarks may be mediocre at extracting fields from your messy invoices, following your tone constraints, or refusing appropriately in your regulated domain. Preference arenas measure what raters like — often verbosity and formatting — not correctness.
 
-## Deep dive
+A usable private benchmark has representative tasks sampled from real or realistic traffic, edge and adversarial cases, a scoring rubric (exact match, field accuracy, or a calibrated judge rubric), and enough items that differences are statistically meaningful. Distinguishing 90% from 92% accuracy needs on the order of a thousand-plus paired items; 50 demo prompts can only detect gross differences.
 
-- **Model cards, benchmarks (and why public benchmarks mislead — contamination** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Saturation, task mismatch) and building your own task benchmark** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```
+standard error of accuracy p on n items  ~ sqrt(p(1-p)/n)
+n=100, p=0.9   -> SE ~3 points    (90% vs 94% is within noise)
+n=1000, p=0.9  -> SE ~0.95 points
+```
 
-## How to reason about it in an interview
+Read model cards for training cutoff date, context and modality limits, languages supported, licence, deprecation policy, safety evaluations, and known failure modes. Note what is absent — no multilingual results usually means weak multilingual performance.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break model cards, benchmarks (and why public benchmarks mislead into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
+        [Public benchmark scores]
+            |
+            v
+        [Contamination/saturation check]
+            |
+            v
+        [Private golden set eval]
+            |
+            v
+        < Model card + limits read >
+            |
+            v
+        [Select on your distribution]
+```
 
-Suppose a team must apply model cards, benchmarks (and why public benchmarks mislead under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: two models, A and B. Public scores favour A by 4 points on a knowledge benchmark. Your private set of 800 support-resolution tasks, scored by rubric, shows B resolving 87.5% versus A's 84.0%, with B also 30% cheaper and faster; the 3.5-point gap at n=800 has a standard error around 1.2 points per model, so it is likely real, especially paired on identical tasks. Slicing reveals A fails on refund-policy nuance — exactly your highest-cost category. Decision: B, with A kept as fallback. Hypothetical, but this inversion of public rankings is routine once task distribution enters.
 
-- How would you measure whether model cards, benchmarks (and why public benchmarks mislead is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Benchmark literacy also means reading methodology footnotes: prompting format (zero-shot versus few-shot), whether chain-of-thought was allowed, pass@k versus pass@1 for coding, and who funded the evaluation. Two models can swap ranks under different harnesses. Arena rankings deserve similar care — voter populations skew toward English-speaking, technically confident users, and style features such as markdown formatting and answer length influence votes independently of correctness. None of this makes public signals useless; it makes them priors to be updated with your own evidence, weighted by how closely the benchmark task resembles your users' actual work.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Signal | Strength | Weakness | Use for |
+|---|---|---|---|
+| Public benchmarks | Cheap screening, comparability | Contamination, saturation, mismatch | Eliminating weak candidates |
+| Preference arenas | Human taste, fluency | Verbosity bias, not correctness | Chat feel, style |
+| Model cards | Limits, licence, cutoff, safety | Self-reported, selective | Risk and compliance review |
+| Private task benchmark | Predicts your product | Costs effort to build/maintain | Final selection, regression gate |
+
+## Failure modes & traps
+
+- Choosing a model by leaderboard rank and discovering your top failure category was never tested.
+- Tiny eval sets where a 6-point "win" is sampling noise.
+- Benchmark items copied from public suites, reintroducing contamination into your own test.
+- Scoring only average quality while ignoring worst-slice performance (language, region, segment).
+- Forgetting cost and latency; a 1-point quality gain at 3x price may lose.
+- Letting the eval set go stale as products, policies, and user behaviour change.
+
+## Interview follow-ups
+
+**Q1. Why do public benchmarks mislead?** Contamination, saturation, task mismatch, and selective reporting; they measure exam performance, not my distribution.
+
+**Q2. How do you build your own benchmark?** Sample real tasks, add edge/adversarial cases, define rubrics, size it for the differences I need to detect, and refresh it from production failures.
+
+**Q3. What do you read in a model card?** Intended use, limitations, cutoff, languages, licence, safety evals, deprecation — and what is conspicuously missing.
+
+**Q4. Two models within noise — how decide?** Cost per successful task, latency, vendor risk, and slice performance; or enlarge the eval set if the decision is expensive.
+
+**Q5. How do you prevent your benchmark leaking into training?** Keep it private, rotate items, and never send eval data under terms allowing training use.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain model cards, benchmarks (and why public benchmarks mislead in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Public benchmarks: screening only. Private task benchmark: decision.
+- SE ≈ √(p(1−p)/n); n=100 cannot resolve small gaps.
+- Contamination, saturation, task mismatch, selective reporting.
+- Slice results by category/language/segment; averages hide harm.
+- Score quality, cost per success, and latency together.

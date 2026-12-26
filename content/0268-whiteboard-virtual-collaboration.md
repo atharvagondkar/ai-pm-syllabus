@@ -5,63 +5,88 @@ order: 268
 ---
 # whiteboard/virtual collaboration
 
-> E2. Case and loop craft [P0/L2–L3]
+## Definition
 
-## Why this matters
+Whiteboard and virtual collaboration rounds ask you to solve a problem while visibly structuring your thinking on a shared surface — a physical whiteboard or a digital canvas, document, or diagramming tool. The artefact matters less than the process it reveals: how you frame, decompose, calculate, and revise in front of others, and how you incorporate an interviewer's input without losing the thread.
 
-whiteboard/virtual collaboration is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+In real product work, thinking happens on shared surfaces: roadmaps, funnel diagrams, architecture sketches, metric trees. Interviewers use the board to see whether your structure survives contact with an audience. A clean, labelled diagram that grows in an organised way signals someone whose meetings produce clarity. A chaotic board, or a candidate who talks for twenty minutes without writing anything, signals the opposite — however good the spoken content.
 
-whiteboard/virtual collaboration — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+Whiteboard layout: prompt+goal | structure | working area
+  | risks/assumptions | decision + next steps (visible thinking)
+```
 
-## Deep dive
+## How it works
 
-- **Definition** — state whiteboard/virtual collaboration in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Set up the board before solving. Reserve zones and label them:
 
-## How to reason about it in an interview
+```
+Top-left:    Prompt restated + goal/metric
+Left column: Structure (segments, funnel steps, components)
+Centre:      Working area - calculations, flows, trade-offs
+Right:       Risks, assumptions, open questions
+Bottom:      Decision / recommendation + next steps
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break whiteboard/virtual collaboration into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Narrate as you write: "I am putting the metric tree here; I will size the segments next." Write numbers with units and label assumptions with a marker such as "(assumed)". Keep handwriting or text boxes legible and large; in virtual rounds, type rather than draw freehand where possible, use shapes for flows, and share a clean canvas rather than a cluttered desktop. Check the tool beforehand — screen sharing, permissions, and a backup (a plain document) if the canvas fails.
+
+Invite collaboration deliberately: pause at decision points and ask, "Does this segmentation match how the team thinks about it, or should I adjust?" Incorporate hints visibly — write the hint down, say what it changes. If you make an error, cross out cleanly and correct; visible revision is a strength, not a flaw. Manage space: if the board fills, summarise into the decision zone rather than shrinking text into illegibility. Finish by walking the board top to bottom in sixty seconds: goal, structure, key numbers, decision, risks.
+
+For system or AI architecture sketches, draw boxes for user, interface, model/service, data sources, evaluation/monitoring, and human review, with arrows labelled by what flows. That one diagram answers half the follow-ups before they are asked.
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply whiteboard/virtual collaboration under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical prompt: "Design an AI feature to help users dispute a card transaction." Board setup: goal zone — "increase successful dispute resolution, guardrail: false dispute rate." Left: journey steps (notice charge, gather evidence, submit, track, resolution). Centre: pain at evidence-gathering; solution sketch — photo/receipt upload, model extracts merchant, amount, date; user confirms; case summary drafted for the bank; status tracker with plain-language updates. Numbers zone: hypothetical 50,000 disputes/month, 35% currently abandoned mid-form, target abandonment 20%. Right: risks — fabricated evidence, model misreading amounts (mitigation: user confirmation screen, amounts cross-checked against transaction record), advice boundaries. Bottom: decision — ship evidence-extraction plus tracker first; auto-submission without confirmation rejected. The interviewer can see the whole argument at a glance and probe any zone.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether whiteboard/virtual collaboration is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Medium | Strength | Risk |
+| --- | --- | --- |
+| Physical whiteboard | Fast sketching, natural pointing | Handwriting legibility, space limits |
+| Digital canvas (diagram tool) | Clean shapes, easy rearrangement | Tool friction, slow typing |
+| Shared document | Great for lists, calculations | Weak for flows and architecture |
+| Slides prepared live | Polished | Slow; looks like avoiding discussion |
+| Talking only, no board | Fastest speech | Structure invisible; forgettable |
 
-## Common traps
+Trade-off: polish versus pace. Spending three minutes aligning boxes wastes solving time; spending zero on structure wastes the audience. Aim for labelled zones and legible keywords, not artwork.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Silent solving:** head down, writing without narrating; interviewer cannot follow or help.
+- **No structure zones:** calculations, risks, and ideas intermixed until nothing is findable.
+- **Illegible or tiny writing,** especially on camera in virtual rounds.
+- **Tool fumbling:** untested screen share, login walls, notifications popping up.
+- **Ignoring hints:** interviewer offers a correction; board and answer continue unchanged.
+- **Filling the board** with low-value detail and running out of room for the decision.
+- **No closing walk-through:** time expires mid-calculation with no recommendation stated.
+- **Unlabelled assumptions** presented as facts in the numbers zone.
+
+## Interview follow-ups
+
+**Q: "Walk me through your board."**
+Model answer: sixty-second top-to-bottom summary — goal, structure, key numbers, decision, top risk — pointing at each zone.
+
+**Q: "What would you change with twice the time?"**
+Model answer: name the zone you would deepen — usually sizing or eval design — and what decision it could change.
+
+**Q: "Where is the weakest part of this design?"**
+Model answer: point to the risk zone, name the assumption with least evidence, and the test that would firm it up.
+
+**Q: "How would engineering react to this sketch?"**
+Model answer: identify the hardest box — often data access or model quality — and what you would ask engineering first.
+
+**Q: "Summarise without the board."**
+Model answer: the same sixty-second version from memory; structure should live in your head, not only on the surface.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain whiteboard/virtual collaboration in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Zone the board first: goal, structure, working area, risks, decision.
+- Narrate while writing; label assumptions and units.
+- Virtual: type, use shapes, test sharing, keep a document backup.
+- Write hints down and show what they change.
+- Architecture sketch: user, interface, model, data, eval/monitoring, human review.
+- Close with a sixty-second walk of the board, ending on the decision.

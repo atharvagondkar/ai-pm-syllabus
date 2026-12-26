@@ -3,65 +3,80 @@ title: confidence communication
 group: TRACK B — AI Product Management (core to frontier)
 order: 185
 ---
-# confidence communication
 
-> B8. AI UX and human–AI interaction [P0/L2]
+# Confidence communication
 
-## Why this matters
+## Definition
+Confidence communication is how an AI system expresses uncertainty so users can calibrate reliance: verbal hedges, numeric probabilities, ranges, evidence and citations, abstention, and interface signals such as highlighting uncertain spans. The goal is not to sound humble; it is to make the user's trust match the system's actual reliability, case by case.
 
-confidence communication is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A good doctor does not say "I'm 73% sure" about everything, nor "trust me" about anything. She says "this is almost certainly viral; if fever crosses 102 or lasts three days, come back" — confidence, basis and what would change the conclusion. AI confidence communication needs the same three parts. Raw model probabilities alone are like a doctor quoting statistics with no guidance: technically informative, practically useless, and often misread.
 
-## Core intuition
+## Diagram
 
-confidence communication — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```text
+Model answer + calibrated confidence band (high/medium/low)
+  high -> show answer;  low -> abstain, ask, or escalate
+Check: of 'high confidence' answers, % actually correct, per slice
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+First, the system must know its uncertainty, which is its own problem: model token probabilities are poorly calibrated for answer correctness, and verbalised confidence ("I'm fairly confident") correlates weakly with accuracy unless trained and measured. Practical sources: calibrated classifiers on top of outputs, self-consistency across sampled answers, retrieval agreement, judge scores, and historical accuracy by slice — "answers like this were right 86% of the time" is honest and interpretable.
 
-## Deep dive
+Second, expression must match user decision needs. Formats ranked by usefulness in most product contexts: evidence and citations (users verify), abstention with routing ("I don't have reliable information on this; here is a human"), ranges for quantities, categorical levels (high/medium/low) tied to defined accuracy bands, and numeric probabilities only where users are trained to use them. Highlighting uncertain spans in a draft directs review effort where it pays.
 
-- **Definition** — state confidence communication in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```
+calibration check: of answers labelled "high confidence",
+what fraction were actually correct? target bands, e.g.
+high >= 90% correct, medium 70-90%, low < 70% -> abstain or escalate
+measure per slice; global calibration hides segment miscalibration
+```
 
-## How to reason about it in an interview
+Third, confidence must change behaviour: low confidence should trigger clarification, more retrieval, human routing or a narrower claim — not merely a hedge word attached to the same answer. A system that says "I might be wrong, but the fee is Rs 499" has communicated liability, not uncertainty.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break confidence communication into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Worked example
+Hypothetical: a policy assistant answers with uniform confident tone; accuracy 84%, users act on wrong answers in the remaining 16%, complaints follow. Redesign: answers carry evidence citations; a calibrated confidence band derived from retrieval agreement and historical slice accuracy; low-band answers abstain and route to a human with context; medium-band answers state what to verify. Results: overall answer rate falls to 91% of queries, accuracy on answered queries rises to 94%, wrong-action complaints fall by two-thirds, and user trust scores rise despite more abstentions. Users preferred an honest "not sure, here is help" to confident error — a result worth remembering when stakeholders fear abstention looks weak.
 
-## Worked example (hypothetical)
+Confidence communication should be tested with users, not assumed. Comprehension varies: some users read bands as guarantees, others ignore citations entirely, and numeric formats that work for analysts mislead general audiences. Run small comprehension studies — show the interface, ask what the user would do and how sure they feel — and compare felt certainty against actual accuracy. The gap between the two is precisely the miscalibration your design must close, and it is measurable before launch.
 
-Suppose a team must apply confidence communication under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Comparisons & trade-offs
+| Format | User comprehension | Calibration burden | Risk |
+|---|---|---|---|
+| Evidence/citations | High; verifiable | Retrieval quality | Decorative citations |
+| Abstention + routing | High | Threshold design | Over-abstention, coverage loss |
+| Categorical bands | High if bands defined | Accuracy measurement per band | Band inflation |
+| Numeric probability | Low for most users | Serious calibration work | False precision, misreading |
+| Verbal hedges alone | Familiar | Low | Meaningless without behaviour change |
+| Highlighted uncertain spans | High for drafts | Span-level uncertainty | Review fatigue if overused |
 
-## Follow-up questions to expect
+## Failure modes & traps
+- **Uncalibrated confidence:** "high confidence" labels with 70% accuracy; users learn to ignore or, worse, trust.
+- **Hedge without behaviour change:** same answer, softer words, same harm.
+- **False precision:** 87.3% probabilities from an uncalibrated model.
+- **Global calibration, slice miscalibration:** confident and wrong for one language or segment.
+- **Over-abstention:** thresholds so strict the product answers nothing useful; coverage is also a metric.
+- **Confidence as liability shield:** disclaimers designed for legal comfort while UX still pushes action.
 
-- How would you measure whether confidence communication is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Interview follow-ups
+**Q: Should AI show numeric confidence?**
+A: Only where calibrated and users trained to interpret it. Evidence, defined bands and abstention usually serve decisions better.
 
-## Common traps
+**Q: How do you know confidence is calibrated?**
+A: Measure accuracy within each stated band, per slice, on production samples. High band must actually be right at its claimed rate.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+**Q: Low confidence — hedge or abstain?**
+A: Change behaviour: clarify, retrieve more, narrow the claim, route to human. Hedging the same answer is liability management, not communication.
+
+**Q: Where does uncertainty estimate come from?**
+A: Calibrated classifiers, self-consistency, retrieval agreement, judge scores, historical slice accuracy — validated against outcomes, not token probabilities alone.
+
+**Q: Stakeholders fear abstention looks weak. Response?**
+A: Show wrong-action rates and trust scores; honest abstention with routing typically raises both accuracy and trust versus confident error.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain confidence communication in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Goal: user reliance matches actual reliability, case by case.
+- Evidence, bands and abstention beat raw probabilities for most users.
+- Calibrate bands against measured accuracy, per slice.
+- Low confidence must change behaviour, not just wording.
+- Coverage and accuracy trade off; report both.
+- Verbalised model confidence is weak evidence until validated.

@@ -3,65 +3,81 @@ title: continuous calibration/development loop
 group: TRACK B — AI Product Management (core to frontier)
 order: 182
 ---
-# continuous calibration/development loop
 
-> B7. Evals, quality and observability [P0/L2–L3 — highest leverage]
+# Continuous calibration/development loop
 
-## Why this matters
+## Definition
+The continuous calibration and development loop is the operating cycle that keeps an AI system improving after launch: monitor production quality, sample and analyse failures, recalibrate judges and thresholds, ship fixes through regression gates and phased rollout, and verify movement — repeating on a fixed cadence with named owners. Calibration specifically means keeping measurement instruments (judges, rubrics, thresholds) aligned with human judgement and current policy as everything drifts.
 
-continuous calibration/development loop is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Shipping an AI feature is not delivering a product; it is adopting a system that will drift, meet new users and encounter new failure modes every week. The loop is the care regime: regular check-ups, adjusted treatment, verified response. Teams without the loop do not have a stable product; they have a slowly decaying one whose decay they will discover from customers.
 
-## Core intuition
+## Diagram
 
-continuous calibration/development loop — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```text
+Ship -> measure live quality -> error analysis -> fix (prompt/data/model)
+  ^                                                        |
+  +----------- re-eval against golden set <----------------+
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+The loop's stations: monitor (online metrics, drift detection, quality sampling), analyse (error analysis, failure clustering), decide (ranked fixes, threshold and rubric updates), ship (regression suite, shadow/canary, gates), verify (production metrics, slice checks), and recalibrate (judge-human agreement re-measured, golden set refreshed, taxonomy updated). Each station has an owner and a cadence; the loop's period — weekly for active products — is a management commitment, not an aspiration.
 
-## Deep dive
+Calibration deserves emphasis because measurement decay is invisible: judges drift as outputs change style, rubrics age as policy moves, thresholds set for last year's traffic misfire on this year's. Scheduled recalibration — fresh human labels, agreement re-measurement, threshold review — keeps the instruments honest, without which every other station optimises toward fiction.
 
-- **Definition** — state continuous calibration/development loop in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```
+loop health metrics:
+cycle time: failure observed -> fix verified in production
+regression rate: fixed failures that return (target near zero)
+calibration age: days since judge-human agreement measured
+coverage: % of traffic slices with current quality estimates
+```
 
-## How to reason about it in an interview
+The loop also governs model and vendor changes: new model versions enter through the same stations — offline eval, shadow, canary — rather than as special events. Over quarters, loop velocity becomes the moat: competitors can buy the same model, but not your accumulated failure data, calibrated judges and regression memory.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break continuous calibration/development loop into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Resourcing is the usual failure point. The loop needs standing capacity — a fraction of PM, engineering and labelling effort — protected in planning. Funded only after incidents, it becomes incident response with extra steps.
 
-## Worked example (hypothetical)
+## Worked example
+Hypothetical: a payments assistant team runs a weekly loop. Week 1: monitoring shows edit-distance rising on dispute drafts; error analysis clusters stale policy retrieval; fix ships behind regression gates; verified edit distance down. Week 2: judge recalibration finds agreement slipped to kappa 0.61 as answer style changed; rubric anchors updated, agreement back to 0.76 — preventing a month of decisions on a drifting instrument. Week 3: a provider model update enters via shadow and canary instead of silent adoption. Quarterly review: quality up 6 points, cost per resolution down 19%, regression rate near zero. No single heroic launch; the loop compounded.
 
-Suppose a team must apply continuous calibration/development loop under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+The loop needs a visible scoreboard to survive competing priorities: quality trend by slice, cost per successful outcome, cycle time, regression rate and calibration age, reviewed in the same forum that allocates feature capacity. When loop outcomes are reported beside launch announcements, maintenance stops looking like overhead and starts looking like what it is — the mechanism by which the product keeps its promises after the launch post is forgotten.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
+| Operating model | Quality trajectory | Cost | Risk |
+|---|---|---|---|
+| Continuous loop, standing capacity | Compounding improvement | Predictable fraction of team | Process decay if unowned |
+| Launch then move on | Slow decay, incident discovery | Low until incidents | Silent harm, churn |
+| Periodic big revamps | Sawtooth: decay, heroic fix | Spiky | Knowledge loss between revamps |
+| Vendor/model upgrades as strategy | Random walk | Inference deltas | Unmeasured regressions |
 
-- How would you measure whether continuous calibration/development loop is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Failure modes & traps
+- **Loop without owners or cadence:** improvement as intention, decay as outcome.
+- **Calibration skipped:** judges and thresholds drift; optimisation targets fiction.
+- **Fixes unverified in production:** offline gains assumed real; distribution disagrees.
+- **No standing capacity:** loop funded only after incidents.
+- **Regression memory absent:** fixed failures return; the loop spins without advancing.
+- **Metrics without decisions:** monitoring dashboards nobody acts on; stations disconnected.
 
-## Common traps
+## Interview follow-ups
+**Q: What happens after an AI feature launches?**
+A: The loop: monitor, sample failures, cluster, fix through gates, verify, recalibrate instruments — weekly, owned, with standing capacity.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+**Q: What does calibration cover?**
+A: Judge-human agreement, rubric currency against policy, threshold fitness for current traffic, golden-set freshness. Measurement decays like everything else.
+
+**Q: How do you measure loop health?**
+A: Cycle time from failure to verified fix, regression rate, calibration age, slice coverage of quality estimates.
+
+**Q: Why is loop velocity a moat?**
+A: Models are purchasable; accumulated failure data, calibrated measurement and regression memory are not. The loop converts usage into proprietary quality.
+
+**Q: Resourcing the loop against new features?**
+A: Protect a standing fraction in planning and report loop outcomes — quality, cost, incidents avoided — in the same forum as feature launches.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain continuous calibration/development loop in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Monitor, analyse, decide, ship gated, verify, recalibrate — weekly, owned.
+- Calibration keeps judges, rubrics and thresholds honest as things drift.
+- Model changes enter through the loop, not around it.
+- Loop health: cycle time, regression rate, calibration age, coverage.
+- Standing capacity or decay; there is no stable state.
+- Failure data plus measurement discipline is the moat.

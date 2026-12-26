@@ -7,60 +7,91 @@ order: 23
 
 > A2. Product sense, design and UX [P0/L2]
 
-## Why this matters
+## Definition
 
-wireframes and Figma literacy (read, comment, prototype is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+A wireframe is a low-fidelity schematic of a screen or flow: layout, hierarchy, content blocks and interactions, without final visual styling. Figma is the dominant collaborative interface-design tool, where designers build wireframes, high-fidelity UI, design systems and clickable prototypes, and where PMs review, comment and test. Figma literacy for a PM means reading files fluently (pages, frames, components, variants, auto-layout), commenting precisely, linking the right frame in specs, and assembling simple prototypes for tests — not becoming a designer or redrawing screens pixel by pixel.
 
-## Core intuition
+The boundary matters: PMs who art-direct pixels waste their leverage and the designer's; PMs who cannot read a Figma file cannot do discovery, critique or delivery properly.
 
-wireframes and Figma literacy (read, comment, prototype — not become a designer)
+## Intuition
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+A wireframe is an architect's floor plan: walls, doors and room sizes before paint and furniture. Figma is the shared drafting table where the whole team stands. The PM's job at that table is to check the plan against the family's life — does the kitchen fit how they cook, is there a door where the corridor needs one — not to choose the curtain fabric. But you must be able to read the plan, or you will approve a house with no bathroom.
 
-## Deep dive
+## How it works / Formal theory
 
-- **Wireframes and Figma literacy (read** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Comment, prototype — not become a designer)** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Figma concepts a PM must command: **pages** (organise by flow or status), **frames** (screens/artboards), **components and instances** (reusable elements from the design system; changing the main component propagates), **variants** (states of a component: default/hover/disabled/error), **auto-layout** (responsive spacing rules), **prototyping links** (click targets, transitions, overlays), **comments** (pinned, resolvable threads), **version history**, and **Dev Mode** (spacing, tokens, assets for engineers). Inspecting a frame tells you whether a design uses system components or one-off snowflakes — a maintainability signal.
 
-## How to reason about it in an interview
+Review discipline: comment on the problem, not the pixel — "users in tests missed this because the fee looks like a caption; can we raise its hierarchy?" beats "make it bigger and blue." Anchor comments to frames, resolve threads when decided, and link specific frames (not whole files) from PRDs and tickets. Check states, not just the happy screen: empty, loading, error, success, long-text, small-screen, localisation expansion.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break wireframes and Figma literacy (read, comment, prototype into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
+PM Figma checklist per flow:
+[ ] Entry points and exit paths   [ ] Empty/loading/error/success states
+[ ] Realistic content and data    [ ] Edge cases: long names, zero, max
+[ ] Accessibility: contrast, tap targets >= ~44pt, focus order
+[ ] Components from design system [ ] Prototype links for the test task
+[ ] Open questions as comments     [ ] Frame links pasted into PRD/tickets
+```
 
-## Worked example (hypothetical)
+Prototyping for tests: link the 4–8 frames of the core task, use realistic data, add overlays for dialogs, and share a prototype link with a task script. Ten minutes of linking beats a week of debating opinions.
 
-Suppose a team must apply wireframes and Figma literacy (read, comment, prototype under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Diagram
 
-## Follow-up questions to expect
+```text
+        [Wireframe: structure first]
+            |
+            v
+        [Figma flow: interactions]
+            |
+            v
+        [Comment: goal + evidence]
+            |
+            v
+        [Prototype test with users]
+            |
+            v
+        [Spec states + edge cases]
+```
 
-- How would you measure whether wireframes and Figma literacy (read, comment, prototype is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: reviewing a merchant settlement-report flow, a PM opens the Figma file and finds only the happy-path desktop frame. Using the checklist she asks for: empty state (no settlements yet), partial-failure state (some payouts failed), mobile frame, and a report with 400 rows and long beneficiary names. Comments are pinned per frame with the user evidence attached. She links six frames into a clickable prototype and runs five moderated tests; three merchants misread "settlement date" as "payout date," prompting a label and tooltip change before engineering starts. The PRD links exact frames per requirement, so engineers never build from a screenshot in a chat thread. Total PM Figma time: about two hours; defects and rework avoided: weeks (hypothetical).
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Artefact | Fidelity | Use it to decide | Not for |
+|---|---|---|---|
+| Sketch / whiteboard | Lowest | Flow logic, concept alignment | Usability verdicts |
+| Wireframe | Low | Hierarchy, content, IA, states | Brand, trust, final polish |
+| Clickable prototype | Mid | Task success, comprehension | Performance, edge-case depth |
+| High-fidelity UI | High | Visual design, stakeholder sign-off | Early concept exploration |
+| Production build | Real | Behaviour, retention, economics | Cheap iteration |
+
+Trade-off: PM time in Figma has diminishing returns past review-and-prototype competence; deeper craft belongs to designers, and PM hours are usually scarcer in customer evidence and stakeholder alignment.
+
+## Failure modes & traps
+
+- Pixel-pushing: PM edits designs directly, undermining the designer and creating unowned versions.
+- Approving the happy path only; states and edge cases discovered in QA or production.
+- Commenting in chat with screenshots instead of pinned Figma comments; decisions become unfindable.
+- Linking the whole file in tickets; engineers build from the wrong frame version.
+- Treating wireframes as final UI (users testers judge polish) or high-fidelity as disposable (team defends sunk polish).
+- Ignoring components: approving one-off elements that fragment the design system and slow every future change.
+
+## Interview follow-ups
+
+**Q1: How do you work in Figma as a PM?** A: Read flows, check states and edge cases, comment with evidence on problems not pixels, link frames into specs, and build simple clickable prototypes for tests. I do not art-direct.
+
+**Q2: What do you check in a design review?** A: Job and entry points, hierarchy of the key information, all states, realistic content, accessibility basics, design-system components, and whether the flow matches the tested prototype.
+
+**Q3: Wireframe vs prototype vs high-fidelity — when each?** A: Wireframe for structure, clickable prototype for task testing, high-fidelity for visual sign-off and trust-critical judgement. Fidelity follows the question.
+
+**Q4: Designer and PM disagree on a screen. Resolution?** A: Return to evidence: test both with users if the stakes justify it, check against principles and data, decide, record the rationale in comments so it is not relitigated.
+
+**Q5: How do you keep design and spec in sync?** A: Single source: PRD links frames, changes update both, version history and resolved comments form the audit trail.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain wireframes and Figma literacy (read, comment, prototype in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- PM Figma literacy: read, comment with evidence, link frames, simple prototypes.
+- Always review empty/loading/error/success, long content, small screens.
+- Components and variants signal system health; snowflakes cost later.
+- Comment on problems and hierarchy, not pixels and colours.

@@ -5,63 +5,76 @@ order: 250
 ---
 # SME finance (invoicing, reconciliation, accounting integrations)
 
-> D3. Adjacent fintech [P1/L1–L2]
+## Definition
 
-## Why this matters
+SME finance products serve small and medium businesses' money workflows: invoicing (creating and sending bills), payment collection, reconciliation (matching payments received to invoices and ledger entries), accounting integrations (syncing with platforms such as Xero or QuickBooks), expense management, and working-capital finance. The product insight is that SMEs do not buy "banking" — they buy getting paid faster, knowing their cash position, and closing the month without spreadsheet pain. Finance embedded in those workflows earns distribution that standalone business banking struggles to match.
 
-SME finance (invoicing, reconciliation, accounting integrations) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+For a small business, cash flow is survival and admin is the tax on it. An invoice paid 20 days late can mean missing payroll; an afternoon spent reconciling payments is an afternoon not selling. Products that shorten the invoice-to-cash cycle — embedded payment links, automated reminders, instant payout options — and that make the books reconcile themselves create measurable value owners feel weekly. That workflow position then earns the right to offer accounts, cards, and lending, underwritten on the very data the workflow generates.
 
-SME finance (invoicing, reconciliation, accounting integrations) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+Invoice -> payment -> auto-reconciliation -> accounting sync
+DSO = receivables / revenue x days; cash conversion = DSO+DIO-DPO
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **Definition** — state SME finance (invoicing, reconciliation, accounting integrations) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+The invoice-to-cash chain: quote/order → invoice issued with payment options (card, bank transfer, QR, payment link) → automated reminders before/after due date → payment received → auto-matching to invoice by reference/amount/payer → sync to accounting ledger with tax coding → cash-flow forecast updated. Reconciliation matching uses rules and ML: exact reference match, amount-plus-date fuzzy match, split payments, and partial payments, with exception queues for humans. Integrations via accounting-platform APIs must handle chart-of-accounts mapping, tax rates, multi-currency, and two-way sync conflicts. Working-capital offers (invoice finance, revenue-based advances) price from invoice/payment history observed in the workflow.
 
-## How to reason about it in an interview
+```
+Days sales outstanding (DSO) = receivables / revenue x days in period
+Auto-match rate = payments reconciled without human touch / total payments
+Cash conversion = DSO + inventory days - payables days
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break SME finance (invoicing, reconciliation, accounting integrations) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Key metrics: time-to-pay by payment method, reminder effectiveness, auto-match rate, month-end close time, and attach rate of finance products among workflow users.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply SME finance (invoicing, reconciliation, accounting integrations) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a wholesaler invoices $300,000 monthly with 45-day average payment times, tying up roughly $450,000 in receivables. Adding payment links and automated reminders cuts average payment to 32 days, freeing about $130,000 of working capital — worth roughly $10,400 annually at an assumed 8% borrowing cost, before counting owner time saved. Auto-reconciliation at 92% match rate removes most manual ledger work. The provider monetises payment fees and later offers invoice finance against the remaining receivables, priced accurately because it observes payer behaviour directly. Workflow value first, finance revenue second, is the sequence that works.
 
-## Follow-up questions to expect
+Distribution through accountants and bookkeepers is a distinctive SME channel: advisers recommend tools that make client books cleaner, and their endorsement carries trust no advertisement buys. Products should therefore include accountant portals, multi-client views, and permission models that let advisers work efficiently across their portfolio. Pricing must align with SME cash sensitivity — transparent tiers, no surprise per-transaction stacking, and clear value at each level. Support quality on accounting-adjacent questions (tax coding, reconciliation breaks, year-end exports) differentiates retention. The workflow moat compounds: once invoicing, payments, reconciliation, and adviser collaboration live in one system, switching costs protect the finance products layered on top.
 
-- How would you measure whether SME finance (invoicing, reconciliation, accounting integrations) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
 
-## Common traps
+| Approach | Strength | Weakness | Monetisation |
+|---|---|---|---|
+| Accounting-platform native | Ledger is home base | Payments/finance are add-ons | Subscriptions, payment fees |
+| Payments-led SME suite | Collection and payout strength | Accounting depth via integrations | Payment margin, FX, lending |
+| Neobank for business | Account + cards + app | Weak invoicing/reconciliation depth | Interchange, subscriptions, lending |
+| Vertical SaaS embedded | Workflow fit for one trade | Narrow market | SaaS + finance attach |
+| Traditional bank SME | Credit capacity, trust | Slow onboarding, weak UX | Interest, fees |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- Reconciliation automation that silently mis-matches, corrupting books owners rely on for tax.
+- Integration sync conflicts creating duplicate invoices or payments across systems.
+- Payment options that ignore how the SME's customers actually pay (bank transfer norms, local rails).
+- Lending offers pushed before workflow trust and data quality justify them.
+- Pricing that taxes success (per-invoice fees scaling painfully) without visible value.
+- Support that cannot answer accounting questions, bouncing owners between provider and accountant.
+
+## Interview follow-ups
+
+**Q: Why do workflow products win SME finance distribution?**
+A: They solve weekly pain — getting paid, reconciling, closing books — generating data and trust that make accounts, cards, and lending natural extensions.
+
+**Q: What metric proves invoicing product value?**
+A: Days sales outstanding reduction and time-to-pay by method, plus auto-match rate and month-end close time — cash and hours, not feature usage.
+
+**Q: How do you handle reconciliation exceptions?**
+A: Confidence-tiered auto-matching, clear exception queues with suggested matches, and audit trails — never silent forced matches into the ledger.
+
+**Q: Where does SME lending fit in the sequence?**
+A: After workflow data establishes cash-flow visibility; underwrite on observed invoicing/payment behaviour and collect through the same flows.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain SME finance (invoicing, reconciliation, accounting integrations) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- SME value = paid faster, cash position clear, books reconciled automatically.
+- Chain: invoice → pay link/reminders → payment → auto-match → ledger sync → forecast.
+- DSO and auto-match rate are the headline metrics; cash freed is the pitch.
+- Accounting integrations: chart mapping, tax, multi-currency, conflict handling.
+- Workflow first, finance attach second, underwritten on workflow data.

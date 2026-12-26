@@ -7,61 +7,58 @@ order: 189
 
 > B8. AI UX and human–AI interaction [P0/L2]
 
-## Why this matters
+## Definition
+Expectation setting and capability communication is how a product tells users — before and during use — what an AI feature can and cannot do, how reliable it is, what data it uses, and where its boundaries lie. It includes naming, onboarding copy, empty-state prompts, confidence cues, refusal behaviour and error messages. Its goal is calibrated expectations: users attempt tasks the system handles well and route around tasks it handles badly.
 
-expectation setting and capability communication is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Most AI disappointment is a mismatch problem, not a quality problem. A summariser that users treat as an oracle disappoints; the same summariser framed as a first draft delights. Because LLM interfaces accept any text, users assume unbounded competence — the blank chat box is an unlimited promise. Every design choice either narrows that promise honestly or lets users discover limits through failure, which costs trust disproportionately.
 
-## Core intuition
+## Diagram
 
-expectation setting and capability communication — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```text
+Promised capability vs delivered capability -> trust gap
+Onboarding + copy set promise; evals + UX must close the gap
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Communicate on four dimensions. **Scope**: name the job narrowly ("Draft a reply from this thread") rather than "Ask AI anything"; offer example prompts that span the supported range, including one that shows a boundary. **Reliability**: state it in usable terms — "Usually accurate on amounts; always check account numbers" beats a percentage users cannot act on. Where numbers help, use frequencies from your evals: "Gets the total right about 19 times in 20 on invoices like this." **Data**: what it reads, what it remembers, what leaves the device or company. **Recourse**: what to do when it is wrong — edit, regenerate, escalate to a human. Mechanically: capability statements at first use, just-in-time hints when users stray out of scope ("I can't move money, but I can prepare the payment for your approval"), and refusals that redirect rather than dead-end. Keep claims consistent with measured eval performance; marketing copy that outruns the eval set is a future churn and complaints problem. Re-communicate when capability changes materially — silent model upgrades shift behaviour users had calibrated to.
 
-## Deep dive
-
-- **Definition** — state expectation setting and capability communication in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
-
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break expectation setting and capability communication into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```
+trust gap = promised capability − delivered capability
+churn and complaints scale with the gap, not with absolute quality
+```
 
 ## Worked example (hypothetical)
+Hypothetical: a bank launches an AI assistant in its app. Version A banner: "Meet your AI banker — ask anything." Users ask for loan decisions, tax advice and rate predictions; 38% of sessions end in refusal or wrong answers; CSAT 2.9/5. Version B: "I can explain transactions, find documents, and prepare payments for your approval. I can't give financial advice or move money on my own." Example prompts show three supported tasks. Out-of-scope attempts fall to 9%, task completion rises, CSAT 4.2/5 — same model, same tools. The copy did the work by routing demand to competence.
 
-Suppose a team must apply expectation setting and capability communication under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Comparisons & trade-offs
+| Technique | Sets scope | Cost | Risk |
+|---|---|---|---|
+| Narrow naming + examples | Strongly | Low | Undersells real capability |
+| Capability list in onboarding | Medium | Low | Unread, forgotten |
+| Just-in-time boundary hints | Strongly, in context | Medium | Interrupts flow if overused |
+| Confidence display | Reliability only | Medium | Misread as guarantee |
+| Human-like persona/avatar | Weakens calibration | Low | Over-attribution of competence |
 
-## Follow-up questions to expect
+## Failure modes & traps
+- **Anthropomorphic overpromise**: a name, face and "I understand how you feel" invite users to expect judgement and memory the system lacks.
+- **Disclaimer dumping**: legalistic fine print nobody reads, while the headline promises magic. The headline is the expectation.
+- **Silent capability drift**: model swap changes tone, refusal rate or accuracy; users experience it as the product becoming unreliable.
+- **Refusal without redirect**: "I can't help with that" for in-scope-adjacent requests teaches users the feature is useless.
+- **Demo-driven expectations**: launch videos show cherry-picked successes; support inherits the gap.
 
-- How would you measure whether expectation setting and capability communication is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: How do you communicate accuracy without confusing users?** A: Task-specific, frequency-based, tied to an action: "Check account numbers — they're the most common error." Avoid raw model confidence unless calibrated and tested for comprehension.
+**Q: A stakeholder wants "AI-powered, ask anything" marketing. Response?** A: Show the mismatch cost with data: refusal rate, CSAT and complaint drivers from a pilot; propose copy that is ambitious inside the proven scope.
+**Q: How do you handle capability improvements?** A: Version the promise: announce expanded scope, update examples, re-run expectation testing; don't let users discover changes by accident.
+**Q: Where does expectation setting live besides copy?** A: Affordances — constrained inputs, templates, suggested prompts, disabled actions — communicate scope more reliably than paragraphs.
 
 ## Cheat sheet
+- Blank chat box = unlimited promise; narrow it with naming, examples, affordances.
+- Communicate scope, reliability, data use, recourse.
+- Frequencies tied to actions beat percentages and disclaimers.
+- Refusals redirect to what is possible; never dead-end.
+- Keep copy ≤ measured eval performance; re-announce capability changes.
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain expectation setting and capability communication in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+## Metrics and rollout
+Measure expectation quality directly: out-of-scope attempt rate, refusal rate, first-session task success, and the share of support contacts that are really capability mismatches ("why can't it just…"). Segment by acquisition channel, since marketing-driven users arrive with different promises than in-product discoverers. Test copy the way you test features: A/B the naming, example prompts and boundary hints, and judge on completed tasks and repeat use rather than click-through. When a model upgrade expands capability, treat it as a relaunch of the promise — update examples, notify users of the new scope, and watch whether attempts shift. Expectation setting is never finished; it is maintained against every model, pricing and marketing change.

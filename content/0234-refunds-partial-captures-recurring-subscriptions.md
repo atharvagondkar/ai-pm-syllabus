@@ -5,63 +5,75 @@ order: 234
 ---
 # refunds, partial captures, recurring/subscriptions
 
-> D1. Payments and banking [P0/L2]
+## Definition
 
-## Why this matters
+Refunds return settled funds from merchant to cardholder through the original payment method; partial captures settle only part of an authorised amount (for example, shipping one item of a multi-item order); recurring payments charge a stored credential on a schedule under a mandate the customer agreed to, as in subscriptions. Together they cover the money movements after the initial sale that most affect customer trust: getting money back, being charged only for what shipped, and being billed predictably until cancellation.
 
-refunds, partial captures, recurring/subscriptions is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Customers judge a merchant less by the purchase than by the reversal: a fast, visible refund buys loyalty, while a slow opaque one manufactures chargebacks. Partial captures align charging with fulfilment, so customers are not lending merchants money for unshipped goods. Recurring billing is a promise renewed every cycle — each charge must be recognisable, expected, and stoppable, or it converts quietly into disputes and regulatory complaints.
 
-refunds, partial captures, recurring/subscriptions — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+Refund: merchant releases -> acquirer/scheme -> issuer posts to card
+Recurring: tokenised credential -> retries/dunning -> recovered revenue
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **Definition** — state refunds, partial captures, recurring/subscriptions in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Refunds reference the original transaction, can be full or partial, and typically take 3-10 business days to appear depending on issuer processing, even though the merchant releases funds immediately; interchange is usually returned wholly or partly depending on scheme and region, while scheme and processing fees may not be. Refunding to the original instrument is a scheme rule and an anti-money-laundering control. Partial capture: authorise the full basket, capture per shipment; uncaptured remainder expires or is reversed, and multiple partial captures must not exceed the authorised amount beyond scheme tolerances. Recurring: initial customer-initiated transaction establishes a credential-on-file with mandate terms (amount or variability, frequency, cancellation method); subsequent merchant-initiated transactions reference that mandate, must be flagged correctly, and require network-token or account-updater maintenance to survive card reissue. Dunning — retry logic for failed renewals — recovers revenue but must respect scheme retry limits and customer consent.
 
-## How to reason about it in an interview
+```
+Refund lag experienced = merchant release (instant) + acquirer/scheme (1-2d)
+                         + issuer posting (varies by issuer; can take several days)
+Involuntary churn saved = recovered retries / failed renewals attempted
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break refunds, partial captures, recurring/subscriptions into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Worked example
 
-## Worked example (hypothetical)
+Hypothetical: a subscription service with 200,000 subscribers at $15 monthly sees 6% of renewals fail initially, mostly expired or reissued cards. Network tokens plus account updater fix half before charging; smart retries over 10 days recover half the remainder. Involuntary churn falls from 6% to about 1.5% of renewals — roughly 9,000 subscribers and $135,000 monthly revenue retained. Meanwhile, adding renewal reminder emails and one-click cancellation raises voluntary cancellations slightly but cuts "cancelled recurring" chargebacks by 40%, a trade worth making because chargebacks cost fees, ratio headroom, and trust.
 
-Suppose a team must apply refunds, partial captures, recurring/subscriptions under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Operational detail separates smooth reversal experiences from complaint generators. Refund status should be visible in the customer's account or order history with the acquirer reference number, expected posting window, and amount breakdown when partial. Recurring billing needs pre-notification for amount changes, retry schedules that respect payday patterns without breaching scheme limits, and grace periods that preserve service while payment recovers. Partial captures require inventory and shipment systems to trigger capture events reliably, with authorisation expiry monitored so unshipped remainders are reversed promptly rather than lingering as pending holds. Each of these is a small product surface; together they determine whether customers trust the merchant with stored credentials — the asset subscription and repeat-purchase businesses are built on.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether refunds, partial captures, recurring/subscriptions is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Mechanism | Customer sees | Merchant risk | Key control |
+|---|---|---|---|
+| Full refund | Money back in days | Lost sale, some fees unreturned | Original-instrument rule |
+| Partial refund | Difference returned | Reconciliation complexity | Link to original txn |
+| Partial capture | Charged per shipment | Authorisation expiry on remainder | Capture within validity/tolerance |
+| Recurring (fixed) | Predictable charge | Disputes if mandate unclear | Mandate record, reminders, easy cancel |
+| Recurring (variable) | Varying charge | Surprise-bill complaints | Pre-notification of amount changes |
+| Dunning retries | Recovered service | Retry-limit breaches, annoyance | Scheme-compliant retry schedule |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- Refunding to a different card or bank account on request — a classic laundering and fraud pattern; schemes require original-instrument refunds.
+- Promising "instant refunds" when issuer posting takes days; set expectations with tracking references (ARN) customers can quote to their bank.
+- Capturing the full amount before shipping, then refunding unshipped items slowly — cash-flow friendly to the merchant, dispute bait from customers.
+- Dark-pattern cancellation (call-to-cancel, hidden buttons) that converts voluntary churn into chargebacks and regulatory risk.
+- Retry storms against declined cards breaching scheme limits and angering issuers.
+- Storing raw card numbers for recurring billing instead of tokens, expanding PCI scope.
+
+## Interview follow-ups
+
+**Q: Why do refunds take days when payments feel instant?**
+A: The merchant release is instant, but funds travel back through acquirer, scheme, and issuer posting cycles. Product fixes are expectation-setting, ARN sharing, and status visibility — plus instant-refund features where rails support them.
+
+**Q: How do you reduce involuntary churn in subscriptions?**
+A: Network tokens and account updater to prevent failures, pre-expiry card-update prompts, and compliant smart dunning — measured as recovery rate against a holdout.
+
+**Q: Partial capture versus refund-after-full-capture?**
+A: Partial capture charges only for what ships and avoids refund lag and fee leakage; full capture plus refund is simpler operationally but worse for customer cash flow and dispute rates.
+
+**Q: What makes a recurring mandate defensible in a dispute?**
+A: Recorded consent with terms, clear descriptor, renewal communication, usage evidence, and proof cancellation was available and honoured.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain refunds, partial captures, recurring/subscriptions in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Refunds go to the original instrument; appearance takes ~3-10 business days end-to-end.
+- Partial capture = charge per shipment within authorisation validity; remainder reversed/expired.
+- Recurring needs mandate record, correct MIT flagging, tokens/account updater, easy cancellation.
+- Dunning recovers revenue within scheme retry limits; measure recovery vs holdout.
+- Easy refunds and cancellation prevent chargebacks — reversal UX is retention UX.

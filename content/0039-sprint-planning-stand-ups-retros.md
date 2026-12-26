@@ -5,62 +5,76 @@ order: 39
 ---
 # sprint planning, stand-ups, retros
 
-> A4. Execution and delivery [P0/L2]
+## Definition
+Sprint planning, daily stand-ups, and retrospectives are Scrum's recurring inspection points. Planning (timebox roughly 8 hours for a one-month Sprint, pro-rata less) answers why this Sprint is valuable, what can be done, and how the work will be done. The Daily Scrum is a 15-minute developer-owned synchronisation toward the Sprint Goal. The retrospective (about 3 hours monthly pro-rata) inspects people, interactions, process, and tools, and produces at least one improvement action for the next Sprint. The Sprint Review, often confused with these, inspects the Increment with stakeholders.
 
-## Why this matters
+## Intuition
+Each ceremony protects a different decision: planning protects commitment quality, the stand-up protects the next 24 hours, and the retro protects the system that produces the work. When all three become status meetings, the team pays the time cost and gets none of the decisions. The PM's presence should change what information is available — customer evidence, priority rationale, dependency news — not add reporting pressure.
 
-sprint planning, stand-ups, retros is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## How it works / Formal theory
+Planning works from capacity, not hope:
 
-## Core intuition
+```
+Available capacity = team-days - leave - on-call - support rotation - meetings
+Forecast = recent throughput/velocity (use a range, e.g. last 3 Sprints: 28-36 points)
+Commit to a Sprint Goal; forecast items are the current best plan, not a contract
+```
 
-sprint planning, stand-ups, retros — PM’s role in each
+A healthy plan leaves slack — many teams plan to 70–85% of demonstrated capacity — because unplanned work (incidents, reviews, dependency unblocking) reliably arrives. The stand-up's useful unit is the board walked right-to-left: closest-to-done items first, asking what blocks finishing, rather than each person reciting yesterday. Retrospectives need psychological safety and a memory: last retro's action is reviewed first, new actions get an owner and a date, and one or two actions beat a list of twelve. Formats (Start/Stop/Continue, 4Ls, sailboat) matter less than data: carry-over rate, blocked days, escaped defects, review wait time.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+PM role per event: in planning, present the goal and ordering rationale and negotiate scope; in stand-up, listen, unblock external dependencies, and take detailed discussion offline; in retro, participate as a team member, own PM-caused friction (late decisions, shifting priorities) explicitly.
 
-## Deep dive
+## Diagram
 
-- **Sprint planning** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Stand-ups, retros — PM’s role in each** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+        [Sprint planning: goal+capacity]
+            |
+            v
+        [Stand-ups: blockers + flow]
+            |
+            v
+        [Build / review / demo]
+            |
+            v
+        [Retro: one process change]
+            |
+            v
+        [Next sprint, adjusted]
+            ^
+            +---- repeat (with updated evidence/state)
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: six engineers, 10-day Sprint, gives 60 team-days. Leave and on-call remove 9, support rotation 5, leaving 46. Recent throughput is 14–17 items. The team forecasts 13 items around one goal — "merchants can refund without support help" — holding roughly 15% slack. On day 4 a payment-gateway sandbox outage blocks two items; the stand-up surfaces it, the PM escalates with the vendor and swaps in a reporting item of similar size. The retro notes sandbox outages caused 6 blocked days in three Sprints; action: contract-test stubs, owner named, due next Sprint.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break sprint planning, stand-ups, retros into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Event | Decision protected | PM contributes | Anti-pattern |
+|---|---|---|---|
+| Planning | What goal, what forecast | Priority, evidence, trade-offs | Assigning tasks to individuals |
+| Stand-up | Next 24h toward goal | Unblocking, dependency news | Status report to managers |
+| Review | Is the Increment valuable? | Stakeholders, usage data | Demo of unfinished work |
+| Retro | How we work | Candour about own role | Venting with no owned actions |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- Planning to 100% capacity, guaranteeing carry-over and teaching stakeholders that forecasts are fiction.
+- Stand-up attendance by managers who interrogate, which converts honesty about blockers into concealment.
+- Retro actions with no owner or review, so the same complaint recurs quarterly and cynicism sets in.
+- PM skipping planning preparation: no goal, unordered backlog, acceptance criteria invented live.
+- Treating the forecast as a promise, then punishing the team for learning something mid-Sprint.
 
-Suppose a team must apply sprint planning, stand-ups, retros under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Interview follow-ups
+**Q1. The team keeps carrying over 40% of Sprint items. Diagnosis?** Check item size, capacity accounting, blocked time, and whether the goal is one outcome or a shopping list; then cut forecast and split items before adding process.
+**Q2. Should the PM attend stand-ups?** Yes if they unblock and listen; harmful if they direct work or collect status. Some mature teams invite the PM only when blocked.
+**Q3. A retro surfaces conflict with you. Response?** Thank, clarify with a concrete example, commit to a visible change, and report back next retro.
+**Q4. How long should planning take for two weeks?** Around 2–4 hours; longer usually signals unrefined backlog, which is fixed in refinement, not planning.
+**Q5. What makes a Sprint Goal good?** One outcome, measurable or observable, achievable with scope flexibility — "cut refund support tickets" beats "finish tickets 41–58".
 
-## Follow-up questions to expect
-
-- How would you measure whether sprint planning, stand-ups, retros is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## PM practice notes
+Ceremony health shows in artefacts, not vibes. Planning quality: percentage of forecast completed, goal attainment, and how often scope changes mid-Sprint with a recorded trade. Stand-up quality: average blocker age and whether the same dependency appears three days running. Retro quality: actions completed by next retro, ideally above 70%, and whether themes repeat. The PM can improve all three cheaply: circulate the goal and candidate items a day before planning, keep a visible dependency list with owners outside the team, and protect retro time even in crunch weeks — cancelling it under pressure removes the only forum that can fix the pressure's causes. Remote teams should write blockers asynchronously before the call so synchronous minutes go to decisions, not recitation.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain sprint planning, stand-ups, retros in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Planning: why (goal), what (forecast), how (plan). Plan to 70–85% of capacity.
+- Stand-up: 15 min, walk board right-to-left, blockers over biography.
+- Retro: review last action first; 1–2 owned, dated improvements.
+- Forecast is a range from recent throughput, never a contract.
+- PM brings evidence and unblocks; does not assign tasks.

@@ -7,61 +7,87 @@ order: 10
 
 > A1. Product fundamentals and discovery [P0/L2]
 
-## Why this matters
+## Definition
 
-opportunity solution trees is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+An opportunity solution tree (OST), from Teresa Torres's *Continuous Discovery Habits* (2021), is a visual map connecting a desired outcome at the top to customer opportunities (needs, pains, desires) beneath it, then to candidate solutions under each opportunity, and finally to assumption tests under each solution. It is a decision-making artefact: it shows how a team's work ladders to a metric, keeps problem and solution spaces separate, and makes it obvious where evidence is thin.
 
-## Core intuition
+An opportunity is phrased from the customer's perspective — "I can't tell whether my payment reached the supplier" — not as a feature. Sub-opportunities break a big pain into addressable parts. Solutions are deliberately plural: at least three per opportunity before committing.
 
-opportunity solution trees — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Intuition
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+A tree forces the question every roadmap review should ask: which branch is this feature on, and what happens to the trunk if it works? Without the map, teams collect orphan features — a dashboard here, an integration there — each locally justified, none moving the outcome. With it, killing a solution is painless because the opportunity remains and sibling solutions exist; you prune a leaf, not the whole plan.
 
-## Deep dive
+## How it works / Formal theory
 
-- **Definition** — state opportunity solution trees in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Build top-down, learn bottom-up:
 
-## How to reason about it in an interview
+1. **Outcome:** one measurable result the team owns, e.g. "increase weekly active merchants from 18,000 to 24,000 in two quarters" (hypothetical). Business outcomes sit above product outcomes; the tree starts at the level the team controls.
+2. **Opportunities:** from interviews, support data and analytics, map the customer needs that, if met, would move the outcome. Structure them as a tree of needs and sub-needs; assess each on frequency, severity, segment size and strategic fit.
+3. **Solutions:** generate multiple per opportunity — product changes, but also pricing, onboarding, content, process or partnership moves.
+4. **Assumption tests:** for the leading solution, list desirability, usability, feasibility and viability assumptions, identify the riskiest, and design the smallest test that could falsify it.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break opportunity solution trees into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
+Outcome (metric the team owns)
+ └─ Opportunity (customer need/pain)     <- evidence: interviews, data
+     ├─ Sub-opportunity
+     │    ├─ Solution A ── assumption tests
+     │    ├─ Solution B ── assumption tests
+     │    └─ Solution C ── assumption tests
+     └─ Sub-opportunity ...
+```
 
-## Worked example (hypothetical)
+Torres's comparison discipline matters: compare solutions *within* an opportunity first, and compare opportunities against each other using structured criteria, rather than scoring every idea in one giant list. The tree is a living artefact updated weekly as interviews and tests land; stale trees are wall decoration.
 
-Suppose a team must apply opportunity solution trees under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Diagram
 
-## Follow-up questions to expect
+```text
+[Desired outcome]
+  +-- [Opportunities (needs/pains)]
+  +-- [Solutions per opportunity]
+  +-- [Assumption tests]
+  +-- [Evidence -> prune / pursue]
+```
 
-- How would you measure whether opportunity solution trees is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: outcome — raise 30-day retention of new small-business accounts from 44% to 52%. Opportunities from 14 interviews: "I don't know if my first payout worked" (mentioned by 11), "adding my accountant is scary" (8), "fees surprise me" (6). Under the first, sub-opportunities: no confirmation, unclear timing, failure without reason. Solutions: real-time payout status timeline; proactive SMS/WhatsApp on credit; a "first payout concierge" call; in-app expected-date calculator. Assumption test for the timeline: prototype test with 6 new users — can they state when money arrives and what to do if it does not? Five of six succeed; a fake-door notification test shows 63% opt-in (hypothetical). The team ships status plus notifications, defers the concierge call as unscalable, and retention of the exposed cohort reaches 50% — progress attributed to a branch, not a vague initiative.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Artefact | Shows | Strength | Weakness |
+|---|---|---|---|
+| Opportunity solution tree | Outcome → needs → solutions → tests | Keeps problem/solution separate, shows evidence gaps | Needs weekly upkeep and interview habit |
+| Roadmap | Features over time | Stakeholder communication | Hides reasoning, becomes commitments |
+| Backlog | Ordered work items | Delivery sequencing | No outcome or customer-need linkage |
+| Impact map | Goal → actors → impacts → deliverables | Similar lineage, workshop-friendly | Less emphasis on assumption tests |
+| OKRs | Objectives and key results | Alignment across teams | No customer-need layer beneath |
+
+Trade-off: the tree adds discovery overhead. For well-understood, mandated work (regulatory change), a plan suffices; for outcome-seeking product work, the tree prevents expensive wandering.
+
+## Failure modes & traps
+
+- Solutions disguised as opportunities: "users need a dashboard" on the opportunity layer collapses the tree into a feature list.
+- One solution per opportunity: no comparison, first idea wins by default.
+- Outcome too vague ("improve engagement") or owned by nobody; every branch then justifies itself.
+- Tree as one-off workshop output, never updated with interview or test evidence.
+- Opportunity sprawl: 40 unranked needs; assess and focus on one target opportunity at a time.
+- Skipping assumption tests and jumping from solution to build, which recreates the feature factory with better graphics.
+
+## Interview follow-ups
+
+**Q1: How do you choose which opportunity to target?** A: Score frequency, severity, segment reach and strategic fit from interview and behavioural evidence, then pick one and go deep rather than spreading across five.
+
+**Q2: Stakeholder asks why their feature is not on the roadmap. Use the tree how?** A: Show which opportunity it addresses, what evidence supports that opportunity, and what sibling solutions tested better. The conversation shifts from opinion to evidence and trade-offs.
+
+**Q3: How often do you update the tree?** A: Weekly, fed by continuous interviews and test results; it is the team's shared memory of what we believe and how strongly.
+
+**Q4: What if the outcome is set by leadership and you disagree?** A: Clarify the business outcome behind it, propose the product outcome I can control, and negotiate with data on where leverage actually is.
+
+**Q5: OST vs RICE — which prioritises?** A: The tree structures the decision space and evidence; scoring like RICE can rank solutions within a branch. Structure first, arithmetic second.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain opportunity solution trees in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Outcome → opportunities (customer language) → solutions (plural) → assumption tests.
+- Compare solutions within an opportunity; compare opportunities on evidence.
+- Update weekly from interviews/tests; prune leaves, keep the branch.
+- If an "opportunity" contains a feature noun, rewrite it.

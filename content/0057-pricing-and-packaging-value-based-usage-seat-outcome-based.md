@@ -7,61 +7,81 @@ order: 57
 
 > A5. Strategy, business and growth [P0/L2]
 
-## Why this matters
+## Definition
+Pricing is what customers pay; packaging is how features, limits, and services are bundled into tiers or plans. Pricing models include value-based (price anchored to customer outcome), cost-plus, competitor-based, seat-based, usage-based (per transaction, API call, GB), tiered subscriptions, freemium, and outcome-based (pay per result, such as recovered revenue or resolved ticket). Packaging decides which segment each tier serves and what triggers upgrade.
 
-pricing and packaging (value-based, usage, seat, outcome-based is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Price is the most powerful profit lever and the least examined: a 1% price improvement typically drops more to profit than a 1% volume gain, because it carries no variable cost. Packaging is product strategy made visible — tiers tell customers who the product is for, and upgrade triggers should coincide with moments customers feel more value, not artificial hostage-taking that breeds resentment and churn.
 
-## Core intuition
+## How it works / Formal theory
+Value-based pricing starts from economic value to the customer:
 
-pricing and packaging (value-based, usage, seat, outcome-based — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```
+Reference price (next best alternative) + differentiation value
+- switching cost = economic value; price captures a share of it,
+commonly 10-30% of quantified value for B2B tools
+e.g. saves 20 staff-hours/month at $50/hr = $1,000 value;
+     price $200-300/month leaves customer clearly better off
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Good-better-best tiers exploit anchoring and self-selection: the middle tier is usually the intended purchase, the top tier makes it look reasonable and captures high-value segments. Usage pricing aligns cost with value received but introduces bill shock; hybrids (platform fee plus usage, committed-use discounts) balance predictability for both sides. Outcome-based pricing transfers risk to the vendor and demands trustworthy measurement — attractive where outcomes are unambiguous, such as payment recovery or fraud prevented. Price metrics should scale with customer value (per merchant, per transaction, per resolved case) rather than vendor cost. Grandfathering, migration paths, and communication determine whether a price change reads as fairness or betrayal.
 
-## Deep dive
+## Diagram
 
-- **Definition** — state pricing and packaging (value-based, usage, seat, outcome-based in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
+        [Economic value to customer]
+            |
+            v
+        [Segment willingness to pay]
+            |
+            v
+        [Packaging: seat/usage/outcome]
+            |
+            v
+        [Price captures share of value]
+            |
+            v
+        [Test + measure elasticity]
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: support-automation software priced per agent seat at $50 discourages adding agents during peak season, exactly when value peaks. Repricing per resolved conversation at $0.80, with a $500 monthly platform fee, aligns cost with outcome. A customer resolving 3,000 conversations monthly pays $2,900 versus $2,500 for fifty seats — slightly more, but expansion is frictionless and seasonal spikes need no licence negotiation. Packaging tiers differ by automation depth and analytics, not seat count. Churn falls because bills track value received, and the vendor shares upside as customers grow.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break pricing and packaging (value-based, usage, seat, outcome-based into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Model | Aligns with | Risk |
+|---|---|---|
+| Seat-based | Headcount, predictable | Rations adoption and value spread |
+| Usage-based | Consumption/value | Bill shock, revenue volatility |
+| Tiered subscription | Segment self-selection | Feature hostage resentment |
+| Value-based | Customer outcome | Requires value quantification |
+| Outcome-based | Result delivered | Measurement disputes, risk transfer |
+| Freemium | Adoption, virality | Support cost, low conversion |
+| Cost-plus | Simplicity | Ignores willingness to pay |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- Pricing from cost or competitor list without quantifying customer value.
+- Tiers differentiated by features nobody upgrades for, while the real trigger sits in the base plan.
+- Usage pricing with no alerts or caps, producing a shocking invoice and a churned account.
+- Discounting as default sales motion, training customers to negotiate and destroying price integrity.
+- Price changes announced without grandfathering or rationale, spending trust for margin.
+- Too many tiers and add-ons, so customers cannot choose and sales cannot explain.
 
-Suppose a team must apply pricing and packaging (value-based, usage, seat, outcome-based under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Interview follow-ups
+**Q1. How would you price a new AI feature?** Quantify outcome value (hours saved, revenue recovered), choose a metric scaling with that value, pilot with design partners, and protect margin against inference cost.
+**Q2. Seat versus usage for collaboration software?** Seats suit predictable budgets but tax adoption; usage or active-user pricing spreads value — hybrid often wins.
+**Q3. Customers push back on a price rise. Response?** Show value delivered since last change, grandfather or phase where sensible, and hold the line where value evidence is strong.
+**Q4. What makes a good upgrade trigger?** A limit customers hit when succeeding — volume, seats, advanced need — not an artificial restriction on basics.
+**Q5. Outcome-based pricing risks?** Attribution disputes and vendor bearing outcome variance; needs shared measurement and caps/floors.
 
-## Follow-up questions to expect
+## Signals & measurement
+Monitor tier mix, upgrade and downgrade flows, discount depth, and churn by plan monthly. Healthy packaging shows upgrades triggered by success moments and a middle tier carrying volume. Rising discounting at constant list price signals value or packaging problems that price cuts will mask, not fix. Review realised price per account against WTP evidence after each packaging change.
 
-- How would you measure whether pricing and packaging (value-based, usage, seat, outcome-based is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## PM practice notes
+Treat pricing as a product surface: instrument tier mix, upgrade triggers, discount depth, and churn by plan, and review quarterly with sales and finance. Test price changes on new cohorts before migrating existing customers, and prepare support and sales with rationale and objection handling. Keep packaging legible enough to explain in one minute; complexity is a tax on every deal. Revisit the price metric whenever the product's value unit shifts — AI features especially, where value moves from seats to outcomes while costs move to inference.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain pricing and packaging (value-based, usage, seat, outcome-based in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Price captures a share of quantified customer value, often 10–30% B2B.
+- Price metric should scale with value, not vendor cost.
+- Tiers: good-better-best, upgrade at moments of felt value.
+- Usage pricing needs alerts/caps against bill shock.
+- Grandfather and communicate changes; trust is part of price.

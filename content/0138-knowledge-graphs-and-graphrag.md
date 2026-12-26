@@ -3,65 +3,81 @@ title: knowledge graphs and GraphRAG
 group: TRACK B — AI Product Management (core to frontier)
 order: 138
 ---
-# knowledge graphs and GraphRAG
+# Knowledge graphs and GraphRAG
 
-> B5. Search, RAG and knowledge systems [P0/L2, P1/L3]
+## Definition
 
-## Why this matters
+A knowledge graph represents entities (people, companies, products, accounts) as nodes and relationships (owns, works-for, depends-on, transacted-with) as edges, with properties on both. GraphRAG combines graph structure with retrieval-augmented generation: instead of retrieving only text chunks similar to the query, the system traverses relationships to gather connected entities and their source text, or uses community summaries built over graph clusters to answer global questions. It targets questions vector search handles poorly: multi-hop relationships, aggregations over a corpus, and "how are X and Y connected?"
 
-knowledge graphs and GraphRAG is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Vector search finds pages that sound like your question. A knowledge graph is the corkboard with photos and string: it shows that the vendor, the subsidiary, and the sanctioned entity are connected through two hops, even though no single document says so. Some questions are about pages; others are about the string. GraphRAG reads both.
 
-knowledge graphs and GraphRAG — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## How it works
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Building the graph from text requires entity extraction and relation extraction — typically LLM-assisted — plus entity resolution: deciding that "J. Smith", "Jane Smith", and "jsmith@" are one node, while two different Jane Smiths are not. Extraction errors become graph facts, so provenance (which document asserted each edge, when, with what confidence) is essential. Graphs may also come from structured systems directly: CRM, org charts, transaction networks, product catalogues.
 
-## Deep dive
+Query patterns split into local and global. Local GraphRAG starts from entities mentioned in the query, traverses neighbours within a few hops, and feeds connected entities plus their text chunks to the model. Global GraphRAG precomputes community detection over the graph and summarises each community, then answers corpus-wide questions ("main themes in customer complaints this quarter") from summaries — something top-k chunk retrieval cannot do, since no chunk contains the global answer.
 
-- **Definition** — state knowledge graphs and GraphRAG in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```
+build: extract entities/relations -> resolve duplicates -> graph + provenance
+local query: entities in query -> traverse k hops -> nodes/edges + source chunks
+global query: community summaries -> map-reduce answer over summaries
+costs: extraction at ingestion, graph maintenance, traversal latency
+```
 
-## How to reason about it in an interview
+Costs are substantial: LLM extraction over the corpus, resolution quality work, graph storage and updates as documents change, and evaluation difficulty. The PM test is whether your question distribution actually contains multi-hop or global questions at meaningful volume. For straightforward factoid retrieval over documents, well-tuned hybrid search plus reranking is cheaper and often better. Graph approaches earn their keep in investigations (fraud rings, beneficial ownership), impact analysis (what breaks if this service changes), and corpus-level synthesis.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break knowledge graphs and GraphRAG into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
+[Entities + relationships graph]
+  +-- [Documents linked to nodes]
+  +-- [Graph traversal retrieval]
+  +-- [Vector search complements]
+  +-- [Answer with path evidence]
+```
 
-Suppose a team must apply knowledge graphs and GraphRAG under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: a compliance team investigates vendor risk. Vector RAG answers "What does Vendor X do?" well but fails "Which of our vendors share directors or addresses with sanctioned entities?" A graph built from vendor records, corporate registries, and contracts — entities resolved, edges with provenance — traverses two hops from sanctioned entities to vendors and surfaces three relationships no single document stated, each answer citing the edges and source documents. Hypothetical build cost: extraction and resolution took the majority of effort, and precision of entity resolution determined whether analysts trusted results. The graph complements, not replaces, document RAG for policy questions.
 
-- How would you measure whether knowledge graphs and GraphRAG is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Graph quality work is unglamorous and decisive: sampling extracted edges for precision, auditing entity merges, and tracking how many answers cite graph paths that verify against source documents. Confidence scores on edges let the system hedge or exclude weak relationships rather than presenting extraction guesses as facts. Schema design — which entity and relation types exist — should follow the questions users actually ask, discovered from query logs and analyst interviews, not from an ontology exercise that models everything and answers nothing. Start narrow, prove value on one investigation workflow, then expand types.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Approach | Strength | Weakness | Best for |
+|---|---|---|---|
+| Vector/hybrid RAG | Simple, cheap, strong factoids | No relationships, no global view | Document Q&A |
+| Local GraphRAG | Multi-hop, connected evidence | Extraction/resolution cost | Investigations, impact analysis |
+| Global GraphRAG | Corpus-wide synthesis | Summary freshness, build cost | Theme/trend questions |
+| Structured graph queries | Precise, auditable | Needs clean structured data | CRM, transactions, org data |
+
+## Failure modes & traps
+
+- Extraction errors and bad entity resolution creating false relationships presented as fact.
+- Building a graph because it is fashionable, for questions plain retrieval already answers.
+- No provenance on edges, so analysts cannot verify or challenge connections.
+- Graph staleness: documents update, edges do not, answers cite dead relationships.
+- Traversal explosion: high-degree nodes flooding context with irrelevant neighbours.
+- Evaluating only demo questions chosen to flatter graph traversal.
+
+## Interview follow-ups
+
+**Q1. When does GraphRAG beat vector RAG?** Multi-hop relationship questions and corpus-global synthesis, where the answer lives in connections or aggregates, not single passages.
+
+**Q2. What is the hardest part of building one?** Entity resolution and extraction precision, with provenance per edge; graph quality caps answer trust.
+
+**Q3. Local versus global GraphRAG?** Local traverses from query entities; global summarises graph communities for theme-level questions.
+
+**Q4. How do you evaluate it?** Question sets split by type — factoid, multi-hop, global — comparing against strong hybrid RAG, with edge-level provenance checks.
+
+**Q5. How do you keep it fresh?** Incremental extraction on document change, edge versioning with timestamps, and staleness monitoring.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain knowledge graphs and GraphRAG in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Graph = entities + relationships + provenance per edge.
+- Local GraphRAG: traverse from query entities. Global: community summaries.
+- Entity resolution quality decides trust.
+- Use for multi-hop/global questions; hybrid RAG for factoids.
+- Extraction and maintenance costs are the price of admission.

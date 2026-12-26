@@ -7,61 +7,61 @@ order: 197
 
 > B8. AI UX and human–AI interaction [P0/L2]
 
-## Why this matters
+## Definition
+AI feature onboarding is the first-run experience that teaches users what an AI feature does, where its limits are, and how to get a good result — through examples, guided first tasks, templates and progressive capability reveal. For AI, onboarding carries extra weight because capabilities are invisible: a blank prompt box teaches nothing, and first impressions of reliability form within two or three interactions.
 
-AI feature onboarding is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Users arrive with expectations set by consumer chatbots: infinite scope, instant answers, occasional confident nonsense. Your feature has a specific job and specific failure modes. Onboarding is where you replace the generic mental model with the accurate one, ideally by letting users succeed at a real task immediately rather than reading about capabilities.
 
-## Core intuition
+## Diagram
 
-AI feature onboarding — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```text
+First-run: guided first task -> success moment -> scope understood
+  -> return trigger; activation = success x understanding x return
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Principles from activation research applied to AI: **time-to-first-value** — get a useful output in under a minute using the user's own data or a realistic sample; **example prompts** spanning the supported range, including one that demonstrates a boundary or a correction flow; **templates and structured inputs** for users who cannot formulate prompts — prompt-writing skill must not gate value; **progressive reveal** — start with the highest-success use case, introduce advanced capabilities after first success; **teach verification** — show sources, edit affordance and feedback controls during onboarding so checking becomes habit, not an afterthought; **set data expectations** — what the feature reads, remembers and shares, in one plain screen. Personalise by role: a support agent, an analyst and an executive need different first tasks. Avoid the anti-patterns: multi-slide feature tours, forced prompt-writing tutorials, and sample data so clean it misrepresents real performance. Measure activation as first successful task completion, not onboarding completion.
 
-## Deep dive
-
-- **Definition** — state AI feature onboarding in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
-
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break AI feature onboarding into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```
+activation = P(first task succeeds) × P(user understands scope) × P(user returns)
+onboarding that only informs moves none of the three reliably
+```
 
 ## Worked example (hypothetical)
+Hypothetical: an AI meeting-notes feature. Tour-based onboarding: 70% skip, first-week activation 18%. Redesign: on first open, the feature processes the user's most recent real meeting (with consent), shows summary with action items, highlights one uncertain attribution to teach verification, and offers three example follow-ups ("Draft follow-up email", "List decisions", "Find budget mentions"). Hypothetical result: activation 46%, second-week retention up 1.8×, support questions about scope down. The product demonstrated itself on real work instead of describing itself.
 
-Suppose a team must apply AI feature onboarding under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Comparisons & trade-offs
+| Onboarding style | Time to value | Scope teaching | Risk |
+|---|---|---|---|
+| Feature tour slides | Slow | Weak | Skipped, forgotten |
+| Example prompts | Fast | Medium | Users only try examples |
+| Guided first real task | Fastest | Strong | Needs data access/consent |
+| Templates / structured input | Fast | Strong | Less flexible feel |
+| Empty prompt box | Varies | None | Blank-page paralysis, off-scope use |
 
-## Follow-up questions to expect
+## Failure modes & traps
+- **Cherry-picked demo data**: flawless samples set expectations real data breaks; use realistic messy examples.
+- **Teaching prompting instead of the job**: users want outcomes, not a new skill; templates beat prompt tutorials.
+- **Hiding limits until failure**: first refusal or error feels like betrayal if scope was never shown.
+- **One-size onboarding**: same flow for novice and expert, admin and end user; segment by role and prior usage.
+- **Onboarding as compliance dump**: privacy and AI disclosures crammed into first run so nothing is absorbed; layer them.
 
-- How would you measure whether AI feature onboarding is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: What is your activation metric for an AI feature?** A: First successful task completion with acceptable quality — output accepted or lightly edited — within the first session or week, plus return usage.
+**Q: How do you onboard a feature with real failure modes?** A: Show a boundary example and the correction path during onboarding; users who have seen recovery trust the feature more, not less.
+**Q: Example prompts: how many and which?** A: Three to five, spanning common jobs and difficulty, rotated by role; retire prompts with low success rates — they are teaching failure.
+**Q: When do you re-onboard?** A: On material capability changes: new scope, new autonomy, new data use. Announce and demonstrate, don't silently change behaviour.
 
 ## Cheat sheet
+- First value in under a minute, on real or realistic data.
+- Examples span scope including a boundary and a correction.
+- Templates so prompt skill never gates value.
+- Teach verification (sources, edit, feedback) as part of first use.
+- Activation = successful task + understood scope + return, not tour completion.
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+## Metrics and rollout
+Instrument the funnel: feature seen, onboarding started, first task attempted, first task succeeded, second session. Diagnose drop-off by segment and entry point; a prompt box with high abandonment usually signals scope confusion, not lack of interest. A/B test example prompts and first-task design on activation and 4-week retention, watching quality metrics so onboarding does not buy activation with overpromise. Roll out onboarding changes with capability launches, and keep a permanent "what can this do" surface in-product for users who skipped or forgot.
 
-## Mastery check
-
-- Explain AI feature onboarding in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+## Onboarding for teams and admins
+In workplace products, onboarding has two audiences: end users learning the feature and admins configuring data access, permissions and policy. Admin onboarding that stalls — unclear data-use terms, missing SSO or audit controls — blocks every user behind it, so treat admin activation as its own funnel with security documentation and sandbox data. Team features add social proof: shared examples, templates from colleagues and visible wins accelerate adoption more than tutorials. Plan re-engagement for users who tried once during a weak model version and left; capability improvements deserve a fresh first impression, with honest notes on what changed.

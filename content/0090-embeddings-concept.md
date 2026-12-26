@@ -7,61 +7,79 @@ order: 90
 
 > B1. AI/ML foundations [P0/L2]
 
-## Why this matters
+## Definition
 
-embeddings concept is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+An embedding is a dense vector of numbers (typically 128–3072 dimensions) representing an item — word, sentence, document, product, user, image — such that geometric closeness in vector space corresponds to semantic or behavioural similarity. Embeddings are learned: a model is trained so items that appear in similar contexts, or are labelled similar, end up near each other. Similarity is usually cosine similarity, cos(θ) = (a·b)/(‖a‖‖b‖), ranging −1 to 1. Embeddings turn unstructured stuff into coordinates, enabling search, recommendation, clustering, classification and retrieval for LLMs (RAG) with the same machinery.
 
-## Core intuition
+## Intuition
 
-embeddings concept — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Imagine a map where meaning is location: "refund" sits near "chargeback" and "money back", far from "mortgage". Nobody hand-places these points; training nudges them until neighbours make sense. The classic word2vec result — vector("king") − vector("man") + vector("woman") ≈ vector("queen") — shows directions in the space encode relationships. For a PM, embeddings are the reason semantic search finds "my card was charged twice" when the help article says "duplicate transaction": keyword search fails, geometry succeeds.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works
 
-## Deep dive
+Production pipeline: choose an embedding model (general-purpose API models, open models like BGE/E5 families, or domain fine-tuned); embed documents offline and store vectors in a vector index (FAISS, pgvector, Pinecone, OpenSearch k-NN) using approximate nearest neighbour (ANN) algorithms such as HNSW for millisecond search over millions of vectors; embed the query at runtime; retrieve top-k by cosine similarity; optionally rerank with a cross-encoder for precision. Chunking strategy for long documents, metadata filters (language, permissions, freshness), and hybrid search (BM25 keywords + vectors) usually matter as much as model choice.
 
-- **Definition** — state embeddings concept in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Key parameters: dimensionality (higher captures nuance, costs storage/compute; 768–1536 is common), normalisation, distance metric, index recall vs latency trade-off, and refresh cadence when source content changes. Evaluation: retrieval recall@k and MRR on a labelled query set, plus downstream metrics (answer groundedness in RAG, click-through in recommendations). Embedding models carry biases from training data and can leak memorised text; permission-aware retrieval is essential in enterprise settings — the index must respect who may see what.
 
-## How to reason about it in an interview
+Embeddings also serve as features: user/product embeddings feed ranking models; item embeddings power "similar items"; clustering embeddings reveals themes in support tickets or reviews.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break embeddings concept into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
+
+```text
+        [Item: text/product/user]
+            |
+            v
+        [Embedding model encodes]
+            |
+            v
+        [Dense vector (dims)]
+            |
+            v
+        [Cosine similarity search]
+            |
+            v
+        [Nearest neighbours = similar]
+```
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply embeddings concept under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a fintech help centre, 4,000 articles, keyword search success (user clicks an article and does not contact support within 24h) at 38%. The PM ships hybrid search: BM25 + embeddings (1024-dim), reranker on top 50. Offline evaluation on 800 labelled queries: recall@5 rises from 0.61 to 0.84. Live: search success 38% → 52%, support contacts from search sessions down 18%, hypothetical saving 9,000 tickets/month × ₹220 handling cost ≈ ₹19.8 lakh/month, against embedding/index costs under ₹1 lakh/month. Failure analysis shows remaining misses are mostly account-specific questions ("where is my refund?") that need personal data, not better retrieval — routing those to an authenticated status tool is the next roadmap item, not a bigger embedding model.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether embeddings concept is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Approach | Strength | Weakness |
+|---|---|---|
+| Keyword (BM25) | Exact terms, IDs, names; cheap | Vocabulary mismatch, no semantics |
+| Embeddings (dense) | Semantic match, multilingual transfer | Fuzzy on exact strings/numbers; model dependency |
+| Hybrid + reranker | Best of both; precision at top | More moving parts, latency |
+| Fine-tuned embeddings | Domain vocabulary fit | Training data + maintenance cost |
+| LLM as retriever/judge | Reasoning over candidates | Slow, expensive at corpus scale |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- Embedding everything without chunking/metadata design; retrieving the right document's wrong section.
+- No permission filtering: retrieval surfaces documents the user must not see — a security incident, not a bug.
+- Stale index: content updated, vectors not refreshed; answers cite last quarter's policy.
+- Evaluating retrieval by vibes instead of a labelled query set with recall@k.
+- Cosine similarity thresholds copied from a blog; calibrate thresholds on your data and model.
+- Switching embedding models without re-embedding the corpus — vectors from different models are incomparable.
+
+## Interview follow-ups
+
+**Q: Explain embeddings to a stakeholder.** A: Each piece of text becomes coordinates on a meaning-map; similar meanings land nearby. Search becomes "find nearest neighbours to the question", which handles paraphrases keywords miss. We measure it with labelled queries and downstream deflection, not by admiring the map.
+
+**Q: Keyword vs semantic vs hybrid search?** A: Hybrid almost always in production: BM25 nails exact terms, product names and error codes; embeddings handle paraphrase and intent; a reranker orders the merged candidates. Pure semantic search embarrasses itself on IDs and numbers.
+
+**Q: How do you evaluate an embedding change?** A: Offline recall@k/MRR on a frozen labelled set, then A/B on downstream outcome (deflection, CTR, answer quality), watching latency and cost per query. Re-embedding the corpus is part of the migration cost.
+
+**Q: What breaks at 100× corpus size?** A: ANN index recall/latency trade-offs, storage cost (vectors × dimensions × bytes), freshness pipeline throughput, and permission-filter performance. Sharding and quantisation (e.g. int8/binary vectors) enter the conversation.
+
+Choosing embedding dimensionality and index settings is a measurable trade: larger vectors and higher HNSW connectivity raise recall and cost together. Quantisation (float32 to int8 or binary) can cut memory fourfold or more with small recall loss, often worth it at corpus scale. Re-embedding cadence matters too: when content or the embedding model changes, plan backfills and dual-index cutovers rather than mixing vector generations. Treat the index as a database with migrations, backups and freshness SLAs, not as a by-product of a notebook.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain embeddings concept in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Embedding = learned coordinates; closeness = similarity; cosine is the usual metric.
+- Pipeline: chunk → embed → ANN index (HNSW) → retrieve top-k → rerank.
+- Hybrid BM25 + vectors beats either alone in most products.
+- Permission-aware retrieval and index freshness are launch requirements.
+- Evaluate recall@k offline, business outcome online.

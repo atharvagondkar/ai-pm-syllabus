@@ -7,61 +7,90 @@ order: 15
 
 > A1. Product fundamentals and discovery [P0/L2]
 
-## Why this matters
+## Definition
 
-concierge/Wizard-of-Oz tests is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+A **concierge test** delivers the product's value manually and transparently: the customer knows a human is helping, and the team performs the service by hand to learn what the product must do. A **Wizard-of-Oz test** hides the human: the customer believes they are using an automated system, while people behind the curtain simulate its behaviour — named for the man behind the curtain in *The Wizard of Oz*. Both are assumption tests that trade scalability for learning speed, validating desirability and operational reality before automation is built.
 
-## Core intuition
+Classic examples: Food on the Table's founders manually creating meal plans for early customers (concierge, from *The Lean Startup*); early voice-interface and chatbot tests where humans typed the "AI" responses (Wizard of Oz). In AI products today, Wizard-of-Oz is how teams test whether users value an assistant's answers before training or integrating a model.
 
-concierge/Wizard-of-Oz tests — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Intuition
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Before building a vending machine, stand next to the spot where it would go and hand people drinks in exchange for money. You learn whether anyone is thirsty, what they choose, what they pay, and what goes wrong — this week, with a cooler box. The concierge version says "I'm testing a drinks service"; the Wizard version puts a cardboard machine front around you. Either way, thirst is measured with real behaviour, not a survey about thirst.
 
-## Deep dive
+## How it works / Formal theory
 
-- **Definition** — state concierge/Wizard-of-Oz tests in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Design the test around the riskiest assumption, usually desirability or willingness to pay, sometimes operational feasibility. Steps: define segment and value promise; recruit a small cohort (often 10–50 for concierge, enough for patterns, small enough to serve manually); deliver with humans, spreadsheets and existing tools; charge real money if payment is the assumption; instrument everything — requests, edge cases, time per task, failure modes, repeat rate; run a fixed period (2–6 weeks typical); decide against pre-set thresholds.
 
-## How to reason about it in an interview
+```text
+Manual cost per user  ->  reveals automation priorities and unit economics
+Repeat rate / payment ->  desirability evidence with skin in the game
+Edge-case log         ->  the real requirements document
+Break-even check: price users paid vs projected automated cost to serve
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break concierge/Wizard-of-Oz tests into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Wizard-of-Oz adds an ethics and validity layer: participants should be debriefed, no real harm or financial commitment should rest on the deception, and in regulated finance you must never simulate a licensed capability (advice, credit approval, insurance cover) as if it were real. Concierge tests, being transparent, suit trust-heavy contexts; Wizard tests suit interface and AI-behaviour questions where knowing a human is present would change behaviour.
 
-## Worked example (hypothetical)
+Watch the Hawthorne effect: concierge users may stay for the lovely human service, not the product concept. Test whether they remain when service becomes self-serve, and track which manual touches users actually valued.
 
-Suppose a team must apply concierge/Wizard-of-Oz tests under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Diagram
 
-## Follow-up questions to expect
+```text
+        [User sees real offer]
+            |
+            v
+        [Human runs backstage]
+            |
+            v
+        [Measure demand + willingness]
+            |
+            v
+        [Log manual cost per case]
+            |
+            v
+        [Automate what repeats]
+```
 
-- How would you measure whether concierge/Wizard-of-Oz tests is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: a team wants to offer AI-assisted expense categorisation for small firms. Wizard-of-Oz test: 30 firms upload receipts through a simple web form believing an AI categorises them; two analysts categorise manually within 2 hours, mimicking plausible AI errors by flagging low-confidence items for review. Over 4 weeks, firms upload 1,140 receipts; 87% of categorisations accepted without edit; 24 of 30 firms upload again in week 4; 19 agree to pay ₹999/month when offered continuation (all hypothetical). The edge-case log shows handwritten bills and fuel receipts cause most corrections — exactly where model investment should go. Manual cost was ₹210 per firm per month at pilot scale, comfortably under price, suggesting viable automation economics. Decision: build, starting with the two problem categories.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Dimension | Concierge | Wizard of Oz |
+|---|---|---|
+| User knows human involved? | Yes | No (debrief after) |
+| Best for | Service value, willingness to pay, operations | Interface/AI behaviour, automation demand |
+| Trust contexts | Suitable, transparency helps | Risky; avoid regulated promises |
+| Bias risk | Politeness, human-service attachment | Deception ethics, unrealistic perfection |
+| Cost driver | Staff time per user | Staff time + simulation tooling |
+| Typical cohort | 10–50 | 20–200 depending on channel |
+
+Both trade scale for truth: results generalise to the segment tested, not the whole market, and manual quality may exceed what automation first achieves.
+
+## Failure modes & traps
+
+- Concierge forever: manual service that never automates becomes an unscalable agency with product-team salaries.
+- Testing with friends or free users: no skin in the game, inflated repeat rates.
+- Wizard too perfect: humans outperform any feasible model, validating demand for a product you cannot build. Simulate realistic latency and error rates.
+- No edge-case log: the richest output — what actually breaks — evaporates.
+- Deception without debrief, or simulating regulated financial outcomes; reputational and legal risk.
+- Scaling the pilot cohort beyond manual capacity, so service quality collapses and you measure your staffing, not demand.
+
+## Interview follow-ups
+
+**Q1: Concierge vs Wizard of Oz — how choose?** A: If knowing a human helps would change behaviour or the question is about automation/AI quality, Wizard; if trust, service design or willingness to pay is the question, concierge. In regulated finance, default to transparent concierge.
+
+**Q2: How do you know the test validated demand?** A: Pre-set thresholds on repeat behaviour and payment, not satisfaction scores. People returning weekly and paying real money is the signal.
+
+**Q3: What do you do with manual-cost data?** A: It sets the automation business case: cost per task today, projected automated cost, and which steps to automate first by volume × cost × error rate.
+
+**Q4: Users love the concierge but churn on self-serve. Lesson?** A: The human touch was the value. Either productise the touch (proactive messages, reviews) or reposition as a service with service economics.
+
+**Q5: Ethical limits of Wizard tests?** A: Minimal deception, no financial or safety harm, debrief participants, never fake regulated capabilities or take money under false pretences.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain concierge/Wizard-of-Oz tests in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Concierge = transparent manual delivery; Wizard = hidden human simulating automation.
+- Charge real money when payment is the assumption; set thresholds first.
+- Log edge cases and manual cost per user — that is the requirements doc.
+- Simulate realistic errors/latency; debrief; never fake regulated promises.

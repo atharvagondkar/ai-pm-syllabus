@@ -7,61 +7,70 @@ order: 101
 
 > B2. Deep learning, NLP, vision, speech foundations [P1/L1–L2]
 
-## Why this matters
+## Definition
 
-encoder vs decoder vs encoder–decoder models is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+Encoder-only models (BERT, RoBERTa, DeBERTa, modern embedding models) read the full input bidirectionally and produce contextual representations, used for classification, extraction, ranking and embeddings. Decoder-only models (GPT family, Llama, Claude, Gemini-class LLMs) generate text left-to-right with causal attention, predicting the next token; they now dominate general-purpose AI products. Encoder–decoder models (original Transformer, T5, BART, Whisper) encode an input sequence and decode an output sequence with cross-attention, suiting transformation tasks: translation, summarisation, speech-to-text.
 
-## Core intuition
+## Intuition
 
-encoder vs decoder vs encoder–decoder models — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Encoders are readers: they see the whole page at once and answer questions about it. Decoders are writers: they produce one word at a time, each conditioned on everything before. Encoder–decoders are translators: read fully in one language/modality, write in another. The industry's centre of gravity moved to decoder-only because next-token prediction at scale turned out to be a universal interface — classification, extraction and reasoning can all be phrased as generation — and one model serving everything simplifies product architecture, even when a small encoder would be cheaper for a narrow task.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works
 
-## Deep dive
+Encoder-only: bidirectional attention (no causal mask), pre-trained with masked-language modelling (predict hidden tokens) or contrastive objectives for embeddings. Inference is one parallel pass — fast and cheap. Fine-tune a classification head on labelled data, or use embeddings for retrieval. Typical sizes: tens to hundreds of millions of parameters; run on CPU/small GPU; latency milliseconds.
 
-- **Definition** — state encoder vs decoder vs encoder–decoder models in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Decoder-only: causal attention, pre-trained on next-token prediction over trillions of tokens, then instruction-tuned and preference-aligned. Generation is sequential: prefill processes the prompt in parallel, decode emits tokens one by one using the KV cache. Costs scale with input+output tokens; latency has time-to-first-token plus per-token rate. Capabilities: open-ended generation, few-shot learning via prompting, tool use, reasoning traces.
 
-## How to reason about it in an interview
+Encoder–decoder: encoder reads input bidirectionally; decoder generates with cross-attention to encoder outputs. Strong where input and output differ structurally and input must be fully understood before output begins: translation, summarisation, ASR (Whisper: audio encoder, text decoder). Training objectives include span corruption (T5) and denoising (BART).
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break encoder vs decoder vs encoder–decoder models into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Selection logic: fixed label set + labelled data + high volume → encoder classifier. Open-ended output, instructions, dialogue → decoder LLM. Structured transformation with paired training data → encoder–decoder or decoder with fine-tuning. Hybrid architectures are common: encoder embeddings for retrieval, decoder LLM for generation, small encoder classifiers as guardrails.
+
+## Diagram
+
+```text
+[Architecture choice]
+  +-- [Encoder-only: understand (BERT)]
+  +-- [Decoder-only: generate (GPT)]
+  +-- [Encoder-decoder: transform (T5)]
+  +-- [Match task shape]
+```
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply encoder vs decoder vs encoder–decoder models under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: ticket intent classification, 5,000,000 tickets/month, 42 intents, 300,000 labelled examples. Option A, fine-tuned encoder (110M params): hypothetical accuracy 94.1%, latency 18ms, cost ~$0.02 per 1,000 tickets → $100/month compute. Option B, frontier decoder LLM prompted per ticket: accuracy 93.4%, latency 900ms, cost ~$1.80 per 1,000 → $9,000/month. Option C, small decoder fine-tuned: accuracy 94.6%, cost $0.35 per 1,000. The PM ships A for routing, uses the LLM only for drafting replies where generation is the product, and revisits if intents change faster than retraining cycles allow. Architecture choice is unit economics plus change rate, not fashion.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether encoder vs decoder vs encoder–decoder models is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Family | Attention | Strength | Weakness | Examples |
+|---|---|---|---|---|
+| Encoder-only | Bidirectional | Fast, cheap, accurate classification/embeddings | Cannot generate | BERT, BGE embeddings |
+| Decoder-only | Causal | General generation, prompting, reasoning | Sequential decode cost/latency | GPT, Llama, Claude |
+| Encoder–decoder | Bidirectional + cross | Transformation tasks, ASR | Two stacks; less general ecosystem | T5, BART, Whisper |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- Using a frontier LLM for high-volume fixed-label classification an encoder does cheaper and faster.
+- Expecting encoder models to generate or follow instructions; wrong tool family.
+- Fine-tuning a decoder when prompting suffices, or prompting forever when fine-tuning would cut cost 10×.
+- Ignoring decode latency in UX design: streaming output is a product requirement for chat.
+- Assuming decoder-only won everywhere: embeddings, rerankers, ASR and guardrail classifiers remain encoder/encoder–decoder strongholds.
+
+## Interview follow-ups
+
+**Q: Why did decoder-only models take over?** A: Next-token prediction at scale yields general capability and a universal text interface; prompting replaces per-task training; one model simplifies products. Encoders still win narrow, high-volume understanding tasks on cost/latency.
+
+**Q: Classification at scale: encoder or LLM?** A: With labelled data and fixed intents, a fine-tuned encoder is typically cheaper, faster and as accurate. LLM prompting wins when labels are scarce, intents change weekly, or reasoning over context is required. Often cascade: encoder first, LLM for low-confidence cases.
+
+**Q: Where do encoder–decoder models still matter?** A: Speech recognition (Whisper), translation, and structured transformation with paired data. Cross-attention to a fully-encoded input suits those tasks; decoder-only models increasingly compete but have not erased the niche.
+
+**Q: How does architecture affect latency design?** A: Encoders: single parallel pass, milliseconds. Decoders: prefill plus sequential decode — design for streaming, time-to-first-token budgets and output-length control. That difference shapes UX and cost.
+
+Hybrid cascades deserve emphasis because they are how production systems usually look: an encoder classifies and routes, embeddings retrieve, a decoder generates, another small encoder acts as guardrail classifier on inputs and outputs. Each component is chosen for its cost/latency/quality point, and the interfaces between them — schemas, confidence thresholds, fallbacks — are where reliability is won. Interview answers that propose one giant model for every sub-task signal inexperience; answers that decompose by task family and volume signal production judgement.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain encoder vs decoder vs encoder–decoder models in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Encoder = read/understand; decoder = write/generate; encoder–decoder = transform.
+- Fixed labels + volume → encoder. Open output → decoder LLM. ASR/translation → enc–dec strong.
+- Hybrid stacks (retrieve with encoder, generate with decoder) are the norm.
+- Decode is sequential: stream output, budget tokens, watch KV cache.
+- Choose on accuracy × cost × latency × change rate.

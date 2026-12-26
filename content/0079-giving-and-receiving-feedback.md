@@ -7,61 +7,76 @@ order: 79
 
 > A6. Stakeholders, leadership and communication [P0/L2]
 
-## Why this matters
+## Definition
 
-giving and receiving feedback is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+Feedback is specific, timely information about the gap between observed behaviour or output and the expected standard, delivered so the receiver can act on it. Useful models: SBI (Situation–Behaviour–Impact, from the Center for Creative Leadership), COIN (Context–Observation–Impact–Next steps), and Radical Candor's two axes — care personally and challenge directly (Kim Scott). For a PM, feedback flows in every direction: to engineers and designers without line authority, to stakeholders, upward to managers, and — hardest — receiving it about your own product judgement without becoming defensive.
 
-## Core intuition
+## Intuition
 
-giving and receiving feedback — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+People cannot fix what they cannot see, and most workplace feedback fails by being either vague ("be more strategic"), late (saved for a performance review), or about identity ("you are not detail-oriented") instead of behaviour ("the spec had no error states, so QA found them in staging"). Good feedback is a gift of information with a short half-life: give it close to the event, in private for anything corrective, with one clear requested change. Receiving feedback well is a separate skill: your first reaction is data about your ego, not about the feedback's validity.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works
 
-## Deep dive
+Giving: pick the moment (same day for small things, never in anger, never in public for corrective feedback). State the situation and observable behaviour, the impact on users/team/metrics, and the specific change you want; then stop talking and listen. Separate observation from interpretation: "the demo crashed twice" is observation; "you did not prepare" is interpretation. Ask about constraints you may not see — often the behaviour was rational given a deadline or missing input you controlled. Agree a next step and a check-in; feedback without follow-up decays into nagging or noise. Balance: a steady ratio of specific positive feedback (what to repeat) makes corrective feedback land as coaching rather than attack; the often-cited 5:1 positive-to-negative ratio from relationship research is a useful direction, not a quota.
 
-- **Definition** — state giving and receiving feedback in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Receiving: listen without interrupting, ask for a concrete example, restate what you heard, thank the giver, and decide later what to act on — you are not obliged to agree with every interpretation, but you are obliged to understand it. Look for the pattern across givers; one person's opinion is taste, three people's is signal. Close the loop: tell the giver what you changed, or why you did not. Upward feedback needs extra care: frame around outcomes and what you need ("I need a decision on scope by Friday or the launch slips"), not around the manager's character.
 
-## How to reason about it in an interview
+## Diagram
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break giving and receiving feedback into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
+        [Situation + behaviour observed]
+            |
+            v
+        [Impact stated plainly]
+            |
+            v
+        [Ask / offer specific change]
+            |
+            v
+        [Listen + agree next step]
+            |
+            v
+        [Follow up on change]
+```
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply giving and receiving feedback under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: an engineer repeatedly merges features without the agreed analytics events. Weak feedback: "You need to care more about data." SBI version, same day, in private: "In Tuesday's release (situation), the checkout change shipped without the three funnel events in the spec (behaviour). We now cannot measure the experiment, so the launch decision slips a week (impact). Can we add the events to the definition-of-done checklist and pair on the next spec review?" The engineer reveals the events were dropped because the tracking plan changed mid-sprint and nobody told them — a process fix the PM owns. One conversation produced a checklist change instead of resentment.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether giving and receiving feedback is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Style | What it sounds like | Effect |
+|---|---|---|
+| Vague praise/criticism | "Great job" / "be more strategic" | No behaviour change; breeds guessing |
+| SBI / COIN | Specific behaviour, impact, next step | Actionable; preserves relationship |
+| Radical Candor | Direct challenge + evident care | Fast learning; needs trust to work |
+| Ruinous empathy | Softening until meaning is lost | Kind in moment, cruel over a career |
+| Obnoxious aggression | Direct, no care | Compliance at best, attrition at worst |
+| Feedback sandwich | Praise–criticism–praise by formula | Receivers learn to distrust the praise |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- Saving feedback for review season, when it is unactionable and feels like an ambush.
+- Feedback about personality or motive instead of observable behaviour.
+- Public correction that humiliates; private praise that nobody else learns from (invert both).
+- Giving feedback to vent after a bad launch rather than to change a specific behaviour.
+- Receiving feedback with instant rebuttal, so people stop bringing you bad news — fatal for a PM.
+- Asking for feedback ("any thoughts?") with no specific question, then receiving silence or trivia. Ask: "What is the weakest part of this plan?"
+
+## Interview follow-ups
+
+**Q: Tell me about hard feedback you gave an engineer/designer.** A: Use SBI structure, show you checked for constraints you owned, agreed a concrete change, and followed up. Interviewers listen for specificity and for whether the relationship survived.
+
+**Q: How do you receive feedback that you think is wrong?** A: I separate the observation from the interpretation, ask for examples, look for the kernel that is true even if the conclusion is not, and close the loop with what I will change or why I will not. Defensiveness in the moment teaches people to stop telling me things.
+
+**Q: How do you give feedback upward?** A: Around outcomes and needs, with data: "When scope changes land mid-sprint without a trade-off discussion, the team loses two days; can we agree changes come with something removed?" Private, specific, and with a proposed mechanism.
+
+**Q: How do you build a feedback culture in a team?** A: Model receiving it publicly and well, make retros produce one owned change each time, normalise specific praise, and give feedback close to events in small doses so it is routine rather than an event.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain giving and receiving feedback in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- SBI: Situation → Behaviour (observable) → Impact → requested change → listen.
+- Corrective in private, praise in public; same day beats review season.
+- Observation ≠ interpretation; check constraints you may own.
+- Receiving: listen, example, restate, thank, decide later, close the loop.
+- Ask specific questions: "What is the weakest part of this plan?"

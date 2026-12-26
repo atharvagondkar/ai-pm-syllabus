@@ -7,61 +7,60 @@ order: 205
 
 > B9. AI strategy, economics and transformation [P0/L2]
 
-## Why this matters
+## Definition
+An AI gateway is the control plane between applications and models: a single entry point providing routing, authentication, rate limits, caching, observability, guardrails, cost accounting and provider failover. As product strategy, the gateway is where an organisation turns scattered model calls into a governed platform — and where a vendor can become the layer every AI feature depends on.
 
-AI gateways as product strategy is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Without a gateway, every team wires directly to a provider, hardcodes keys, invents logging and negotiates separately. The first incident — a leaked key, a runaway bill, a provider outage, a regulator asking what data went where — reveals there is no control plane. The gateway is boring infrastructure with strategic consequences: whoever owns it owns routing decisions, cost data and the ability to swap models.
 
-## Core intuition
+## Diagram
 
-AI gateways as product strategy — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```text
+Apps -> [AI gateway: routing, caching, rate limits, logging, policy]
+  -> model providers A / B / C (swap without rewriting apps)
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Core functions: **unified API** across providers (one interface, many models); **routing and failover** by task, cost, latency, health; **identity and policy** — per-team keys, quotas, model allowlists, data-residency rules; **guardrails** — PII redaction, prompt-injection screening, output filtering at the boundary; **caching** — exact and semantic cache for repeated requests; **observability** — tokens, cost, latency, quality signals per team, feature and customer; **budget enforcement** — hard and soft caps with alerts. Strategic value compounds: centralised eval data across features, negotiating leverage from aggregated volume, and model swaps as configuration rather than migration. Risks: added latency (keep overhead in low milliseconds), single point of failure (deploy redundantly, fail open or closed by policy), and platform-team bottleneck if onboarding is slow. Build-versus-buy applies: open-source gateways and cloud-native options cover basics; differentiation lies in policy, eval integration and cost intelligence for your context.
 
-## Deep dive
-
-- **Definition** — state AI gateways as product strategy in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
-
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break AI gateways as product strategy into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```
+gateway value = (cost saved by routing/caching) + (risk avoided) + (swap optionality)
+              − (latency + platform operating cost)
+```
 
 ## Worked example (hypothetical)
+Hypothetical: a bank has 14 teams calling three model providers directly. Monthly spend $180k, no per-feature attribution, one leaked key incident, and a provider outage takes down customer chat for 4 hours. Gateway rollout: unified keys with quotas, routing of classification traffic to small models, semantic caching for FAQ traffic (22% hit rate), automatic failover, PII redaction, and cost dashboards per feature. Hypothetical results in one quarter: spend down 31% at equal volume, outage failover in under a minute during the next provider incident, and audit can answer which models processed which data classes.
 
-Suppose a team must apply AI gateways as product strategy under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Comparisons & trade-offs
+| Approach | Control | Speed for teams | Risk |
+|---|---|---|---|
+| Direct provider calls | None | Fastest initially | Shadow spend, key sprawl, no failover |
+| Shared library/SDK | Medium | Fast | Version drift, no central enforcement |
+| Central AI gateway | High | Medium, needs good DX | Bottleneck, SPOF if poorly built |
+| Vendor gateway product | High | Fast | Another dependency, data path concerns |
 
-## Follow-up questions to expect
+## Failure modes & traps
+- **Gateway as toll booth**: slow approvals and poor developer experience drive teams to shadow APIs, recreating the problem.
+- **Latency and reliability tax**: every call pays; engineer overhead down and test failover, or teams route around it.
+- **Logging everything forever**: full prompt/response logs create a PII honeypot; set retention and redaction by data class.
+- **Policy without evals**: routing and guardrails configured by opinion, never measured for quality impact.
+- **Single-provider gateway**: abstraction in name only; failover never tested with a real second provider.
 
-- How would you measure whether AI gateways as product strategy is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: When does a company need an AI gateway?** A: Multiple teams or features, material spend, regulated data, or provider-risk concerns — roughly when model calls become infrastructure rather than experiments.
+**Q: Build or buy the gateway?** A: Buy or adopt open-source for commodity routing/logging; build policy, eval and cost layers specific to your risk and data.
+**Q: How do you get teams to adopt it?** A: Developer experience first: one-line migration, dashboards teams actually want, quotas that protect them from bill blame, and no approval queues for standard use.
+**Q: What metrics prove gateway value?** A: Cost per successful task trend, cache hit rate, failover success, policy violations caught, and time to swap a model.
 
 ## Cheat sheet
+- Gateway = routing, auth, quotas, caching, guardrails, observability, budgets.
+- Own the control plane to own cost data and model-swap optionality.
+- Developer experience decides adoption; shadow APIs are the failure mode.
+- Redact and expire logs; the gateway must not become a PII honeypot.
+- Test failover with a real second provider.
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+## Metrics and rollout
+Roll out by migration waves: read-only observability first to establish spend truth, then quotas and budgets, then routing and caching optimisations, then guardrail enforcement. Publish per-team cost and quality dashboards so the gateway is seen as protection, not surveillance. Track adoption share of total model traffic; anything below near-total means shadow paths exist. Review routing and policy quarterly against evals and incidents, and keep gateway latency and availability SLOs stricter than the features depending on it.
 
-## Mastery check
-
-- Explain AI gateways as product strategy in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+## Gateway product management
+Run the gateway as a product with internal customers: roadmap driven by consuming teams, developer-experience metrics, documentation and support. Chargeback or showback makes cost visible without creating perverse incentives to bypass. Policy changes — new model allowlists, guardrail updates — need versioning, communication and rollback, because every feature inherits them. Evaluate gateway vendors on data-path questions: what transits their infrastructure, what is logged, where it resides. A gateway that teams love and auditors trust is a strategic asset; one that is merely mandated will be circumvented at the first deadline.

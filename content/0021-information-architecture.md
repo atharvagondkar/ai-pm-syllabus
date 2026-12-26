@@ -7,61 +7,82 @@ order: 21
 
 > A2. Product sense, design and UX [P0/L2]
 
-## Why this matters
+## Definition
 
-information architecture is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+Information architecture (IA) is how content and functionality are organised, labelled and navigated so users can find what they need and understand where they are. The term comes from Rosenfeld and Morville's *Information Architecture for the World Wide Web* (1998): organisation systems (how items are grouped), labelling systems (what things are called), navigation systems (how users move), and search systems. IA is the skeleton beneath visual design; a beautiful interface over a confusing structure still fails, because users cannot find the feature that exists.
 
-## Core intuition
+For a PM, IA decisions are product decisions: what gets top-level prominence is a statement of strategy, and every added feature taxes findability of everything else.
 
-information architecture — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Intuition
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+A supermarket's IA is its aisle signs and layout: milk at the back, snacks at the checkout, "world foods" as a category. Shoppers succeed when the store's mental model matches theirs; they fail when an item is shelved by supplier logic instead of meal logic. Apps fail identically when navigation mirrors the org chart — "Cards", "Loans", "Wealth" as departments — instead of user jobs like "Pay", "Borrow", "Grow".
 
-## Deep dive
+## How it works / Formal theory
 
-- **Definition** — state information architecture in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Methods: **card sorting** (open: users group items and name groups; closed: users place items into given categories) reveals mental models; **tree testing** validates findability of a proposed hierarchy without visual design — give tasks, measure success rate, directness and time; **first-click testing** checks whether the first navigation choice is right, which strongly predicts eventual success. Analytics (search terms with zero results, navigation paths, feature discovery rates) show IA failure in production.
 
-## How to reason about it in an interview
+```text
+Findability = f(label clarity, grouping match to mental model,
+                depth vs breadth, search quality)
+Rules of thumb: breadth beats depth for findability;
+  top level ~4-7 items for primary nav (mobile often 4-5 tabs);
+  labels in user language, tested, not internal jargon
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break information architecture into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Structure types: hierarchical (tree), sequential (wizard/checkout), matrix (faceted browse, e-commerce filters), and hub-and-spoke. Cross-linking, breadcrumbs, consistent placement and search as a safety net complete the system. IA must also handle growth: a structure that works for 20 features collapses at 200 unless grouping principles and governance (who may add a top-level item?) are explicit.
 
-## Worked example (hypothetical)
+In fintech, IA carries trust and compliance load: statements, fees, grievance redressal and regulatory disclosures must be findable, not buried; burying them is both a dark pattern and a regulatory risk.
 
-Suppose a team must apply information architecture under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Diagram
 
-## Follow-up questions to expect
+```text
+[Top-level sections (strategy)]
+  +-- [Grouped tasks / content]
+  +-- [Labels in user language]
+  +-- [Navigation + search]
+  +-- [Findability tested]
+```
 
-- How would you measure whether information architecture is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: a banking app's features grew to 140; support tickets show "where is my statement?" and feature adoption is low. Card sorting with 24 customers produces groups named "My money", "Pay someone", "Borrow", "Help" — not the bank's department names. A proposed tree is tree-tested: task "download last month's statement" success rises from 41% (current structure) to 86% (new), median time from 52s to 18s (hypothetical). Navigation shrinks from 9 top-level items to 5, search gets synonym handling ("statement", "passbook", "history"), and rarely used features move under contextual entry points. Post-launch, statement-related tickets fall 57% and two buried features (auto-pay, tax reports) see adoption double without any feature change.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Approach | Strength | Weakness |
+|---|---|---|
+| Job-based IA ("Pay, Borrow, Grow") | Matches mental models, cross-sells naturally | Harder ownership across product silos |
+| Org-chart IA (department tabs) | Clear internal ownership | Users must know your structure to succeed |
+| Search-first IA | Scales to huge catalogues | Fails users who cannot name what they need |
+| Flat/broad structure | Fewer clicks, scannable | Overwhelming if labels are weak |
+| Deep hierarchy | Tidy, scales content volume | Buried features, lost users |
+
+Trade-off: prominence is zero-sum. Every stakeholder's feature cannot be top-level; IA governance is prioritisation by another name.
+
+## Failure modes & traps
+
+- Org-chart navigation that exports internal structure to users.
+- Jargon labels ("Value-added services", "Relationship summary") users cannot decode; test labels, do not debate them.
+- Feature dumping: each release adds a menu item, none are ever removed or regrouped.
+- Burying fees, statements, cancellation or grievance paths — trust and compliance damage.
+- Designing IA in a workshop of employees who already know where everything is; card-sort and tree-test with real users.
+- Search as an excuse for broken structure, with zero-result queries unmonitored.
+
+## Interview follow-ups
+
+**Q1: How would you improve findability in our app?** A: Audit analytics and support tickets for failed finding, card-sort with users to learn mental models, tree-test alternatives, fix labels and top-level grouping, and strengthen search synonyms. Measure task success before and after.
+
+**Q2: How many top-level nav items?** A: As few as the jobs allow — typically 4–5 tabs on mobile, up to about 7 on desktop — because each addition taxes scanning and dilutes prominence. Test, do not recite a magic number.
+
+**Q3: Stakeholder demands top-level placement. Response?** A: Show findability data and the zero-sum cost, offer contextual placement where the job arises, and agree the metric that would earn promotion.
+
+**Q4: Card sort vs tree test?** A: Card sorting discovers how users group and label; tree testing validates whether a proposed hierarchy lets them find things. Sequence: sort, design, tree-test.
+
+**Q5: IA for a product that will grow 10x in features?** A: Group by stable user jobs, set governance for new items, invest in search and cross-linking, and review analytics quarterly for dead ends.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain information architecture in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- IA = organisation + labelling + navigation + search (Rosenfeld & Morville).
+- Group by user jobs, label in user language, govern top-level prominence.
+- Card sort to discover, tree test to validate, analytics to monitor.
+- Breadth over depth; search is a safety net, not a structure.

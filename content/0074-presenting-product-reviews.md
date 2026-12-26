@@ -7,61 +7,82 @@ order: 74
 
 > A6. Stakeholders, leadership and communication [P0/L2]
 
-## Why this matters
+## Definition
+A product review is a recurring forum where a team presents progress, metrics, learnings, and plans to leadership and peers for feedback, alignment, and decisions. Formats range from monthly business reviews to quarterly roadmap reviews and launch retrospectives. Presenting well means structuring for the forum's purpose — scrutiny, alignment, or decision — with honest metrics, clear asks, and command of detail beneath the summary.
 
-presenting product reviews is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Reviews are where organisational trust is audited. Leadership cannot inspect daily work; they infer competence and honesty from how you present results, especially bad ones. A review that surfaces problems early with analysis and options builds autonomy. A review that performs success until reality intrudes invites micromanagement of everything that follows.
 
-## Core intuition
+## How it works / Formal theory
+A robust review structure, adapted to cadence:
 
-presenting product reviews — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```
+1. Scorecard: goals vs actuals, trend, RAG with honest calibration
+2. What we learned: customer evidence, experiment results, surprises
+3. What changed: decisions made, roadmap adjustments and why
+4. Risks and blockers: top items, mitigation, help needed
+5. Next period: priorities, expected metric movement, asks/decisions
+Appendix: cohort cuts, funnel detail, financials, backup analysis
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Preparation discipline: pre-read circulated ahead for decision items; numbers reconciled with finance and analytics definitions before the room does it for you; anticipated hard questions answered in appendix; demo of real product where progress claims need grounding. Presentation craft: headline per slide, one message each, speak to implications rather than reading charts, and manage time so asks are reached — the most common failure is spending forty minutes on context and rushing the decision. Handle challenge by separating fact disputes (resolve with data), judgement disputes (state trade-offs, seek decider), and style preferences (note and move on).
 
-## Deep dive
+## Diagram
 
-- **Definition** — state presenting product reviews in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
+        [Outcome vs target]
+            |
+            v
+        [Evidence: metrics + users]
+            |
+            v
+        [What changed + why]
+            |
+            v
+        [Bets + asks for next period]
+            |
+            v
+        [Risks + decisions needed]
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical quarterly review: scorecard shows activation up 6 points against target, revenue 4% behind, churn flat. Learning section presents experiment evidence that onboarding changes drove activation, while enterprise deals slipped on security review timelines — a process constraint, not demand. Roadmap change: security-review acceleration (pre-filled questionnaires, trust centre) promoted over a reporting feature. Ask: one additional solutions engineer for two quarters, costed against pipeline at risk. Appendix holds cohort and funnel detail for the inevitable deep questions. Leadership approves the ask in the room because evidence, trade-off, and cost arrived together.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break presenting product reviews into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Review type | Purpose | Cadence | Failure mode |
+|---|---|---|---|
+| Monthly business review | Metrics, risks, course correction | Monthly | Metric recitation, no decisions |
+| Quarterly roadmap review | Priorities, resourcing, strategy | Quarterly | Feature list without outcomes |
+| Launch review | Go/no-go, readiness | Per launch | Rubber-stamping under date pressure |
+| Retrospective review | Learning from outcomes | Post-launch/quarter | Blame or vague lessons |
+| Deep-dive | Single problem scrutiny | As needed | Analysis without recommendation |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- Green-washing status until problems are undeniable, destroying calibration trust.
+- Activity reporting — features shipped, meetings held — without outcome metrics.
+- Running out of time before asks, so decisions defer another cycle.
+- Numbers that disagree with finance or analytics definitions, derailing into reconciliation.
+- Defensive responses to challenge that teach the room to probe harder next time.
 
-Suppose a team must apply presenting product reviews under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Interview follow-ups
+**Q1. How do you prepare for a product review?** Scorecard versus goals, learnings with evidence, roadmap changes with rationale, risks, asks — pre-read ahead, appendix ready.
+**Q2. Metrics missed target. Presentation approach?** Lead with it, decompose cause, show response and expected recovery; never bury bad news.
+**Q3. Leadership challenges your roadmap. Handling?** Separate fact from judgement, present trade-offs and options, seek explicit decision.
+**Q4. How do you keep reviews decision-oriented?** Asks named with deciders and deadlines, time protected by structure, context compressed.
+**Q5. Demo or metrics?** Both: metrics prove outcomes, demo grounds claims in real product behaviour.
 
-## Follow-up questions to expect
+## Signals & measurement
+Review effectiveness signals: decisions made per review, asks resolved versus deferred, forecast accuracy of previous commitments, and whether leadership questions decrease in basic-clarification share over time. Track commitments made in reviews and report their status next cycle — closing the loop visibly is what separates credible teams. Solicit feedback on format annually; forums accumulate ritual. If a review produces no decisions, no learning, and no alignment for two cycles, redesign or cancel it and reclaim the attention.
 
-- How would you measure whether presenting product reviews is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## PM practice notes
+Rehearse with a peer playing sceptical executive; the hardest questions are predictable and answerable in advance. Bring the customer into the room through quotes, clips, or usage data so debate stays grounded. Credit the team specifically and own misses personally — the combination reads as leadership. Send decisions and actions in writing within a day. Treat each review as a deposit in the credibility account that funds autonomy between reviews, and present accordingly: honest, prepared, and brief.
 
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Scenario drill
+Leadership asks why a competitor's feature is not on your roadmap. Answer from strategy and evidence: segment served, win/loss data on whether the feature decides deals, and what you are building instead with expected effect. A prepared competitive rationale converts a defensive moment into a demonstration that roadmap choices are deliberate.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain presenting product reviews in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Structure: scorecard, learnings, changes, risks, next priorities, asks.
+- Honest RAG calibration builds autonomy; green-washing destroys it.
+- Headline per slide; protect time for decisions.
+- Reconcile numbers before the room does.
+- Close the loop on last review's commitments first.

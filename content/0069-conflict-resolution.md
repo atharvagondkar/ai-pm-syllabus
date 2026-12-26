@@ -7,61 +7,84 @@ order: 69
 
 > A6. Stakeholders, leadership and communication [P0/L2]
 
-## Why this matters
+## Definition
+Conflict resolution is the structured handling of disagreement — over priorities, design, resources, or facts — so decisions improve and relationships survive. Frameworks include interest-based negotiation (Fisher and Ury: separate people from problem, focus on interests not positions, invent options, use objective criteria), the Thomas-Kilmann modes (competing, collaborating, compromising, avoiding, accommodating), and structured decision processes with a named decider.
 
-conflict resolution is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Conflict in product teams is information: it marks where incentives, evidence, or values genuinely differ. Suppressed conflict does not disappear; it re-emerges as slow implementation, corridor relitigation, and attrition. The goal is not harmony but productive disagreement — vigorous on ideas, respectful to people, and terminated by a decision everyone then executes.
 
-## Core intuition
+## How it works / Formal theory
+Diagnose conflict type first, because remedies differ:
 
-conflict resolution — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```
+Fact conflict:   resolvable with data, experiment, or prototype
+Priority conflict: resolvable with strategy, capacity maths, decider
+Incentive conflict: resolvable by changing metrics/compensation
+Value conflict:  resolvable by leadership choice, explicitly owned
+Relationship conflict: resolvable by mediation, reset, sometimes move
+Process: state interests, generate options, apply objective criteria,
+         decide (consensus if possible, decider if not), commit publicly
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Amazon's disagree-and-commit and Intel's constructive confrontation encode the same norm: argue hard before the decision, execute fully after. Psychological safety research (Edmondson) shows teams surface errors and dissent earlier when interpersonal risk is low — safety is about candour, not comfort. Escalation paths should be agreed before conflict: who decides when PM and tech lead deadlock, and within what time. Timeboxing debate prevents the most persistent voice winning by exhaustion.
 
-## Deep dive
+## Diagram
 
-- **Definition** — state conflict resolution in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
+        [Positions stated]
+            |
+            v
+        [Interests underneath]
+            |
+            v
+        [Options for mutual gain]
+            |
+            v
+        [Objective criteria]
+            |
+            v
+        [Agreement + follow-through]
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: sales wants a bespoke enterprise integration; engineering refuses the maintenance burden; the PM is caught between. Positions are irreconcilable, interests are not: sales needs two named deals closed this quarter, engineering needs to protect platform roadmap. Options generated: build the integration as a configurable connector (three weeks, reusable), partner-delivered implementation, or contractual commitment with paid professional services. Objective criteria: deal value $800k ARR, connector reuse across five pipeline accounts, maintenance cost modelled. Decision: configurable connector, sales accepts a six-week timeline with customer communication plan. Both sides gave something; the criteria, not volume, decided.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break conflict resolution into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Mode | Appropriate when | Cost |
+|---|---|---|
+| Collaborating | High stakes, integrative options exist | Time-intensive |
+| Competing | Emergency, clear right answer, values | Relationship damage |
+| Compromising | Moderate stakes, time pressure | Neither side fully served |
+| Accommodating | Issue matters more to them | Resentment if habitual |
+| Avoiding | Trivial issue, cooling-off needed | Problems compound silently |
+| Decider escalation | Deadlock after genuine debate | Overuse infantilises teams |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- Treating incentive conflicts as personality problems; people respond rationally to their metrics.
+- Consensus as requirement, giving every party veto and rewarding intransigence.
+- Relitigating decided issues in implementation through slow or partial execution.
+- Personalising disagreement — attacking competence or motives instead of arguments.
+- Avoiding conflict until it becomes a crisis with fewer, worse options.
 
-Suppose a team must apply conflict resolution under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Interview follow-ups
+**Q1. Tell me about a conflict with engineering.** Structure: interests on both sides, evidence gathered, options created, decision criteria, outcome, relationship after.
+**Q2. Two executives disagree on your roadmap. Move?** Surface trade-offs with data, propose options, get a named decider and date; do not average incoherently.
+**Q3. When do you escalate?** After genuine interest-based attempts, transparently, framed as decision-seeking with options.
+**Q4. A team member dominates debates. Handling?** Structure input in writing, round-robin, separate idea generation from evaluation.
+**Q5. Disagree-and-commit in practice?** Argue fully before decision, then execute the chosen path without sabotage or I-told-you-so.
 
-## Follow-up questions to expect
+## Signals & measurement
+Conflict health signals: decision cycle time, percentage of decisions reopened, retrospective themes about safety, and whether dissent appears in the room or only afterwards. Track recurring conflict topics — repetition usually indicates an unresolved incentive or strategy ambiguity above the team. Exit interviews mentioning unresolved conflict are a lagging alarm. Healthy teams show vigorous debate in meetings and unified execution after; the inverse pattern — polite meetings, corridor warfare — is the dangerous one, however pleasant it feels.
 
-- How would you measure whether conflict resolution is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## PM practice notes
+Prepare for contentious decisions by writing interests and criteria before the meeting; paper cools what voices heat. Invite the strongest counter-argument explicitly and thank its author. Separate exploration from decision in time when stakes are high — options today, decision after evidence. After deciding, restate rationale and what would reopen it, so losers know the terms. Repair relationships deliberately after hard fights: a brief acknowledgement of what the other side contributed costs nothing and preserves the next collaboration.
 
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Scenario drill
+Two squads both claim the same platform team for a quarter. Rather than refereeing personalities, list each squad's outcome, revenue or risk at stake, deadline hardness, and what a half-allocation would cost each. Often one need is date-fixed and the other is value-flexible, making sequencing obvious once stated. If both are genuinely equal, escalate the comparative case to the shared manager with options, and record the decision criteria so next quarter's identical fight starts from precedent instead of volume. Afterwards, check in with the squad that lost; visible fairness preserves their next collaboration.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain conflict resolution in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Diagnose type: fact, priority, incentive, value, relationship.
+- Interests over positions; objective criteria over volume.
+- Argue hard before, commit fully after the decision.
+- Consensus is not required; a named decider is.
+- Polite meetings plus corridor warfare is the danger pattern.

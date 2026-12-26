@@ -7,61 +7,80 @@ order: 49
 
 > A4. Execution and delivery [P0/L2]
 
-## Why this matters
+## Definition
+Meeting and writing discipline is the set of habits that make synchronous time and written communication produce decisions rather than consume attention: clear purpose, right participants, pre-reads, timeboxing, recorded decisions and actions, and writing that states the point first, in plain language, at the length the decision deserves. For PMs it is a core craft skill, because the role's output is largely alignment manufactured through meetings and documents.
 
-meeting and writing discipline is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Every meeting taxes the scarcest organisational resource — the simultaneous attention of several expensive people — and every unclear document taxes it again in clarification threads. Discipline is not bureaucracy; it is respect priced in hours. A one-hour meeting of eight people costs a full working day, so it should buy a decision, unblock work, or build shared understanding that genuinely cannot be built asynchronously.
 
-## Core intuition
+## How it works / Formal theory
+Classify before scheduling:
 
-meeting and writing discipline — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```
+Decision meeting: named decider, options circulated ahead, ends with choice
+Working session:  artefact produced live (plan, design, analysis)
+Information share: default to writing; meet only for discussion value
+Coordination:     dependencies and blockers, shortest viable cadence
+Relationship:     1:1s and team health, protected but purposeful
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Rules that compound: agenda and pre-read at least a day ahead for decision meetings; invite deciders and implementers, make others optional with notes promised; start with the decision needed, end with owners and dates read back; notes published within a day, decisions separated from discussion. Writing discipline mirrors this: subject lines that carry the ask, first paragraph stating conclusion and needed action, structure with headings for scanning, numbers with sources, and length matched to stakes. Amazon's narrative memo and the BLUF (bottom line up front) convention both encode the same insight — readers decide how much attention to give based on the opening lines. Async-first defaults protect deep work across time zones; synchronous time is reserved for ambiguity, conflict, and speed.
 
-## Deep dive
+## Diagram
 
-- **Definition** — state meeting and writing discipline in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
+        [Purpose: decide/inform/create]
+            |
+            v
+        [Pre-read sent ahead]
+            |
+            v
+        [Meeting: discuss exceptions]
+            |
+            v
+        [Decisions + owners logged]
+            |
+            v
+        [Async update to absentees]
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a PM replaces a weekly 60-minute status meeting of twelve people with a written update (15 minutes to write, 5 to read) plus a 25-minute decision slot attended by five. Monthly cost falls from roughly 48 person-hours to under 15, and decisions speed up because options arrive pre-read. The first month surfaces two decisions that had been waiting weeks for airtime in the old format — evidence the meeting was rationing attention rather than creating alignment. The reclaimed hours fund customer interviews, which the team had claimed no time for.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break meeting and writing discipline into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Medium | Best for | Cost/risk |
+|---|---|---|
+| Decision meeting | Ambiguity, conflict, commitment | Highest attention cost |
+| Written memo/update | Information, record, async | Slow for genuine disagreement |
+| Working session | Co-creating an artefact | Drifts without facilitator |
+| Chat thread | Quick clarification | Decisions buried, exclusion |
+| 1:1 | Feedback, alignment, trust | Cancelling signals low priority |
+| Recorded demo | Showing progress | No interaction, low scrutiny |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- Recurring meetings with no owner, agenda, or sunset review, outliving their purpose by years.
+- Inviting stakeholders for political cover rather than decision need, inflating cost and diluting accountability.
+- Notes that record discussion but not decisions, owners, or dates — the meeting must then be repeated.
+- Writing that buries the ask under background, so readers respond to the wrong question.
+- Async threads used for heated disagreement, where tone misreads and positions harden in text.
+- Protecting your own calendar by exporting chaos: declining meetings without reading notes or sending input.
 
-Suppose a team must apply meeting and writing discipline under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Interview follow-ups
+**Q1. A recurring meeting feels useless. What do you do?** Ask the owner its purpose and decision output; propose a written replacement or shorter cadence with a trial period.
+**Q2. How do you run a decision meeting?** Pre-read with options and recommendation, decider present, timebox discussion, close with choice, owners, and dates read back.
+**Q3. Writing for executives versus engineers?** Same facts; executives get conclusion and asks first, engineers get constraints and edge cases — altitude differs, truth does not.
+**Q4. When is async wrong?** Conflict, ambiguity with many interdependencies, or urgent unblocking; then meet briefly and document after.
+**Q5. How do you handle a dominant voice?** Structure input — written comments first, round-robin, explicit invitation to quieter experts — rather than hoping for balance.
 
-## Follow-up questions to expect
+## Signals & measurement
+Audit recurring meetings quarterly for decisions produced, and sample your own writing for whether asks appear in the first paragraph. Attention returned to the team is measurable in focus hours and decision cycle time, not just satisfaction surveys.
 
-- How would you measure whether meeting and writing discipline is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## PM practice notes
+Audit your calendar monthly: label each recurring meeting with the decision or artefact it produced last time, and cancel or shrink those with neither. Publish notes in a findable place with consistent titles; searchability is what converts meeting cost into organisational memory. In writing, draft the conclusion first, then evidence, then background — most documents shrink by a third under that discipline. Protect focus blocks for the team as visibly as you protect executive time. The reputation that results — meetings with you end in decisions, documents from you can be skimmed safely — is a genuine career asset.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain meeting and writing discipline in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Classify meetings: decision, working, information, coordination, relationship.
+- Agenda and pre-read ahead; decider present; owners and dates read back.
+- Notes within a day, decisions separated from discussion.
+- Writing: conclusion first, ask explicit, length matched to stakes.
+- Async by default; synchronous for ambiguity, conflict, speed.

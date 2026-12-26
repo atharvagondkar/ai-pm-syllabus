@@ -3,65 +3,77 @@ title: function calling in depth
 group: TRACK B — AI Product Management (core to frontier)
 order: 149
 ---
-# function calling in depth
 
-> B6. Agents and agentic workflows [P0/L2, P1/L3]
+# Function calling in depth
 
-## Why this matters
+## Definition
+Function calling (tool calling) is a model interface in which the model, given declared functions with names, descriptions and JSON Schemas for their arguments, emits a structured request to invoke one or more of them instead of — or alongside — free text. The host application validates the arguments, executes the function, returns the result as a tool message, and the model continues. The model never executes anything itself; it proposes a call, and your runtime disposes. That separation is the whole safety story.
 
-function calling in depth is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Think of a competent analyst who cannot touch any system directly. She writes a precise instruction slip — "get_account_balance(account_id='A-1042', currency='INR')" — a clerk checks the slip is legible and permitted, runs it, and hands back the result. Everything interesting in product terms lives in the clerk's job: validation, authorisation, error handling, and deciding what the analyst is allowed to ask for at all. Teams that focus only on the analyst's cleverness ship demos; teams that design the clerk ship products.
 
-## Core intuition
+## Diagram
 
-function calling in depth — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```text
+User intent -> model selects function -> fills JSON arguments
+  -> host validates schema/permissions -> executes -> result to model
+  -> model answers or calls again  (P(success)=product of stage probs)
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+A call has four stages: selection (which function, including the option of none), argument filling (values conforming to the schema), execution by the host, and incorporation of the result into the next response. Modern APIs support parallel calls (independent lookups in one turn), forced choice (naming a specific function, or "required"), and strict mode, where constrained decoding guarantees schema-valid JSON — validity of shape, not correctness of values.
 
-## Deep dive
+Quality decomposes multiplicatively. If selection accuracy is S, argument accuracy given correct selection is A, and execution success is E:
 
-- **Definition** — state function calling in depth in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```
+P(success) = P(select correct) x P(args correct | selected) x P(execute ok)
+e.g. 0.97 x 0.94 x 0.99 = 0.903
+```
 
-## How to reason about it in an interview
+Three 95%-ish stages compound to about 86%, which is why demos disappoint in production. Schema design drives A: enums instead of free strings, explicit units in field names (`amount_paise`, not `amount`), required versus optional used sparingly, and descriptions written for the model as if for a new hire — including when *not* to call. Argument errors cluster predictably: hallucinated IDs, dates in the wrong format or timezone, numbers copied with commas, optional fields filled with invented defaults.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break function calling in depth into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Idempotency matters because retries happen: a timed-out `create_payment` may have succeeded. Give mutating functions an idempotency key, injected by the host or copied by the model from context, so a retry is a no-op rather than a double charge. Errors should return as structured tool outputs the model can react to — `{"error":"account_frozen","retryable":false}` — not exceptions that kill the turn. Finally, authorisation is per-call and per-user: the model proposing a call never grants permission to run it.
 
-## Worked example (hypothetical)
+## Worked example
+Hypothetical: a support assistant has `get_order(order_id)`, `refund(order_id, amount_paise, reason_code)` and `escalate(ticket_id, queue)`. Across 1,000 evaluated conversations, selection is right 96% of the time; given correct selection, arguments are fully correct 92% (most failures: refund amount in rupees instead of paise, a 100x error); execution succeeds 99%. End-to-end: 0.96 x 0.92 x 0.99 = 87.4%. Renaming the field clearly, adding "integer paise; Rs 499 = 49900" to the description, and adding a host-side cap (refund cannot exceed order total) lifts argument accuracy to 97% and blocks the catastrophic tail entirely: 0.96 x 0.97 x 0.99 = 92.2%, with remaining failures benign. Host-side validation converts model errors from money-losing to merely annoying — the highest-leverage work in the system.
 
-Suppose a team must apply function calling in depth under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Comparisons & trade-offs
+| Approach | Strength | Weakness | Use when |
+|---|---|---|---|
+| Function calling | Typed, auditable, model trained for it | Schema upkeep; selection degrades past ~20-30 tools | Actions and precise lookups |
+| Free-text plus parsing | No API dependency | Brittle, hard to test | Almost never now |
+| Structured outputs only | Guaranteed shape | No execution loop | Extraction, classification |
+| Model-written code execution | Flexible composition | Security, unpredictability | Sandboxed analysis only |
 
-## Follow-up questions to expect
+## Failure modes & traps
+- **Hallucinated identifiers:** an invented order ID that looks plausible. Require IDs to come from earlier tool results; validate existence host-side.
+- **Unit and format drift:** currency, timezone, date order. Encode units in names; normalise host-side.
+- **Over-calling:** calling when the answer is already in context, adding latency and cost. Measure unnecessary-call rate separately.
+- **Under-calling:** answering from memory when live data was required — the dangerous direction in finance.
+- **Tool sprawl:** 60 similar functions destroy selection accuracy. Consolidate, namespace, or retrieve tools dynamically per turn.
+- **Trusting strict mode:** schema-valid JSON can still be semantically wrong; validation is not verification.
+- **Blind retries** of non-idempotent mutations after timeouts.
 
-- How would you measure whether function calling in depth is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Interview follow-ups
+**Q: Selection accuracy is 98% but users complain. Where do you look?**
+A: Argument accuracy and execution first, then unnecessary and under-calling, then result incorporation — the model may call correctly and still summarise the result wrongly. Instrument each stage separately; a blended score hides the fixable stage.
 
-## Common traps
+**Q: How do you handle a mutating call that times out?**
+A: Idempotency keys, a status-check function, and never blind-retry. Surface uncertainty to the user rather than guessing whether money moved.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+**Q: How many tools can you give a model?**
+A: Accuracy decays with count and similarity; beyond roughly 20-30, use tool retrieval or hierarchical routing, and measure selection on your own eval set rather than trusting a vendor figure.
+
+**Q: When do you force tool choice?**
+A: When the flow guarantees a call (always fetch the account before answering) or in extraction pipelines. Forcing removes the legitimate "clarify or refuse" escape hatch, so do not force where those are valid.
+
+**Q: How do you evaluate function calling?**
+A: Golden conversations scored on selection, argument match (semantic equivalence for dates and amounts), execution outcome and final-answer quality — reported as separate rates.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain function calling in depth in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Model proposes, host validates and executes; strict mode guarantees shape, not truth.
+- Success multiplies across selection, arguments, execution — instrument each stage.
+- Units in field names; enums over free strings; descriptions say when not to call.
+- Mutating calls need idempotency keys and host-side caps.
+- Return structured errors to the model; do not crash the turn.
+- Past ~20-30 tools, retrieve or route tools instead of listing all.

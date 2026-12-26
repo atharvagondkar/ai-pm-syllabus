@@ -7,61 +7,77 @@ order: 94
 
 > B1. AI/ML foundations [P0/L2]
 
-## Why this matters
+## Definition
 
-champion–challenger is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+Champion–challenger is the practice of running the incumbent production model (champion) against one or more candidate models (challengers) on live traffic or live-shadow data, promoting a challenger only when it demonstrably beats the champion on agreed metrics with guardrails intact. Variants: shadow mode (challenger scores but does not act), split-traffic A/B (each model acts on a random slice), and interleaving for ranking. It is the ML analogue of A/B testing, adapted for label delay, risk exposure and the fact that model decisions affect the outcomes you later measure.
 
-## Core intuition
+## Intuition
 
-champion–challenger — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Offline validation says a model should be better; live traffic decides whether it is. Data distributions, feature freshness, user behaviour and attacker adaptation all differ between backtest and production. Champion–challenger converts model promotion from an act of faith into a measured experiment with bounded blast radius: start shadow, then small traffic slice, then ramp, with automatic rollback if guardrails breach. It also creates healthy pressure — there is always a challenger being built against the champion's known weaknesses.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works
 
-## Deep dive
+Design decisions: assignment unit (random by user/account to avoid contamination, not by transaction when users repeat); traffic split (shadow 100% scoring, then 5–10% acting, ramp 25/50/100); duration and sample size from the metric's variance and label delay — a fraud challenger needs mature labels, so decisions lag weeks unless proxy metrics are trusted; primary metric (net loss per 1,000 transactions, approval rate at fixed fraud bps, precision at review capacity) plus guardrails (false decline rate, segment performance, latency, complaint rate); promotion and rollback criteria written before launch.
 
-- **Definition** — state champion–challenger in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Statistical care: pre-register the decision rule to avoid peeking-and-stopping bias; account for seasonality (compare concurrent slices, never challenger-this-week vs champion-last-week); watch novelty and feedback effects — a challenger that approves more changes the label pool. In credit, challenger exposure is capped because losses are real money and slow to observe; sometimes challengers run only on marginal applicants near the cutoff where uncertainty is highest and learning value per rupee of risk is greatest.
 
-## How to reason about it in an interview
+Governance: model registry with versions, training data snapshot, validation report; approval workflow proportional to risk; audit trail of which model made which decision (essential for disputes and regulators).
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break champion–challenger into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
+
+```text
+        [Champion serves most traffic]
+            |
+            v
+        [Challenger gets small slice]
+            |
+            v
+        [Compare outcomes + guardrails]
+            |
+            v
+        < Winner promoted gradually >
+            |
+            v
+        [Loser retired, learnings logged]
+```
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply champion–challenger under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: champion fraud model v12 vs challenger v13 with new device-intelligence features. Shadow two weeks: v13 scores agree 94%, disagreements concentrated in new-device segment. Live split: 10% of transactions to v13 for three weeks, randomised by account. Results on mature labels: fraud loss 18.2 vs 21.5 bps of volume, false decline rate 0.21% vs 0.23%, review precision 34% vs 29%. Guardrails: latency p99 +12ms within budget; no segment precision collapse. Estimated annual value at hypothetical volume: 3.3 bps on ₹50,000 crore annual volume ≈ ₹16.5 crore/year loss avoided. Ramp 50% for one week, then 100%, v12 retained as instant rollback for 30 days. A new challenger (v14, graph features) enters shadow the following month — the cycle is the system.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether champion–challenger is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Method | Risk exposure | Evidence quality | Fits |
+|---|---|---|---|
+| Offline backtest only | None | Weakest; leakage/shift blind | Early screening |
+| Shadow mode | None (no actions) | Medium; no outcome feedback on disagreements | Pre-launch safety |
+| Split-traffic A/B | Bounded slice | Strongest causal evidence | Promotion decisions |
+| Interleaving | Low | Sensitive for ranking | Search/recommendations |
+| Bandit allocation | Adaptive | Efficient but complex inference | Many variants, fast feedback |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- Declaring a winner on immature labels; early cohorts flatter whichever model flags slower-arriving fraud.
+- Non-random assignment (challenger gets one region/channel) confounding the comparison.
+- Peeking daily and stopping when results look good — inflated false-positive rate.
+- Guardrail-free promotion: primary metric wins while a segment or latency quietly breaches.
+- Challenger starved of traffic so small the test can never reach significance; size the slice from power calculations.
+- No rollback path or decision audit trail when the promoted model misbehaves.
+
+## Interview follow-ups
+
+**Q: How do you promote a new fraud model safely?** A: Offline validation on time-based holdout, shadow scoring, small randomised live slice with pre-registered primary metric and guardrails, mature-label evaluation, staged ramp, instant rollback retained. Duration set by label delay and required sample size.
+
+**Q: Shadow vs A/B — when is shadow enough?** A: Shadow validates scoring stability, latency and disagreement patterns with zero risk, but cannot measure outcome effects of different decisions. Promotion on business metrics needs live split, except where acting is too risky and proxy evidence must suffice.
+
+**Q: How do you size the challenger slice?** A: Power analysis on the primary metric: baseline rate, minimum detectable effect worth promoting for, variance, label delay. In high-loss domains, cap exposure by expected loss budget and concentrate on marginal cases.
+
+**Q: Challenger wins overall but loses on a key segment. Promote?** A: Not blindly. Options: segment-specific routing (challenger where it wins, champion where it loses), investigate the segment failure for feature/data issues, or reject if the segment is strategically or regulatorily important. Aggregate wins hiding segment harm is a recurring ML failure.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain champion–challenger in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Champion = incumbent; challenger must earn promotion on live evidence.
+- Shadow → small randomised slice → ramp; rollback always armed.
+- Pre-register metric, guardrails, duration, decision rule.
+- Randomise by user/account; compare concurrent slices; respect label delay.
+- Audit trail: which model version decided what, forever queryable.

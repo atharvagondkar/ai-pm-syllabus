@@ -7,61 +7,92 @@ order: 12
 
 > A1. Product fundamentals and discovery [P0/L2]
 
-## Why this matters
+## Definition
 
-discovery vs delivery (dual track) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+Discovery is the work of figuring out what to build: understanding customers, framing problems, generating solutions and testing assumptions about value, usability, feasibility and viability. Delivery is the work of building it reliably: engineering, QA, release, operations and support. Dual-track development (popularised by Jeff Patton and Marty Cagan) runs both tracks in parallel within the same team: while engineers deliver validated solutions, the triad discovers the next problems, so the delivery pipeline is fed by evidence rather than guesses. It is one team with two kinds of work, not two separate teams handing documents over a wall.
 
-## Core intuition
+The tracks have different clocks: discovery moves in days and experiments; delivery moves in sprints and releases. Confusing their standards — demanding discovery certainty like a release date, or treating delivery as exploratory — breaks both.
 
-discovery vs delivery (dual track) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Intuition
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+A film studio shoots this season's episodes (delivery) while writers develop next season's scripts (discovery). If writing stops, cameras idle or shoot filler; if shooting stops for endless script polishing, nothing airs. The tracks feed each other: audience response to aired episodes rewrites future scripts, just as shipped product data reshapes discovery.
 
-## Deep dive
+## How it works / Formal theory
 
-- **Definition** — state discovery vs delivery (dual track) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Operating rhythm: the triad (PM, designer, tech lead) spends a protected share of time on discovery — continuous interviews, prototype tests, data analysis — while the full team delivers the current validated slice. Discovery output is not a spec but a de-risked problem with evidence: target segment, opportunity, tested solution concept, success metric and known constraints. Items enter delivery when the four risks are reduced to an acceptable level, not eliminated.
 
-## How to reason about it in an interview
+```text
+Discovery backlog: opportunities + assumption tests (days, kill rate high)
+        |  validated enough (value/usability/feasibility/viability)
+Delivery backlog:  sliced stories, acceptance criteria (sprints, predictability)
+Feedback: shipped metrics + support signals -> back into discovery
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break discovery vs delivery (dual track) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Healthy ratios vary by product stage: early-stage products may run 50%+ discovery; mature products with clear demand may run 15–25%. Kill rate is a health signal: if nothing dies in discovery, you are not testing, you are decorating decisions already made. Lead time from idea to validated learning is the discovery metric; deployment frequency, change-failure rate and lead time for changes (DORA) measure delivery.
 
-## Worked example (hypothetical)
+Dual track is not "design phase then build phase" (waterfall in agile clothing), nor a separate research team throwing insights over the wall. Engineers participate in discovery for feasibility; PMs stay present in delivery for trade-offs.
 
-Suppose a team must apply discovery vs delivery (dual track) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Diagram
 
-## Follow-up questions to expect
+```text
+        [Discovery track: problems]
+            |
+            v
+        [Validated opportunities]
+            |
+            v
+        [Delivery track: build/ship]
+            |
+            v
+        [Usage + outcome data]
+            |
+            v
+        [New discovery questions]
+            ^
+            +---- repeat (with updated evidence/state)
+```
 
-- How would you measure whether discovery vs delivery (dual track) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: a merchant-onboarding team delivers KYC document upload improvements in the current sprint (validated last month: prototype tests lifted completion in testing from 61% to 84%). Simultaneously the triad discovers the next problem: why activated merchants do not transact in week one. Interviews with 9 merchants reveal settlement-timing anxiety; a concierge test with proactive settlement messages lifts first-week transactions in the pilot cohort. That validated solution enters delivery two sprints later, while discovery moves to pricing comprehension. At no point did engineers wait for specs, nor did the team build the unvalidated "merchant education academy" an executive had proposed — discovery evidence showed timing anxiety, not knowledge, was the blocker. (Numbers hypothetical.)
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Dimension | Discovery | Delivery |
+|---|---|---|
+| Question | Should we build this, for whom? | Can we build it well, safely, on time? |
+| Unit of work | Opportunity, assumption test | Story, release |
+| Success metric | Validated learning, kill rate, evidence strength | Shipped outcome, reliability, lead time |
+| Timebox | Days per test | Sprints, release trains |
+| Failure cost | Cheap by design | Expensive: code, migration, support |
+| Key roles | Triad + customers | Whole team + ops/support |
+
+Trade-off: discovery capacity taken from delivery slows short-term output; skipping discovery makes delivery efficiently produce waste. The balance is a leadership decision reviewed quarterly against outcome movement.
+
+## Failure modes & traps
+
+- Discovery theatre: research decks that never change the roadmap; every "test" confirms the planned feature.
+- Delivery-only team: backlog of stakeholder requests, no customer contact, feature factory with stand-ups.
+- Two-team split: a separate discovery/research team whose insights delivery ignores; keep one team, two tracks.
+- Big upfront discovery: three months of research before any build, by which time the market and team energy moved.
+- Engineers excluded from discovery, so feasibility surprises arrive at estimation; PM absent from delivery, so scope trade-offs get made without customer context.
+- Measuring discovery by artefacts (personas, maps) instead of decisions changed and ideas killed.
+
+## Interview follow-ups
+
+**Q1: How much time should go to discovery?** A: Depends on uncertainty: new product or segment, up to half the triad's time; mature optimisation, 15–25%. I judge by whether delivery is ever blocked waiting for validated work or building unvalidated work.
+
+**Q2: How do you know an item is ready for delivery?** A: Segment and problem evidenced, solution tested for value and usability, feasibility spiked, viability and compliance checked, success metric and instrumentation defined. Residual risk is named, not hidden.
+
+**Q3: Leadership wants dates for undiscovered work. Response?** A: Offer discovery timeboxes with decision dates and confidence ranges, commit firmly only to validated slices, and show the cost of committing early with a past example.
+
+**Q4: What metrics show discovery is working?** A: Ideas killed before build, cycle time from hypothesis to evidence, percentage of shipped work that moves its target metric, and interview cadence actually happening.
+
+**Q5: Dual track vs Scrum?** A: Scrum organises delivery; dual track adds the parallel discovery discipline Scrum itself does not prescribe. They compose: discovery feeds a backlog that is genuinely ordered by evidence.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain discovery vs delivery (dual track) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- One team, two tracks: discover what to build, deliver it reliably, in parallel.
+- Discovery output = de-risked problem + evidence, not a thick spec.
+- Healthy discovery kills ideas; zero kills means theatre.
+- Ratio follows uncertainty: more discovery when segment/problem is new.

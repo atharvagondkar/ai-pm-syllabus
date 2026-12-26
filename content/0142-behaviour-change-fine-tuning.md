@@ -3,65 +3,90 @@ title: behaviour change → fine-tuning
 group: TRACK B — AI Product Management (core to frontier)
 order: 142
 ---
-# behaviour change → fine-tuning
+# Behaviour change: fine-tuning
 
-> B5. Search, RAG and knowledge systems [P0/L2, P1/L3]
+## Definition
 
-## Why this matters
+Fine-tuning further trains a pretrained model on curated examples to change its behaviour: output format, tone, classification judgement, domain style, tool-use patterns, or task skill. It is the right mechanism when the problem is how the model behaves, not what it knows — knowledge belongs in retrieval or context, live data in tools. Methods range from full fine-tuning (all weights) to parameter-efficient adapters such as LoRA, and preference tuning (DPO and relatives) that optimises for chosen over rejected outputs. For a PM, fine-tuning is a commitment: data curation, training, evaluation, and re-training on every model upgrade.
 
-behaviour change → fine-tuning is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Prompting is giving an employee instructions each morning; fine-tuning is training them for a month until the behaviour is habit. Habits are consistent and cheap to run — no long briefings — but slow to change, and training on last year's procedures bakes in last year's mistakes. You train for stable, repeated behaviour; you brief for changing facts.
 
-behaviour change → fine-tuning — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## How it works
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+The decision sequence matters. First exhaust prompting and context: few-shot examples, better instructions, retrieval. Fine-tune when behaviour must be highly consistent at volume, prompts have grown long and expensive, latency matters, or the judgement pattern is easier to show in thousands of examples than describe in rules. Classic wins: classification/extraction formats, brand tone, domain-specific summarisation, small models matching frontier quality on one task.
 
-## Deep dive
+Data quality dominates outcomes. Examples need correct, consistent outputs in the exact production format, coverage of edge cases, and deduplication; a few thousand excellent examples usually beat a hundred thousand noisy ones. Hold out a test set never trained on, and evaluate against the prompted baseline on task quality, format validity, safety, and general capability regression — fine-tuning can cause catastrophic forgetting, degrading skills outside the training distribution.
 
-- **Definition** — state behaviour change → fine-tuning in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```
+fine-tune when: behaviour stable + volume high + examples available + prompt cost/latency hurts
+avoid when: knowledge changes often (use RAG) or behaviour still being discovered (use prompts)
+costs: data curation + training + eval + retraining per base-model upgrade + serving
+```
 
-## How to reason about it in an interview
+Serving choices interact: fine-tuned open models you host; provider fine-tuning on closed models with limited control and export. LoRA adapters can be swapped per tenant or task on one base model, enabling personalisation without full copies. Preference tuning shapes style and refusal behaviour where paired comparisons are easier to collect than perfect demonstrations.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break behaviour change → fine-tuning into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
+        [Need behaviour/format change?]
+            |
+            v
+        [Knowledge change -> RAG/tools]
+            |
+            v
+        [Behaviour change -> fine-tune]
+            |
+            v
+        < Train + evaluate regression >
+            |
+            v
+        [Deploy versioned model]
+```
 
-Suppose a team must apply behaviour change → fine-tuning under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: a claims-triage classifier runs 3 million calls/month with a 1,800-token few-shot prompt on a mid-tier model: 89% accuracy, hypothetical $0.012/call. Fine-tuning a small open model on 25,000 labelled claims (human-verified, edge cases over-sampled) yields 91.5% accuracy at $0.0015/call self-hosted, with format validity near 100% and latency down 60%. Payback on data curation and training arrives in weeks at that volume. The same project at 5,000 calls/month would never pay back — prompting wins. When claim categories change next year, retraining is budgeted as a known cost. Hypothetical numbers; volume and stability decide.
 
-- How would you measure whether behaviour change → fine-tuning is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Fine-tuning programmes need data governance equal to their technical rigour. Training examples may contain personal or customer data, requiring consent basis, scrubbing, retention limits, and deletion handling — noting that removing one person's influence from trained weights is not reliably possible, which argues for excluding sensitive data from training sets by design. Dataset versioning, label provenance, and bias audits across user groups belong in the release checklist. A fine-tune that improves average accuracy while degrading a minority language or region slice is a product regression, however good the headline number looks.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Mechanism | Changes | Strength | Weakness |
+|---|---|---|---|
+| Prompting/few-shot | Behaviour per request | Fast iteration, no training | Token cost, inconsistency |
+| Fine-tuning | Behaviour in weights | Consistent, cheap at volume, fast | Data cost, forgetting, retraining |
+| RAG/context | Knowledge per request | Fresh, citable, permissionable | Retrieval failure modes |
+| Preference tuning | Style/judgement preferences | Learns from comparisons | Reward hacking, subtle drift |
+
+A staged path de-risks the investment: prototype with prompting, collect production examples and corrections, fine-tune a small model offline and compare honestly, then shadow-deploy before serving traffic. Each stage can stop the project cheaply if gains do not materialise. Correction data from human reviewers is especially valuable training material because it concentrates on exactly the cases the current system gets wrong, provided reviewer consistency is checked first.
+
+## Failure modes & traps
+
+- Fine-tuning to teach facts that change, then serving stale knowledge confidently.
+- Training on noisy or inconsistent labels; the model learns the noise faithfully.
+- No held-out test set, so training accuracy masquerades as quality.
+- Catastrophic forgetting: the tuned model loses general or safety behaviour.
+- Fine-tuning before product behaviour is settled, freezing a draft.
+- Forgetting retraining cost when the base model is deprecated or upgraded.
+
+## Interview follow-ups
+
+**Q1. Fine-tuning versus RAG?** Behaviour change versus knowledge access. Stable format/judgement at volume: fine-tune. Changing facts with citations: RAG. Often both.
+
+**Q2. When do you not fine-tune?** Low volume, unsettled behaviour, scarce quality data, or knowledge problems masquerading as behaviour problems.
+
+**Q3. How much data do you need?** Quality over quantity: thousands of consistent, edge-covering examples with a clean held-out set beat bulk noise.
+
+**Q4. What regressions do you check?** General capability, safety/refusal behaviour, and format validity alongside task accuracy, versus the prompted baseline.
+
+**Q5. What is the total cost picture?** Curation, training, evaluation, serving, and retraining per base-model change — amortised over call volume.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain behaviour change → fine-tuning in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Behaviour → fine-tune; knowledge → RAG; live data → tools.
+- Exhaust prompting first; fine-tune for consistency at volume.
+- Data quality and edge coverage dominate outcomes.
+- Held-out test set; check forgetting and safety regressions.
+- Budget retraining on every base-model upgrade.

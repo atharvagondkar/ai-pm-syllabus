@@ -7,61 +7,62 @@ order: 200
 
 > B9. AI strategy, economics and transformation [P0/L2]
 
-## Why this matters
+## Definition
+An AI moat is a durable advantage that persists when foundation models are available to everyone: proprietary data and feedback loops, workflow embedding, distribution, switching costs, regulatory licences and trust. As model capability commoditises, value migrates to these complements — the assets that make generic intelligence specifically useful, safe and habitual for a customer segment.
 
-AI moats when models are commodities (proprietary data/feedback loops, workflow embedding, distribution, trust/regulator is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+If your advantage is a prompt and an API key, a competitor replicates you in a weekend. If your advantage is ten years of labelled dispute outcomes, integration into the customer's core workflow, and a licence they cannot get quickly, the same model makes you stronger than rivals rather than equal. Moats in AI are mostly old moats — data, distribution, trust — with a new compounding mechanism: usage generates feedback that improves quality, which attracts usage.
 
-## Core intuition
+## Diagram
 
-AI moats when models are commodities (proprietary data/feedback loops, workflow embedding, distribution, trust/regulatory position, unit-cost advantage)
+```text
+Commodity model + proprietary data/feedback loop + workflow embedding
+  + distribution/trust = moat that survives model upgrades
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Evaluate moat candidates honestly. **Proprietary data**: valuable only if exclusive, relevant, refreshed and legally usable; static archives decay. **Feedback loops**: corrections, outcomes and preferences captured in workflow, converted into eval sets and fine-tuning — loop speed and label quality matter more than volume. **Workflow embedding**: the product sits inside the process (approvals, ledgers, case management), so removal means re-platforming; measure integration depth and data gravity. **Distribution**: existing customer base, channels, partnerships, default placement. **Trust and regulation**: licences, audit history, brand in high-stakes categories; slow to build, slow to lose. **Switching costs**: migrated history, trained configurations, team habits. Test each claim: if a well-funded rival rented the best model tomorrow, what would they still lack, and for how long? Quantify loop advantage: quality delta per thousand labelled corrections, and whether that delta is visible to customers. Beware data moats that are actually liabilities — hoarded sensitive data with weak consent creates regulatory exposure, not advantage.
 
-## Deep dive
-
-- **AI moats when models are commodities (proprietary data/feedback loops** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Workflow embedding** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Trust/regulatory position, unit-cost advantage)** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break AI moats when models are commodities (proprietary data/feedback loops, workflow embedding, distribution, trust/regulator into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```
+moat strength ≈ exclusivity × refresh rate × conversion into quality customers notice
+data you cannot legally or practically use scores zero
+```
 
 ## Worked example (hypothetical)
+Hypothetical: two fraud-screening vendors use the same frontier model. Vendor A has a slick interface. Vendor B has five years of confirmed fraud outcomes from its payment network, analyst disposition labels, and integration into merchants' checkout and case tools. B's false-positive rate is 0.4% versus A's 1.1% at equal catch rate (hypothetical) — worth millions in recovered legitimate sales. When a better model ships, both improve, but B's labelled outcome loop preserves the gap. The moat was never the model; it was outcomes data plus workflow position.
 
-Suppose a team must apply AI moats when models are commodities (proprietary data/feedback loops, workflow embedding, distribution, trust/regulator under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Comparisons & trade-offs
+| Moat source | Durability | Build time | Weakness |
+|---|---|---|---|
+| Proprietary outcome data | High if refreshed | Years | Consent, decay, labelling cost |
+| Feedback loop speed | Medium–high | Months | Rivals can build loops too |
+| Workflow embedding | High | Months–years | Slow sales, customisation drag |
+| Distribution/default | Medium | Varies | Channel owners can displace you |
+| Licence/trust | High in finance/health | Years | Regulation can open markets |
+| Model/prompt cleverness | Low | Weeks | Replicated or obsoleted |
 
-## Follow-up questions to expect
+## Failure modes & traps
+- **Data-volume vanity**: terabytes of irrelevant or unlabelled data claimed as a moat.
+- **Loop that doesn't close**: feedback collected but never converted into evals, training or product change.
+- **Moat that blocks adoption**: embedding so deep that onboarding takes months and deals die.
+- **Trust assumed, not earned**: brand claims without auditability, incident transparency or redress.
+- **Single-moat dependence**: distribution rented from a platform that can bundle a competitor.
 
-- How would you measure whether AI moats when models are commodities (proprietary data/feedback loops, workflow embedding, distribution, trust/regulator is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Models are commodities. Where's your moat?** A: Name the specific asset — outcome data loop, workflow position, licence, distribution — and evidence it converts into quality or cost customers notice.
+**Q: How do you build a data moat ethically?** A: Consent-based collection, minimisation, customer benefit sharing, and quality over volume; data customers resent giving you is a liability.
+**Q: Can a startup beat an incumbent's data moat?** A: Yes, by choosing a wedge where incumbent data is stale or irrelevant, looping faster, and embedding in an underserved workflow.
+**Q: How do you measure moat strength?** A: Quality/cost gap versus best alternative, retention and expansion, win rate when models are equal, and time for a rival to replicate.
 
 ## Cheat sheet
+- Rent intelligence; own data loops, workflow, distribution, trust, licences.
+- Data moat = exclusive × relevant × refreshed × legally usable.
+- Feedback must close: corrections → evals/training → visible quality.
+- Test: rival with best model tomorrow — what do they still lack?
+- Hoarded sensitive data is exposure, not advantage.
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+## Metrics and rollout
+Track moat indicators quarterly: labelled-outcome volume and freshness, quality gap against public benchmarks and competitors, integration depth per account, retention by cohort, and win/loss reasons where model parity held. Invest deliberately: instrument feedback capture in every workflow, budget labelling as a product cost, and protect loop assets with access control and consent records. When a moat weakens — data staleness, channel shift, regulatory opening — the strategy review should say so plainly and reallocate, rather than defending a story the metrics no longer support.
 
-## Mastery check
-
-- Explain AI moats when models are commodities (proprietary data/feedback loops, workflow embedding, distribution, trust/regulator in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+## Building the loop deliberately
+Feedback loops do not happen by accident; they are instrumented. Every workflow should capture the correction, the outcome and the context in structured form, with consent and quality checks, then route them into eval sets and training pipelines on a cadence. Budget labelling and data operations as core product cost, not overhead. Protect loop assets: access control, consent records, and separation from vendor training. Finally, test moat claims with win/loss analysis — when deals are won against equal-model competitors, record why; if the reasons are price and relationships rather than data or workflow, the moat story needs revision.

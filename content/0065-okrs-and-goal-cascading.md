@@ -7,61 +7,75 @@ order: 65
 
 > A5. Strategy, business and growth [P0/L2]
 
-## Why this matters
+## Definition
+OKRs — Objectives and Key Results — are a goal-setting system popularised by Intel's Andy Grove and Google: an Objective states a qualitative, inspiring direction; Key Results are three to five measurable outcomes that prove the objective was achieved. Goal cascading aligns team and individual goals to company objectives, ideally through negotiation rather than pure top-down assignment, so alignment and local knowledge both survive.
 
-OKRs and goal cascading is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+OKRs exist to solve focus and alignment at scale: everyone can state the few outcomes that matter this quarter and how their work connects. The system's power is subtraction — choosing three objectives means declining thirty other worthy things. When everything is an OKR, the system has failed at its only job.
 
-## Core intuition
+## How it works / Formal theory
+Well-formed OKRs separate outcomes from outputs:
 
-OKRs and goal cascading — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```
+Objective: Merchants get paid faster with less effort (qualitative)
+KR1: Median settlement time 2 days -> same day for 70% of volume
+KR2: Payout-related support tickets down 40%
+KR3: Instant-payout adoption 15% -> 45% of active merchants
+Scoring: 0.0-1.0 per KR; 0.6-0.7 on stretch goals is healthy
+         (Google convention); committed goals should score ~1.0
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Cascading styles: strict cascade (each level's KRs become the next level's objectives) risks distortion and sandbagging; aligned autonomy sets company objectives and lets teams propose their contributing KRs, reviewed for coverage and overlap. Cadence is typically quarterly for teams under annual company objectives, with mid-quarter check-ins scoring confidence, not just progress. OKRs are deliberately separated from performance reviews in the Google model to preserve stretch honesty; tying bonuses directly to KR scores teaches conservative targets. Initiatives and projects are listed as the means, never as key results — shipping a feature is an output, the metric movement is the result.
 
-## Deep dive
+## Diagram
 
-- **Definition** — state OKRs and goal cascading in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
+[Company objective]
+  +-- [Key results (measurable)]
+  +-- [Team OKRs cascade]
+  +-- [Weekly check-ins + confidence]
+  +-- [Grade + learn, not punish]
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a company objective is "become the default checkout for mid-market retailers". Product, engineering, and partnerships teams each propose KRs: product owns checkout conversion from 68% to 74% and payment-method coverage; engineering owns p95 latency under 300ms and uptime 99.95%; partnerships owns three platform integrations live with volume thresholds. Mid-quarter, conversion tracks at 71% with confidence falling; the team reallocates from a reporting feature to wallet support, the identified conversion lever. Quarter ends scoring 0.7 overall — a stretch miss that still moved the business materially, reviewed for learning rather than blame.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break OKRs and goal cascading into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| System | Strength | Weakness |
+|---|---|---|
+| OKRs | Focus, alignment, stretch | Ceremony, sandbagging if tied to pay |
+| KPIs/dashboards | Health monitoring | No prioritisation force |
+| Balanced scorecard | Multi-perspective completeness | Heavy, slow |
+| Annual targets/budgets | Financial planning fit | Too rigid for product learning |
+| North-star metric alone | Single focus | Neglects guardrails and inputs |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- Key results that are tasks ("launch X") rather than measurable outcomes.
+- Twelve objectives, guaranteeing diluted effort and meaningless scoring.
+- Cascading by dictation, so teams own numbers they never believed.
+- OKRs tied directly to bonuses, converting stretch goals into negotiated sandbags.
+- Setting quarterly and never checking confidence until the quarter ends.
+- Vanity KRs chosen because they will move, not because they matter.
 
-Suppose a team must apply OKRs and goal cascading under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Interview follow-ups
+**Q1. Write an OKR for improving onboarding.** Objective qualitative; KRs on activation rate, time-to-value, and early churn — outcomes, not features shipped.
+**Q2. Team scores 0.4 repeatedly. Interpretation?** Either goals are unrealistic, execution is blocked, or measurement is wrong; diagnose before judging people.
+**Q3. OKRs versus KPIs?** KPIs monitor health continuously; OKRs choose improvement priorities for a period.
+**Q4. How do you cascade without dictating?** Publish company objectives, teams propose contributing KRs, negotiate coverage and ambition.
+**Q5. Should OKRs affect performance reviews?** Indirectly as context; direct formula linkage destroys stretch honesty.
 
-## Follow-up questions to expect
+## Signals & measurement
+Healthy OKR practice shows measurable signals: percentage of KRs that are true outcomes, mid-quarter confidence updates actually happening, score distribution clustering around 0.6–0.8 rather than all 1.0 (sandbagging) or all 0.2 (fantasy), and roadmap items traceable to objectives. Audit quarterly: which objectives changed decisions, which were decoration. Watch for KR gaming — metric definitions quietly shifting, baselines chosen flatteringly. The meta-metric is focus: can every team member name the quarter's top objective and their contribution without looking it up?
 
-- How would you measure whether OKRs and goal cascading is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## PM practice notes
+Draft OKRs with the team, not for them; commitment follows authorship. Limit to three objectives and negotiate what stops to make room, recording the declined work explicitly. Review confidence fortnightly in existing rituals rather than adding meetings. At quarter end, score honestly, write what was learned, and carry forward only objectives still worth their opportunity cost. As PM, guard the outcome-output distinction relentlessly — it is the difference between a goal system and a task list with percentages.
 
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Scenario drill
+Mid-quarter, a key result is clearly unreachable because a dependency slipped. Renegotiate transparently: keep the objective, revise the key result with rationale recorded, or replace it with the best achievable outcome measure. Quietly lowering targets at scoring time teaches sandbagging; explicit mid-course correction, approved by the same forum that set the goal, teaches honest forecasting.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain OKRs and goal cascading in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Objective qualitative; 3–5 key results measurable outcomes.
+- Shipping is an output; metric movement is the result.
+- Stretch scores of 0.6–0.7 are healthy; committed goals near 1.0.
+- Aligned autonomy beats strict cascade dictation.
+- Keep OKRs out of direct bonus formulas.

@@ -5,63 +5,76 @@ order: 40
 ---
 # estimation with engineering (t-shirt, story points, ranges, cone of uncertainty)
 
-> A4. Execution and delivery [P0/L2]
+## Definition
+Estimation with engineering is forecasting effort and duration under uncertainty. T-shirt sizes (XS–XL) give coarse relative buckets for roadmap horizons. Story points estimate relative complexity, effort, and risk against a reference story, using a non-linear scale such as Fibonacci (1, 2, 3, 5, 8, 13). Ranges express forecasts as intervals with confidence, for example "6–10 weeks, 80% confident". The cone of uncertainty (Boehm, later McConnell) shows estimate error shrinking as a project is defined: roughly 0.25x–4x at initial concept, narrowing toward 0.9x–1.1x near completion.
 
-## Why this matters
+## Intuition
+Early estimates are not imprecise because engineers are lazy; the work itself is undefined — integrations unknown, edge cases undiscovered, approvals unscoped. Demanding a single date early forces false precision, and the organisation then plans launches, contracts, and marketing around a number nobody believed. Honest ranges let stakeholders choose how much certainty to buy with discovery work.
 
-estimation with engineering (t-shirt, story points, ranges, cone of uncertainty) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## How it works / Formal theory
+Three-point (PERT) estimation combines optimistic (O), most likely (M), and pessimistic (P) values:
 
-## Core intuition
+```
+Expected = (O + 4M + P) / 6
+Std dev  ≈ (P - O) / 6
+Example: O=4, M=7, P=16 weeks -> (4+28+16)/6 = 8 weeks, sd = 2 weeks
+```
 
-estimation with engineering (t-shirt, story points, ranges, cone of uncertainty) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Reference-class forecasting (Kahneman) corrects optimism bias: instead of estimating this migration from its insides, ask how long the last five similar migrations actually took. Monte Carlo simulation over throughput history turns "when will 40 items finish?" into a probability distribution. Story points work only with stable team composition and consistent sizing; converting points to hours destroys the relativity that made them safe. Estimation techniques include planning poker (independent votes, discuss outliers), affinity grouping for large backlogs, and splitting any item larger than about a third of a Sprint, because big items dominate forecast variance.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+PM duties: supply the "why" and acceptance scope so engineers estimate the same thing, record assumptions beside the estimate, and re-estimate when scope or dependencies change rather than defending the first number.
 
-## Deep dive
+## Diagram
 
-- **Definition** — state estimation with engineering (t-shirt, story points, ranges, cone of uncertainty) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
+        [Slice work smaller]
+            |
+            v
+        [T-shirt / points / ranges]
+            |
+            v
+        [PERT: O, M, P estimate]
+            |
+            v
+        [Cone narrows over time]
+            |
+            v
+        [Commit with buffer + scope flex]
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a card-tokenisation migration is T-shirt L at roadmap stage. Reference class: three past migrations took 9, 13, and 17 weeks. Three-point estimate from engineers: O=8, M=12, P=20, giving (8+48+20)/6 ≈ 12.7 weeks, sd 2. The PM communicates "about 13 weeks, plausibly 11–17", and schedules the scheme certification slot with a fallback date. After a two-week spike proves the vault API, P drops to 15 and the range tightens — discovery bought certainty cheaper than padding would have.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break estimation with engineering (t-shirt, story points, ranges, cone of uncertainty) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Method | Horizon | Output | Weakness |
+|---|---|---|---|
+| T-shirt | Quarters | Relative bucket | Too coarse for dates |
+| Story points | Sprints | Velocity forecast | Inflates under pressure |
+| Three-point/PERT | Project | Expected value + spread | Needs honest pessimistic case |
+| Reference class | Any | Outside-view distribution | Needs comparable history |
+| Monte Carlo throughput | Backlog | Probability by date | Assumes item mix stays similar |
+| Single date | — | False certainty | Hides all risk in one number |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- Anchoring: a senior voice says "two weeks" first and every later estimate orbits it; poker exists to prevent this.
+- Estimating only coding, forgetting review, QA, security sign-off, data migration, and app-store review.
+- Hofstadter effects on integrations: third-party sandboxes, certificates, and compliance queues dominate elapsed time.
+- Using estimates as performance targets, which teaches padding and destroys the signal.
+- Never comparing estimate to actual, so calibration never improves.
 
-Suppose a team must apply estimation with engineering (t-shirt, story points, ranges, cone of uncertainty) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Interview follow-ups
+**Q1. An executive demands one date for a six-month programme. What do you give?** A date with its confidence and the scope-flex alternative: "80% confident by 1 November at full scope; 95% if reporting moves to phase two."
+**Q2. Why not estimate in hours?** Hours invite individual comparison and ignore interruption; relative sizing plus throughput forecasts the team system.
+**Q3. Estimates keep doubling. Fix?** Reference-class data, smaller items, explicit dependency and approval time, and calibration reviews after delivery.
+**Q4. When is a spike worth it?** When uncertainty is reducible and the decision it informs is expensive — a one-week prototype to collapse a 4x cone.
+**Q5. How do you estimate AI features?** Wider ranges: data quality, evaluation design, and model behaviour add variance; estimate the evaluation harness as its own item.
 
-## Follow-up questions to expect
-
-- How would you measure whether estimation with engineering (t-shirt, story points, ranges, cone of uncertainty) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## PM practice notes
+Keep an estimation log: item, estimate, assumptions, actual, and reason for variance. Within a quarter it reveals systematic patterns — approvals always add two weeks, data work is underestimated by half, vendor sandboxes are never ready — that no generic buffer captures. Communicate estimates in the unit the audience decides in: executives need dates with confidence, engineers need scope boundaries, finance needs cost ranges tied to team-months. When scope grows after an estimate, re-estimate visibly and show the delta as a scope decision, not an engineering miss. Finally, separate estimation from commitment in language: "the forecast is 11–15 weeks; we commit to the 1 November slot by cutting reporting" preserves both honesty and decisiveness.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain estimation with engineering (t-shirt, story points, ranges, cone of uncertainty) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Cone: 0.25x–4x early, narrows with definition; buy certainty with discovery.
+- PERT: (O+4M+P)/6, sd ≈ (P−O)/6.
+- Points are relative, team-local; never convert to hours or compare teams.
+- Split items bigger than ~1/3 Sprint.
+- Always state range, confidence, and assumptions together.

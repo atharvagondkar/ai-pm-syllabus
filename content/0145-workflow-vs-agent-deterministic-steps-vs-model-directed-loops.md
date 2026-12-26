@@ -3,63 +3,92 @@ title: Workflow vs agent (deterministic steps vs model-directed loops
 group: TRACK B — AI Product Management (core to frontier)
 order: 145
 ---
-# Workflow vs agent (deterministic steps vs model-directed loops
+# Workflow vs agent: deterministic steps vs model-directed loops
 
-> B6. Agents and agentic workflows [P0/L2, P1/L3]
+## Definition
 
-## Why this matters
+A workflow is a predetermined sequence of steps — code, model calls, tool calls, human approvals — where the path is designed in advance and the model fills in bounded sub-tasks. An agent is a model-directed loop: given a goal and tools, the model decides step by step what to do next, observes results, and adapts until done or stopped. The design principle is to choose the least autonomy that solves the problem, because autonomy buys flexibility with predictability, cost control, and auditability as currency.
 
-Workflow vs agent (deterministic steps vs model-directed loops is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A workflow is a train on rails: route fixed, stops known, timetable reliable, useless if the destination is off-network. An agent is a taxi driver: flexible routing through unfamiliar streets, but fare, route, and arrival vary, and you would not send one unsupervised with your house keys. Mature products run trains where rails exist and taxis only for the last unfamiliar mile.
 
-Workflow vs agent (deterministic steps vs model-directed loops) and choosing the least autonomy that works
+## How it works
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Autonomy is a spectrum, not a binary. Levels: single model call; chained calls with deterministic routing; model chooses among predefined branches; model plans within guardrails and tool budgets; open-ended agent with broad tools. Each level up multiplies evaluation difficulty, because behaviour space explodes: workflows can be unit-tested per step, agents need trajectory evaluation over many runs.
 
-## Deep dive
+Decision criteria: task variability (fixed process versus open-ended), error cost and reversibility, latency and cost budgets, audit requirements, and data availability for evaluation. Regulated, high-volume, well-understood processes — claims intake, KYC checks, invoice processing — favour workflows with model calls at judgement points. Research, investigation, coding, and exception handling favour agents with supervision.
 
-- **Workflow vs agent (deterministic steps vs model-directed loops) and choosing the least autonomy that works** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```
+workflow: step1 -> model classify -> branch A/B -> tool -> human approve -> done
+agent:    goal -> model plans -> tool -> observe -> replan -> ... -> done/stop
+controls either way: budgets (steps, cost, time), permissions, approvals, logging
+```
 
-## How to reason about it in an interview
+Hybrid designs dominate production: deterministic skeleton with agentic pockets. A workflow handles intake, validation, and approvals; an agent investigates exceptions inside a sandbox with bounded tools; results return to the workflow for governed completion. This contains agent unpredictability where flexibility pays and keeps the audit trail where regulators look.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Workflow vs agent (deterministic steps vs model-directed loops into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
+        [Path fixed + regulated?]
+            |
+            v
+        [Workflow: deterministic steps]
+            |
+            v
+        [Else agent: model-directed loop]
+            |
+            v
+        < Budgets + approvals either way >
+            |
+            v
+        [Evaluate end-to-end outcome]
+```
 
-Suppose a team must apply Workflow vs agent (deterministic steps vs model-directed loops under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: a lender automates document verification. The core flow is a workflow: upload, OCR, extract fields, rule checks, decision, audit log — 94% of cases complete untouched. Exceptions (mismatched names, unusual documents) route to an agent that can search records, compare documents, and draft an explanation for a human approver, with read-only tools and a 10-step budget. Exception handling time falls 55% while the regulated decision path remains deterministic and auditable. A fully agentic design was rejected: evaluation showed occasional skipped checks, unacceptable where every step must be provable. Hypothetical numbers; least-autonomy design is the principle.
 
-- How would you measure whether Workflow vs agent (deterministic steps vs model-directed loops is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Migration paths between the two styles should be designed, not improvised. A workflow whose exception rate keeps growing is signalling that its assumptions no longer match reality; instrumenting exception types shows where agentic flexibility would pay. Conversely, an agent whose trajectories converge on a stable pattern is a workflow waiting to be extracted — cheaper, testable, and auditable. Reviewing trajectory logs quarterly for extractable patterns, and exception logs for autonomy candidates, keeps the autonomy level matched to the task as both evolve.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Dimension | Workflow | Agent |
+|---|---|---|
+| Path | Designed in advance | Model-directed, adaptive |
+| Predictability | High, testable per step | Variable, trajectory-evaluated |
+| Flexibility | Handles anticipated cases | Handles novel combinations |
+| Cost/latency | Bounded, forecastable | Variable, loop risk |
+| Auditability | Step-level proof | Trace review required |
+| Best for | Regulated, high-volume processes | Research, exceptions, coding |
+
+Team skills differ by style as well. Workflows reward process design, integration engineering, and rule stewardship; agents reward evaluation design, tool design, and trajectory analysis. Staffing and roadmaps should reflect which style dominates the product, and hybrid systems need both disciplines with clear ownership of the boundary. Many agent disappointments trace to workflow teams building agents without trajectory evaluation, or agent teams rebuilding deterministic processes at ten times the cost.
+
+## Failure modes & traps
+
+- Agent-washing a fixed process, paying unpredictability for no flexibility gain.
+- Workflows so rigid that every exception becomes manual work.
+- No step, cost, or time budgets on agent loops.
+- Evaluating agents on single demo runs instead of trajectory distributions.
+- Write permissions granted to agents that only needed to investigate.
+- No human approval design until the first irreversible mistake.
+
+## Interview follow-ups
+
+**Q1. Workflow or agent — how decide?** Least autonomy that works: variability, error cost, reversibility, audit needs, and evaluability drive the choice.
+
+**Q2. What is the hybrid pattern?** Deterministic skeleton for governed steps, agentic pockets for exceptions and investigation, approvals at boundaries.
+
+**Q3. How does evaluation differ?** Workflows: per-step tests. Agents: trajectory success rates, step efficiency, side-effect checks over many runs.
+
+**Q4. What controls do agents need?** Budgets, least-privilege tools, approval gates, logging, and stop conditions.
+
+**Q5. When is full autonomy justified?** Low error cost, reversible actions, high task variability, and proven trajectory reliability.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Workflow vs agent (deterministic steps vs model-directed loops in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Least autonomy that solves the problem.
+- Workflows: predictable, auditable, rigid. Agents: flexible, variable, costly to evaluate.
+- Hybrid: deterministic skeleton, agentic exception handling.
+- Budgets and approvals bound every loop.
+- Evaluate agents on trajectories, not demos.

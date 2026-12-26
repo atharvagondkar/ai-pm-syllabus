@@ -7,61 +7,84 @@ order: 46
 
 > A4. Execution and delivery [P0/L2]
 
-## Why this matters
+## Definition
+Scope, date, quality, and risk trade-offs describe the constraint system of delivery — the classic iron triangle of scope, time, and cost with quality at the centre, extended with risk. When one variable is fixed by external reality, such as a regulatory deadline or contracted launch, another must flex, or quality and risk silently absorb the pressure. The PM's role is to make the flex explicit and chosen rather than discovered at the end.
 
-scope/date/quality/risk trade-offs is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Teams rarely choose poor quality; they discover that scope, date, and staffing were all fixed and quality was the only variable with give. Naming the trade early converts an ambush into a decision. Different products flex different variables: a tax-filing feature flexes scope because the date is statutory, while a research prototype flexes date because quality of learning is the point.
 
-## Core intuition
+## How it works / Formal theory
+Assign each variable a status — fixed, flex, or floor:
 
-scope/date/quality/risk trade-offs — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```
+Date:    fixed (scheme mandate, 1 October)
+Scope:   flex  (core flows must ship; reporting can phase)
+Quality: floor (payment correctness and security non-negotiable;
+                polish and edge-case coverage can flex)
+Risk:    explicit (no load test = accepted risk, owner recorded)
+Cost:    flex within limits (Brooks's law: adding people to a late,
+                tightly coupled project can delay it further)
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Quality decomposes into correctness, reliability, performance, security, usability, and polish, with floors per component; in payments, correctness and security floors are near-absolute and polish flexes first. Risk is priced as probability times impact, and mitigations such as flags, phased rollout, and manual fallbacks buy risk down when scope and date cannot move. Present two or three coherent options with consequences, never one plan plus complaints, and record the stakeholder choice so later slippage reopens the same conversation.
 
-## Deep dive
+## Diagram
 
-- **Definition** — state scope/date/quality/risk trade-offs in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
+        [Fixed: scope/date/quality?]
+            |
+            v
+        [Trade the flexible variable]
+            |
+            v
+        [State risk explicitly + owner]
+            |
+            v
+        < Agree cut line in advance >
+            |
+            v
+        [Ship / slip / descope call]
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: mandated two-factor authentication must ship in ten weeks; full-scope estimate is thirteen. Option A cuts scope — SMS and app-based factors now, hardware keys in phase two — shipping week ten at the quality floor. Option B ships full scope week thirteen, missing the mandate and incurring penalties. Option C ships everything week ten by skipping load testing and accessibility checks, accepting outage risk at peak login. Stakeholders choose A, and the phase-two commitment is written into the launch plan so the cut is a deferral, not a disappearance.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break scope/date/quality/risk trade-offs into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Variable flexed | Typical cost | When appropriate |
+|---|---|---|
+| Scope | Phase-two follow-up, comms | Date fixed, core value separable |
+| Date | Market or penalty exposure | Scope or quality is the product |
+| Quality: polish | Support load, reputation | MVP learning, reversible |
+| Quality: correctness | Incidents, trust, regulation | Almost never in finance |
+| Risk | Expected incident cost | Mitigations exist |
+| Cost/staffing | Coordination overhead | Early, parallelisable work |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- Fixing every variable in the plan and letting quality absorb the gap invisibly.
+- Cutting testing and calling it scope reduction; it is a risk increase, so label it correctly.
+- Adding engineers late to coupled work and slipping further (Brooks's law).
+- Cutting core value while retaining peripheral features nobody requested.
+- Risk accepted verbally by people who will not own the resulting incident.
 
-Suppose a team must apply scope/date/quality/risk trade-offs under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Interview follow-ups
+**Q1. Deadline fixed, scope too big?** Separate must-have core from phaseable scope, present priced options, record the chosen flex.
+**Q2. Quality you would never trade?** Correctness of money movement, security, data integrity; polish and breadth flex first.
+**Q3. Stakeholder insists everything is must-have?** Force ranking inside fixed capacity: order the list so the cut line falls where they choose.
+**Q4. Risk versus quality?** Quality is a property of what ships; risk is probability-weighted future harm, reducible by rollout strategy.
+**Q5. When do you add people?** Early, on partitionable work with onboarding capacity — not as a late rescue.
 
-## Follow-up questions to expect
+## Signals & measurement
+Monitor the trade continuously rather than at milestones only: scope burn-up against the cut-line, forecast date range narrowing or widening, defect and performance trends as quality proxies, and accepted-risk register ageing. A widening date range with fixed scope is the earliest warning that quality or risk is silently absorbing pressure. Report these four together in status updates; any one alone misleads. When a variable moves materially, reopen the recorded trade with stakeholders using the same options format as the original decision, so adjustment feels like governance rather than failure.
 
-- How would you measure whether scope/date/quality/risk trade-offs is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## PM practice notes
+Revisit the trade at each milestone because variables drift; a slipped dependency effectively tightens the date. Keep a visible cut-line in the backlog — above it committed scope, below it phase two — so conversations move the line rather than re-arguing every item. Track accepted risks beside dependencies with owners and expiry dates, and record quality debt for repayment like technical debt. Stakeholders who chose a trade defend it; stakeholders surprised by it relitigate everything, which is why the written record matters as much as the decision.
 
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Scenario drill
+A fixed launch date meets a late dependency slip. Present scope-cut, risk-accept, and date-move options with priced consequences in one page, and let the accountable stakeholder choose which variable flexes rather than absorbing it silently.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain scope/date/quality/risk trade-offs in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- One externally fixed variable means another must flex explicitly.
+- Quality floors per component; correctness and security rarely flex.
+- Present two or three coherent options with priced consequences.
+- Cutting tests raises risk; label it honestly.
+- Record the chosen trade; reopen it when facts change.

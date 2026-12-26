@@ -5,63 +5,76 @@ order: 229
 ---
 # interchange, scheme fees, processing costs
 
-> D1. Payments and banking [P0/L2]
+## Definition
 
-## Why this matters
+Interchange is the fee paid by the merchant's acquirer to the cardholder's issuer on each card transaction, set by the scheme according to card type, merchant category, transaction channel, and region. Scheme fees (assessment and network fees) are paid to the scheme itself for using its brand, rules, and rails. Processing costs cover the technical work of authorisation, clearing, fraud screening, and gateway services, charged by processors, gateways, and acquirers. Together with the acquirer/PSP markup, these form the merchant discount rate — the total percentage a merchant surrenders from each sale.
 
-interchange, scheme fees, processing costs is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Every card payment quietly pays three tolls: to the issuer for lending and risk, to the scheme for the network and trust rules, and to the plumbing providers for moving messages. The merchant sees one blended deduction, but the composition matters because each toll behaves differently: interchange varies by card (premium rewards cards cost more), scheme fees vary by transaction type and cross-border status, and processing is often a small fixed fee per transaction that punishes tiny ticket sizes. A PM who cannot decompose the rate cannot price, negotiate, or explain margins.
 
-interchange, scheme fees, processing costs — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+Merchant discount = interchange + scheme fees + processing + markup
+Effective rate = total fees / gross volume (watch fixed-fee drag)
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **Definition** — state interchange, scheme fees, processing costs in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Interchange tables are published by schemes and contain hundreds of categories: consumer credit vs debit, standard vs premium, card-present vs card-not-present, domestic vs cross-border, and special rates for sectors like charities, utilities, and transit. Regulated markets cap parts of it — the EU caps consumer debit interchange at 0.2% and credit at 0.3% for domestic consumer cards; other regions rely on scheme-set rates often between roughly 1% and 2.5% for credit. Scheme fees combine an ad-valorem assessment (basis points of volume) with per-transaction and per-authorisation fees, plus cross-border and currency-conversion assessments where relevant. Pricing models pass these through differently: interchange-plus-plus (IC++) itemises interchange, scheme fees, and markup; blended pricing charges one rate and lets the PSP absorb variance.
 
-## How to reason about it in an interview
+```
+Merchant discount = interchange + scheme fees + processing + acquirer markup
+Effective rate    = total fees / gross processed volume
+Fixed-fee drag    = fixed fee per txn / average ticket size
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break interchange, scheme fees, processing costs into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+One basis point (bp) is 0.01%; payments economics is argued in bps because volume turns bps into serious money.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply interchange, scheme fees, processing costs under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a merchant processes $1,000,000 monthly at a $50 average ticket (20,000 transactions). Interchange averages 1.70% ($17,000), scheme fees 0.20% plus $0.02 per transaction ($2,400), processing $0.05 per transaction ($1,000), and acquirer markup 0.40% ($4,000). Total fees $24,400, an effective rate of 2.44%. If the same volume came in $10 tickets (100,000 transactions), fixed fees rise from $1,400 to $7,000 and the effective rate climbs to about 3.0% — which is why micropayment and transit pricing needs special interchange categories or aggregation.
 
-## Follow-up questions to expect
+Two refinements matter in practice. First, interchange is not negotiated by merchants; it is set by schemes (or capped by regulators) and passed through, so merchant leverage applies only to acquirer markup and routing choices — a fact that shapes every pricing conversation. Second, the effective rate depends on transaction mix in ways monthly averages hide: a weekend of premium-card and cross-border sales can cost materially more per dollar than weekday domestic debit volume. Sophisticated merchants therefore forecast fees by segment, encourage lower-cost payment methods where rules permit, and review interchange qualification reports monthly to catch downgrade patterns — missing address-verification data, late clearing, or incorrect merchant category codes — before they compound into a permanently higher cost of acceptance.
 
-- How would you measure whether interchange, scheme fees, processing costs is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
 
-## Common traps
+| Component | Set by | Paid to | Varies with |
+|---|---|---|---|
+| Interchange | Scheme (or regulator cap) | Issuer | Card type, MCC, channel, region |
+| Scheme fees | Scheme | Scheme | Volume, txn count, cross-border, currency |
+| Processing | Processor/gateway contract | Processor/gateway | Per-transaction, features used |
+| Acquirer markup | Negotiation | Acquirer/PSP | Volume, risk, contract model |
+| Blended rate | PSP | PSP (absorbs variance) | Ticket mix hidden from merchant |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- Quoting a headline blended rate while premium, corporate, and cross-border cards settle far above it.
+- Forgetting fixed per-transaction fees when modelling low-ticket businesses; the effective rate explodes.
+- Downgrades: late clearing, missing data fields, or non-qualified transactions pushing interchange into higher categories.
+- Comparing PSP quotes without normalising card mix, refund/chargeback fees, and settlement timing.
+- Assuming interchange caps in one region apply globally; cross-border and commercial cards are often uncapped.
+- Surcharging or steering customers to cheaper payment methods where scheme rules or local law prohibit it.
+
+## Interview follow-ups
+
+**Q: Why is interchange higher for premium rewards cards?**
+A: Issuers fund rewards, benefits, and the interest-free period from interchange; schemes set higher rates on premium tiers, and merchants accept them because those cardholders spend more — a two-sided-market balance regulators sometimes contest.
+
+**Q: A merchant's effective rate rose but the contract rate did not change. Why?**
+A: Mix shift — more premium/cross-border/corporate cards, smaller tickets raising fixed-fee drag, or downgrades from late clearing. Decompose by interchange category before renegotiating.
+
+**Q: IC++ versus blended pricing for a growing merchant?**
+A: Blended for simplicity and predictability at low volume; IC++ for transparency and savings at scale, since the merchant benefits directly from cheaper card mix and negotiated markup.
+
+**Q: How would you reduce a merchant's cost of acceptance?**
+A: Route to local acquiring, enable cheaper local payment methods, fix downgrade causes, use network tokens to lift approvals, negotiate markup with volume data, and revisit pricing model — in that diagnostic order.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain interchange, scheme fees, processing costs in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Merchant discount = interchange (to issuer) + scheme fees (to scheme) + processing + markup.
+- EU consumer caps: 0.2% debit / 0.3% credit domestic; elsewhere credit interchange often ~1-2.5%.
+- Fixed per-transaction fees dominate small tickets; compute effective rate, not headline rate.
+- 1 bp = 0.01%; small bps x large volume = the business.
+- Downgrades and mix shift explain most "my rate went up" mysteries.

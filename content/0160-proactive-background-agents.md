@@ -3,65 +3,81 @@ title: proactive/background agents
 group: TRACK B — AI Product Management (core to frontier)
 order: 160
 ---
-# proactive/background agents
 
-> B6. Agents and agentic workflows [P0/L2, P1/L3]
+# Proactive/background agents
 
-## Why this matters
+## Definition
+Proactive or background agents work without being prompted in the moment: they run on schedules, watch for events, and initiate contact or action when conditions are met — a daily briefing, a price-drop alert, a draft prepared before a meeting, a stuck process nudged. The defining shift is initiative: the system decides when to speak, which makes relevance, timing and restraint the core product problems.
 
-proactive/background agents is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A reactive assistant is a good employee who answers questions. A proactive agent is a chief of staff who walks in and says "this needs you now, and here is the draft." That is enormously valuable when right and infuriating when wrong: every interruption spends trust. The product is therefore mostly a judgement about when *not* to speak.
 
-## Core intuition
+## Diagram
 
-proactive/background agents — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```text
+Trigger (schedule/event) -> agent checks relevance + permission
+  -> expected value of interrupting > cost? --yes--> notify/act
+                                             --no---> stay silent, log
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+The architecture: triggers (schedule, event stream, threshold crossing), a relevance filter, preparation (gather context, draft the artefact), a delivery decision (interrupt now, batch into a digest, or stay silent), and feedback capture. Each stage needs its own quality bar, because errors multiply: a real event, poorly judged, badly timed, is still a bad interruption.
 
-## Deep dive
+The governing trade-off is precision versus recall of interruptions. Users forgive a missed low-value alert; they disable a system that cries wolf. In practice, proactive systems should start high-precision and earn recall.
 
-- **Definition** — state proactive/background agents in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```
+value per interruption = P(relevant) x benefit if relevant
+                         - interruption cost - trust erosion if wrong
+ship only when expected value is clearly positive
+```
 
-## How to reason about it in an interview
+Controls that make initiative acceptable: explicit subscriptions ("watch this, tell me if X"), quiet hours and channel choice, frequency caps, one-tap feedback ("useful / not now / never this"), and visible reasoning ("because the price fell 12% since Tuesday"). Autonomy should also be tiered: notify, prepare a draft, act within an envelope — each tier opt-in separately. Background action without notification is the highest tier and needs the strongest audit trail.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break proactive/background agents into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Evaluation is longitudinal: acceptance rate of suggestions, disable/mute rate, time saved claimed versus measured, and — hardest — the counterfactual of what would have been missed. Short-term click rates reward clickbait interruptions; retention and mute rate tell the truth.
 
-## Worked example (hypothetical)
+## Worked example
+Hypothetical: an agent watches a merchant's settlements and alerts on anomalies. Version one alerts on any day-over-day change over 5%: 22 alerts a week, 3 genuinely useful, mute rate 31% within a month. Version two learns each merchant's weekday seasonality, alerts only on deviations from expected pattern with a prepared explanation and suggested action, caps at 3 alerts a week, and batches low-severity items into a Monday digest: 4 alerts a week, 3 useful, mute rate 4%. Recall of true anomalies barely changed; precision and restraint transformed the product.
 
-Suppose a team must apply proactive/background agents under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+There is also a cold-start problem unique to proactive systems: the agent must learn what a user values without spamming them during the learning. The honest solution is explicit preference capture at setup — topics, thresholds, channels, quiet hours — refined by feedback, rather than silent inference from behaviour. Users who configured the watch forgive its occasional misses; users who never asked to be interrupted forgive nothing. Consent, in other words, is not a legal wrapper on proactive design; it is the mechanism that makes the precision problem solvable.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
+| Mode | User value | Interruption cost | Trust risk | Fits |
+|---|---|---|---|---|
+| Immediate alert | High when urgent | High | High if wrong | Fraud, outages, deadlines |
+| Digest/batch | Medium | Low | Low | Trends, summaries, FYIs |
+| Prepared draft, silent | High, discovered in flow | Near zero | Low | Meetings, replies, reports |
+| Autonomous action + report | Highest | Low | Highest | Proven, bounded, reversible |
+| Reactive only | On demand | Zero | None | Baseline; misses time-sensitive value |
 
-- How would you measure whether proactive/background agents is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Failure modes & traps
+- **Crying wolf:** low-precision alerts train users to ignore or disable the system permanently.
+- **Trigger without judgement:** firing on raw events instead of relevance to this user, now.
+- **No frequency cap or quiet hours:** technically correct alerts at 3 a.m.
+- **Opaque initiative:** acting or alerting without showing why; users cannot calibrate trust or correct the system.
+- **Feedback ignored:** "not useful" taps that change nothing teach users the controls are decorative.
+- **Autonomy creep:** notify quietly becomes act, without fresh consent.
+- **Measuring clicks:** optimising interruption copy for engagement instead of outcomes and mute rate.
 
-## Common traps
+## Interview follow-ups
+**Q: How do you decide an agent may interrupt?**
+A: Expected value: probability of relevance times benefit, minus interruption and trust cost. Start high-precision, use subscriptions and caps, and let users tune.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+**Q: Alert versus digest versus silent draft?**
+A: Urgency and actionability decide: immediate only when delay destroys value; digest for awareness; silent preparation when the artefact will be found in flow.
+
+**Q: Metrics for proactive features?**
+A: Suggestion acceptance, mute/disable rate, precision of alerts sampled by humans, retention of the feature at 30/90 days — not click-through.
+
+**Q: How does autonomy tiering work?**
+A: Notify, then prepare, then act within an envelope, each separately opted in, with audit and easy demotion. Evidence earns each tier.
+
+**Q: Biggest design mistake?**
+A: Treating initiative as a capability demo instead of a trust budget. Every interruption is a withdrawal; the system must deposit more value than it withdraws.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain proactive/background agents in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Initiative shifts the problem to relevance, timing and restraint.
+- Precision before recall; crying wolf gets the feature disabled.
+- Triggers need a relevance filter and a delivery decision, not raw firing.
+- Subscriptions, quiet hours, frequency caps, one-tap feedback.
+- Tier autonomy: notify, prepare, act — separately consented.
+- Judge by acceptance and mute rate over months, not clicks.

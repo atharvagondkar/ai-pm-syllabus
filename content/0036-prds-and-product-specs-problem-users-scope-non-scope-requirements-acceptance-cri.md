@@ -7,61 +7,99 @@ order: 36
 
 > A4. Execution and delivery [P0/L2]
 
-## Why this matters
+## Definition
 
-PRDs and product specs (problem, users, scope/non-scope, requirements, acceptance criteria, metrics, risks, rollout) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+A product requirements document (PRD) or product spec is the written agreement on what is being built and why: problem, target users, goals and metrics, scope and explicit non-scope, functional and non-functional requirements, acceptance criteria, design links, dependencies, risks, rollout and measurement plan. Length follows risk and complexity — a one-pager for a small, reversible change; a fuller spec for regulated, multi-team or irreversible work. Amazon's PR/FAQ (press release plus FAQ, written before building) and the one-page decision memo are cousins optimised for alignment.
 
-## Core intuition
+A PRD is not a substitute for conversation or discovery evidence; it records decisions so a team of ten, across time zones and months, builds the same product.
 
-PRDs and product specs (problem, users, scope/non-scope, requirements, acceptance criteria, metrics, risks, rollout) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Intuition
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+A PRD is a building contract plus the architect's notes on why the house is shaped this way. Without it, every trade interprets the sketch differently and the staircase lands in the bathroom. With a bloated, unread contract, nobody checks it and the same thing happens. The craft is the minimum document that makes misalignment visible before concrete is poured.
 
-## Deep dive
+## How it works / Formal theory
 
-- **Definition** — state PRDs and product specs (problem, users, scope/non-scope, requirements, acceptance criteria, metrics, risks, rollout) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+A strong spec structure:
 
-## How to reason about it in an interview
+1. **Problem and evidence:** segment, job, pain, data/interview evidence, cost of inaction.
+2. **Goals and metrics:** primary outcome metric with target, guardrails, instrumentation events.
+3. **Users and use cases:** personas/roles, key journeys, edge-case users (admin, auditor, support).
+4. **Scope and non-scope:** explicit exclusions prevent the commonest disputes; "not in v1" list with reasons.
+5. **Requirements:** functional (behaviour, business rules, calculations with examples), non-functional (latency, availability, security, accessibility, localisation, data retention), each testable.
+6. **Acceptance criteria:** Given/When/Then per requirement, including error and empty states.
+7. **Design and flows:** linked Figma frames per requirement, state coverage.
+8. **Dependencies and risks:** teams, vendors, compliance, assumptions, open questions with owners and dates.
+9. **Rollout:** flags, phased exposure, migration, support readiness, rollback criteria.
+10. **Measurement and review:** dashboard, experiment design if any, review date, kill/iterate thresholds.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break PRDs and product specs (problem, users, scope/non-scope, requirements, acceptance criteria, metrics, risks, rollout) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
+Requirement quality test: testable? unambiguous? traced to problem?
+Acceptance: Given [context] When [action] Then [observable result]
+Money example in spec: fee = 1.5% capped at Rs 500;
+  Rs 10,000 -> Rs 150; Rs 50,000 -> Rs 500 (cap applies)
+```
 
-## Worked example (hypothetical)
+Write with examples and numbers, especially calculations, rounding, limits and error behaviour. Version the document; changes after engineering starts are logged with impact, not silently edited.
 
-Suppose a team must apply PRDs and product specs (problem, users, scope/non-scope, requirements, acceptance criteria, metrics, risks, rollout) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Diagram
 
-## Follow-up questions to expect
+```text
+        [Problem + users + evidence]
+            |
+            v
+        [Scope / non-scope]
+            |
+            v
+        [Requirements + acceptance]
+            |
+            v
+        [Metrics, risks, rollout]
+            |
+            v
+        [Build -> verify vs spec]
+```
 
-- How would you measure whether PRDs and product specs (problem, users, scope/non-scope, requirements, acceptance criteria, metrics, risks, rollout) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: PRD for payee name verification. Problem: wrong-payee transfers cause 0.8% of transactions to need reversal support; evidence from tickets and interviews. Metric: wrong-payee rate down 50%, guardrails — checkout completion not down more than 1 point, p95 verification latency under 800ms. Scope: domestic bank transfers, name-match display, mismatch warning; non-scope: international, wallet-to-wallet, fuzzy matching beyond defined rules. Requirements: lookup on account+IFSC entry, display registered name masked appropriately, match score thresholds (exact/partial/no match) with copy per state, timeout behaviour (proceed with warning after 2s), audit log. Acceptance criteria cover each match state, timeout, and vendor-down fallback. Rollout: 5% flag, monitor completion and mismatch-override rate, then 25/50/100% with rollback trigger. Review at 4 weeks against targets (numbers hypothetical).
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Artefact | Length | Best for | Weakness |
+|---|---|---|---|
+| One-pager / decision memo | 1 page | Alignment, small-medium changes | Thin on edge cases |
+| PR/FAQ | 2–6 pages | New products, customer-backwards clarity | Less implementation detail |
+| Full PRD | 5–15 pages | Regulated, multi-team, complex rules | Writing/reading cost, staleness |
+| User stories + acceptance criteria | Per story | Sprint-level delivery | Fragmented whole-picture |
+| Prototype + spec hybrid | Visual + notes | UX-heavy flows | Rules hidden in screens |
+
+Trade-off: spec depth vs speed. Match to reversibility and blast radius: irreversible money movement and compliance earn pages; a copy change earns a paragraph.
+
+## Failure modes & traps
+
+- Solution-only PRD: screens and features with no problem, evidence or metric — unchallengeable and unmeasurable.
+- Missing non-scope, so every stakeholder assumes their case is included.
+- Untestable requirements ("fast", "user-friendly", "secure") with no numbers.
+- Calculations without worked examples; rounding and caps discovered in QA.
+- No error/empty/timeout behaviour specified; engineers invent it under deadline.
+- Spec written once, never updated; team builds v1 of the document while decisions moved on.
+- No rollout, instrumentation or review plan; launch is the end of thinking.
+
+## Interview follow-ups
+
+**Q1: What goes in your PRD?** A: Problem with evidence, users, goals/metrics, scope and non-scope, testable requirements with examples, acceptance criteria, design links, dependencies/risks, rollout and measurement with a review date.
+
+**Q2: How long should a PRD be?** A: Proportional to risk, complexity and irreversibility — one page for reversible changes, fuller for regulated or multi-team work. Unread length is waste.
+
+**Q3: Engineering disputes a requirement mid-build. Process?** A: Return to problem and metric, price the change in time and risk, decide with the triad, log the change and its impact in the spec version history.
+
+**Q4: How do you handle open questions?** A: Listed explicitly with owner and due date; blocking questions gate the relevant build slice, non-blocking ones get assumptions with expiry.
+
+**Q5: PRD vs user stories?** A: PRD holds the whole — why, scope, rules, rollout; stories slice delivery with acceptance criteria. They complement, not compete.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain PRDs and product specs (problem, users, scope/non-scope, requirements, acceptance criteria, metrics, risks, rollout) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Problem/evidence → users → metrics → scope/non-scope → requirements → acceptance criteria → risks → rollout → review.
+- Testable requirements, worked numeric examples, error states specified.
+- Depth ∝ risk and irreversibility; version changes, log decisions.
+- Non-scope and instrumentation are not optional sections.

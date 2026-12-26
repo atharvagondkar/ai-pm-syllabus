@@ -7,61 +7,80 @@ order: 86
 
 > B1. AI/ML foundations [P0/L2]
 
-## Why this matters
+## Definition
 
-labels and label delay/quality is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+A label is the ground-truth outcome a supervised model learns to predict: fraud confirmed, loan defaulted within 12 months, ticket category assigned by an agent. Label delay is the time between the prediction event and knowing the outcome — chargebacks arrive 30–90 days after a transaction; credit defaults need months of seasoning. Label quality covers correctness, consistency, completeness and representativeness: noisy labels, inconsistent annotators, missing outcomes for rejected applicants, and labels that encode past policy rather than true risk. In production ML, label definition is a product decision with financial consequences, not a data detail.
 
-## Core intuition
+## Intuition
 
-labels and label delay/quality — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+The model learns to predict exactly the label you defined, including its flaws. Define "fraud" as "charged back" and the model learns to predict chargeback behaviour, missing fraud absorbed by issuers or never disputed. Define "default" at 30 days past due vs 90 and you get different models, different approval rates, different loss curves. And because labels arrive late, the freshest training data is always the least mature: the model is perpetually trained on the past, evaluated on a partially-observed present.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works
 
-## Deep dive
+Label design questions: what event, within what observation window, with what exclusions? A credit label might be "90+ days past due within 12 months of origination"; the performance window must fully elapse before a loan's label is final, so training data is at least 12 months old at the margin. Fraud labels combine chargebacks, confirmed reports and analyst verdicts, each with different delay and bias. Human labelling (content moderation, intent tagging) needs annotation guidelines, double-labelling samples, and inter-rater agreement measurement (Cohen's kappa; below ~0.6 usually means the guideline or task definition is unclear).
 
-- **Definition** — state labels and label delay/quality in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Label delay handling: maturity filtering (train only on cohorts whose window has elapsed), censoring-aware methods (survival analysis for time-to-default), proxy labels for early signal (first-payment default as a leading indicator), and delayed-feedback corrections in online learning. Evaluation must use mature cohorts too, or recent performance looks artificially good because bad outcomes have not arrived yet — the "label delay mirage".
 
-## How to reason about it in an interview
+Selection bias / reject inference: you only observe repayment for approved loans, so the model never sees outcomes for declined applicants; naive training reinforces past policy. Mitigations include reject inference techniques, exploration buckets (approving a small random sample near the cutoff), and using bureau outcomes where available. Feedback loops compound this: the model's decisions shape tomorrow's labels.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break labels and label delay/quality into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Label quality operations: audit samples with expert review, track label rates by cohort and segment for sudden shifts (a labelling pipeline bug looks like a fraud spike), version label definitions, and keep a gold set of carefully adjudicated examples for evaluation even if training labels are noisy.
+
+## Diagram
+
+```text
+        [Event occurs]
+            |
+            v
+        [Label matures after delay]
+            |
+            v
+        [Label quality audited]
+            |
+            v
+        [Train on matured labels]
+            |
+            v
+        [Recent data weighted carefully]
+```
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply labels and label delay/quality under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a fraud model's dashboard shows recall improving for the last three weeks. Investigation: chargeback labels lag ~45 days, so the "last three weeks" cohort has almost no confirmed fraud yet; measured recall is computed on the tiny, fast-arriving subset (mostly analyst-confirmed). On mature cohorts, recall is flat. The PM fixes reporting to cohort-matured metrics (evaluate week W only after W+8 weeks), adds a proxy early metric (issuer alerts within 7 days, capturing a hypothetical 55% of eventual fraud) for directional monitoring, and stops the team celebrating a mirage. Separately, a label audit finds 8% of "fraud" labels are actually first-party misuse disputes — a different phenomenon — and splitting the label improves both models.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether labels and label delay/quality is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Label source | Delay | Quality / bias |
+|---|---|---|
+| Chargebacks | 30–90 days | Incomplete; dispute behaviour bias |
+| Analyst verdicts | Hours–days | Only reviewed subset; policy bias |
+| Bureau outcomes | Months | Broader coverage; coarse |
+| Human annotation | Days | Guideline-dependent; measure kappa |
+| User feedback (thumbs) | Immediate | Sparse, self-selected, gameable |
+| Proxy/early labels | Days | Faster but imperfectly correlated |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- Evaluating on immature cohorts and reporting phantom improvements.
+- Label definition drift: ops changes what counts as "confirmed fraud"; the model appears to degrade overnight.
+- Training on approved-only outcomes and calling the model objective.
+- Noisy annotation with no agreement measurement; model ceiling is set by label noise.
+- Optimising the proxy label (clicks, disputes) long after it stops tracking the real outcome (satisfaction, fraud loss).
+- Forgetting that label creation costs money and time; budget annotation and adjudication in the roadmap.
+
+## Interview follow-ups
+
+**Q: How do you handle label delay in a fraud product?** A: Mature-cohort evaluation for truth, proxy labels for early directional signal, training windows that exclude immature data, and dashboards that show label maturity alongside metrics so nobody misreads recent cohorts.
+
+**Q: What is reject inference and why does it matter?** A: Outcomes exist only for approved applicants, so training data is selected by past policy. Without correction — exploration samples, bureau data, statistical inference — the model learns to replicate past decisions, including their blind spots and bias.
+
+**Q: How do you measure label quality for human annotation?** A: Double-label a sample, compute inter-rater agreement (Cohen's/Fleiss' kappa), adjudicate disagreements into guideline updates, and maintain a gold set. Low agreement usually means the task definition needs work, not that annotators need scolding.
+
+**Q: Who should define the label?** A: The PM with risk/data partners, because the definition encodes business trade-offs — observation window, severity threshold, exclusions — that determine approval rates and losses. It should be versioned like an API.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain labels and label delay/quality in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Label = event + observation window + exclusions; version it.
+- Delay: mature cohorts for truth, proxies for early signal, beware the mirage.
+- Approved-only outcomes → selection bias; plan reject inference/exploration.
+- Annotation quality: kappa, gold set, guideline iteration.
+- Sudden label-rate shift = pipeline bug until proven otherwise.

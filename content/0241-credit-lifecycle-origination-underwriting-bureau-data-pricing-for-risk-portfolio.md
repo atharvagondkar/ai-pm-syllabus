@@ -5,63 +5,79 @@ order: 241
 ---
 # credit lifecycle (origination, underwriting, bureau data, pricing for risk, portfolio monitoring, collections)
 
-> D2. Risk, fraud, credit, compliance [P0/L2]
+## Definition
 
-## Why this matters
+The credit lifecycle is the end-to-end management of lending: origination (application and identity verification), underwriting (assessing creditworthiness and setting limit and price), bureau data usage (credit history from reporting agencies), pricing for risk (charging rates that cover expected loss and costs per risk segment), portfolio monitoring (watching performance, early-warning signals, limit management), and collections (recovering arrears through reminders, restructuring, and ultimately write-off). Each stage feeds the next: underwriting quality determines collections workload, and collections outcomes recalibrate underwriting.
 
-credit lifecycle (origination, underwriting, bureau data, pricing for risk, portfolio monitoring, collections) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Lending is selling money today for a promise tomorrow, and profit lives in the gap between price charged and losses realised. Every applicant approved is a small bet; the portfolio is thousands of bets whose collective behaviour is predictable even when individuals are not. The craft is segmentation — telling apart applicants who look similar but default at different rates — and lifecycle discipline: cheap, respectful early collections recover more than aggressive late collections, and a limit increase to a proven borrower is usually safer than a new acquisition.
 
-credit lifecycle (origination, underwriting, bureau data, pricing for risk, portfolio monitoring, collections) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+Origination -> underwriting (bureau + cash-flow) -> risk-based price
+  -> portfolio monitoring -> collections; EL = PD x LGD x EAD
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **Definition** — state credit lifecycle (origination, underwriting, bureau data, pricing for risk, portfolio monitoring, collections) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Underwriting combines bureau scores, verified income and affordability checks, internal data (existing relationship behaviour), and policy rules (minimum income, maximum debt-service ratio, fraud checks). Expected loss decomposes as:
 
-## How to reason about it in an interview
+```
+Expected loss = PD x LGD x EAD
+  PD  = probability of default over horizon
+  LGD = loss given default (after recoveries/collateral)
+  EAD = exposure at default (balance/limit drawn)
+Risk-based price = funding cost + operating cost + expected loss + capital charge + margin
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break credit lifecycle (origination, underwriting, bureau data, pricing for risk, portfolio monitoring, collections) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Bureau data contributes repayment history, utilisation, enquiries, and delinquencies across lenders; thin-file applicants need alternative data (rent, utilities, cash-flow/bank-transaction analysis) handled with fairness care. Portfolio monitoring tracks vintage curves (delinquency by origination cohort), roll rates between delinquency buckets (current → 30 → 60 → 90+ days past due), and utilisation spikes as early warnings. Collections escalates from automated reminders and payment links, through agent contact and hardship arrangements, to settlement, legal action, and write-off with bureau reporting — under consumer-protection rules governing contact frequency, hardship, and disclosure. Adverse-action requirements in many regimes oblige lenders to give specific reasons for decline, constraining black-box models.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply credit lifecycle (origination, underwriting, bureau data, pricing for risk, portfolio monitoring, collections) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a lender offers personal loans averaging $10,000. Segment A (strong bureau, stable income) has PD 1.5%, LGD 60%: expected loss $90 per loan. Segment B (thin file, higher utilisation) has PD 6%, LGD 65%: expected loss $390. With funding at 5%, operating cost 2%, and capital/margin 3% of balance, break-even pricing is roughly 10.9% for A and 13.9% for B before fees — so a single 12% price overcharges A (who leaves for competitors) and undercharges B (who stays), the classic adverse-selection trap. Risk-based pricing, smaller initial limits for B with graduation on performance, and affordability caps keep both segments viable.
 
-## Follow-up questions to expect
+Data strategy increasingly differentiates lenders within this lifecycle. Bureau data remains foundational, but consented bank-transaction data reveals income stability, existing commitments, and spending shocks that bureau files miss; employer and payroll data can verify income directly; and internal behavioural data from deposit or payments relationships predicts stress early. Each new data source must pass three tests: predictive lift on out-of-sample vintages, fairness across protected groups, and explainability sufficient for adverse-action reasons. Lenders should also plan for bureau reporting of their own lending — reporting complete, accurate tradelines improves the ecosystem data everyone underwrites on and is often a regulatory or bureau-membership expectation, not an optional courtesy.
 
-- How would you measure whether credit lifecycle (origination, underwriting, bureau data, pricing for risk, portfolio monitoring, collections) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
 
-## Common traps
+| Stage | Key decision | Data used | Failure if weak |
+|---|---|---|---|
+| Origination | Who may apply, friction level | Identity, fraud signals | Fraud, synthetic identities |
+| Underwriting | Approve/decline, limit | Bureau, income, cash flow | Adverse selection, losses |
+| Pricing | Rate/fees per segment | PD/LGD/EAD, funding cost | Good borrowers leave, bad stay |
+| Monitoring | Limit changes, early intervention | Vintage, roll rates, utilisation | Surprise delinquency waves |
+| Collections | Contact strategy, hardship offers | Arrears age, responsiveness | Low recovery, complaints, harm |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- Approving on bureau score alone without affordability assessment; borrowers can be score-good and cash-flow-fragile.
+- Growth targets loosening cut-offs, with losses arriving 6-12 months later under a different team's watch.
+- Vintage blindness: portfolio averages look fine while recent cohorts deteriorate.
+- Collections aggression that breaches conduct rules and destroys recovery from borrowers who would pay with a plan.
+- Alternative data that proxies for protected characteristics, creating fair-lending exposure.
+- Limit increases granted on utilisation alone, feeding borrowers sliding toward default.
+
+## Interview follow-ups
+
+**Q: How do you price a loan for a new segment with no loss history?**
+A: Start from bureau/PD proxies and comparable segments, price expected loss conservatively, cap initial limits, and treat early vintages as priced experiments with tight monitoring and pre-set cut-off review triggers.
+
+**Q: What early-warning metrics matter in portfolio monitoring?**
+A: First-payment default, roll rates, vintage delinquency at equal months-on-book, utilisation jumps, and minimum-payment behaviour — all leading indicators versus charge-off lag.
+
+**Q: Thin-file applicants: approve or decline?**
+A: Use cash-flow and alternative data with fairness testing, start with small limits and secured/starter products, and graduate on observed performance rather than demanding history they cannot have.
+
+**Q: How do collections strategy and brand interact?**
+A: Early, respectful, digital-first contact with hardship options recovers more and preserves the relationship; conduct breaches create regulatory and reputational cost exceeding recovery gains.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain credit lifecycle (origination, underwriting, bureau data, pricing for risk, portfolio monitoring, collections) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Lifecycle: origination → underwriting → pricing → monitoring → collections → write-off.
+- Expected loss = PD x LGD x EAD; price = funding + opex + expected loss + capital + margin.
+- Single pricing causes adverse selection; segment by risk, graduate limits on performance.
+- Watch vintages and roll rates, not just portfolio averages.
+- Affordability and adverse-action reasons constrain model design.
+- Early humane collections recover more than late aggression.

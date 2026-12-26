@@ -3,65 +3,90 @@ title: citations and groundedness
 group: TRACK B — AI Product Management (core to frontier)
 order: 135
 ---
-# citations and groundedness
+# Citations and groundedness
 
-> B5. Search, RAG and knowledge systems [P0/L2, P1/L3]
+## Definition
 
-## Why this matters
+Groundedness is the degree to which a model's answer is supported by the evidence provided to it — retrieved passages, tool results, user-supplied documents — rather than by training memory or invention. Citations are the visible mechanism: markers linking claims in the answer to specific sources, ideally at claim or sentence level with links to the exact passage. Together they convert an answer from "trust me" into "check me", which in finance, legal, medical, and enterprise contexts is the difference between a usable product and a liability.
 
-citations and groundedness is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A research report with footnotes can be verified, challenged, and corrected at the exact point of disagreement. The same report without footnotes is an opinion, however confident. Citations do not make claims true — the source might be wrong or misread — but they make errors findable, and findable errors are fixable errors.
 
-citations and groundedness — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## How it works
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Design choices: citation granularity (per answer, per paragraph, per claim), format (numbered references, inline links, quoted spans), and behaviour when evidence is insufficient — the grounded answer to "not in the sources" must be an explicit abstention, not a quiet fall-back to memory. Generation should be constrained to the evidence: instruct the model to answer only from provided passages, cite each factual claim, and flag conflicts between sources rather than blending them.
 
-## Deep dive
+Verification can be automated. Citation accuracy checks whether cited passages actually support the claims attached to them — via entailment models or LLM judges sampling production answers. Faithfulness metrics in RAG evaluation decompose answers into claims and score the fraction supported by context. Hallucinated citations — references to sources that do not exist or do not say that — are a distinct failure class needing its own detection, especially when the model generates citation-like text from memory.
 
-- **Definition** — state citations and groundedness in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```
+grounded answer pipeline:
+retrieve -> generate with claim-level citations -> verify citations support claims
+        -> if unsupported: revise, caveat, or abstain -> render sources for user
+metrics: faithfulness (supported claims / total claims), citation precision/recall,
+         abstention correctness, user click-through to sources
+```
 
-## How to reason about it in an interview
+UX matters as much as metrics. Citations should open the exact passage, highlighted, with source title, date, and owner visible — authority cues users need to judge. Over-citing every clause makes answers unreadable; under-citing makes them unverifiable. In high-stakes flows, show quoted evidence beside the claim; in casual flows, compact reference markers suffice. Also design for source quality: citing a superseded policy perfectly is still a wrong answer, so groundedness sits on top of ingestion freshness and authority.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break citations and groundedness into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
+        [Retrieved passages cited]
+            |
+            v
+        [Model answers from sources]
+            |
+            v
+        [Claims mapped to citations]
+            |
+            v
+        [Groundedness checked]
+            |
+            v
+        [Unsupported claim removed/flagged]
+```
 
-Suppose a team must apply citations and groundedness under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: a compliance assistant answers regulatory questions. Version 1 cites documents at answer level; audit of 200 answers finds 11% contain at least one claim unsupported by the cited document, and 3% cite a superseded version. Version 2 requires claim-level citations with quoted spans, abstention when evidence is absent, and automated citation verification sampling 10% of production answers with alerts. Unsupported-claim rate falls to 2.5%, abstentions rise appropriately on out-of-scope questions, and auditors can verify an answer in under a minute. Hypothetical numbers; auditability is the product requirement driving design.
 
-- How would you measure whether citations and groundedness is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Citation design also shapes user behaviour over time. When users learn that claims link to checkable passages, they verify selectively and trust appropriately; when citations are decorative, they learn to ignore them and trust collapses at the first visible error. Measure citation click-through, verification time in audit workflows, and correction reports per thousand answers. In feedback design, let users flag a specific claim and its citation together — that pair is the most actionable training and evaluation signal a grounded system can collect, far richer than a thumbs-down on the whole answer.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Approach | Strength | Weakness | Use when |
+|---|---|---|---|
+| No citations | Clean UX | Unverifiable, untrusted | Creative, low-stakes drafting |
+| Answer-level sources | Simple | Claims not traceable | Casual knowledge features |
+| Claim-level citations | Auditable, correctable | Verbose, generation burden | Finance, legal, enterprise |
+| Quote-then-answer | Strongest grounding | Long, rigid | High-stakes verification |
+
+## Failure modes & traps
+
+- Decorative citations: real sources attached to claims they do not support.
+- Hallucinated references generated from memory in citation format.
+- Grounded in stale or unauthorised sources — perfectly cited, wrong answer.
+- No abstention path, so missing evidence becomes invented evidence.
+- Citation UX that dumps users at a document homepage instead of the passage.
+- Measuring citation presence instead of citation correctness.
+
+## Interview follow-ups
+
+**Q1. What is groundedness?** The fraction of answer claims supported by provided evidence; citations make that support inspectable per claim.
+
+**Q2. How do you enforce it?** Retrieve well, constrain generation to evidence with claim-level citations, verify citations automatically, and abstain when evidence is absent.
+
+**Q3. Citations present but wrong — how detected?** Entailment/judge checks that cited passages support attached claims, sampled in production with alerting.
+
+**Q4. How much citation is enough?** Matched to stakes: claim-level with quotes for regulated answers, compact references for casual ones.
+
+**Q5. Grounded but still wrong — how?** Stale, unauthorised, or low-authority sources; groundedness depends on ingestion freshness and source selection.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain citations and groundedness in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Groundedness = supported claims ÷ total claims.
+- Claim-level citations with passage links for high-stakes answers.
+- Abstain explicitly when evidence is absent.
+- Verify citations support claims; presence is not correctness.
+- Show source title, date, owner — authority cues for users.

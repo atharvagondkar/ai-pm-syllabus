@@ -5,63 +5,91 @@ order: 112
 ---
 # closed vs open-weight models
 
-> B3. LLM and foundation-model fluency [P0/L2]
+# Closed vs open-weight models
 
-## Why this matters
+## Definition
 
-closed vs open-weight models is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+A closed model is available only through a provider's API or product: you send inputs, receive outputs, and never obtain the trained parameters (weights), training data, or usually the full architecture. An open-weight model publishes downloadable weights under some licence, so you can run, inspect, quantise, and fine-tune it on infrastructure you control. Open-weight is not the same as open-source: the training code, data, and recipe may stay secret, and licences range from permissive (Apache 2.0, MIT) to restrictive community licences with user-count, field-of-use, or redistribution limits. The product question is therefore not "open good, closed bad" but who operates the model, who sees the data, who can change behaviour, and who carries the operational risk.
 
-## Core intuition
+## Intuition
 
-closed vs open-weight models — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Think renting a chauffeured car versus owning a car. Renting gives you the newest vehicle, maintenance included, and you pay per trip; you cannot modify the engine and the chauffeur hears every conversation. Owning means fuel, insurance, and repairs are yours, but you choose the route, passengers, and modifications. For a PM, closed models optimise time-to-capability; open weights optimise control, unit cost at scale, and data residency.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works
 
-## Deep dive
+With a closed API, cost is roughly per-token and capacity is elastic, but you inherit provider rate limits, deprecation schedules, regional availability, and silent version changes unless you pin a dated snapshot. Latency includes network round-trip plus queueing you cannot see. With self-hosted open weights, cost shifts to fixed GPU capacity: you pay for idle time, so utilisation determines unit economics.
 
-- **Definition** — state closed vs open-weight models in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```
+closed cost/month  = requests x (input_tokens x p_in + output_tokens x p_out)
+self-host cost     = GPU_hours x price_per_hour / utilisation + ops + storage
+break-even volume  = fixed_self_host_cost / (api_cost_per_request - marginal_self_host_cost)
+```
 
-## How to reason about it in an interview
+Serving open weights also means choosing an inference stack (vLLM, TensorRT-LLM, llama.cpp for edge), quantisation level, batching, and autoscaling. A 70B model in FP16 needs about 140 GB just for weights (70e9 x 2 bytes), so it spans multiple GPUs; INT4 quantisation cuts that to roughly 35 GB plus KV cache. Fine-tuning freedom differs too: closed providers may offer managed fine-tuning with limited hyperparameters and no weight export, whereas open weights allow LoRA, full fine-tuning, distillation, and merging — and also allow you to break safety behaviour, which becomes your liability.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break closed vs open-weight models into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Governance cuts both ways. Closed providers typically offer SOC 2 reports, data-processing addenda, zero-retention options, and abuse monitoring. Self-hosting keeps prompts inside your VPC, easing residency rules (for example, data that must stay in Singapore or the EU), but you must produce your own audit logs, access controls, and model provenance records. Licence review is a product task: some open-weight licences prohibit using outputs to train competing models or require attribution in the UI.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply closed vs open-weight models under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
+        [Volume + residency needs]
+            |
+            v
+        [Closed API: per-token cost]
+            |
+            v
+        [Open-weight: GPU + ops cost]
+            |
+            v
+        < Break-even volume computed >
+            |
+            v
+        [Choose + keep exit option]
+```
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether closed vs open-weight models is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a support copilot handles 2 million requests/month, averaging 1,500 input and 300 output tokens. A closed model at a hypothetical $2.50 per million input tokens and $10 per million output costs 2M x (1,500x2.5 + 300x10)/1e6 = $13,500/month. Self-hosting an open 32B model on two GPUs at a hypothetical $2/hour each costs about $2,920/month at 100% rental, but at 35% average utilisation the effective capacity cost per request triples, and adding an engineer-week per quarter for upgrades, evaluation, and on-call may erase the saving. The decision flips if volume grows 5x (API scales linearly, GPUs amortise) or if a bank customer requires prompts never leave its tenant — then control, not price, decides.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Dimension | Closed API | Open-weight self-host |
+|---|---|---|
+| Time to launch | Days | Weeks (serving, evals, ops) |
+| Frontier capability | Usually highest, earliest | Lags frontier by months |
+| Data control | Provider processes prompts | Data stays in your boundary |
+| Cost shape | Variable per token | Fixed capacity, utilisation-sensitive |
+| Customisation | Prompting, limited fine-tune | Full fine-tune, quantise, merge |
+| Reliability | Provider SLA, rate limits | Your uptime, your pager |
+| Exit risk | Deprecation, price changes | Licence changes, stale weights |
+
+A common portfolio: closed frontier model for hard reasoning and drafting, open small model for classification, redaction, and high-volume routine work, with a router deciding per request.
+
+## Failure modes & traps
+
+- Calling a model "open source" when only weights are released under a restrictive licence; legal will find the clause you missed.
+- Comparing API price per token against GPU rental without utilisation, redundancy, or engineering time.
+- Assuming self-hosting automatically means compliant: unpatched inference servers and logged prompts can be worse than a certified provider.
+- Fine-tuning open weights on customer data, then discovering you cannot delete one customer's influence from the weights.
+- Building on a closed model with no abstraction layer, so a deprecation notice becomes an emergency migration.
+- Ignoring output-licence terms when distilling a closed model's outputs into your own model.
+
+## Interview follow-ups
+
+**Q1. When would you self-host?** When data residency, predictable high volume, deep customisation, or offline/edge deployment outweighs the ops burden — and I would prove it with a break-even calculation at realistic utilisation, not peak.
+
+**Q2. How do you avoid vendor lock-in while using a closed model?** Pin versions, keep prompts and evals provider-agnostic, abstract the model call behind an internal interface, and maintain a tested fallback model, even if slightly weaker.
+
+**Q3. Is open-weight safer?** Not inherently. It gives control and inspectability but transfers patching, abuse prevention, and safety tuning to you. Safety is a property of the whole system, not the licence.
+
+**Q4. What would make you switch mid-product?** A sustained cost crossover, a residency requirement, provider deprecation, or eval evidence that an open model now matches quality on my task distribution.
+
+**Q5. How do you evaluate the licence?** Check commercial use, redistribution, derivative models, output ownership, user thresholds, and termination clauses with legal before architecture depends on it.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain closed vs open-weight models in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Open-weight ≠ open-source: weights released, data/code often not.
+- 70B FP16 ≈ 140 GB weights; INT4 ≈ 35 GB before KV cache.
+- Break-even = fixed self-host cost ÷ (API cost/request − marginal self-host cost).
+- Closed: elastic, frontier, provider risk. Open: control, fixed cost, ops risk.
+- Always pin closed-model versions and keep a fallback path.

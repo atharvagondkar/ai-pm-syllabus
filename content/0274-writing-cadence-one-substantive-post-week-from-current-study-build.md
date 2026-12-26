@@ -5,63 +5,85 @@ order: 274
 ---
 # writing cadence (one substantive post/week from current study/build)
 
-> E3. Portfolio and personal brand [P1/L3]
+## Definition
 
-## Why this matters
+A writing cadence is a sustainable publishing rhythm — here, one substantive post per week drawn from current study or build work. Substantive means the post teaches something specific: a worked example, an eval result, a teardown insight, a mistake and its correction. The cadence exists to build a public record of expertise and to force clarity in your own learning, not to chase engagement metrics.
 
-writing cadence (one substantive post/week from current study/build) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Writing is thinking made inspectable. A weekly post converts private study into a forcing function: you cannot publish a vague understanding of eval design, so you learn it properly. Over months, the archive becomes evidence — for recruiters, hiring managers, and peers — that your expertise is current and cumulative. The compounding asset is the back catalogue organised by theme, not any single post's performance.
 
-writing cadence (one substantive post/week from current study/build) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+Capture during study/build -> draft one idea + worked example
+  -> edit (cut 20%, check claims) -> publish weekly -> review monthly
+```
 
-## Deep dive
+## How it works
 
-- **Definition** — state writing cadence (one substantive post/week from current study/build) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Run a simple production system:
 
-## How to reason about it in an interview
+```
+Capture:  during study/build, note surprises, numbers, failure examples
+Draft:    60-90 min, one idea, worked example, one table or diagram
+Edit:     cut 20%, check every claim, label estimates, add sources
+Publish:  same day/time weekly; cross-post summary to professional network
+Review:   monthly - which posts drew substantive replies? update best ones
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break writing cadence (one substantive post/week from current study/build) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Source material from work already happening: a concept you just learned, explained with your own example; a builder project milestone with eval numbers; a teardown observation; a case-study practice insight. This keeps marginal cost low — the post is a by-product of learning, not a separate research project. Structure each post for skimmers: headline stating the insight, opening paragraph with the conclusion, body with the worked example, closing with the practical rule. Length follows substance; 600–1,000 words suits most topics.
+
+Quality bar: every post must contain at least one of — a number you measured, an example you constructed, a comparison table, or a failure you analysed. If none is present, it is opinion filler; hold it. Maintain a topic backlog of ten ideas so a busy week never means a blank page, and keep two finished drafts in reserve for travel or crunch periods. Engage with substantive comments; corrections acknowledged publicly build more credibility than flawless posting.
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply writing cadence (one substantive post/week from current study/build) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical twelve-week run while studying agent evaluation: week 1, "Pass@k versus pass^k: why reliability maths changes launch decisions" with a worked calculation; week 2, golden-set construction from your builder project, 120 cases, labelling disagreements analysed; week 3, LLM-as-judge calibration against human labels, agreement rate reported; week 4, a failure post — your judge model favouring longer answers, detection method, fix. By week 12 the archive contains a coherent mini-course on evals, each post linked to the next, and two hiring conversations have opened with "I read your eval series." Note the mechanics: every post came from that week's study, carried a number or example, and the series effect exceeded any individual post.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether writing cadence (one substantive post/week from current study/build) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Cadence | Depth per post | Sustainability | Signal |
+| --- | --- | --- | --- |
+| Daily short posts | Low | Hard; quality decays | Presence, low expertise proof |
+| Weekly substantive | High | Sustainable with backlog | Cumulative expertise archive |
+| Monthly long essay | Very high | Easy, but slow compounding | Depth, low visibility rhythm |
+| Only when inspired | Variable | Gaps kill the archive effect | Unreliable |
 
-## Common traps
+Trade-off: polish versus consistency. A good post weekly beats a perfect post monthly for archive-building, provided the quality bar holds. The moment cadence forces filler, drop to fortnightly rather than diluting — credibility is the asset, and filler spends it.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Opinion filler:** hot takes with no example, number, or analysis.
+- **Recycled summaries** of other people's articles with nothing added.
+- **Confidential leakage:** employer data or roadmap details dressed as lessons.
+- **Engagement chasing:** provocation and listicles that attract the wrong audience.
+- **Cadence collapse:** three posts, then silence for months; archive looks abandoned.
+- **No backlog,** so every week starts from a blank page under time pressure.
+- **Unlabelled estimates** presented as measured facts; readers in this field check.
+- **Ignoring corrections** in comments, or arguing defensively with critics.
+
+## Interview follow-ups
+
+**Q: "Why do you write publicly?"**
+Model answer: to learn rigorously, build a verifiable record, and contribute to practitioner discussion — with confidentiality boundaries you can state.
+
+**Q: "Which post are you most proud of, and why?"**
+Model answer: the one with original measurement or analysis; summarise its finding and what it changed in your practice.
+
+**Q: "Has writing ever been wrong?"**
+Model answer: yes — name a correction you published and how you caught it; this signals intellectual honesty.
+
+**Q: "How do you find time alongside a full-time role?"**
+Model answer: posts are by-products of study and build work, produced through a backlog and reserve drafts; roughly two hours weekly.
+
+**Q: "What topics will you write about next?"**
+Model answer: the next study theme, showing the archive is a programme, not random output.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain writing cadence (one substantive post/week from current study/build) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- One substantive post weekly, sourced from current study or build work.
+- Quality bar: a measured number, constructed example, table, or analysed failure in every post.
+- System: capture, draft 60–90 minutes, edit, publish same time, monthly review.
+- Backlog of ten ideas, two reserve drafts; drop to fortnightly before publishing filler.
+- Headline states insight; conclusion first; practical rule last.
+- Acknowledge corrections publicly; credibility compounds.

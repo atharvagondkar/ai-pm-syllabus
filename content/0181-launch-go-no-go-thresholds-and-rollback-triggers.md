@@ -3,65 +3,79 @@ title: launch go/no-go thresholds and rollback triggers
 group: TRACK B — AI Product Management (core to frontier)
 order: 181
 ---
-# launch go/no-go thresholds and rollback triggers
 
-> B7. Evals, quality and observability [P0/L2–L3 — highest leverage]
+# Launch go/no-go thresholds and rollback triggers
 
-## Why this matters
+## Definition
+Launch thresholds are pre-agreed, measurable criteria an AI system must meet to ship or expand: quality by slice, harm limits, latency and cost ceilings, operational readiness. Rollback triggers are the pre-agreed conditions under which a launched system is reverted, throttled or paused, with named authority and a rehearsed mechanism. Both convert launch from an argument into a decision procedure.
 
-launch go/no-go thresholds and rollback triggers is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Aviation does not debate at the end of the runway whether the weather feels acceptable; minima are published in advance, and below them you do not take off, whoever is waiting. Rollback triggers are the same discipline after takeoff: defined conditions for returning to the airport, decided calmly on the ground. AI launches need minima because demo enthusiasm and deadline pressure are exactly the weather that bends judgement.
 
-## Core intuition
+## Diagram
 
-launch go/no-go thresholds and rollback triggers — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```text
+Eval + shadow results -> go/no-go: quality per critical slice?
+  zero severe failures? latency/cost within ceilings? rollback ready?
+  all yes -> launch;  any no -> fix list, not launch-and-hope
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Thresholds span four families. Quality: headline and per-slice scores on golden sets, with sample sizes adequate to resolve the threshold. Harm: zero-tolerance categories (safety, compliance, privacy) plus harm-weighted failure ceilings. Performance: latency percentiles and cost per successful task under realistic load. Readiness: monitoring, alerting, rollback rehearsed, support briefed, incident owner named.
 
-## Deep dive
+Set thresholds from stakes and alternatives, not aspiration. The relevant comparison is the status quo — human process, previous model, no feature — including its error rate, which is rarely zero.
 
-- **Definition** — state launch go/no-go thresholds and rollback triggers in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```
+go if: quality >= threshold per critical slice
+       AND zero severity-5 failures in eval + shadow
+       AND p95 latency and cost/task within ceilings
+       AND rollback rehearsed, monitoring live, owner named
+no-go is a decision with a fix list, not a verdict on the team
+```
 
-## How to reason about it in an interview
+Rollback triggers mirror thresholds in production terms: harm signal, sustained quality or success drop versus control, cost or latency breach, error-rate spike. Each trigger names the metric, window, threshold, action (full rollback, throttle to previous version, disable feature flag) and who may pull it without escalation. Speed matters: a trigger that requires a meeting is a suggestion. Partial rollback options — by segment, region or feature — should exist where blast radius can be contained more precisely.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break launch go/no-go thresholds and rollback triggers into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Decisions and overrides are recorded: who approved launch against which numbers, who overrode a trigger and why. This record is what makes the next launch smarter and audits survivable.
 
-## Worked example (hypothetical)
+## Worked example
+Hypothetical: launching an AI triage assistant for insurance claims. Thresholds: routing accuracy at least 92% overall and 88% in each language slice, zero missed fraud-flag cases in eval, p95 latency under 3 seconds, cost per claim below the manual baseline. Eval: 93% overall, one language at 86% — no-go for that slice, go for others with the weak slice routed to humans. Two weeks later the slice clears 89% after corpus work and launches. In production, a rollback trigger on escalation-rate spike fires during a storm-related surge; investigation shows genuine volume change, not quality failure, and the trigger is refined with volume normalisation. The system of thresholds caught a real gap, permitted a partial launch, and improved itself — each outcome better than a binary ship/delay argument.
 
-Suppose a team must apply launch go/no-go thresholds and rollback triggers under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Comparisons & trade-offs
+| Decision style | Speed | Risk | Learning | Fits |
+|---|---|---|---|---|
+| Pre-agreed thresholds + triggers | Fast when green | Bounded | Recorded, cumulative | Consequential launches |
+| Stakeholder judgement on demo | Fast | Unbounded tail | Anecdotal | Prototypes only |
+| Zero-risk absolutism | Never ships | Opportunity cost | None | Nothing; status quo has risks too |
+| Ship and monitor vaguely | Fast | Incidents as discovery | Expensive | Low-stakes, reversible only |
 
-## Follow-up questions to expect
+## Failure modes & traps
+- **Thresholds set after seeing results:** minima negotiated to fit the weather; the procedure becomes theatre.
+- **Headline-only thresholds:** slice failures launch inside a passing average.
+- **No zero-tolerance category:** severity-5 harm averaged against tone improvements.
+- **Rollback unrehearsed or unauthorised:** trigger fires, mechanism fails or nobody dares pull it.
+- **Status quo assumed perfect:** AI held to 100% against a human process at 91%.
+- **Overrides unrecorded:** the organisation relearns the same lesson at full price.
 
-- How would you measure whether launch go/no-go thresholds and rollback triggers is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Interview follow-ups
+**Q: How do you set launch thresholds?**
+A: From stakes and the status-quo baseline: quality per critical slice, zero-tolerance harm categories, latency and cost ceilings, readiness checks — agreed before results are seen.
 
-## Common traps
+**Q: Quality passes overall, one slice fails. Ship?**
+A: Partial launch excluding or human-routing the failing slice, with a fix plan and re-test. Binary thinking wastes both safety and speed.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+**Q: What makes a rollback trigger real?**
+A: Named metric, window, threshold, action and authorised puller, with the mechanism rehearsed. Anything requiring a meeting is a suggestion.
+
+**Q: Stakeholder pushes to ship below threshold. Response?**
+A: Show the numbers against pre-agreed minima, name the specific risk and its owner, offer partial launch or a dated fix path. If overridden, record who accepted the risk.
+
+**Q: Thresholds versus canary gates?**
+A: Launch thresholds govern initial exposure; canary gates govern expansion. Same discipline, applied at each stage of exposure.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain launch go/no-go thresholds and rollback triggers in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Minima agreed before results; below them, no takeoff.
+- Thresholds: quality per slice, harm zero-tolerance, latency, cost, readiness.
+- Compare against the real status quo, not perfection.
+- Partial launch beats binary ship/delay when one slice fails.
+- Rollback triggers: metric, window, threshold, action, authorised puller, rehearsed.
+- Record decisions and overrides; audits and learning both need it.

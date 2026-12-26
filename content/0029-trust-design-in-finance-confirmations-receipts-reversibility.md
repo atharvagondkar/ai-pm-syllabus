@@ -7,61 +7,95 @@ order: 29
 
 > A2. Product sense, design and UX [P0/L2]
 
-## Why this matters
+## Definition
 
-trust design in finance (confirmations, receipts, reversibility) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+Trust design in finance is the set of product choices that make users confident their money is safe, movements are accurate, and mistakes are recoverable. Its core mechanisms are confirmations before commitment (review amount, payee, fees, timing), unambiguous status during processing, receipts and records after completion, and reversibility — undo windows, cancellation, refunds, dispute paths — or honest clarity where reversal is impossible. Trust is a conversion and retention feature in finance: users abandon flows that feel risky and churn after one unexplained debit.
 
-## Core intuition
+Trust also has an institutional layer: licensing and regulatory disclosures, security signals that are substantive (not padlock theatre), transparent pricing, and grievance redressal that actually resolves.
 
-trust design in finance (confirmations, receipts, reversibility) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Intuition
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Handing cash to a stranger, you watch their hands, count the notes aloud, and ask for a receipt. Digital finance removes those physical assurances, so the interface must replace them: show me exactly who gets how much, tell me when it lands, give me a record I can show someone, and let me fix a mistake. Every missing assurance is filled by anxiety, and anxiety's default action is abandonment — or a support call.
 
-## Deep dive
+## How it works / Formal theory
 
-- **Definition** — state trust design in finance (confirmations, receipts, reversibility) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Design the money journey in four beats:
 
-## How to reason about it in an interview
+1. **Before:** payee verification (name display from account lookup — "account holder: RAMESH K" — is one of the highest-value trust features in payments), amount in numerals and words for large sums, total cost including fees and exchange rate, arrival timing, and what happens if it fails. Confirmation screens for high-value or first-time payees; friction proportional to risk and irreversibility.
+2. **During:** explicit states — initiated, processing, completed, failed — with expected timelines; never leave a payment in ambiguous limbo without a status page and proactive updates.
+3. **After:** instant receipt with reference/UTR number, downloadable/shareable record, ledger entry matching the receipt exactly, notifications on every state change.
+4. **Recovery:** undo window where feasible (delayed execution, cancel-before-processing), refund timelines stated upfront, dispute flow with evidence upload and SLA, human escalation path.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break trust design in finance (confirmations, receipts, reversibility) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
+Trust = Predictability (no surprises) x Transparency (fees, status, records)
+        x Recoverability (undo, refund, dispute) x Competence (it works)
+Friction rule: add confirmation friction ∝ amount x irreversibility
+               x first-time-payee risk; remove it elsewhere
+```
 
-## Worked example (hypothetical)
+Behavioural evidence: name-verification and confirmation steps reduce wrong-payee errors and fraud losses; clear refund timelines reduce "where is my money" contacts, the largest support category in most payment products. Measure trust operationally: abandonment at confirmation, wrong-payee rate, dispute rate, support contacts per 1,000 transactions, repeat rate after a failure (recovery quality).
 
-Suppose a team must apply trust design in finance (confirmations, receipts, reversibility) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Diagram
 
-## Follow-up questions to expect
+```text
+        [Show amount, fee, recipient]
+            |
+            v
+        [Confirm proportional to risk]
+            |
+            v
+        [Execute + status tracking]
+            |
+            v
+        [Receipt + record]
+            |
+            v
+        [Reversal / dispute path]
+```
 
-- How would you measure whether trust design in finance (confirmations, receipts, reversibility) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: a remittance product sees 23% abandonment at the final step and heavy support volume asking whether money arrived. Diagnosis: fees appear only at the end, recipient name is typed but never verified, and after payment users get a generic success tick with no reference or arrival estimate. Redesign: upfront total-cost display on the amount screen (send amount, fee, exchange rate, recipient receives), recipient-name verification against bank records with a warning on mismatch, a review screen for first-time recipients, live status tracker (sent → with partner bank → credited), receipt with reference number and PDF, and a 30-minute cancel window before payout. Abandonment falls to 14%, status-enquiry tickets drop 46%, and repeat sending within 60 days rises 9 points (all hypothetical). The added review step cost 4 seconds and bought measurable trust.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Mechanism | Trust gained | Cost/friction |
+|---|---|---|
+| Payee name verification | Prevents wrong-payee and many frauds | Lookup fees, false-mismatch handling |
+| Confirmation/review screen | Catches errors before irreversibility | Extra step, some abandonment |
+| Upfront total-cost display | No surprise fees, honest comparison | May look expensive vs teaser pricing |
+| Live status + notifications | Kills anxiety and support calls | Engineering, partner data dependence |
+| Receipts with references | Proof for disputes, accounting, family | Storage, format maintenance |
+| Undo/cancel window | Recoverability, confidence to act | Delayed settlement, fraud window |
+| Dispute flow with SLA | Fairness when things go wrong | Operations cost, abuse handling |
+
+Trade-off: every confirmation taxes conversion; apply friction by risk (amount, new payee, irreversibility), not uniformly.
+
+## Failure modes & traps
+
+- Surprise fees at the last step — the single fastest trust destroyer in finance.
+- Ambiguous states: "processing" for days with no timeline, reference or update.
+- Success screens without receipts, forcing screenshots as the record of truth.
+- Irreversible actions styled like reversible ones; no warning proportionate to consequence.
+- Fake trust signals: padlock icons and "100% secure" badges while hiding fees and grievance paths.
+- Refund promises without timelines, and dispute flows that require calling a number that never answers.
+- Notifications that arrive late, duplicate, or contradict the ledger.
+
+## Interview follow-ups
+
+**Q1: How do you design trust into a payment flow?** A: Verify payee name, show total cost upfront, confirm proportionate to amount/irreversibility, explicit status with timelines, instant receipt with reference, and a recovery path — undo, refund timeline, dispute SLA.
+
+**Q2: Confirmation screens hurt conversion. Keep them?** A: Risk-tier them: first-time payee, high amount, irreversible rail get review; repeat small payments flow fast. Measure error and fraud rates alongside conversion.
+
+**Q3: A payment is stuck in processing. Product response?** A: Proactive status with honest timeline, automatic updates, support armed with the reference and state, and compensation/refund policy if SLA breaches. Silence is the failure.
+
+**Q4: Metrics for trust?** A: Confirmation abandonment, wrong-payee and dispute rates, support contacts per 1,000 transactions, repeat rate after failure, refund cycle time.
+
+**Q5: Trust vs growth tactics?** A: Dark patterns borrow conversion from trust and repay with churn, complaints and regulation. In finance, trust compounds; tricks do not.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain trust design in finance (confirmations, receipts, reversibility) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Before: payee verification, total cost, timing. During: explicit status. After: receipt with reference. Recovery: undo/refund/dispute.
+- Friction ∝ amount × irreversibility × new-payee risk.
+- No surprise fees, no ambiguous states, no success without a record.
+- Measure abandonment, disputes, support per 1,000 transactions, post-failure repeat.

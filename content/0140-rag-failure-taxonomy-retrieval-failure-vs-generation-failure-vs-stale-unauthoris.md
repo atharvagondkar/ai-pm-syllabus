@@ -3,63 +3,89 @@ title: RAG failure taxonomy (retrieval failure vs generation failure vs stale/un
 group: TRACK B — AI Product Management (core to frontier)
 order: 140
 ---
-# RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content
+# RAG failure taxonomy and debugging method
 
-> B5. Search, RAG and knowledge systems [P0/L2, P1/L3]
+## Definition
 
-## Why this matters
+A RAG failure taxonomy classifies wrong answers by where the pipeline broke: retrieval failures (the right passage was not found, ranked too low, or filtered out), context failures (right passage present but buried, truncated, or contradicted by stale or unauthorised content), generation failures (evidence present and clear, model still answers wrongly, blends sources, or ignores instructions), and data failures (the corpus itself is wrong, stale, duplicated, or missing the answer). The taxonomy matters because each class has a different owner and fix, and teams without one default to blaming — and swapping — the model.
 
-RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+When a dish tastes wrong, a good chef checks ingredients, recipe, and technique separately instead of buying a new stove. RAG debugging is the same discipline: was the right ingredient in the pantry (corpus), did the cook fetch it (retrieval), was it on the counter in view (context), and did they still burn it (generation)? Most teams discover their stove was fine and their pantry was full of expired goods.
 
-RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content) and debugging method
+## How it works
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+The debugging method starts from logged traces: query, rewritten query, retrieved chunks with scores, assembled context, answer, citations. For a sample of failures, label the first broken stage:
 
-## Deep dive
+```
+1. Does the corpus contain the answer, current and authorised?  No -> data/ingestion
+2. Was it retrieved in top-k?                                    No -> retrieval
+3. Was it prominent in context, uncontradicted?                  No -> context assembly
+4. Did the model use it correctly with citations?                No -> generation
+```
 
-- **RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content) and debugging method** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Retrieval failures subdivide: vocabulary mismatch (fix hybrid search, rewriting), chunking damage (answer split across chunks), embedding weakness on identifiers, over-aggressive filtering, reranker demotion. Context failures: too many passages diluting attention, lost-in-the-middle placement, stale versions contradicting current ones, truncation cutting the key passage. Generation failures: ignoring evidence for training memory, blending conflicting sources, arithmetic slips, citation decoration, refusing despite evidence, or answering despite absent evidence instead of abstaining. Data failures: missing documents, superseded policies, OCR corruption, permission errors in both directions.
 
-## How to reason about it in an interview
+Quantify before fixing: label 100–200 failures, get the class distribution, and attack the largest class first. A typical finding is that retrieval plus data dominate — often 60–80% — while generation, the class everyone debates, is the minority. Each fix then gets a targeted eval slice so improvements are proven, not asserted, and regression suites accumulate labelled failures permanently.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
+        [Answer wrong: diagnose]
+            |
+            v
+        [Retrieval missed evidence?]
+            |
+            v
+        [Generation ignored evidence?]
+            |
+            v
+        < Stale / unauthorised content? >
+            |
+            v
+        [Fix layer, re-evaluate]
+```
 
-Suppose a team must apply RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: an enterprise assistant's answer accuracy is 71%. Labelling 200 failures: 34% retrieval (right passage not in top-5, mostly identifier-heavy queries), 22% data (superseded policy versions indexed), 18% context (key passage buried among 12 retrieved), 16% generation (blending conflicting sources), 10% missing corpus content. Fixes in order: hybrid search tuning for identifiers, version supersession in ingestion, fewer passages with reranking and edge placement, conflict-flagging instructions. Accuracy rises to 86% over two iterations without changing the model. Hypothetical distribution; the method — label, count, fix largest class — is the transferable skill.
 
-- How would you measure whether RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Taxonomy labelling needs consistency to be useful: a short labelling guide with examples per class, two labellers on a sample to check agreement, and adjudication for ambiguous cases. Track class distribution over time as a product health metric — a rising data-failure share after a source migration, or generation failures creeping up after a model upgrade, are early warnings that averages conceal. Share the distribution with stakeholders in place of anecdote-driven debate; it converts "the AI is bad" into a ranked, owned list of engineering work with expected impact per fix.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Failure class | Signature in trace | Typical fix | Owner |
+|---|---|---|---|
+| Data | Answer absent/stale/unauthorised in corpus | Ingestion, supersession, ACL sync | Data/platform |
+| Retrieval | Right chunk missing from top-k | Hybrid, rewriting, chunking, rerank | Search |
+| Context | Right chunk buried/contradicted | Fewer passages, ordering, labels | Context engineering |
+| Generation | Evidence clear, answer wrong | Prompt, model, verification, abstention | AI product |
+
+## Failure modes & traps
+
+- Swapping models to fix retrieval or data problems, repeatedly.
+- Debugging from answer text alone without retrieval and context logs.
+- Fixing the most interesting failure class instead of the largest.
+- No labelled failure set, so every fix is argued from anecdotes.
+- Treating abstention as failure when evidence was genuinely absent.
+- Fixes without regression slices, so one class improves while another regresses silently.
+
+## Interview follow-ups
+
+**Q1. How do you debug a wrong RAG answer?** Walk the trace: corpus contains it? retrieved? prominent in context? used correctly? First broken stage owns the fix.
+
+**Q2. Which failures dominate in practice?** Usually retrieval and data — stale, duplicated, or missing content — ahead of generation.
+
+**Q3. How do you prioritise fixes?** Label 100–200 failures, count classes, attack the largest, prove gains on targeted eval slices.
+
+**Q4. What logging do you require?** Query, rewrite, retrieved chunks with scores, assembled context, answer, citations, user permission scope.
+
+**Q5. When is the model actually the problem?** Evidence present, current, prominent — and the answer still blends, ignores, or invents. Then prompt, verification, or model changes apply.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Four classes: data, retrieval, context, generation. Label first broken stage.
+- Log full traces or debugging is opinion.
+- Count 100–200 failures; fix the largest class first.
+- Retrieval + data usually dominate; model swaps rarely fix them.
+- Every labelled failure joins the regression suite.

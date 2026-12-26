@@ -7,61 +7,82 @@ order: 60
 
 > A5. Strategy, business and growth [P0/L2]
 
-## Why this matters
+## Definition
+A growth funnel models linear progression — awareness, acquisition, activation, retention, revenue, referral (AARRR) — where each stage loses a fraction of users. A growth loop is a closed system where output of one cycle becomes input to the next: users create content that attracts users, transactions generate data that improves the product, revenue funds acquisition. Loops compound; funnels leak. Mature growth thinking identifies the dominant loop, its conversion rates, and its cycle time.
 
-growth loops vs funnels is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Funnels optimise conversion at each step but require constant external fuel — ad spend, sales effort — because nothing recycles. Loops reinvest: every cohort makes the next cohort cheaper or the product better. The strategic question shifts from "how do we fill the top?" to "what does usage produce that produces more usage, and how fast does it cycle?"
 
-## Core intuition
+## How it works / Formal theory
+Loop arithmetic:
 
-growth loops vs funnels — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```
+Loop gain per cycle = product of step conversion rates
+e.g. 100 users -> 30 invite -> 12 join -> 8 activate -> 8 new users
+     who invite... viral coefficient K = invites per user x conversion
+K > 1: self-sustaining (rare); K = 0.3: each paid user yields 1/(1-0.3)
+     = 1.43 total users, cutting effective CAC by ~30%
+Cycle time matters: same K weekly compounds far faster than quarterly
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Loop types: viral/referral loops, content loops (user-generated content indexed by search), marketplace liquidity loops (supply attracts demand attracts supply), data loops (usage improves models, improving retention), and paid loops (revenue reinvested in acquisition where LTV exceeds CAC). Funnels remain the right diagnostic inside a loop step — activation conversion, for instance — so the models complement rather than compete. Loop health metrics: K or reinvestment rate, cycle time, and saturation signals as the addressable audience depletes.
 
-## Deep dive
+## Diagram
 
-- **Definition** — state growth loops vs funnels in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
+        [User gets value]
+            |
+            v
+        [Creates artefact / invite]
+            |
+            v
+        [New user arrives]
+            |
+            v
+        [New user gets value]
+            |
+            v
+        [Loop gain compounds]
+            ^
+            +---- repeat (with updated evidence/state)
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a design-tool product's sharing loop: 100 active users share 45 files publicly; those files draw 900 viewers; 6% sign up (54); 40% activate (about 22 new active users). K ≈ 0.22 per cycle of roughly two weeks. Paid acquisition still drives growth, but effective CAC falls about 22% because each paid cohort regenerates a fifth of itself. Improving viewer-to-signup conversion from 6% to 8% lifts K to 0.29 — worth more than equivalent ad spend because it compounds every cycle. The team therefore staffs the sharing surface as a growth feature, not a collaboration afterthought.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break growth loops vs funnels into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Dimension | Funnel | Loop |
+|---|---|---|
+| Shape | Linear, leaky | Closed, compounding |
+| Fuel | External spend/effort | Output recycled as input |
+| Key metrics | Stage conversion | K, cycle time, saturation |
+| Optimisation | Biggest leak | Weakest loop step, faster cycle |
+| Failure mode | Rising CAC at saturation | Loop stalls if one step breaks |
+| Example | Ad -> signup -> paid | Users create content -> search -> users |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- Calling any referral programme a loop when K is 0.02 and cycle time is a year; arithmetic, not labels.
+- Optimising funnel top while activation leaks, pouring water into a broken bucket.
+- Loops that degrade quality — spammy invites, low-grade content — borrowing growth from trust.
+- Ignoring saturation: early K in a dense community falls as the audience exhausts.
+- Data loops claimed where more data does not measurably improve the product.
 
-Suppose a team must apply growth loops vs funnels under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Interview follow-ups
+**Q1. Funnel or loop for this product?** Map how usage could produce new usage; if no credible recycling exists, run funnel discipline and build loop assets deliberately.
+**Q2. K is 0.4. Good?** Strong amplifier: effective CAC cut by about a third; below 1 still needs external fuel.
+**Q3. How do you speed a loop?** Shorten cycle time — instant sharing, faster indexing, quicker time-to-value — often beats raising conversion.
+**Q4. Marketplace loop metrics?** Liquidity: match rate, time to first transaction, supply/demand balance by segment and geography.
+**Q5. When do loops turn negative?** Congestion, spam, fraud, or quality dilution where growth degrades the experience driving it.
 
-## Follow-up questions to expect
+## Signals & measurement
+Instrument each loop step as a funnel with its own conversion and cycle-time distribution, then review the product of conversions monthly. Watch for loop decay: invite acceptance falling, content indexing slowing, marketplace match rate dropping in new geographies. Compare loop investment returns against paid acquisition using effective CAC so budget debates stay honest. Also monitor negative externalities per cycle — spam reports, low-quality content share, fraud rate — with thresholds that pause optimisation of volume until quality recovers. A loop is an asset on the balance sheet of growth; manage its yield and its depreciation.
 
-- How would you measure whether growth loops vs funnels is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## PM practice notes
+Draw your loop with real conversion numbers per step and update them monthly; the weakest step is usually obvious once quantified. Assign an owner to loop health the way funnels have owners, and instrument cycle time explicitly. Protect loop quality with guardrails — invite acceptance rate, content quality, fraud rate — so growth mechanics do not consume trust. In planning, compare a loop improvement against paid spend on equal terms using effective CAC; compounding usually wins and deserves the headcount.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain growth loops vs funnels in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Funnels leak and need fuel; loops recycle output into input.
+- K = invites per user x conversion; total users = paid / (1−K).
+- Cycle time compounds as powerfully as conversion.
+- Loop types: viral, content, liquidity, data, paid reinvestment.
+- Guard loop quality; spam growth borrows from trust.

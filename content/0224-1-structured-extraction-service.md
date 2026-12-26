@@ -5,61 +5,75 @@ order: 224
 ---
 # 1. Structured extraction service
 
-> Builder project ladder (portfolio evidence, in order)
+## Definition
 
-## Why this matters
+A structured extraction service takes unstructured input — dispute narratives, invoices, emails, KYC documents — and returns validated, machine-readable fields conforming to a declared schema, typically JSON with typed fields, enums, and required/optional rules. In this builder project the service classifies and summarises payment disputes: given a cardholder's free-text complaint and transaction metadata, it outputs fields such as dispute reason category, amount in dispute, merchant name, whether goods were received, sentiment/urgency, and a short neutral summary. The defining property is that downstream systems can act on the output without a human re-reading the original text, because every field has been checked against the schema and, where possible, against source evidence.
 
-1. Structured extraction service is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Free text is where information goes to be trapped. Operations teams copy-paste from complaint letters into case systems, inconsistently and slowly. Extraction turns prose into rows: once a dispute is a row, it can be routed, counted, prioritised, and audited. The intuition to carry is that the LLM is only the middle of the pipeline — the product value sits in the schema design before it and the validation, confidence handling, and eval loop after it. A demo that prints plausible JSON is 20% of the service.
 
-1. Structured extraction service — LLM API + schema validation classifying/summarising payment disputes
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+Documents -> structured extraction (schema) -> validation rules
+  -> low-confidence fields to human review -> clean records + metrics
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **1. Structured extraction service — LLM API + schema validation classifying/summarising payment disputes** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+The pipeline has six stages. (1) Ingest and normalise: strip boilerplate, detect language, redact card numbers and other PII before the text reaches a model. (2) Prompt with schema: present the JSON schema, field definitions, allowed enum values (for disputes, align categories with scheme reason-code families such as fraud, processing error, consumer dispute), and a few labelled examples including hard negatives. (3) Constrained generation: use structured-output/JSON mode or function calling so the model emits parseable JSON; set temperature near 0 for determinism. (4) Validation: parse, check types, enums, ranges (amount cannot exceed transaction amount), cross-field rules (if goods_received is true, reason cannot be non-receipt), and evidence grounding — require a quoted span for key fields and verify the span exists in the source. (5) Confidence and routing: combine model self-consistency or field-level logprob proxies with rule checks; below threshold, route to human review rather than guessing. (6) Eval loop: a labelled golden set, per-field precision/recall, and regression tests on every prompt or model change.
 
-## How to reason about it in an interview
+```
+Field accuracy      = correct fields / total fields judged
+Exact-match rate    = records with every field correct / total records
+Review rate         = records routed to humans / total records
+Cost per record     = (input tokens x p_in + output tokens x p_out) / records
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break 1. Structured extraction service into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Schema design rules: prefer enums over free text where a taxonomy exists, include an explicit "unknown/other" value so the model is never forced to invent, keep fields atomic (one fact per field), and version the schema so consumers can migrate.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply 1. Structured extraction service under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: 500 labelled dispute narratives form the golden set. Version 1 of the prompt scores 91% field accuracy but only 74% exact-match, dragged down by the amount field confusing transaction amount with disputed amount. Adding a field definition ("amount the cardholder asks to reverse, which may be less than the transaction total"), two contrastive examples, and a validation rule flagging amounts above the transaction total lifts exact-match to 86% and routes 9% of records to review. At an assumed 900 input and 220 output tokens per record and mid-tier model pricing, cost works out near a tenth of a cent per record — two orders of magnitude below manual keying — so the binding constraint is accuracy on the long tail, not unit cost.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether 1. Structured extraction service is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Approach | Strengths | Weaknesses | Fits when |
+|---|---|---|---|
+| LLM + schema validation | Handles varied phrasing, fast to build | Non-deterministic, needs evals | Text is messy, taxonomy evolves |
+| Regex/rules + templates | Deterministic, auditable, free | Brittle to new phrasings | Formats are fixed (e.g. structured emails) |
+| Fine-tuned classifier/extractor | Cheap, fast, consistent at volume | Needs labelled data, retraining per change | High volume, stable schema |
+| Human keying with AI pre-fill | Highest accuracy, handles ambiguity | Slowest, labour cost | Regulated fields, low volume |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- Schema drift: quietly adding enum values breaks downstream consumers; version and changelog every change.
+- Forced completion: without an "unknown" option the model hallucinates plausible values for absent fields.
+- Evidence-free fields: extracted values with no source span cannot be audited when a customer disputes the categorisation.
+- PII leakage: sending raw card numbers or full account details to the model and into logs.
+- Evaluating only average accuracy while a rare but costly category (e.g. fraud vs friendly fraud) performs badly; report per-class metrics.
+- Prompt changes shipped without re-running the golden set, so quality regressions surface as operations complaints weeks later.
+- Treating model confidence as calibrated probability; it usually is not, so set review thresholds from measured error rates.
+
+## Interview follow-ups
+
+**Q: How do you know the extractor is good enough to automate routing?**
+A: Per-field and per-class accuracy on a representative golden set, exact-match rate, and the review rate at the chosen threshold — plus a shadow period comparing automated routing against human decisions before it acts alone.
+
+**Q: The model returns valid JSON but wrong values. What now?**
+A: That is a semantic error, not a format error. Add evidence spans, cross-field rules, contrastive examples for the confused categories, and consider a verifier pass or human review for high-impact fields.
+
+**Q: When would you fine-tune instead of prompting?**
+A: When volume makes per-call cost or latency binding, the schema is stable, and labelled data exists. Prompting wins while the taxonomy is still changing weekly.
+
+**Q: How do you handle a new dispute type not in the taxonomy?**
+A: The "other" bucket rate is the signal. Cluster those cases, propose a schema version with the new category, backfill eval examples, and migrate consumers explicitly.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain 1. Structured extraction service in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Pipeline: redact → prompt with schema → constrained JSON → validate → confidence-route → eval.
+- Always include "unknown/other"; require evidence spans for key fields.
+- Metrics: per-field accuracy, exact-match, per-class precision/recall, review rate, cost/record.
+- Temperature near 0; version the schema; regression-test every prompt/model change.
+- Dispute categories should map to scheme reason-code families, not invented labels.

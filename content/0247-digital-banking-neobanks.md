@@ -5,63 +5,77 @@ order: 247
 ---
 # Digital banking/neobanks
 
-> D3. Adjacent fintech [P1/L1–L2]
+## Definition
 
-## Why this matters
+Digital banking and neobanks deliver banking primarily through mobile and web channels without branch networks. Neobanks/challenger banks typically hold their own banking licence or operate under a partner bank's licence, offering accounts, cards, payments, and increasingly lending, savings, and investing in one app. Incumbent banks' digital arms pursue the same experience with existing licences and balance sheets. The business model rests on low cost-to-serve, interchange and subscription revenue, interest margin on deposits and lending, and cross-sell — against the hard economics of acquiring customers who may keep their salary and savings elsewhere.
 
-Digital banking/neobanks is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A beautiful app wins downloads; primary-account status wins economics. The customer who receives salary, pays bills, and holds savings generates balances, interchange, and lending data; the customer with a travel-money side account generates costs. Neobank history is the struggle to convert the second into the first while funding compliance, support, and fraud operations that do not shrink just because branches do. Product strategy therefore obsesses over salary-account capture, everyday payment habits, and trust signals — deposit protection clarity, reliability, human support when money is stuck.
 
-Digital banking/neobanks — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+Neobank: app + licence/partner bank -> deposits, cards, payments
+Revenue/user vs servicing + fraud/credit + acquisition amortisation
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **Definition** — state Digital banking/neobanks in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Revenue per active user decomposes as interchange on card spend, net interest margin on deposits lent or placed, subscription tiers, FX and payment fees, and lending/insurance distribution. Costs decompose as acquisition (marketing, incentives), onboarding/KYC, card issuing and processing, support, fraud and credit losses, compliance, and core-banking technology — increasingly rented from BaaS/core providers rather than built. Unit economics only work when primary-account share and balances rise faster than servicing cost per account.
 
-## How to reason about it in an interview
+```
+Revenue per user = interchange + deposit margin + subscriptions + fees + lending share
+Contribution     = revenue - servicing - fraud/credit losses - amortised acquisition
+Primary-account rate = users receiving regular income / active users
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Digital banking/neobanks into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Licence choice shapes everything: own licence brings deposit-taking, lending margin, and credibility, plus capital requirements and full regulatory burden; partner-bank models launch faster but share margin and inherit sponsor risk. Trust and safety operations — scam prevention, dispute handling, outage communication — are retention features, not back-office detail, because a single frozen-account story travels further than any feature launch.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply Digital banking/neobanks under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a neobank has 1 million registered users, 400,000 monthly active, and 80,000 receiving salary. Card spend averages $500 monthly per active user; at an assumed 1.5% interchange the bank earns $7.50 per active user before scheme/processing costs. Average balances are $1,200, earning an assumed 2% net margin, about $2 monthly. Subscriptions convert 5% at $8, adding $0.40 averaged. Total revenue near $9.90 per active user monthly against assumed servicing, support, fraud, and compliance costs of $7 — thin contribution that turns healthy only if salary-account share doubles balances and spend. Hence product investment in salary switching, bill-pay reliability, and savings automation outranks novelty features.
 
-## Follow-up questions to expect
+Partnership strategy shapes neobank trajectories as much as product. Card issuing processors, core-banking providers, KYC vendors, and sponsor banks each introduce dependency and margin share; negotiating portability and exit rights early preserves optionality as volumes grow. Distribution partnerships — employers for salary accounts, platforms for embedded accounts, telcos or retailers for acquisition — can lower customer-acquisition cost below paid marketing. International expansion multiplies licensing and localisation work, so successful neobanks typically deepen primary-account penetration at home before replicating abroad. The strategic question throughout is whether each partnership builds durable balances, spend, and trust, or merely rents growth that churns when incentives end.
 
-- How would you measure whether Digital banking/neobanks is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
 
-## Common traps
+| Model | Strengths | Weaknesses | Watch metric |
+|---|---|---|---|
+| Licensed neobank | Full margin, deposit trust | Capital, regulatory burden | Primary-account rate, balances/user |
+| Partner-bank (BaaS) | Fast launch, lower fixed cost | Margin share, sponsor dependency | Revenue share, sponsor health |
+| Incumbent digital arm | Existing customers, balance sheet | Legacy tech, cannibalisation politics | Digital active rate, cost-to-serve |
+| Niche/segment bank | Focused needs, community trust | Small addressable market | Retention within segment |
+| Super-app finance | Distribution, frequent engagement | Complexity, regulatory perimeter | Finance attach rate |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- Vanity metrics: registered users and downloads celebrated while active and primary rates stagnate.
+- Free-everything pricing that trains users to extract FX/interchange value while holding balances elsewhere.
+- Support and dispute operations underfunded until frozen-account stories define the brand.
+- Growth through weak onboarding that imports fraud, mule accounts, and later remediation.
+- Lending launched for revenue before underwriting and collections capability exists.
+- Sponsor-bank dependency discovered as existential only when the partner exits.
+
+## Interview follow-ups
+
+**Q: How does a neobank make money?**
+A: Interchange, deposit margin, subscriptions, fees, and lending share — viable only with primary-account behaviour: salary in, everyday spend, growing balances. Quote revenue and cost per active user.
+
+**Q: Own licence versus partner bank?**
+A: Licence captures margin and trust at capital and compliance cost; partner model buys speed and lower fixed cost with margin share and sponsor risk. Scale and strategy decide.
+
+**Q: What feature most increases primary-account conversion?**
+A: Reliable salary capture and bill payment, instant notifications, savings automation, and trustworthy support — boring reliability beats novelty for money's home base.
+
+**Q: Why do neobanks struggle with profitability?**
+A: Acquisition cost, low balances per user, interchange dependence, and fixed compliance/support costs that do not scale down with app-only distribution.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Digital banking/neobanks in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Economics hinge on primary-account rate: salary, spend, balances per active user.
+- Revenue: interchange + deposit margin + subscriptions + fees + lending share.
+- Costs: acquisition, KYC, processing, support, fraud/credit, compliance, core tech.
+- Licence = margin + burden; BaaS = speed + sponsor dependency.
+- Trust operations (disputes, scams, outages) are retention features.
+- Registered users are vanity; active/primary/balance metrics are truth.

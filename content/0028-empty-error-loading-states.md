@@ -7,61 +7,94 @@ order: 28
 
 > A2. Product sense, design and UX [P0/L2]
 
-## Why this matters
+## Definition
 
-empty/error/loading states is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+Empty, error and loading states are the non-happy-path screens every product shows constantly: no data yet (empty), something failed (error), or work is in progress (loading). They are where trust is built or destroyed, especially in finance, because they answer the user's anxious questions: Did it work? Where is my money? What do I do now? A state is well designed when it explains what happened in plain language, preserves the user's work and context, and offers a clear next action.
 
-## Core intuition
+There are distinct empty types — first-use (nothing created yet), no-results (search/filter found nothing), and cleared/completed (inbox zero) — each needing different copy and actions. Errors split into user errors (invalid input), system errors (server/network), and permission/business errors (limit exceeded, KYC pending).
 
-empty/error/loading states — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Intuition
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+These states are the product's bedside manner. A doctor who says "something's wrong, figure it out" loses the patient; one who says "this test failed because the sample was insufficient; here is the retest, it takes two minutes" keeps trust. A blank screen with a spinner is the shrug; a specific explanation with a recovery path is the professional.
 
-## Deep dive
+## How it works / Formal theory
 
-- **Definition** — state empty/error/loading states in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+**Loading:** perceived performance rules — respond to input within ~100ms, show progress for waits beyond ~1 second, skeleton screens for content layouts, determinate progress bars when duration is known, honest status text for multi-step processes ("Verifying with your bank…"). Never block the whole screen for a partial update; never show a spinner with no timeout or escape. Optimistic UI (showing success before server confirmation) suits low-risk actions, never money movement without clear pending states.
 
-## How to reason about it in an interview
+**Empty:** first-use empties are onboarding — explain the value, show a sample or template, one primary action ("Create your first invoice"). No-results empties help broaden the search: show active filters, suggest corrections, offer to clear. Completed empties can celebrate briefly and suggest the next job.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break empty/error/loading states into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+**Error:** message anatomy — what happened, why (if known and safe), what it means for the user's money/data, and what to do next, with a reference ID for support. Preserve entered data; place errors inline at the field plus a summary for long forms; make retry safe (idempotent) and obvious.
 
-## Worked example (hypothetical)
+```text
+State design checklist:
+Empty:  why empty + value of filling it + one clear action (+ sample)
+Loading: feedback <100ms, progress >1s, skeleton for content,
+         status text for steps, timeout with recovery
+Error:  what + why + impact on money/data + next action + reference ID
+        + preserved input + safe retry
+```
 
-Suppose a team must apply empty/error/loading states under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Instrument states: how often each error occurs, retry success rate, empty-state conversion to first action. A frequent error state is a product bug with good manners.
 
-## Follow-up questions to expect
+## Diagram
 
-- How would you measure whether empty/error/loading states is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+```text
+        [State: empty / loading / error]
+            |
+            v
+        [Explain what + why]
+            |
+            v
+        [Offer next action / retry]
+            |
+            v
+        < Preserve user input >
+            |
+            v
+        [Recover to success state]
+```
 
-## Common traps
+## Worked example
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+Hypothetical: a payout dashboard shows new merchants a blank table and the word "No data." Activation stalls: merchants do not know whether payouts are broken or simply absent. Redesign: first-use empty explains "Your first payout will appear here after a customer pays you," with a sample payout row greyed as an example, a "Share payment link" action, and expected settlement timing. Separately, payout failures previously showed "Error 500"; now they show reason categories — "Beneficiary bank rejected: account closed" — with next action and reference ID, and a safe retry for transient failures. Loading a 400-row report gets a skeleton plus progress text instead of a frozen screen. First-payout activation rises 11 points, "where is my money" tickets fall 38% (hypothetical).
+
+## Comparisons & trade-offs
+
+| State | User question | Good response | Bad response |
+|---|---|---|---|
+| First-use empty | Is this broken or new? | Value explanation, sample, first action | Blank screen, "No data" |
+| No-results empty | Did I search wrong? | Show filters, suggestions, clear action | Dead end |
+| Loading | Is it working? How long? | Skeleton/progress, status text | Frozen screen, endless spinner |
+| User error | What did I do wrong? | Inline, specific, preserved input | "Invalid input", cleared form |
+| System error | Is my money safe? | Impact statement, retry, reference ID | "Error 500", no recourse |
+| Permission/limit | Why blocked? | Reason, limit, path to raise/verify | Generic failure |
+
+Trade-off: detailed error reasons help users and attackers; reveal enough to act, never security internals (e.g. do not confirm whether an account exists on password reset).
+
+## Failure modes & traps
+
+- Blank empties that read as bugs and kill first-use activation.
+- Spinners without timeout, status or cancel; users force-quit and retry, creating duplicates in money flows.
+- Error messages with codes only, cleared forms, and no reference ID for support.
+- Optimistic success on payments that later fail silently — trust-destroying.
+- Same generic error for every failure, so users cannot self-recover and support cannot triage.
+- Designing states last, after happy-path launch, when they are most of what new users see.
+
+## Interview follow-ups
+
+**Q1: Why do empty states matter commercially?** A: They are the first screen most new users see; a guiding empty converts to first action, a blank one reads as broken and churns. Measure empty-to-action conversion.
+
+**Q2: Design an error for a failed payment.** A: State what happened, whether money moved, reason category in plain language, next action (retry safely, fix details, contact bank), reference ID, and preserved context. Never leave money status ambiguous.
+
+**Q3: Skeleton vs spinner?** A: Skeleton for content-shaped waits (lists, dashboards) to reduce perceived time; spinner/progress for actions and indeterminate short waits; status text for multi-step processes.
+
+**Q4: How much error detail is safe?** A: Enough to act, not enough to exploit: no security internals, no account-existence leaks, but specific field-level guidance for input errors.
+
+**Q5: How do you prioritise state improvements?** A: Instrument frequency and impact: most-seen errors and empties on activation paths first, weighted by support-ticket volume.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain empty/error/loading states in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Empty = onboarding: why, value, sample, one action.
+- Loading: feedback <100ms, progress >1s, skeleton for content, timeouts with recovery.
+- Error = what + why + money/data impact + next action + reference ID + preserved input.
+- Instrument states; frequent errors are bugs, not copy problems.

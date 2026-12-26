@@ -7,61 +7,82 @@ order: 72
 
 > A6. Stakeholders, leadership and communication [P0/L2]
 
-## Why this matters
+## Definition
+Executive communication is presenting information and decision asks to senior leaders in the compressed, outcome-first form their attention economics require. BLUF — bottom line up front, from military writing — states the conclusion or ask in the first lines, followed by supporting evidence. Pre-reads circulate material before meetings so synchronous time goes to discussion and decision. A decision ask names the choice, options, recommendation, and deadline.
 
-executive communication (BLUF, pre-reads, decision asks) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Executives process dozens of topics weekly with minutes each. Communication that buries the point under background forces them to excavate, and they will instead disengage or decide on partial understanding. BLUF respects the reader: conclusion first, then evidence in descending importance, detail in appendix. It is not dumbing down; it is ordering by decision value.
 
-## Core intuition
+## How it works / Formal theory
+A reliable executive artefact structure:
 
-executive communication (BLUF, pre-reads, decision asks) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```
+Line 1-3: BLUF - decision needed / headline result / recommendation
+Context: 3-5 lines maximum, only what changes interpretation
+Evidence: 3-5 numbers with trend and comparison, chart if shape matters
+Options: 2-3 with cost, risk, reversibility; recommendation marked
+Ask: who decides what, by when; cost of delay stated
+Appendix: analysis, risks, dissent, backup data
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Pre-read discipline: send at least 24 hours ahead for consequential decisions, keep the core to two pages or six slides, and open the meeting assuming it was read — with a two-minute recap for those who did not, not a full re-presentation. Pyramid principle (Minto): group supporting points under the headline claim, each level summarising the one below. Numbers need comparisons — versus target, prior period, competitor, or forecast — because naked numbers carry no judgement. Anticipate the two hardest questions and answer them in the document; executives trust presenters who surface weaknesses themselves.
 
-## Deep dive
+## Diagram
 
-- **Definition** — state executive communication (BLUF, pre-reads, decision asks) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
+        [BLUF headline]
+            |
+            v
+        [Pre-read: context + data]
+            |
+            v
+        [Decision ask explicit]
+            |
+            v
+        [Options + recommendation]
+            |
+            v
+        [Owners + dates confirmed]
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical pre-read opening: "Decision needed Thursday: approve $400k to dual-run payment processing during migration. Recommendation: approve. Without dual-running, migration risks a hard cutover with estimated 2% transaction failure for up to a week, roughly $900k revenue at risk and enterprise SLA penalties. Options: (A) dual-run, $400k, failure risk under 0.2%; (B) hard cutover, save $400k, accept risk; (C) delay migration a quarter, vendor contract penalty $150k and roadmap slip." The executive can decide from the first paragraph; the following pages exist to defend it under questioning.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break executive communication (BLUF, pre-reads, decision asks) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Format | Strength | Weakness |
+|---|---|---|
+| BLUF memo/pre-read | Decision-ready, skimmable | Requires writing discipline |
+| Slide narrative | Visual data shape | Presenter-dependent, hides gaps |
+| Dashboard review | Shared live numbers | Discussion drifts to trivia |
+| Verbal update | Fast, interactive | No record, inconsistent versions |
+| Long strategy document | Depth for big bets | Unread without executive summary |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- Background-first structure that reaches the ask on page four, if the reader persists.
+- Numbers without comparisons, trends, or targets — data that cannot support judgement.
+- Asks with no deadline or decider, producing discussion without decision.
+- Hiding risks and dissent, which executives discover later and price into your credibility.
+- Re-presenting the pre-read slide by slide, punishing those who prepared.
 
-Suppose a team must apply executive communication (BLUF, pre-reads, decision asks) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Interview follow-ups
+**Q1. How do you present a slipped launch to executives?** BLUF: new date, cause in one line, options with costs, recommendation, impact on commitments.
+**Q2. Executive has not read the pre-read. Move?** Two-minute BLUF recap, then discussion; do not re-present everything.
+**Q3. How much detail is enough?** Enough to decide and defend: headline, evidence, options, risks; depth in appendix.
+**Q4. Presenting bad metrics?** Lead with them, explain cause, state response and expected recovery; credibility compounds.
+**Q5. Slides or memo?** Memo for reasoning-heavy decisions, slides where data shape or visuals carry the argument; BLUF either way.
 
-## Follow-up questions to expect
+## Signals & measurement
+Communication quality is measurable: decision cycle time in your forums, percentage of asks decided in the meeting versus deferred, follow-up clarification volume, and whether executives cite your numbers in other rooms. Track which pre-reads generated decisions versus discussion; the pattern usually traces to ask clarity. Solicit direct feedback from one trusted executive on format and density — preferences vary, and calibration to the actual audience beats generic best practice. Over time, being the PM whose documents decide quickly is a visible form of leverage.
 
-- How would you measure whether executive communication (BLUF, pre-reads, decision asks) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## PM practice notes
+Draft the BLUF last in writing order but place it first; it should summarise conclusions you have actually reached. Cut context ruthlessly — every background sentence must earn its place by changing interpretation. Put one message per slide or section, titled with the conclusion rather than the topic. Rehearse the two hardest questions aloud. Close meetings by restating decisions, owners, and dates, then confirm in writing the same day. Executive communication is a craft with compounding returns: clarity buys autonomy.
 
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Scenario drill
+You have ten minutes with a chief executive between meetings. Open with the decision and recommendation in thirty seconds, offer the two supporting numbers, name the main risk, and stop. Let questions pull detail from your appendix. Brevity that still contains the trade-off is the whole craft in miniature.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain executive communication (BLUF, pre-reads, decision asks) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- BLUF: conclusion and ask in the first three lines.
+- Numbers need comparisons: target, trend, forecast, rival.
+- Options with cost, risk, reversibility; recommendation marked.
+- Pre-read 24 hours ahead; recap in two minutes, do not re-present.
+- Surface risks and dissent yourself; credibility compounds.

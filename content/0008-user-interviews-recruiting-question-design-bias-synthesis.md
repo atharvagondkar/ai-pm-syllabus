@@ -7,61 +7,91 @@ order: 8
 
 > A1. Product fundamentals and discovery [P0/L2]
 
-## Why this matters
+## Definition
 
-user interviews (recruiting, question design, bias, synthesis) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+A user interview is a structured conversation to understand a person's past behaviour, context, motivations and constraints around a job — not a pitch, demo or opinion poll. Rob Fitzpatrick's *The Mom Test* (2013) codifies the core rule: ask about specific past behaviour and facts, because people lie politely about future intentions. Teresa Torres's continuous discovery habit recommends weekly touchpoints with customers by the product triad. Interviews generate hypotheses and explain the "why" behind metrics; they do not, alone, prove demand or estimate market size.
 
-## Core intuition
+A good session lasts 30–60 minutes, follows a discussion guide rather than a script, and produces evidence: stories, workarounds, costs, artefacts (screenshots, spreadsheets) and verbatim language you can reuse in positioning.
 
-user interviews (recruiting, question design, bias, synthesis) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Intuition
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Ask "would you use an app that tracks expenses?" and everyone says yes; it costs nothing. Ask "show me how you tracked last month's expenses" and you see a crumpled notebook, a spouse's spreadsheet, and the real competitor. Interviews work when they excavate the last concrete episode, the way a good journalist asks "walk me through that day" instead of "how do you generally feel?"
 
-## Deep dive
+## How it works / Formal theory
 
-- **Definition** — state user interviews (recruiting, question design, bias, synthesis) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+**Recruiting:** define the segment by recent behaviour ("paid a supplier in the last 30 days"), screen with 4–6 questions, mix sources (existing users, churned users, non-users who use alternatives), offer a fair incentive, and over-recruit by ~20% for no-shows. Five to eight interviews per segment typically surface the major themes; Nielsen's usability research shows ~5 users find most usability issues, and thematic saturation in qualitative work often arrives in a similar range for a homogeneous segment — but heterogeneous markets need more.
 
-## How to reason about it in an interview
+**Question design:** open with context, then story-based prompts: "Tell me about the last time…", "What happened next?", "What was hard about that?", "What did you try before?", "What did that cost you in time or money?" Follow the energy: specifics, emotions and workarounds. Avoid leading ("don't you hate…?"), hypothetical ("would you pay…?"), double-barrelled and jargon questions. End with "what should I have asked?" and a request to see artefacts.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break user interviews (recruiting, question design, bias, synthesis) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+**Bias control:** confirmation bias (hearing support for your idea), social desirability (politeness), recall bias (recent or dramatic events dominate), and interviewer effects. Countermeasures: write hypotheses and disconfirming questions in advance, ask for examples, separate observation from interpretation in notes, have a second team member observe, and record with consent.
 
-## Worked example (hypothetical)
+**Synthesis:** debrief within 24 hours; extract opportunities, quotes and behavioural facts into an opportunity solution tree or affinity map; count how many participants showed each behaviour; triangulate with analytics and support data before deciding.
 
-Suppose a team must apply user interviews (recruiting, question design, bias, synthesis) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
+Evidence strength: past behaviour + money/time spent  >  stated intent
+                   >  opinions about your concept  >  compliments
+Saturation check: last 2-3 interviews add no new themes => stop or switch segment
+```
 
-## Follow-up questions to expect
+## Diagram
 
-- How would you measure whether user interviews (recruiting, question design, bias, synthesis) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+```text
+        [Recruit by recent behaviour]
+            |
+            v
+        [Ask past behaviour (Mom Test)]
+            |
+            v
+        [Probe specifics + workarounds]
+            |
+            v
+        [Synthesise themes + quotes]
+            |
+            v
+        [Decision / next test]
+```
 
-## Common traps
+## Worked example
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+Hypothetical: a team exploring merchant credit interviews 8 kirana-store owners who borrowed in the last 6 months. Instead of "would you take a digital loan?", they ask about the last borrowing episode. Six describe borrowing from a distributor at effectively 3–4% monthly, repaid in daily cash; four fear bank paperwork because a previous application took 5 weeks; seven keep a paper ledger the lender photographs. Synthesis: the pain is speed and certainty, not headline interest; trust comes from the distributor relationship. The riskiest assumption becomes "merchants will share ledger photos and accept digital repayment," testable with a concierge pilot — a far better output than eight polite yeses to a loan app.
+
+## Comparisons & trade-offs
+
+| Method | Best for | Weakness |
+|---|---|---|
+| User interviews | Why, context, jobs, language | Small n, recall and politeness bias |
+| Surveys | How many, segment sizing | Shallow, stated preference |
+| Usability tests | Can they complete the task? | Not demand or value |
+| Analytics | What actually happened at scale | No motive or context |
+| Diary studies | Behaviour over time in situ | Costly, participant burden |
+| Sales/win-loss calls | Buying criteria, competition | Buyer lens only, survivorship |
+
+Interviews trade statistical confidence for depth; pair them with quantitative checks before large builds.
+
+## Failure modes & traps
+
+- Pitching then asking "what do you think?": you collect compliments, not evidence. Keep concepts out until behaviour is mapped, or test concepts separately.
+- Recruiting friends, colleagues or only happy power users; churned and competitor users teach more.
+- Leading and hypothetical questions that manufacture validation.
+- Interviewing without a decision in mind: findings nobody acts on. State the decision and hypotheses first.
+- Synthesis by anecdote: the most vivid story wins over the pattern across eight transcripts. Count behaviours.
+- One big research phase per year instead of continuous weekly contact; insights stale as the product moves.
+
+## Interview follow-ups
+
+**Q1: How many interviews are enough?** A: Per homogeneous segment, 5–8 usually reaches thematic saturation for discovery; I stop when new sessions stop changing decisions, and I validate prevalence with data or a survey.
+
+**Q2: A user asks for a specific feature. What do you do?** A: Ask what happened the last time they needed it, what they did instead, and what it cost. Log the underlying opportunity, not just the requested solution.
+
+**Q3: How do you avoid bias?** A: Pre-written hypotheses with disconfirming questions, past-behaviour prompts, a second observer, separating facts from interpretations, and triangulating with behavioural data.
+
+**Q4: How do you recruit churned users?** A: Through support and account teams with a short, respectful ask, a meaningful incentive, and framing as learning, not win-back selling. Even 3–4 churn interviews beat speculation.
+
+**Q5: What do you do with findings?** A: Same-week synthesis into opportunities on the tree, ranked by frequency and severity, linked to a test or a decision; raw quotes attached so stakeholders hear users directly.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain user interviews (recruiting, question design, bias, synthesis) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Ask about the last specific episode; behaviour and spend beat intentions.
+- Recruit by recent behaviour; include churned and non-users; 5–8 per segment.
+- No pitching mid-interview; compliments are not evidence.
+- Synthesise within 24 hours, count patterns, triangulate with analytics.

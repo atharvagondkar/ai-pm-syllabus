@@ -5,63 +5,88 @@ order: 273
 ---
 # portfolio page (case study, teardown, builder projects with eval results)
 
-> E3. Portfolio and personal brand [P1/L3]
+## Definition
 
-## Why this matters
+A portfolio page is a single public page that collects your proof of work: one or two case studies of shipped product work, a teardown of an existing product, and builder projects with evaluation results. For AI PM candidates it answers the question CVs cannot — can this person actually do the work, and how do they think when the model is wrong?
 
-portfolio page (case study, teardown, builder projects with eval results) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Hiring managers are sceptical of claims and short on time. A portfolio converts assertion into inspection: the case study shows judgement on real constraints, the teardown shows product sense on a product you do not own, and the builder project shows hands-on fluency with models, prompts, and evals. Each artefact should be skimmable in three minutes and deep enough to survive thirty minutes of questioning, because anything published becomes interview material.
 
-portfolio page (case study, teardown, builder projects with eval results) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+Portfolio: positioning -> 1-2 case studies -> teardown
+  -> builder projects with eval results, cost and latency
+```
 
-## Deep dive
+## How it works
 
-- **Definition** — state portfolio page (case study, teardown, builder projects with eval results) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Structure the page as an argument, not a gallery:
 
-## How to reason about it in an interview
+```
+Header:    name, positioning line, contact, CV link
+Case study 1-2: problem, your role, options, decision, metrics, lessons
+Teardown:  product, segment, journey pains, 3 proposals with trade-offs
+Builder project(s): what you built, architecture, eval set + results,
+                    cost/latency, failure examples, what you would do next
+Writing:   3-5 best posts, linked
+Footer:    topics you can speak on, availability for community sessions
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break portfolio page (case study, teardown, builder projects with eval results) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Case studies must separate your decisions from the team's, anonymise confidential details, and include the metric movement with its attribution method. Teardowns should pick a product in your target domain, walk a real journey with screenshots you took yourself, and propose changes with prioritisation logic — including one proposal you reject and why. Builder projects are where AI PM portfolios differentiate: show the eval, not just the demo. Report dataset size and construction, the metric (accuracy, acceptance rate, rubric score), baseline comparison, cost per task, latency, and three failure examples with your analysis. A small project with honest evals beats an impressive demo with no measurement, because it mirrors production work.
+
+Keep the page fast, readable on mobile, and current. Date each artefact. Remove or archive work that no longer represents your level rather than letting it dilute the signal.
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply portfolio page (case study, teardown, builder projects with eval results) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical builder project entry: "Dispute-letter drafter — given a transaction and a customer description, drafts a dispute summary for agent review. Built with a hosted LLM, retrieval over policy documents, structured output. Eval: 120 historical cases labelled by two reviewers; draft acceptance (sent with minor edits) 68%, major-edit 22%, reject 10%; average handle time in shadow test down from 11 to 7 minutes. Cost: roughly 0.04 per draft at current API pricing, labelled as an estimate. Failures: invented a policy clause in 3 of 120 cases — mitigated by citation-required output and a blocked-topics list; misread amounts when descriptions contained multiple transactions." That paragraph, with a link to the repo and eval table, tells a hiring manager more than any bullet about "AI strategy". The case study beside it shows the same thinking at organisational scale.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether portfolio page (case study, teardown, builder projects with eval results) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Artefact | Proves | Effort | Risk |
+| --- | --- | --- | --- |
+| Shipped-work case study | Judgement, impact, collaboration | Medium; confidentiality care | Over-claiming scope |
+| Product teardown | Product sense, domain interest | Low-medium | Superficial feature lists |
+| Builder project with evals | Hands-on AI fluency, measurement | Medium-high | Demo without eval reads as toy |
+| Writing collection | Clarity, consistency, expertise | Ongoing | Volume over substance |
+| Certificates list | Course completion | Low | Weak signal alone; keep minimal |
 
-## Common traps
+Trade-off: depth versus maintenance. Four strong, current artefacts outperform twelve stale ones. Budget a quarterly refresh — update metrics, replace the weakest item, check every link — or the portfolio begins arguing against you.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Demo without eval:** a slick video, no dataset, no failure analysis.
+- **Confidential case studies:** employer metrics or customer details you had no right to publish.
+- **Team outcomes as solo wins,** exposed by the first probing question.
+- **Teardown as feature wishlist** with no segment, journey, or prioritisation.
+- **Broken links, slow page, unreadable on mobile** — craft signals matter for PMs.
+- **Undated, stale artefacts** implying your best work is years old.
+- **Inflated metrics** that differ from CV or reference accounts.
+- **No contact path** or positioning line; visitors cannot act on interest.
+
+## Interview follow-ups
+
+**Q: "Walk me through your builder project's eval."**
+Model answer: dataset construction, labelling, metric definition, baseline, results, and the failure cluster you fixed first — in that order.
+
+**Q: "What would you build next on this project?"**
+Model answer: the improvement with the best quality-per-cost, what eval would prove it, and what you deliberately would not build.
+
+**Q: "Your teardown criticises our competitor — what about our product?"**
+Model answer: apply the same method live to their product, constructively, with segment and trade-offs; this is often the real test.
+
+**Q: "Which case study are you least proud of?"**
+Model answer: the one with the weakest outcome, what you learned, and what changed in your practice afterwards.
+
+**Q: "How do you choose what goes on the portfolio?"**
+Model answer: relevance to target roles, recency, and whether you can defend every number under questioning.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain portfolio page (case study, teardown, builder projects with eval results) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Page structure: positioning, case studies, teardown, builder projects, writing.
+- Builder projects: architecture, eval set, results vs baseline, cost, latency, failures.
+- Case studies: your decisions separated from team's; attribution method stated.
+- Teardowns: segment, journey, prioritised proposals, one rejected idea.
+- Date everything; quarterly refresh; remove diluting work.
+- Publish only what you can defend for thirty minutes of probing.

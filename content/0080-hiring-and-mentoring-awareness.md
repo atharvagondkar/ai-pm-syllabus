@@ -7,61 +7,80 @@ order: 80
 
 > A6. Stakeholders, leadership and communication [P0/L2]
 
-## Why this matters
+## Definition
 
-hiring and mentoring awareness. --- is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+Hiring awareness for a PM means understanding how product, engineering, design and data roles are scoped, interviewed and levelled, and being able to contribute usefully to loops you join — writing a scorecard, running a product-sense or execution interview, and giving evidence-based hire/no-hire input — even before you manage anyone. Mentoring is a structured relationship where a more experienced person helps someone grow through advice, feedback and sponsorship-adjacent support, distinct from coaching (drawing out the person's own answers) and managing (owning their performance and pay). PMs mentor associate PMs, analysts and cross-functional partners, and are usually mentored themselves.
 
-## Core intuition
+## Intuition
 
-hiring and mentoring awareness. --- — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+A team is the product's rate limiter: one strong hire compounds for years, one mis-hire costs a team quarters of management time and morale. Interviewing is a measurement problem — you are predicting job performance from a few hours of signals — so it deserves the same rigour as any other measurement: define the bar before meeting candidates, use structured questions, and record evidence rather than vibes. Mentoring works the same way: vague encouragement changes nothing; a specific goal, regular cadence and honest feedback on real artefacts does.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works
 
-## Deep dive
+Hiring loop mechanics. Start from the role scorecard: mission, outcomes in 6–12 months, competencies (for a PM: product sense, execution, analytical rigour, communication, domain depth), and what "bar-raising" looks like at the target level. Use structured interviews: same core questions per candidate, work-sample exercises resembling the real job (a product case with data, a spec critique, a metrics diagnosis), and independent written feedback before the debrief to avoid anchoring. Score against the scorecard with evidence quotes; distinguish "not yet at level" from "not a fit at any level". Watch for bias traps: similarity attraction, halo from a famous employer, penalising communication style over substance, and unstructured "culture fit" as a veto. Sell honestly: candidates who join under false pretences leave, and the PM who oversold owns the attrition.
 
-- **Definition** — state hiring and mentoring awareness. --- in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Levelling awareness: scope, ambiguity, autonomy and impact grow with level; a senior PM is expected to define problems, not just solve assigned ones. When you interview, calibrate to the level being hired, not to your own strengths.
 
-## How to reason about it in an interview
+Mentoring mechanics: agree the goal (promotion case, first launch, stakeholder management), cadence (30–45 minutes fortnightly is common), confidentiality boundaries, and what artefacts you will review. Use a mix of telling (share how you handled a similar situation), asking (what options have you considered?) and sponsoring (nominate them for visible work — note sponsorship, spending your credibility, is what actually accelerates careers, and it is distinct from mentoring advice). End or reset the relationship when the goal is met; indefinite mentoring drifts into chat.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break hiring and mentoring awareness. --- into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
+
+```text
+        [Role scorecard + bar]
+            |
+            v
+        [Structured interviews]
+            |
+            v
+        [Work sample / case]
+            |
+            v
+        [Onboard with mentor]
+            |
+            v
+        [Grow: feedback + scope]
+```
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply hiring and mentoring awareness. --- under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a PM joins a loop for a senior PM role. Two finalists: A from a famous consumer app, polished storytelling, weak on metrics follow-ups; B from a smaller B2B firm, plainer presentation, precise on experiment design and trade-offs. Independent scorecards before debrief show A scoring high on communication, low on analytical rigour; B the reverse. The scorecard for this role — a data-heavy platform product — weights analytical rigour highest. The panel hires B, and the PM's written evidence (specific answers, not impressions) is what survives the debrief challenge. Six months later B has shipped the experimentation platform; the counterfactual is unknowable, but the process was defensible and repeatable.
 
-## Follow-up questions to expect
+Mentoring mini-example: an associate PM wants promotion in a year. Mentor and mentee map the gap against the level rubric (hypothetical: needs one end-to-end launch and exec exposure), pick two stretch assignments, review one artefact per session, and rehearse the promotion narrative quarterly. Progress is visible because the rubric, not mood, defines it.
 
-- How would you measure whether hiring and mentoring awareness. --- is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
 
-## Common traps
+| Activity | Purpose | PM's contribution | Trap |
+|---|---|---|---|
+| Structured interview | Predict performance | Scorecard questions, evidence notes | Winging it; halo bias |
+| Work-sample case | Observe real skills | Realistic prompt, fair rubric | Testing trivia or unpaid consulting |
+| Debrief | Aggregate signals | Independent scores first | Anchoring on loudest voice |
+| Mentoring | Grow a person | Goals, cadence, artefact feedback | Advice without follow-up |
+| Sponsorship | Spend credibility for them | Nominations, visible assignments | Confusing it with mentoring |
+| Coaching | Draw out their answers | Questions, reflection | Doing it when they need direct teaching |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- Hiring for pedigree or polish over evidence against the scorecard.
+- "Culture fit" used to reject difference; hire for culture add and values alignment instead.
+- Interview loops so long and slow that strong candidates accept elsewhere; speed is part of quality.
+- Mentoring as venting sessions with no goal, artefact or follow-up.
+- Mentoring someone you also performance-manage without naming the conflict.
+- Giving mentees answers to every problem, creating dependence instead of judgement.
+
+## Interview follow-ups
+
+**Q: How do you evaluate PM candidates?** A: Against a scorecard written before the loop: product sense, execution, analytics, communication, with structured questions and a work sample, independent written scores, and evidence quoted in the debrief. I calibrate to the level and watch for halo and similarity bias in myself first.
+
+**Q: What makes a good product case interview?** A: A realistic, ambiguous problem with data to reason over, scored on structure, user insight, metric choice and trade-offs — not on guessing the interviewer's favourite feature. Candidates should be able to ask clarifying questions, as in the real job.
+
+**Q: How do you mentor an associate PM?** A: Agree a goal tied to the level rubric, meet fortnightly, review real artefacts, mix advice with questions, and actively sponsor them into visible work. I track whether the gap is closing, not whether sessions feel pleasant.
+
+**Q: How do you use mentors yourself?** A: With specific asks — review this promotion packet, pressure-test this strategy — prepared material sent ahead, and a report-back on what I did with the advice. Mentors invest where their input visibly lands.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain hiring and mentoring awareness. --- in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Scorecard first: mission, outcomes, competencies, bar at level.
+- Structured questions + work sample + independent scores before debrief.
+- Evidence quotes beat impressions; watch halo and similarity bias.
+- Mentoring = goal + cadence + artefact feedback; sponsorship = spending credibility.
+- Calibrate to the level being hired, not to your own profile.

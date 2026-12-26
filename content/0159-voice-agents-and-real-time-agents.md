@@ -3,65 +3,78 @@ title: voice agents and real-time agents
 group: TRACK B — AI Product Management (core to frontier)
 order: 159
 ---
-# voice agents and real-time agents
 
-> B6. Agents and agentic workflows [P0/L2, P1/L3]
+# Voice agents and real-time agents
 
-## Why this matters
+## Definition
+Voice agents conduct spoken conversations: speech recognition (ASR) transcribes the user, a model reasons and may call tools, and text-to-speech (TTS) speaks the reply — or a single speech-to-speech model handles audio end to end. Real-time agents generalise this to any latency-critical interaction where turn-taking, interruption and streaming responses define quality as much as correctness.
 
-voice agents and real-time agents is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Text chat forgives delay; conversation does not. A two-second silence in chat is nothing, on a phone call it is a broken line, and people start talking over it. Voice is therefore a latency and choreography problem wrapped around a language problem: who speaks, who interrupts, how you know the other person finished, and how gracefully you recover when you mishear.
 
-## Core intuition
+## Diagram
 
-voice agents and real-time agents — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```text
+Caller speech -> ASR (streaming) -> LLM (streaming) -> TTS (streaming)
+     ^ endpointing/barge-in detection          first audio out
+Latency budget = sum of stage delays; overlap stages to hide it
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+The cascaded pipeline budgets latency stage by stage: endpointing (deciding the user finished speaking, ~200-500 ms of silence detection), ASR streaming, model time-to-first-token, tool calls, TTS time-to-first-audio. Human conversational gaps average roughly 200 ms; users perceive sluggishness beyond about 800 ms to first audio and abandonment rises sharply past a few seconds of dead air.
 
-## Deep dive
+```
+latency budget example (hypothetical targets):
+endpointing 300ms + ASR final 150ms + model TTFT 400ms + TTS first audio 200ms
+= ~1,050ms to first sound; stream everything, overlap stages
+```
 
-- **Definition** — state voice agents and real-time agents in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Techniques that buy time honestly: streaming ASR and TTS, speaking a brief acknowledgement while a tool runs ("checking that now"), filler that is truthful rather than deceptive, and prefetching likely data. Barge-in — the user interrupting mid-sentence — must stop TTS immediately and treat the interruption as the new turn; agents that talk over users feel broken regardless of accuracy.
 
-## How to reason about it in an interview
+Error structure differs from text: ASR mishears names, numbers and accents; numbers and identifiers need confirmation read-backs ("that's 4-9-9, correct?"); low-confidence transcripts should trigger clarification, not confident action. Speech-to-speech models reduce latency and preserve tone, but sacrifice inspectability: no clean transcript of reasoning, harder tool integration and evaluation. Cascades remain easier to control, log and evaluate per stage.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break voice agents and real-time agents into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Worked example
+Hypothetical: a phone agent for appointment booking. Version one: 2.4 seconds to first audio, no barge-in, booking completion 41%. Fixes: streaming pipeline cutting first audio to 900 ms, barge-in enabled, read-back confirmation for date and phone number, and a spoken acknowledgement during calendar lookup. Completion rises to 68%, average call length falls despite confirmations, because fewer calls derail into repetition. The model did not change; choreography did. Note the metric choice: completion and correction rate, not transcript accuracy alone.
 
-## Worked example (hypothetical)
+Voice also changes evaluation practice. Transcript-based scoring misses prosody, interruption handling and the felt experience of dead air, so voice evals need audio-level review: sampled call recordings scored for turn-taking quality, recovery after mishearing, and whether confirmations actually prevented errors. Instrument the call timeline — silence gaps, barge-in events, repeated phrases — because those signals predict abandonment better than word error rate alone. A voice agent is a performance, and it must be reviewed as one, not only read as a transcript.
 
-Suppose a team must apply voice agents and real-time agents under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Comparisons & trade-offs
+| Architecture | Latency | Control/eval | Expressiveness | Fits |
+|---|---|---|---|---|
+| Cascaded ASR-LLM-TTS | Higher, budgetable | Per-stage logs, tool-friendly | TTS-limited | Transactions, regulated flows |
+| Speech-to-speech model | Lowest | Opaque, harder eval | Natural tone, emotion | Companionship, fluid dialogue |
+| Hybrid | Medium | Mostly inspectable | Good | Most production voice today |
+| Text chat with voice notes | N/A | Full | Low | Async, low urgency |
 
-## Follow-up questions to expect
+## Failure modes & traps
+- **Dead air:** tool calls with silence; users hang up or repeat themselves, corrupting the turn.
+- **No barge-in:** the agent monologues over interruptions.
+- **Confident mishearing:** acting on a misrecognised amount or name without read-back confirmation.
+- **Endpointing errors:** cutting users off mid-thought, or waiting so long the conversation stalls; tune per population, including slower speakers.
+- **Accent and language inequity:** ASR quality varies by accent, age and language; measure completion by segment, not just overall.
+- **No escape to human or keypad:** some users and some moments need DTMF, text or a person; forcing voice-only is an accessibility failure.
+- **Recording and consent gaps:** disclosure, retention and consent rules vary by jurisdiction; design them in, not on.
 
-- How would you measure whether voice agents and real-time agents is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Interview follow-ups
+**Q: What latency target for voice, and how do you hit it?**
+A: First audio under roughly 800 ms to 1 second; stream ASR, model and TTS, overlap stages, acknowledge during tool calls, and budget each stage explicitly.
 
-## Common traps
+**Q: Cascaded versus speech-to-speech?**
+A: Cascade for control, logging, tools and evaluation in transactional or regulated settings; speech-to-speech for naturalness and latency where opacity is acceptable. Hybrid is common.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+**Q: How do you handle misrecognition of critical data?**
+A: Confidence-aware clarification and read-back confirmation for numbers, names and amounts; never execute irreversible actions on unconfirmed transcripts.
+
+**Q: Metrics for a voice agent?**
+A: Task completion, time to first audio, barge-in handling, correction and repetition rate, escalation rate, and completion segmented by accent/language group.
+
+**Q: When is voice the wrong channel?**
+A: Noisy environments, privacy-sensitive content in public, complex visual information, and users who need text for accessibility. Offer channel choice.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain voice agents and real-time agents in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Voice quality = latency + turn-taking + recovery, not only accuracy.
+- Budget endpointing, ASR, model and TTS; target first audio under ~1s.
+- Barge-in must stop speech instantly and take the new turn.
+- Read back numbers, names and amounts before acting.
+- Acknowledge truthfully during tool calls; never leave dead air.
+- Measure completion by accent/language segment; always offer escape.

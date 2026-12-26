@@ -7,61 +7,84 @@ order: 70
 
 > A6. Stakeholders, leadership and communication [P0/L2]
 
-## Why this matters
+## Definition
+Negotiation is reaching agreement between parties with partly aligned, partly opposed interests — over scope, price, timelines, resources, contract terms. Core concepts from Fisher and Ury's Getting to Yes and modern practice: BATNA (best alternative to a negotiated agreement), reservation price (walk-away point), ZOPA (zone of possible agreement between reservation prices), interests versus positions, and anchoring. PMs negotiate daily internally and with vendors, partners, and customers.
 
-negotiation basics is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Negotiation strength comes from alternatives and information, not toughness. Knowing your walk-away point and the other side's interests converts haggling into problem-solving: trades where each side gives what it values less for what it values more. Most product negotiations are repeated games — the vendor, partner, or engineering team across the table will be there next quarter — so reputation is an asset on the balance sheet.
 
-## Core intuition
+## How it works / Formal theory
+Preparation template:
 
-negotiation basics — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```
+My interests (ranked), their likely interests
+My BATNA and reservation price; estimate of theirs -> ZOPA exists?
+Objective criteria: market rates, benchmarks, precedent, cost data
+Tradeables: price, scope, timeline, term length, exclusivity,
+            payment terms, service levels, publicity, roadmap input
+Opening anchor: ambitious but defensible with criteria
+Concession plan: small, decreasing, always traded, never unilateral
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Anchoring effects are robust: first numbers pull outcomes, so anchor with justification rather than splitting differences reflexively. Logrolling — trading across differently valued issues — creates value positional bargaining cannot. Internal negotiations use the same machinery with different currency: scope, sequencing, staffing, and credit are tradeables; strategy and capacity maths are objective criteria. BATNA improvement is the highest-leverage preparation: a second vendor quote, a phased-scope alternative, or a credible do-nothing option changes every conversation.
 
-## Deep dive
+## Diagram
 
-- **Definition** — state negotiation basics in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
+        [BATNA known]
+            |
+            v
+        [Interests + priorities]
+            |
+            v
+        [Trade, don't concede free]
+            |
+            v
+        [Anchor with rationale]
+            |
+            v
+        [Close + document terms]
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: renewing a fraud-detection vendor at $420k yearly, up 25%. Preparation: alternative vendor quoted $340k with migration cost $60k, setting BATNA near $400k first-year equivalent; internal build is not credible. Interests: vendor wants multi-year term and a reference logo; the company wants price certainty and model-performance guarantees. Negotiation trades a three-year term and case-study rights for $355k yearly with annual caps, performance service levels with credits, and termination rights if detection rates miss thresholds. Both sides beat their alternatives; the trades, not haggling over the headline, created the surplus.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break negotiation basics into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Approach | Strength | Weakness |
+|---|---|---|
+| Interest-based (win-win) | Durable, value-creating | Needs trust and information |
+| Positional haggling | Simple, fast for commodities | Leaves trades undiscovered |
+| BATNA-driven | Strength from alternatives | Requires real alternatives |
+| Objective criteria | Legitimacy, face-saving | Criteria can be contested |
+| Deadline pressure | Forces closure | Manufactured deadlines backfire |
+| Multi-issue packages | Logrolling surplus | Complexity, slower |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- Negotiating without a BATNA, so any agreement feels necessary and price discipline collapses.
+- Unilateral concessions hoping for reciprocity that never arrives; trade every move.
+- Revealing your reservation price or deadline pressure unnecessarily.
+- Winning terms that make the partner unprofitable or resentful, repaid in service quality.
+- Treating internal colleagues as opponents to beat rather than partners in repeated games.
 
-Suppose a team must apply negotiation basics under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Interview follow-ups
+**Q1. Vendor raises price 30% at renewal. Plan?** Build BATNA first, understand their interests, trade term/scope/publicity, anchor with market criteria.
+**Q2. Engineering says six months, you need three. Negotiation?** Trade scope phasing, staffing, and sequencing against objective capacity data; improve your alternative (phased launch).
+**Q3. What is your walk-away discipline?** Reservation price set in preparation, before emotion and sunk cost enter the room.
+**Q4. Customer demands a feature to sign. Response?** Price the demand in roadmap opportunity cost, offer alternatives (configuration, partner, paid services), protect the core roadmap.
+**Q5. Anchoring ethics?** Anchor ambitiously with defensible criteria; fabricated constraints destroy trust when discovered.
 
-## Follow-up questions to expect
+## Signals & measurement
+Negotiation quality is measurable: outcomes versus BATNA and versus market benchmarks, concession patterns, contract performance over the term, and relationship health at renewal. Internally, track how often agreements hold without relitigation. Prepare a one-page brief before significant negotiations and a short debrief after; the debriefs compound into institutional skill. Watch for value leakage after signing — service levels unmonitored, caps unenforced — because negotiated value not managed is value donated back.
 
-- How would you measure whether negotiation basics is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## PM practice notes
+Prepare in writing, negotiate in person, confirm in writing. Ask questions longer than feels natural; the other side's interests usually surface if silence is tolerated. Package proposals rather than conceding item by item, so trades stay linked. Keep emotion as information, not strategy: visible frustration occasionally signals stakes, habitual anger signals weakness. Finally, protect the relationship in repeated games — the cheapest concession is often credit, flexibility on timing, or public acknowledgement, currencies that cost little and buy much.
 
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Scenario drill
+A key customer demands a bespoke feature as a condition of renewal. Price the demand honestly: engineering weeks, maintenance, roadmap displacement, and precedent for other accounts. Then package alternatives — configuration, partner integration, paid professional services, or a generalised version serving five accounts — each with timeline and cost sharing. Negotiating from that menu, with renewal value and churn risk quantified, turns a hostage moment into a commercial choice. Whatever is agreed, write scope boundaries and expiry into the contract; bespoke commitments without sunsets become permanent tax.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain negotiation basics in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Strength comes from BATNA and information, not toughness.
+- Know reservation price and ZOPA before entering.
+- Trade across issues; never concede unilaterally.
+- Anchor ambitiously with objective criteria.
+- Repeated games: reputation is an asset, spend it carefully.

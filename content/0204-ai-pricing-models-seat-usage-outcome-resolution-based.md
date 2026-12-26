@@ -7,61 +7,61 @@ order: 204
 
 > B9. AI strategy, economics and transformation [P0/L2]
 
-## Why this matters
+## Definition
+AI pricing models determine how customers pay for AI capability: per seat, per usage (tokens, requests, documents), per outcome (resolved ticket, completed task), or hybrids with platform fees and included allowances. Because inference creates real marginal cost, pricing is simultaneously a growth lever, a margin protector and a signal of what value the vendor claims to deliver.
 
-AI pricing models (seat, usage, outcome/resolution-based) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Seat pricing worked when software cost was fixed; AI breaks it because two users on the same seat can differ a hundredfold in inference cost. Usage pricing aligns cost but makes bills unpredictable and discourages experimentation. Outcome pricing aligns value best but forces the vendor to prove attribution. The right model depends on how measurable the outcome is and how variable usage is across customers.
 
-## Core intuition
+## Diagram
 
-AI pricing models (seat, usage, outcome/resolution-based) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```text
+Pricing: per seat | per usage (tokens/tasks) | per outcome/resolution
+Match price unit to value unit; watch gross margin per cohort
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Evaluate models on: **value alignment** (pay rises with value received), **cost coverage** (revenue covers inference at heavy use), **predictability** (customers can budget), **friction** (does pricing discourage the usage that creates habit and data?), and **measurability** (can both sides agree the unit happened?). Patterns: seat + fair-use cap; seat + usage overage; credit packs; per-resolution with quality conditions (resolved and not reopened within 72 hours); platform fee + outcome fee. Guardrails: included allowances to encourage adoption, alerts and caps to prevent bill shock, per-user budgets for enterprise admins, and margin floors modelled at p95 usage, not average. Price discrimination by model tier (fast/standard/frontier) lets customers choose their cost-quality point. Watch for adverse selection: outcome pricing attracts customers with the hardest cases; usage pricing repels your best power users if uncapped.
 
-## Deep dive
-
-- **Definition** — state AI pricing models (seat, usage, outcome/resolution-based) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
-
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break AI pricing models (seat, usage, outcome/resolution-based) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```
+viable price: willingness_to_pay ≥ price ≥ inference + support + margin at p95 usage
+if no such price exists, redesign cost or scope — do not subsidise silently
+```
 
 ## Worked example (hypothetical)
+Hypothetical: AI support agent. Seat pricing at $50/agent/month fails: one customer automates 20,000 tickets monthly on 5 seats, inference $1,800 against $250 revenue. Usage at $0.10/conversation covers cost but finance teams resist unpredictable bills. Outcome pricing: $0.90 per resolved ticket (no reopen in 72h, CSAT not negative), platform fee $500/month. Customer handling 20,000 tickets with 55% resolution pays 11,000 × $0.90 + $500 = $10,400 versus human cost assumed $4/ticket = $44,000 for those resolutions. Vendor inference at $0.09/resolution leaves healthy margin. Both sides can verify the unit in the helpdesk.
 
-Suppose a team must apply AI pricing models (seat, usage, outcome/resolution-based) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Comparisons & trade-offs
+| Model | Value alignment | Margin safety | Adoption friction | Attribution burden |
+|---|---|---|---|---|
+| Per seat | Low | Poor under heavy use | Low | None |
+| Per usage/token | Medium | High | Medium–high | Low |
+| Per outcome/resolution | High | Medium | Low | High |
+| Platform + allowance + overage | Medium–high | High | Low | Low |
+| Credits | Medium | High | Medium | Low |
 
-## Follow-up questions to expect
+## Failure modes & traps
+- **Unlimited AI on flat seats**: heavy users and automation loops erase margin; fair-use and caps are not optional.
+- **Bill shock**: usage pricing without alerts, caps or forecasting destroys trust at first invoice.
+- **Outcome gaming**: vendor optimises the measured outcome (closing tickets fast) over real value (solving problems); add quality conditions.
+- **Metering anxiety**: per-token pricing makes users ration the experimentation that creates habit and feedback data.
+- **Pricing below inference cost to win logos**, with no path to margin as usage grows.
 
-- How would you measure whether AI pricing models (seat, usage, outcome/resolution-based) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Seat or usage pricing for an AI copilot?** A: Hybrid: seat with generous allowance plus overage, protecting margin while keeping budgeting simple; pure usage if usage variance is extreme.
+**Q: When does outcome pricing work?** A: When the outcome is objectively verifiable in a system both sides trust, quality conditions prevent gaming, and case mix is understood.
+**Q: How do you price model tiers?** A: Let customers choose speed/quality tiers with transparent multipliers; default to the tier that meets quality at lowest cost.
+**Q: Competitor offers unlimited. Response?** A: Compete on outcome value and total cost, expose fair-use reality, and protect your margin; matching unsustainable pricing is a slow loss.
 
 ## Cheat sheet
+- AI marginal cost is real; flat unlimited pricing needs caps.
+- Hybrid seat + allowance + overage balances predictability and margin.
+- Outcome pricing needs verifiable units plus quality conditions.
+- Model margin at p95 usage, not the average user.
+- Pricing that discourages use also discourages habit and feedback data.
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+## Metrics and rollout
+Track revenue and inference cost per account, margin distribution (not just average), allowance utilisation, overage frequency, bill-shock complaints and expansion by pricing tier. Pilot new pricing with a cohort and grandfather existing customers transparently; surprise repricing is a churn event. Instrument usage visibility for customers — dashboards, alerts, forecasts — as part of the product, because predictable bills retain. Revisit pricing as model costs fall: pass through selectively to grow usage where elasticity is proven, and bank margin where value is already clear.
 
-## Mastery check
-
-- Explain AI pricing models (seat, usage, outcome/resolution-based) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+## Pricing experiments and migration
+Treat pricing as a product surface to test: pilot outcome pricing with design partners, compare conversion, usage and margin against seat cohorts, and watch for case-mix selection effects. Grandfathering and migration paths matter as much as the new model itself; customers who feel repriced unfairly churn regardless of arithmetic. Sales compensation must align with the pricing model, or the field will discount back to familiar seat deals. Publish usage dashboards and forecasting tools before enforcing overages. As inference costs fall, decide explicitly where savings go — margin, price reduction, or quality investment — segment by segment, rather than letting competitors set the pace.

@@ -7,61 +7,63 @@ order: 222
 
 > B10. Responsible AI, safety, security, privacy, governance [P0/L2]
 
-## Why this matters
+## Definition
+Incident response for AI failures is the prepared capability to detect, contain, communicate, remediate and learn from AI-specific incidents: wrong outputs at scale, biased decisions, data leakage, agent misbehaviour, provider outages and safety failures. It extends classic incident management with AI-specific detection, rollback of models and prompts, and customer redress.
 
-incident response for AI failures is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+AI incidents differ from ordinary outages: the system can be up, fast and confidently wrong. Detection may come from customers or social media rather than alarms. Response must therefore include quality monitoring, the ability to degrade or disable AI behaviour quickly, and remediation for people already affected — not only fixing the system going forward.
 
-## Core intuition
+## Diagram
 
-incident response for AI failures — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```text
+Detect (monitoring/complaints) -> contain (disable/rollback)
+  -> assess harm -> remediate customers -> root-cause -> prevent
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Prepare before incidents: **detection** — quality monitors, drift and fairness alerts, complaint-theme tracking, provider status, anomaly detection on override and escalation rates; **severity levels** defined by customer harm, scale, regulatory exposure and reversibility; **containment levers** — feature flags to disable or degrade AI, model/prompt rollback, routing to human queues, rate limits, kill switches for agents; **roles** — incident commander, product, engineering, risk/compliance, communications, customer operations; **communication templates** for customers, partners and regulators, pre-approved in structure. During: declare early, contain first (stop the harm), preserve evidence (logs, model and prompt versions, affected population), assess scope from audit records, remediate affected customers proactively — corrections, refunds, reversed decisions — and meet regulatory notification duties. After: blameless postmortem with root cause across data, model, prompt, retrieval, guardrails and process; corrective actions tracked to closure; eval sets updated with incident cases so regression is tested. Game-day exercises rehearse AI scenarios, including the confidently-wrong-at-scale case.
 
-## Deep dive
-
-- **Definition** — state incident response for AI failures in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
-
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break incident response for AI failures into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```
+AI incident severity = harm per customer × customers affected × duration undetected
+detection speed is a severity multiplier — invest in quality monitoring
+```
 
 ## Worked example (hypothetical)
+Hypothetical: a model update causes an assistant to quote outdated fees to 40,000 customers over 6 hours. Detection: complaint-theme alert plus sampled-output quality monitor flag fee mismatches. Containment: feature flag reverts to previous model and prompt within 25 minutes; fee answers temporarily served from pricing engine only. Scope: audit logs identify affected sessions and quoted figures. Remediation: proactive messages, automatic refunds of differences, regulator notification assessment. Postmortem: stale cache plus missing eval slice for fee changes; both fixed, incident cases added to regression suite. Total customer harm contained to small refunds instead of an ombudsman wave.
 
-Suppose a team must apply incident response for AI failures under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Comparisons & trade-offs
+| Incident type | Detection | Containment | Remediation |
+|---|---|---|---|
+| Wrong outputs at scale | Quality monitors, complaints | Rollback, degrade, disable | Corrections, refunds, reversed decisions |
+| Bias discovered | Fairness monitoring, audit | Pause decisions, human review | Re-decide affected cases, redress |
+| Data leakage | Security alerts, reports | Revoke access, kill agent | Notification, regulator duties |
+| Provider outage | Health checks | Failover, queue, manual path | Service credits, backlog clearance |
+| Agent misbehaviour | Tool-call anomalies | Kill switch, privilege revoke | Undo actions, customer contact |
 
-## Follow-up questions to expect
+## Failure modes & traps
+- **Uptime-only monitoring**: system green while outputs are wrong; quality signals must page.
+- **No kill switch**: team debates while harm scales; containment levers must be pre-built and authorised.
+- **Evidence destruction**: logs rotated or versions overwritten before investigation.
+- **Silent fixes**: correcting the system without remediating affected customers; regulators and trust both suffer.
+- **Postmortem without eval updates**: same failure recurs next model release.
 
-- How would you measure whether incident response for AI failures is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: AI is confidently wrong at scale. First hour?** A: Declare incident, contain via rollback or disable, preserve evidence, scope affected customers from logs, start communications and remediation planning.
+**Q: How do you detect AI incidents?** A: Quality and fairness monitors, complaint themes, override/escalation anomalies, sampled human review — not uptime alone.
+**Q: Who communicates with customers and regulators?** A: Pre-assigned owners with templates; proactive, specific communication beats waiting for discovery.
+**Q: What makes AI postmortems different?** A: Root cause spans data, model, prompt, retrieval and guardrails; corrective actions include new eval cases and monitoring thresholds.
 
 ## Cheat sheet
+- Detect quality failures, not only outages.
+- Pre-build containment: flags, rollback, kill switches, human routing.
+- Preserve evidence; scope affected customers from audit logs.
+- Remediate people, not only systems: corrections, refunds, reversals.
+- Incident cases enter regression evals permanently.
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+## Metrics and rollout
+Track time-to-detect, time-to-contain, affected-customer count, remediation completion and repeat-incident rate. Roll out readiness through game days covering wrong-at-scale, leakage and provider-outage scenarios, with communications and compliance at the table. Maintain runbooks per AI feature with containment levers and owners. Review incident metrics in governance forums; a falling time-to-detect is evidence that monitoring investment works.
 
-## Mastery check
+## Readiness as a launch requirement
+No consequential AI feature should launch without a named incident owner, containment levers tested in production-like conditions, monitoring that can detect quality failure, and customer remediation paths agreed with operations and compliance. Include AI scenarios in organisational crisis exercises, not only engineering game days, so communications, legal and executive decision-making are rehearsed. Maintain a severity matrix with notification duties per jurisdiction and sector. After every incident, update runbooks, evals and monitoring, and verify corrective actions closed. Readiness is perishable: rehearse on a calendar, especially after major model or autonomy changes.
 
-- Explain incident response for AI failures in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+Customer remediation should be budgeted and authorised in advance — refund authority, decision-reversal process, communication templates — so incident teams are not negotiating approvals while harm continues. Speed of redress is part of incident severity in regulators' and customers' eyes, and pre-authorisation is what makes speed possible.

@@ -7,61 +7,72 @@ order: 63
 
 > A5. Strategy, business and growth [P0/L2]
 
-## Why this matters
+## Definition
+Partnerships and ecosystem strategy concern building value through other firms' distribution, infrastructure, licences, and customer relationships rather than owning every layer. In payments the ecosystem is explicit: card schemes set rules and interchange, issuing banks provide cards and credit, acquirers and processors move transactions, gateways and platforms embed acceptance, and software providers own merchant workflow. Each participant captures a slice of economics and controls a gate others must pass.
 
-partnerships and ecosystem strategy (schemes, issuers, processors, platforms) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+No payments product is standalone; it is a negotiated position inside a chain of regulated, incentivised actors. Strategy means choosing which layers to own, which to rent, and how to remain valuable to partners who could bypass you. The same logic generalises: app stores, cloud marketplaces, accounting platforms, and identity providers are all ecosystem gates with rules, fees, and shifting power.
 
-## Core intuition
+## How it works / Formal theory
+Map the value chain and each actor's incentives:
 
-partnerships and ecosystem strategy (schemes, issuers, processors, platforms) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```
+Consumer <- issuer (credit, rewards, interchange income)
+Scheme (rules, brand, network fees) connects issuers and acquirers
+Merchant <- acquirer/processor (acceptance, risk, settlement)
+Platform/software (workflow, distribution, data) embeds payments
+Economics per $100 transaction (illustrative): interchange ~$1.80 to issuer,
+scheme fees ~$0.20, acquirer margin ~$0.30-0.80, software take varies
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Partnership types: distribution (reseller, marketplace listing, embedded offering), infrastructure (processing, issuing-as-a-service, banking-as-a-service), capability (fraud, identity, compliance tooling), and co-marketing. Evaluate partners on reach, integration depth, economics, exclusivity, data sharing, roadmap alignment, and exit cost. Power dynamics matter: partners who own the customer relationship can compress your margin over time, so differentiation must live in workflow, data, or risk capability they cannot trivially replicate. Contracts should cover service levels, liability for fraud and chargebacks, data ownership, termination assistance, and change-of-control — the clauses that matter when things go wrong.
 
-## Deep dive
+## Diagram
 
-- **Definition** — state partnerships and ecosystem strategy (schemes, issuers, processors, platforms) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
+[Scheme: rules + interchange]
+  +-- [Issuer: cards + credit]
+  +-- [Acquirer/processor: acceptance]
+  +-- [Platform/gateway: embedding]
+  +-- [Merchant workflow + economics]
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: vertical software for veterinary clinics embeds payments through a processor partner rather than becoming an acquirer. The partner handles underwriting, PCI scope, and settlement; the software earns a revenue share of 40 basis points on volume and owns the clinic workflow. Clinics processing $60,000 monthly generate $240 monthly share per clinic, exceeding the $180 subscription. Two years in, the partner launches its own clinic software; because contracts secured data portability and twelve months' termination assistance, the company migrates volume to a second processor without clinic disruption. The partnership created the business; the exit clauses protected it.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break partnerships and ecosystem strategy (schemes, issuers, processors, platforms) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Posture | Control/margin | Cost/risk |
+|---|---|---|
+| Own the layer (licence, infra) | Highest margin and control | Capital, compliance, years |
+| Partner for infrastructure | Fast, focused | Margin share, dependence |
+| Distribution partnership | Borrowed reach | Partner owns customer |
+| Marketplace listing | Discovery, trust | Fees, ranking dependence |
+| Strategic alliance/co-build | Deep integration | Slow, exclusivity constraints |
+| Multi-partner redundancy | Negotiating power, resilience | Integration overhead |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- Single-partner dependence with no portability, discovered when terms change or the partner competes.
+- Partnerships signed for logo value with no integration depth, producing press releases and no volume.
+- Economics modelled on gross flows while liability for fraud, chargebacks, or compliance sits unpriced.
+- Exclusivity granted cheaply, foreclosing better partners for years.
+- Ignoring the partner's incentives: if your growth cannibalises their core product, support will quietly fade.
 
-Suppose a team must apply partnerships and ecosystem strategy (schemes, issuers, processors, platforms) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Interview follow-ups
+**Q1. Build, buy, or partner for payments capability?** Partner for regulated infrastructure unless volume and differentiation justify licences; own workflow and customer relationship.
+**Q2. How do you choose an ecosystem partner?** Reach, integration depth, economics, alignment, data and exit terms — weighted by dependence created.
+**Q3. Partner starts competing with you. Response?** Invoke portability and notice clauses, migrate volume, and accelerate differentiation they cannot copy.
+**Q4. Who holds power in card payments?** Schemes set rules, issuers own cardholders, platforms increasingly own merchant workflow; processors compete on margin.
+**Q5. When is exclusivity worth granting?** Only for committed volume, marketing investment, or economics that compensate foreclosed options, with performance clauses.
 
-## Follow-up questions to expect
+## Signals & measurement
+Track partnership health like a product: volume and revenue per partner, attach rate in the partner's customer base, integration uptime and incident share, support tickets attributable to the seam between products, and concentration risk — the percentage of revenue flowing through the largest partner. A partner exceeding roughly a third of revenue deserves a redundancy plan regardless of relationship warmth. Review contracts annually against actual economics, because revenue shares negotiated at low volume often misprice success. Leading indicators of partner drift include slower roadmap responses, hiring in your category, and changed data-sharing behaviour; each warrants a quiet contingency review.
 
-- How would you measure whether partnerships and ecosystem strategy (schemes, issuers, processors, platforms) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## PM practice notes
+Staff partnerships as product work: joint roadmap, shared metrics, named owners on both sides, and integration quality treated as your own user experience, because customers will blame you for partner failures. Negotiate exit and data terms while relations are warm; they are nearly impossible to improve later. Build multi-partner capability where dependence is existential, even at integration cost. Finally, keep a clear account of what you uniquely contribute to each partner — distribution, workflow, data, risk skill — and invest there, since ecosystem position is rented with continuing value, never owned outright.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain partnerships and ecosystem strategy (schemes, issuers, processors, platforms) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Map the value chain: who owns customer, licence, risk, economics.
+- Partner for regulated infrastructure; own workflow and relationship.
+- Contracts: liability, data ownership, portability, termination help.
+- Concentration above ~1/3 of revenue needs a redundancy plan.
+- Ecosystem position is rented with continuing value.

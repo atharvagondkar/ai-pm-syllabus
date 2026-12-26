@@ -3,65 +3,89 @@ title: structured data + LLM (text-to-SQL, semantic layers, metrics stores)
 group: TRACK B — AI Product Management (core to frontier)
 order: 139
 ---
-# structured data + LLM (text-to-SQL, semantic layers, metrics stores)
+# Structured data + LLM: text-to-SQL, semantic layers, metrics stores
 
-> B5. Search, RAG and knowledge systems [P0/L2, P1/L3]
+## Definition
 
-## Why this matters
+Text-to-SQL lets users ask questions in natural language that a model translates into SQL queries executed against databases. A semantic layer (or metrics store) sits between raw tables and consumers, defining business entities, dimensions, and metrics once — "active customer", "gross merchandise value", "fraud rate in basis points" — so every tool and model computes them identically. The combination matters: LLMs generating SQL directly against raw schemas invent joins, misread columns, and produce plausible numbers that disagree with finance. Semantic layers constrain generation to governed definitions.
 
-structured data + LLM (text-to-SQL, semantic layers, metrics stores) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Giving a model raw database access is like giving a new analyst the warehouse keys and no data dictionary: they will find tables, guess meanings, and produce a confident number that is wrong in a way nobody notices until the board meeting. A semantic layer is the data dictionary plus approved formulas: the analyst — human or model — asks for defined metrics and the system compiles the query correctly.
 
-structured data + LLM (text-to-SQL, semantic layers, metrics stores) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## How it works
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+A robust text-to-SQL system retrieves relevant schema (tables, columns, relationships, sample values), generates SQL, validates it (syntax, read-only, cost limits, permission checks), executes in a sandbox with timeouts and row limits, and presents results with the query visible for verification. Self-correction loops feed database errors back for repair, capped. Ambiguity handling is a product feature: "revenue" by order date or payment date, gross or net — the system should clarify or state its interpretation prominently.
 
-## Deep dive
+Semantic layers define metrics as code: numerator, denominator, filters, dimensions, time grains, owners. The model then selects metrics and dimensions rather than inventing formulas, and the layer compiles SQL. This gives consistency across dashboards, notebooks, and AI answers, plus lineage and access control at metric level.
 
-- **Definition** — state structured data + LLM (text-to-SQL, semantic layers, metrics stores) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```
+question -> intent + metric/dimension selection (semantic layer)
+         -> compiled SQL -> validate (read-only, cost, permissions)
+         -> execute (timeout, row cap) -> answer + show SQL + definitions used
+metrics: execution accuracy, result accuracy vs gold queries, clarification rate
+```
 
-## How to reason about it in an interview
+Evaluation needs gold question-answer pairs with verified results, sliced by complexity: single-table filters, joins, aggregations, time comparisons, nested logic. Execution accuracy (right result) matters more than exact SQL string match, since many queries are equivalent. Security is paramount: read-only credentials, row-level security inherited from the user, query cost caps, and no write or DDL paths — the model proposes, the database permissions dispose.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break structured data + LLM (text-to-SQL, semantic layers, metrics stores) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
+        [Question in natural language]
+            |
+            v
+        [Semantic layer: metrics defined]
+            |
+            v
+        [Model selects metric/dimensions]
+            |
+            v
+        [Governed SQL compiled]
+            |
+            v
+        [Result + definition shown]
+```
 
-Suppose a team must apply structured data + LLM (text-to-SQL, semantic layers, metrics stores) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: a business team asks an assistant "fraud rate by channel last quarter". Raw text-to-SQL produces three different numbers across three phrasings, none matching finance, because "fraud rate" (confirmed fraud value ÷ total processed value, in basis points) and channel mapping live in analysts' heads. Defining the metric in the semantic layer with owner and formula, and routing the assistant through it, makes all phrasings return the governed number with definition and SQL shown. Hypothetical accuracy on 300 gold questions rises from 62% to 89%, with remaining errors mostly ambiguous questions now triggering clarification instead of guesses.
 
-- How would you measure whether structured data + LLM (text-to-SQL, semantic layers, metrics stores) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Adoption design determines whether governed metrics actually get used. If the semantic layer covers only a fraction of common questions, users route around it with spreadsheets and shadow definitions, and consistency is lost anyway. Prioritise metric coverage by question frequency from analyst request logs, publish definitions where users already look, and make the assistant transparent about which governed metric it used versus when it fell back to exploratory SQL. That transparency — governed answer versus exploratory estimate, clearly labelled — is what lets one system serve both board reporting and ad-hoc curiosity safely.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Approach | Strength | Weakness | Use when |
+|---|---|---|---|
+| Raw text-to-SQL | Flexible, fast to demo | Invented logic, inconsistent metrics | Exploration with expert users |
+| Semantic layer + LLM | Governed, consistent, auditable | Modelling effort up front | Business metrics at scale |
+| Prebuilt dashboards | Trusted, fast | Fixed questions only | Known recurring reporting |
+| RAG over documents | Unstructured knowledge | Cannot compute over data | Policy/text questions |
+
+## Failure modes & traps
+
+- Plausible wrong numbers: SQL runs, chart renders, definition silently differs from finance.
+- Model access with write credentials or no row-level security.
+- Ambiguous questions answered confidently instead of clarified or interpretation stated.
+- Schema retrieval missing the right table, so the model joins what it can see.
+- No cost/timeout caps; one generated query scans a petabyte.
+- Metric definitions without owners, drifting as business logic changes.
+
+## Interview follow-ups
+
+**Q1. Why a semantic layer?** One governed definition per metric, compiled consistently for dashboards and AI, instead of the model inventing formulas per question.
+
+**Q2. How do you make text-to-SQL safe?** Read-only, row-level security as the user, validation, cost/timeout/row caps, visible SQL, and clarification on ambiguity.
+
+**Q3. How do you evaluate it?** Gold question-result pairs, execution accuracy sliced by complexity, and clarification correctness.
+
+**Q4. When is raw text-to-SQL acceptable?** Expert exploration with verification, never as the source of reported business numbers.
+
+**Q5. Who owns metric definitions?** Named business owners with versioned definitions; changes propagate to every consumer including the assistant.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain structured data + LLM (text-to-SQL, semantic layers, metrics stores) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Semantic layer defines metrics once; model selects, layer compiles.
+- Show SQL and definitions with every answer.
+- Read-only, row-level security, cost caps — always.
+- Evaluate execution accuracy against gold results, by complexity.
+- Clarify ambiguity; never guess silently on reported numbers.

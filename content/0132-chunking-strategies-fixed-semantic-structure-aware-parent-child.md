@@ -3,65 +3,89 @@ title: chunking strategies (fixed, semantic, structure-aware, parent–child)
 group: TRACK B — AI Product Management (core to frontier)
 order: 132
 ---
-# chunking strategies (fixed, semantic, structure-aware, parent–child)
+# Chunking strategies: fixed, semantic, structure-aware, parent–child
 
-> B5. Search, RAG and knowledge systems [P0/L2, P1/L3]
+## Definition
 
-## Why this matters
+Chunking splits documents into passages for embedding, indexing, and retrieval. Fixed chunking cuts every N tokens with some overlap. Semantic chunking cuts where meaning shifts, detected by embedding dissimilarity between adjacent sentences. Structure-aware chunking respects document anatomy — headings, paragraphs, tables, code blocks, clauses. Parent–child chunking indexes small child chunks for precise matching but returns the larger parent section to the model for context. Chunking decides what retrieval can find and what the model can read; it is one of the highest-leverage, least glamorous choices in a RAG product.
 
-chunking strategies (fixed, semantic, structure-aware, parent–child) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Tearing a book into pages for a card catalogue: cut mid-sentence and cards are useless; one card per chapter and the catalogue matches everything vaguely. You want cards that each contain one complete idea, labelled with where they came from, and a way to fetch the surrounding chapter when a card looks right. That is chunking, plus metadata, plus parent–child retrieval.
 
-chunking strategies (fixed, semantic, structure-aware, parent–child) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## How it works
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Fixed-size chunking (for example 512 tokens, 10–20% overlap) is simple and predictable, but slices through tables, lists, and arguments. Overlap reduces boundary losses at the cost of duplicate content in the index and in retrieved context. Semantic chunking embeds sentences and cuts at similarity drops; it produces coherent passages but variable sizes, extra compute, and thresholds that need tuning per corpus. Structure-aware chunking parses headings, sections, tables, and lists, chunking within sections and attaching the heading path as metadata or prepended context — usually the best default for enterprise documents, which have structure worth respecting.
 
-## Deep dive
+Parent–child (small-to-big) resolves the precision/context tension: embed small chunks (128–256 tokens) so matching is sharp, but hand the model the parent section (1,000–2,000 tokens) so it sees definitions, caveats, and surrounding logic. Sentence-window retrieval is a variant: match one sentence, return its neighbours.
 
-- **Definition** — state chunking strategies (fixed, semantic, structure-aware, parent–child) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```
+chunk size trade: smaller -> sharper matching, less context per hit, more chunks
+                  larger  -> richer context, diluted embeddings, more token cost
+overlap: 10-20% typical; metadata always: doc id, heading path, date, permissions
+evaluate: recall@k and answer accuracy per strategy on labelled queries
+```
 
-## How to reason about it in an interview
+Tables and code need special handling: keep tables whole or convert rows to text with headers repeated; never split a table mid-row. Chunk metadata — source, section, effective date, access control list, language — is as important as chunk text, because filtering and citation depend on it. Contextual enrichment, prepending a short generated description of where the chunk sits in its document, measurably improves retrieval for chunks that are ambiguous alone ("the limit is 5,000" — limit of what?).
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break chunking strategies (fixed, semantic, structure-aware, parent–child) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
+        [Document parsed with structure]
+            |
+            v
+        [Chunk: fixed/semantic/parent]
+            |
+            v
+        [Metadata attached per chunk]
+            |
+            v
+        [Embed + index chunks]
+            |
+            v
+        [Retrieve child, return parent]
+```
 
-Suppose a team must apply chunking strategies (fixed, semantic, structure-aware, parent–child) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: policy manuals chunked fixed at 512 tokens give recall@5 of 74% and frequent answers missing the exception clause in the next chunk. Structure-aware chunking by section with heading paths, parent–child return of the full section, and tables kept intact lifts recall@5 to 88% and answer accuracy from 69% to 84% on 400 labelled questions, at similar token cost because fewer, better parents replace many overlapping fragments. Index size falls 30% when overlap is removed. Hypothetical numbers; respecting document structure is the reliable win.
 
-- How would you measure whether chunking strategies (fixed, semantic, structure-aware, parent–child) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Chunking decisions should be revisited when content or questions change. A corpus that gains tables, code, or transcripts needs new parsers and strategies per type, routed by document classification at ingestion. Chunk size interacts with the embedding model too: models trained on short passages degrade on long chunks regardless of their stated context limit. Keep a chunking experiment harness — labelled questions, recall and answer metrics, index size, latency — so strategy changes are measured decisions. What wins on policy manuals may lose on support tickets; per-corpus tuning is normal, not inconsistency.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Strategy | Strength | Weakness | Best for |
+|---|---|---|---|
+| Fixed + overlap | Simple, uniform | Cuts meaning, duplicates | Quick baselines, plain text |
+| Semantic | Coherent passages | Tuning, variable size, compute | Unstructured prose |
+| Structure-aware | Respects headings/tables | Needs good parsers | Enterprise documents |
+| Parent–child | Precise match + rich context | More index complexity | Default for quality RAG |
+
+## Failure modes & traps
+
+- Chunking before parsing properly, so headers, footers, and page numbers pollute every chunk.
+- Splitting tables and lists mid-structure, destroying the information retrieval needs.
+- No metadata on chunks, making permission filtering and citations impossible.
+- Overlap so large the index and context fill with near-duplicates.
+- One chunk size for every document type, from tweets to treaties.
+- Tuning chunking by intuition instead of recall@k and answer accuracy.
+
+## Interview follow-ups
+
+**Q1. How do you choose chunk size?** By experiment: recall@k and answer accuracy across sizes on labelled queries, weighing token cost; parent–child often beats any single size.
+
+**Q2. Why parent–child?** Small chunks match precisely; parent sections give the model definitions and caveats. It separates retrieval granularity from reading granularity.
+
+**Q3. How do you handle tables?** Keep them whole or serialise rows with headers; never split mid-row; test retrieval on table questions explicitly.
+
+**Q4. What metadata rides on chunks?** Source, heading path, date/version, permissions, language — filtering and citations depend on it.
+
+**Q5. Semantic chunking worth it?** For unstructured prose sometimes; for structured enterprise docs, structure-aware usually wins with less tuning.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain chunking strategies (fixed, semantic, structure-aware, parent–child) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Chunking caps retrieval quality; test it, do not guess it.
+- Structure-aware + parent–child is the strong default.
+- Overlap 10–20% if fixed; tables/code kept whole.
+- Metadata per chunk: source, headings, date, permissions.
+- Evaluate recall@k and answer accuracy per strategy.
