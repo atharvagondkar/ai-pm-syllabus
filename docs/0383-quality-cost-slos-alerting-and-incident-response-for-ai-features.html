@@ -469,64 +469,56 @@
 </aside>
 <main><article><h1 id="quality-cost-slos-alerting-and-incident-response-for-ai-features">Quality &amp; cost SLOs, alerting and incident response for AI features</h1>
 <blockquote>L10. Telemetry &amp; observability for PMs (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Quality &amp; cost SLOs, alerting and incident response for AI features is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Define SLOs for task success, latency and cost; alert on quality drops and cost spikes; AI incident playbooks with kill switches and rollback. Metrics: SLO burn rate, MTTR, alert precision. Interview: specify the telemetry and SLOs you would require before launching an AI feature. Learn focus: trace/metric design, attribution, SLOs, privacy controls and vendor evaluation.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Define SLOs for task success</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Latency and cost</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Alert on quality drops and cost spikes</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>AI incident playbooks with kill switches and rollback. Metrics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>SLO burn rate, MTTR, alert precision. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Specify the telemetry and SLOs you would require before launching an AI feature. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Trace/metric design</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Attribution, SLOs</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Privacy controls and vendor evaluation</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Quality &amp; cost SLOs, alerting and incident response for AI features into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Quality &amp; cost SLOs, alerting and incident response for AI features under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Quality &amp; cost SLOs, alerting and incident response for AI features is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Quality and cost SLOs are explicit service-level objectives for AI features beyond uptime: task success rate, groundedness or safety failure ceilings, latency percentiles, and cost per task bounds, each with a measurement window, an error budget, and alerting tied to budget burn. Incident response for AI features adds playbooks for quality collapses and cost spikes — kill switches, model or prompt rollback, traffic shedding, and customer communication — rehearsed before they are needed.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Traditional SLOs ask "is it up and fast?" AI features can be up, fast, and confidently wrong, or up, fast, and bankrupting you through a retry loop. Quality and cost SLOs extend the definition of "working" to "working correctly at a sustainable price".</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>SLOs: task success, safety ceiling, p95 latency, cost/task
+        |  error budget + burn-rate alerts
+        v
+incident playbook: kill switch, rollback, comms, postmortem</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Choose SLIs (indicators) users actually feel: task success from sampled scoring or outcome joins, critical-failure rate (safety/policy breaches — often a zero-tolerance SLI), p95 end-to-end latency, and cost per successful task. Set SLO targets by harm: a drafting assistant tolerates 85% success; an autonomous payments agent needs far higher plus zero unauthorised actions. Error budgets convert targets into operational tempo:</p>
+<pre><code>error budget = (1 − SLO) × window volume        # e.g. 90% SLO, 100k tasks/mo → 10k failures
+burn rate    = observed failure rate / (1 − SLO)  # burn 2× exhausts budget in half the window
+alert: page on fast burn (e.g. 14× over 1h), ticket on slow burn (2× over 3d)</code></pre>
+<p>Multi-window burn alerts separate incidents from noise. Cost SLOs mirror this: alert when cost per task or spend rate exceeds budget multiples, with automatic guardrails — per-user token caps, loop/step limits, circuit breakers that degrade to a cheaper model or queue rather than failing open. Incident playbooks are AI-specific: quality collapse (roll back prompt/model/index version, enable human review, banner users), cost spike (identify abusive or looping traffic, tighten caps, shed low-tier load), safety breach (kill switch for the tool or feature, preserve traces for investigation, notify affected customers per policy). Every incident ends with traces promoted to the regression suite and SLO/threshold review. The PM owns target levels and the customer-facing trade-offs; engineering owns measurement and response mechanics; both rehearse with game days using injected failures.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a support agent runs at 91% task success against a 90% SLO, cost per successful task $0.42 against a $0.50 ceiling. A provider model update (detected via version attribution) drops success to 84% within two hours — burn rate roughly (16% failures)/(10% budget) = 1.6× sustained, with the 1-hour window burning far faster, paging the on-call. Playbook: pin back to the previous model version, success recovers to 90.5%, and the new model version enters offline evaluation before any re-adoption. Separately, a cost alert fires when one tenant's looping integration burns $900 in a day; per-tenant caps and a step limit contain it, and the tenant gets a usage report rather than a surprise bill. Both events consume error budget visibly, informing the next release's risk appetite.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>SLO type</th><th>Protects</th><th>Measurement challenge</th></tr></thead><tbody>
+<tr><td>Availability/latency</td><td>Responsiveness</td><td>Easy; misses wrong-but-fast</td></tr>
+<tr><td>Task success quality</td><td>User outcomes</td><td>Needs sampled scoring/outcome joins; lag</td></tr>
+<tr><td>Critical-failure ceiling</td><td>Safety, trust, compliance</td><td>Rare events; needs complete capture</td></tr>
+<tr><td>Cost per successful task</td><td>Margin</td><td>Needs full attribution + outcome join</td></tr>
+<tr><td>Freshness (index/data age)</td><td>Answer currency</td><td>Often forgotten until stale answers surface</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Quality &amp; cost SLOs, alerting and incident response for AI features in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Uptime-only SLOs:</strong> green dashboards while quality collapses; AI incidents are usually correctness or cost events.</li>
+<li><strong>Unmeasurable targets:</strong> 99.9% quality with a 200-item weekly sample cannot be verified; match targets to measurement precision.</li>
+<li><strong>Alerts without playbooks:</strong> paging someone who has no kill switch, rollback path, or authority to degrade the feature.</li>
+<li><strong>Budget-free cost monitoring:</strong> noticing the bill at month-end; spend-rate alerts with automatic caps act in minutes.</li>
+<li><strong>Silent degradation:</strong> falling back to a weaker model during incidents without user or support visibility.</li>
+</ul>
+<p>SLOs also shape roadmap negotiation: when error budget is healthy, the team can afford riskier launches; when it is exhausted, reliability work outranks features by pre-agreed policy rather than by argument. Communicating budget status to stakeholders in plain language — how much failure headroom remains this month and what it buys — turns abstract reliability into a shared planning resource. Review targets after incidents and after major traffic changes, because an SLO set for last year's scale and user mix silently stops representing current harm.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Define SLOs for an AI support agent.</strong> A: Task success ≥90% monthly from sampled scoring plus outcome joins, zero unauthorised actions, p95 latency under a stated bound, cost per resolution ceiling, burn-rate alerts, and rollback/kill-switch playbooks.</p>
+<p><strong>Q: Quality SLO is burning but a big launch is due. Call?</strong> A: Error budget policy decides: exhausted budget pauses risky launches until quality recovers; that is the point of pre-committing.</p>
+<p><strong>Q: Cost spiked 5× overnight. Response?</strong> A: Slice by tenant/feature/version, check loops and retries, enforce caps and circuit breakers, then fix root cause; communicate with affected customers proactively.</p>
+<p><strong>Q: How do you alert on rare safety failures?</strong> A: Complete capture of critical classes with immediate alerting on any occurrence; rate-based burn logic suits common failures, not zero-tolerance ones.</p>
+<p><strong>Q: Who owns AI incident response?</strong> A: Named on-call with PM partnership for customer trade-offs, rehearsed playbooks, and authority to roll back or disable without escalation delay.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>SLIs: task success, critical-failure ceiling, p95 latency, cost per successful task.</li>
+<li>Error budget + multi-window burn-rate alerts (page fast burn, ticket slow).</li>
+<li>Playbooks: version rollback, kill switch, caps/circuit breakers, customer comms.</li>
+<li>Match SLO targets to measurement precision; sample sizes bound verifiable quality.</li>
+<li>Every incident feeds the regression suite and an SLO review.</li>
 </ul></article><nav class='pager'><a href='0382-feedback-loop-instrumentation-acceptance-edits-overrides-escalations-as-signals.html'>&larr; Feedback-loop instrumentation: acceptance, edits, overrides, escalations as signals</a><a class='next' href='0384-telemetry-privacy-pii-redaction-content-capture-policies-sampling-retention.html'>Telemetry privacy: PII redaction, content capture policies, sampling, retention &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

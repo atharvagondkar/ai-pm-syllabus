@@ -469,65 +469,56 @@
 </aside>
 <main><article><h1 id="telemetry-privacy-pii-redaction-content-capture-policies-sampling-retention">Telemetry privacy: PII redaction, content capture policies, sampling, retention</h1>
 <blockquote>L10. Telemetry &amp; observability for PMs (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Telemetry privacy: PII redaction, content capture policies, sampling, retention is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Traces contain prompts/outputs that may hold PII. PM decisions: capture on/off by data class, redaction, sampling rates, retention, customer controls, regional residency. Risk: observability vendor as data leak. Metrics: redaction recall, audit findings. Interview: specify the telemetry and SLOs you would require before launching an AI feature. Learn focus: trace/metric design, attribution, SLOs, privacy controls and vendor evaluation.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Traces contain prompts/outputs that may hold PII. PM decisions</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Capture on/off by data class</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Sampling rates</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Customer controls, regional residency. Risk</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Observability vendor as data leak. Metrics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Redaction recall, audit findings. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Specify the telemetry and SLOs you would require before launching an AI feature. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Trace/metric design</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Attribution, SLOs</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Privacy controls and vendor evaluation</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Telemetry privacy: PII redaction, content capture policies, sampling, retention into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Telemetry privacy: PII redaction, content capture policies, sampling, retention under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Telemetry privacy: PII redaction, content capture policies, sampling, retention is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Telemetry privacy governs what AI observability systems may capture, retain, and share: prompts, outputs, retrieved documents, and tool arguments routinely contain personal, financial, health, or commercially sensitive data. The discipline sets content-capture policies by data class, PII detection and redaction, sampling and retention rules, access controls, regional residency, and customer-facing controls — so debugging power does not become a data-leak surface, including through the observability vendor itself.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Traces are a diary of everything users told the AI and everything it did. That diary is gold for debugging and a liability in a breach, a subpoena, or a customer's security review. Privacy design decides which pages are written, which are blacked out, who may read them, and when they are burned.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>prompts/outputs/tool args (may contain PII)
+        |  classify -&gt; redact -&gt; sample -&gt; retain (policy per class)
+        v
+trace store: access control, residency, customer controls</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Classify data first: identifiers (names, emails, account numbers), sensitive content (health, financial, credentials), customer business data, and system data (versions, timings, token counts). Capture policy follows class: system data always; content captured only where debugging value justifies it, with redaction at ingestion — detect and mask PII before storage, because redacting on read leaves the raw data at rest. Measure redaction quality like any classifier:</p>
+<pre><code>redaction recall    = PII instances masked / PII instances present   # misses are leaks
+redaction precision = true PII masked / all masked spans             # over-masking hurts debugging
+residual risk ≈ traces stored × PII density × (1 − recall)</code></pre>
+<p>Sampling reduces exposure and cost: keep full content for errors, escalations, and a small random sample; store metadata-only for the rest. Retention tiers: short (days) for raw content, longer (months) for redacted traces and aggregates, aligned to dispute, audit, and regulatory windows — GDPR erasure requests must reach trace stores and backups, which requires user-keyed indexing and deletion tooling. Access control: role-based, logged, break-glass for production content; support sees redacted views by default. Vendor evaluation is a security review: residency regions, encryption, sub-processors, training-on-your-data prohibitions, deletion SLAs, and exit/export. Customer controls for enterprise tiers: capture on/off per tenant, bring-your-own storage, custom retention. The PM owns the policy trade-offs and customer commitments; security/legal own classification and regulatory mapping; engineering owns enforcement at ingestion.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a finance assistant's traces contain account numbers and transaction details. Policy: metadata always; content captured with ingestion-time redaction; raw content retained 14 days, redacted traces 13 months for audit; errors kept at 100%, successes sampled at 5% for content. Redaction evaluation on a labelled set: recall 97.5% for account numbers, 92% for free-text names — the name gap drives a second detection pass and a rule that high-risk tenants get metadata-only capture. An enterprise customer's security review passes because residency, deletion tooling, and a no-training clause with the observability vendor are documented. Debugging slows slightly for name-related cases; the team accepts that as the price of the contract.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Capture policy</th><th>Debugging power</th><th>Exposure</th></tr></thead><tbody>
+<tr><td>Full content, long retention</td><td>Maximum</td><td>Maximum breach/regulatory risk</td></tr>
+<tr><td>Redacted content, tiered retention</td><td>High for most failure classes</td><td>Residual redaction misses</td></tr>
+<tr><td>Metadata only</td><td>Timing/cost/version analysis</td><td>Cannot answer "why this answer"</td></tr>
+<tr><td>Sampled content (errors + small %)</td><td>High where it matters</td><td>Rare success-path issues may be missed</td></tr>
+<tr><td>Customer-controlled (BYO storage/off)</td><td>Varies by tenant</td><td>Enterprise trust; operational complexity</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Telemetry privacy: PII redaction, content capture policies, sampling, retention in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Redact-on-read:</strong> raw PII at rest in the trace store and vendor backups; redact at ingestion.</li>
+<li><strong>Vendor as leak:</strong> observability platform breaches or trains on data; contract, residency, and deletion terms are product requirements.</li>
+<li><strong>Erasure blind spot:</strong> GDPR deletion honoured in the app database but not traces, eval sets, or backups.</li>
+<li><strong>Over-capture by default:</strong> full prompts logged "just in case" with no retention limit; every stored byte needs a purpose.</li>
+<li><strong>Support overexposure:</strong> broad internal access to raw conversations; default to redacted views with logged break-glass.</li>
+</ul>
+<p>Incident readiness completes the picture: if the trace store is breached, the team must know exactly what classes of content were captured, for which tenants, over what window — an inventory that only exists if capture policy was deliberate and logged. Tabletop exercises should include the observability vendor as a breach source. Customer trust is built by publishing clear capture and retention commitments and then demonstrating them in security reviews; vague assurances lose enterprise deals that precise policies win.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: What telemetry privacy do you require before launch?</strong> A: Data classification, ingestion-time redaction with measured recall, sampling and retention tiers, role-based logged access, erasure tooling covering traces, and vendor residency/no-training terms.</p>
+<p><strong>Q: Debugging needs raw prompts; security says no. Resolve.</strong> A: Tiered compromise: redacted by default, short raw retention for errors, break-glass access, tenant-level controls — quantify redaction recall so residual risk is explicit.</p>
+<p><strong>Q: How do you handle a deletion request?</strong> A: User-keyed indexing across traces, eval sets, and feedback stores, with backup expiry documented; verify deletion and report completion.</p>
+<p><strong>Q: Enterprise customer demands no content capture. Product impact?</strong> A: Metadata-only mode per tenant: quality monitoring shifts to outcome metrics and customer-shared examples; price and support expectations adjust accordingly.</p>
+<p><strong>Q: Redaction recall is 95%. Acceptable?</strong> A: Depends on PII density and sensitivity: 5% of account numbers in stored traces is a leak at scale; raise recall, cut sampling, or shorten retention until residual risk fits policy.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Classify data; capture policy by class; redact at ingestion, measure recall/precision.</li>
+<li>Errors at 100%, success content sampled; raw days, redacted months.</li>
+<li>Erasure must reach traces, eval sets, feedback, and backups.</li>
+<li>Vendor review: residency, no-training, deletion SLA, export/exit.</li>
+<li>Enterprise controls: per-tenant capture off, BYO storage, custom retention.</li>
 </ul></article><nav class='pager'><a href='0383-quality-cost-slos-alerting-and-incident-response-for-ai-features.html'>&larr; Quality &amp; cost SLOs, alerting and incident response for AI features</a><a class='next' href='0385-opentelemetry-genai-conventions-observability-build-vs-buy-langfuse-langsmith-ph.html'>OpenTelemetry GenAI conventions &amp; observability build-vs-buy (Langfuse/LangSmith/Phoenix class) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

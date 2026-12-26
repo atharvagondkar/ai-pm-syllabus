@@ -469,63 +469,57 @@
 </aside>
 <main><article><h1 id="continuous-batching-iteration-level-scheduling-and-the-latency-throughput-dial">Continuous batching: iteration-level scheduling and the latency/throughput dial</h1>
 <blockquote>L11. Inference economics &amp; vLLM for PMs (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Continuous batching: iteration-level scheduling and the latency/throughput dial is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Requests join/leave the batch every step instead of waiting for completion. PM dial: bigger batches = cheaper tokens, worse per-user latency. Metrics: tokens/sec/GPU vs p95 latency; set batching policy by product tier. Interview: do the cost/latency maths live and state the product decision it drives. Learn focus: plain-terms mechanics plus TTFT/TPOT, throughput and cost-per-task calculations. Source: vLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Requests join/leave the batch every step instead of waiting for completion. PM dial</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Bigger batches = cheaper tokens, worse per-user latency. Metrics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Tokens/sec/GPU vs p95 latency</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Set batching policy by product tier. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Do the cost/latency maths live and state the product decision it drives. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Plain-terms mechanics plus TTFT/TPOT</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Throughput and cost-per-task calculations. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>VLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Continuous batching: iteration-level scheduling and the latency/throughput dial into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Continuous batching: iteration-level scheduling and the latency/throughput dial under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Continuous batching: iteration-level scheduling and the latency/throughput dial is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Continuous batching (iteration-level scheduling) is the serving technique where requests join and leave the running batch at every token-generation step, rather than waiting for a fixed batch to finish entirely. As soon as one sequence emits its final token, a waiting request takes its slot in the next iteration. Combined with large batch sizes, it keeps the GPU saturated with useful work and is a primary reason modern serving engines achieve high throughput.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Static batching is a bus that leaves only when every passenger has reached their stop — short-trip riders wait for the longest journey. Continuous batching is a bus where passengers board and alight at every stop: seats never travel empty, but a fuller bus also stops more often, slightly slowing each individual trip.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>requests arrive continuously
+        |
+        v
+scheduler admits/evicts per iteration (not per request)
+        |
+   dial: throughput up  &lt;--&gt;  per-request latency up</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>LLM decode is memory-bandwidth-bound: generating one token requires reading all model weights, whether for 1 sequence or 64. Batching amortises that read across sequences, so throughput rises steeply with batch size until compute or KV-cache capacity binds. The cost is per-token latency: each iteration takes longer with more sequences, so time per output token (TPOT) degrades as batch grows. The scheduler's dial:</p>
+<pre><code>throughput ≈ batch_size ÷ iteration_time(batch_size)     # tokens/sec, rises then flattens
+TPOT       ≈ iteration_time(batch_size)                   # per-user speed, worsens with batch
+latency SLO + arrival rate → max sustainable batch → cost per token</code></pre>
+<p>Prefill (prompt processing) is compute-heavy and can stall decode iterations if scheduled naively; chunked prefill addresses that separately. Scheduling policies add fairness and priority: first-come-first-served is simple but lets long generations monopolise slots; priority tiers let paid or interactive traffic preempt batch/offline work, enabling product tiers — premium users get small-batch low latency, free or background jobs fill remaining capacity at high batch. The PM owns this dial through SLOs: define p95 TPOT/TTFT per tier, let engineering tune max batch and scheduler settings to meet them at minimum cost, and revisit when traffic mix shifts. Queueing matters at saturation: when arrivals exceed service rate, waiting time explodes non-linearly, so capacity planning targets utilisation with headroom rather than 100%.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a serving GPU at batch 8 delivers 900 output tokens/sec with TPOT 9ms; at batch 64 it delivers 3,400 tokens/sec with TPOT 19ms; at batch 128, 4,200 tokens/sec with TPOT 30ms. An interactive chat tier promising fluid streaming needs TPOT under ~25ms, so batch caps near 96 for that pool. A nightly summarisation job has no latency SLO and runs at batch 128+ on spare capacity, cutting its cost per token roughly 4× versus small-batch serving. Same hardware, two products, separated by a scheduling policy the PM specified.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Batching regime</th><th>Throughput</th><th>Per-user latency</th><th>Use</th></tr></thead><tbody>
+<tr><td>No/small batch</td><td>Low; GPU mostly idle</td><td>Best TPOT</td><td>Premium interactive, low volume</td></tr>
+<tr><td>Static batching</td><td>Medium; padding and straggler waste</td><td>Variable</td><td>Legacy serving</td></tr>
+<tr><td>Continuous, large batch</td><td>High; near GPU saturation</td><td>Degraded TPOT, queueing at peaks</td><td>Cost-sensitive, batch/offline</td></tr>
+<tr><td>Continuous + priority tiers</td><td>High overall</td><td>Protected for priority tier</td><td>Mixed free/paid or online/offline</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Continuous batching: iteration-level scheduling and the latency/throughput dial in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Throughput-maximal defaults:</strong> batch tuned for tokens/sec while p95 latency breaches the product promise.</li>
+<li><strong>Straggler monopolisation:</strong> a few very long generations occupy slots; need length-aware scheduling or step budgets.</li>
+<li><strong>Queueing cliff:</strong> running at ~100% utilisation makes wait times explode with small arrival spikes; keep headroom.</li>
+<li><strong>One pool for all tiers:</strong> free-tier floods degrade paid latency; priority scheduling or separate pools.</li>
+<li><strong>Benchmark mismatch:</strong> vendor throughput at batch 256 quoted for a product whose SLO caps batch at 32.</li>
+</ul>
+<p>Scheduling policy also encodes fairness between tenants: without per-tenant limits, one customer's batch flood fills the batch and degrades everyone's TPOT, a noisy-neighbour problem at token granularity. Token-bucket rate limits, weighted fair queueing, and per-tier batch pools are the standard defences. Long generations deserve explicit policy too — maximum output tokens per request by tier prevents a single runaway generation from occupying a slot for minutes. These are product rules with revenue consequences, so they belong in pricing and tier definitions, not buried in engine flags nobody reviews.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Why does batching make tokens cheaper?</strong> A: Decode reads all weights per step regardless of batch size; more sequences per step amortise that memory traffic, raising tokens/sec per GPU until compute or KV capacity binds.</p>
+<p><strong>Q: What is the latency/throughput dial in product terms?</strong> A: Bigger batches cut cost per token but slow each user's stream; tiers can price that difference explicitly.</p>
+<p><strong>Q: Chat p95 latency degrades at peak. Options?</strong> A: Cap batch for the interactive pool, add priority scheduling, shed or queue batch work, add capacity, or route overflow to API — chosen by margin and SLO.</p>
+<p><strong>Q: How do you set max batch size?</strong> A: From the latency SLO: largest batch whose p95 TPOT/TTFT still meets tier promises at expected arrival rates, verified under load test.</p>
+<p><strong>Q: Static versus continuous batching?</strong> A: Continuous refills slots every iteration, eliminating straggler idle time; it is table stakes in modern engines.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Decode is bandwidth-bound; batching amortises weight reads across sequences.</li>
+<li>Throughput rises with batch; TPOT worsens — the scheduler dial is a product decision.</li>
+<li>Priority tiers: premium latency protected, batch work fills spare capacity.</li>
+<li>Keep utilisation headroom; queueing delay explodes near saturation.</li>
+<li>Benchmark throughput at the batch size your latency SLO actually allows.</li>
 </ul></article><nav class='pager'><a href='0387-pagedattention-in-plain-terms-kv-cache-paging-and-memory-waste.html'>&larr; PagedAttention in plain terms: KV-cache paging and memory waste</a><a class='next' href='0389-prefix-caching-automatic-prefix-caching-prompt-design-for-cache-hits.html'>Prefix caching (automatic prefix caching) &amp; prompt design for cache hits &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -469,65 +469,52 @@
 </aside>
 <main><article><h1 id="online-evals-drift-quality-dashboards-from-launch-gate-to-continuous-quality">Online evals, drift &amp; quality dashboards: from launch gate to continuous quality</h1>
 <blockquote>L9. Evals as product specification (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Online evals, drift &amp; quality dashboards: from launch gate to continuous quality is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Production quality monitoring: sampled human/judge review, drift detection, failure clustering, error-analysis loop. PM practice: weekly failure review, biggest-cluster fixes. Metrics: quality trend by slice, drift alerts, fix-to-recovery time. Interview: present an eval plan with thresholds, slices and a launch go/no-go rule. Learn focus: eval design, calibration, thresholds, and operating the quality loop in production.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Production quality monitoring</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Sampled human/judge review</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Drift detection</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Failure clustering, error-analysis loop. PM practice</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Weekly failure review, biggest-cluster fixes. Metrics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Quality trend by slice</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Drift alerts, fix-to-recovery time. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Present an eval plan with thresholds</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Slices and a launch go/no-go rule. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Thresholds, and operating the quality loop in production</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Online evals, drift &amp; quality dashboards: from launch gate to continuous quality into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Online evals, drift &amp; quality dashboards: from launch gate to continuous quality under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Online evals, drift &amp; quality dashboards: from launch gate to continuous quality is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Online evals are the continuous measurement of AI quality on live production traffic: sampled human and judge review of real interactions, drift detection on inputs and outputs, failure clustering, and quality dashboards sliced by task, language, customer tier, and model version. Where launch gates answer "may this ship?", online evals answer "is it still good, for whom, and what broke first?" — because user behaviour, data, and provider models all change after launch.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A launch gate is a medical exam; online evals are the wearable that notices your resting heart rate creeping up. Most production quality loss is not a dramatic outage but slow drift — a new user segment, a changed document corpus, a provider model tweak — visible only to continuous measurement.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>live traffic sample --&gt; human + judge review --&gt; drift detection
+        |                                            |
+        v                                            v
+quality dashboard by slice/version --&gt; failure clusters --&gt; fixes</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Sample production traces for scoring: stratified random sampling (by task, language, tier) plus enriched sampling of suspicious cases (low confidence, user retries, escalations, negative feedback). Score with a calibrated judge for volume and humans for audits and novel failures. Dashboards show quality trend with confidence bands, not naked lines: a daily sample of 200 scored traces has roughly ±5-point noise at p=0.8, so alert on sustained shifts using control-chart logic or sequential tests rather than single-day dips. Drift detection covers three layers: input drift (topic mix, language mix, document sources changing), output drift (length, refusal rate, format), and quality drift (scored success by slice). Population stability index (PSI) is a common input-drift gauge: below 0.1 stable, 0.1–0.25 investigate, above 0.25 significant shift. Failure clustering groups low-scored traces by embedding or error taxonomy so the weekly review fixes the biggest cluster, not the loudest anecdote. The operating loop: dashboard → weekly failure review → top cluster becomes golden-set cases and a fix → fix verified offline and watched online → fix-to-recovery time tracked. Tie alerts to SLO burn: page on fast quality collapse, ticket on slow erosion. Every incident and every newly discovered failure class feeds the offline regression suite, closing the loop between online discovery and pre-launch prevention.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a summarisation feature holds 88% judge-scored quality for six weeks, then slides to 82% over ten days with no deploys on the team's side. Slice view: quality for PDFs over 50 pages fell from 85% to 63%; input drift shows long-document share rose from 8% to 19% after a customer onboarding. PSI on document length is 0.31. Clustering shows truncation: summaries omit final sections. Fix: chunked summarisation with section coverage checks for long documents. Quality on the slice recovers to 84% within a week; the long-document cases join the golden set, and a slice alert (long-doc quality, 3-day rolling) is added so the next mix shift pages earlier.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Signal</th><th>Latency</th><th>Cost</th><th>Blind spot</th></tr></thead><tbody>
+<tr><td>Judge-scored sampled traces</td><td>Hours</td><td>Low per trace</td><td>Judge bias; novel failure classes</td></tr>
+<tr><td>Human audit sample</td><td>Days</td><td>High per label</td><td>Small samples, slow</td></tr>
+<tr><td>Implicit signals (retry, edit, escalate)</td><td>Minutes</td><td>Near zero</td><td>Ambiguous meaning; gaming</td></tr>
+<tr><td>Input/output drift metrics</td><td>Minutes</td><td>Near zero</td><td>Drift ≠ quality loss by itself</td></tr>
+<tr><td>User complaints/support tags</td><td>Days</td><td>Already paid</td><td>Vocal minority; lagging</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Online evals, drift &amp; quality dashboards: from launch gate to continuous quality in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Dashboard without an owner:</strong> charts nobody reviews weekly; assign the failure review and cluster-fix loop explicitly.</li>
+<li><strong>Alerting on noise:</strong> daily samples are small; use rolling windows, confidence bands, and burn-rate logic or alerts get muted.</li>
+<li><strong>Sampling bias:</strong> scoring only traces with feedback over-represents unhappy users; keep a true random stratum.</li>
+<li><strong>Judge drift masquerading as quality drift:</strong> pin judge versions and audit agreement so measurement change is not mistaken for product change.</li>
+<li><strong>Fixing anecdotes:</strong> the loudest failure is rarely the biggest cluster; rank by volume × severity.</li>
+</ul>
+<p>Quality dashboards earn their keep when tied to decisions: release go/no-go, rollback triggers, staffing of the failure-review loop, and roadmap prioritisation of the biggest failure cluster. Every panel should answer a named question for a named owner; panels without owners get deleted. Review cadence matches signal speed — automated alerts for collapses, weekly human review for clusters and drift, monthly trend review for investment decisions — so the system produces actions at three tempos rather than one undifferentiated stream of charts.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Quality dropped 4 points this week, no deploys. Diagnose.</strong> A: Check sample size and significance, slice by task/language/tier/version, look at input drift (mix shift), provider model changes, retrieval corpus changes, and judge version — in that order.</p>
+<p><strong>Q: How much production traffic do you score?</strong> A: Enough for slice-level precision within the alert window: detecting a 5-point drop needs a few hundred scored traces per critical slice per window; enrich suspicious cases on top of a random base.</p>
+<p><strong>Q: What goes on the quality dashboard?</strong> A: Scored success by slice with confidence bands, drift indicators, top failure clusters, cost/latency alongside quality, and fix-to-recovery time.</p>
+<p><strong>Q: Online evals versus A/B tests?</strong> A: Online evals monitor absolute quality continuously; A/B tests compare variants causally. You need monitoring to notice breakage and experiments to attribute improvements.</p>
+<p><strong>Q: When do you page someone for quality?</strong> A: Fast SLO burn — critical slice collapse or safety failures; slow erosion becomes a ticket with an owner and deadline.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Stratified random sample + enriched suspicious cases; judge for volume, humans for audit.</li>
+<li>Show confidence bands; alert on sustained shifts, not daily noise.</li>
+<li>Drift layers: input mix, output shape, scored quality. PSI &gt;0.25 = significant.</li>
+<li>Weekly failure review fixes the biggest cluster; promote cases to the golden set.</li>
+<li>Pin judge versions so measurement drift is not read as product drift.</li>
 </ul></article><nav class='pager'><a href='0376-eval-gated-launches-regression-ci-for-prompts-models-tools-and-harness.html'>&larr; Eval-gated launches &amp; regression CI for prompts, models, tools and harness</a><a class='next' href='0378-eval-metrics-vs-business-metrics-proving-ai-quality-moves-revenue-retention-cost.html'>Eval metrics vs business metrics: proving AI quality moves revenue/retention/cost &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

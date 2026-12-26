@@ -469,61 +469,56 @@
 </aside>
 <main><article><h1 id="moe-mixture-of-experts-model-routing-tiering-in-product-architecture">MoE (mixture-of-experts) &amp; model routing/tiering in product architecture</h1>
 <blockquote>L12. Latest model &amp; product landscape (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>MoE (mixture-of-experts) &amp; model routing/tiering in product architecture is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Sparse MoE models activate a fraction of parameters per token; product routing tiers tasks across small/frontier/specialist models with cascades and fallbacks. Metrics: routing accuracy, cost saved, quality delta vs always-frontier. Interview: turn this landscape shift into a roadmap, pricing or build-vs-buy decision. Learn focus: what changed, product/pricing implications, and when to adopt vs wait.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Sparse MoE models activate a fraction of parameters per token</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Product routing tiers tasks across small/frontier/specialist models with cascades and fallbacks. Metrics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Routing accuracy</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Cost saved, quality delta vs always-frontier. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Turn this landscape shift into a roadmap, pricing or build-vs-buy decision. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Product/pricing implications, and when to adopt vs wait</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break MoE (mixture-of-experts) &amp; model routing/tiering in product architecture into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply MoE (mixture-of-experts) &amp; model routing/tiering in product architecture under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether MoE (mixture-of-experts) &amp; model routing/tiering in product architecture is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Mixture-of-experts (MoE) models contain many specialised sub-networks (experts) but activate only a fraction per token via a router, so total parameters can be huge while compute per token stays moderate. Model routing/tiering is the product-architecture counterpart: directing each task to the cheapest model that can handle it — small, frontier, or specialist — with cascades and fallbacks. Both are the same idea at different layers: spend capacity selectively instead of uniformly.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A hospital does not send every patient to the chief surgeon; triage routes sprains to nurses and transplants to specialists. MoE is triage inside one model; product routing is triage across models. Either way, uniform maximum effort for every case is waste dressed as quality.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>token --&gt; router --&gt; expert 1 / expert 2 / ... / expert N
+  only k experts active per token: big capacity, sparse compute
+  product view: routing quality, tiering, cost per task</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>In MoE, a gating network scores experts per token and activates top-k (often 2 of 8, or finer-grained variants); total parameters might be 8× active parameters. Consequences: memory footprint follows total parameters (all experts must be stored, often across GPUs), compute follows active parameters, and serving needs expert-parallel placement and load balancing so popular experts do not become hotspots. Quality per FLOP improves versus dense models, which is why many frontier open models are MoE. Product routing operates above models:</p>
+<pre><code>expected cost with cascade = cost_small + P(escalate) × cost_frontier
+quality ≈ quality_small on accepted + quality_frontier on escalated
+route on: task type, difficulty/confidence, user tier, latency budget, data sensitivity
+metrics: routing accuracy, escalation rate, cost saved, quality delta vs always-frontier</code></pre>
+<p>Cascade design: small model answers, confidence or verifier checks, low-confidence escalates. The verifier's quality bounds the system — a weak checker either escalates everything (no saving) or accepts errors (quality loss). Specialist routing sends code to code models, extraction to small fine-tunes, sensitive data to self-hosted models regardless of cost. Fallbacks handle provider outages and rate limits. Routing decisions are versioned, logged on traces, and eval-gated like prompts, because a router change silently redistributes quality across user segments.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a support platform routes 1M tasks/month. Always-frontier costs $0.09/task at 88% success. A cascade sends tasks to a small model first ($0.008/task); 62% are accepted by a verifier, 38% escalate to frontier. Expected cost = 0.008 + 0.38×0.09 ≈ $0.042/task, success 87.4% — a 0.6-point quality delta for 53% cost saving. Slice check: billing-dispute tasks show success down 4 points under cascade, so that class routes directly to frontier; blended success recovers to 87.8%, cost $0.046. The routing table, not a model upgrade, was the margin lever — and its exceptions came from slice evals, not intuition.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Architecture</th><th>Cost profile</th><th>Quality</th><th>Complexity/risk</th></tr></thead><tbody>
+<tr><td>Single frontier model</td><td>Highest per task</td><td>Uniform ceiling</td><td>Simple; margin pressure</td></tr>
+<tr><td>Single small model</td><td>Lowest</td><td>Ceiling on hard tasks</td><td>Quality complaints concentrate</td></tr>
+<tr><td>Cascade small→frontier</td><td>Scales with escalation rate</td><td>Near-frontier if verifier is good</td><td>Verifier quality bounds system</td></tr>
+<tr><td>Specialist routing</td><td>Matched to task</td><td>Best per class</td><td>More models to eval/operate</td></tr>
+<tr><td>MoE model (internal routing)</td><td>Compute of active params</td><td>Strong quality/FLOP</td><td>Memory footprint; serving complexity</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain MoE (mixture-of-experts) &amp; model routing/tiering in product architecture in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Verifier theatre:</strong> confidence scores uncalibrated, so cascade accepts errors or escalates everything; calibrate acceptance on labelled data.</li>
+<li><strong>Slice-blind routing:</strong> average quality holds while a valuable segment degrades; route exceptions by slice evidence.</li>
+<li><strong>Router as single point of failure:</strong> misclassification sends sensitive data to wrong provider or hard tasks to weak models; log and audit routing decisions.</li>
+<li><strong>MoE memory surprise:</strong> active parameters small, total footprint huge; capacity planning uses total.</li>
+<li><strong>Fallback storms:</strong> primary outage shifts all traffic to fallback, overwhelming it; load-test fallbacks.</li>
+</ul>
+<p>Routing also creates a data asset: escalation logs show exactly which tasks the small model cannot handle, which becomes the training set for improving it or the specification for a specialist model. Over time the cascade should get cheaper as the small model absorbs yesterday's escalations — track escalation rate as a trend and set expectations accordingly. Conversely, silent quality drift in the small model shows up first as rising escalations or falling verifier acceptance, making routing telemetry an early-warning system for model health that pure frontier serving never provides.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Explain MoE to an executive.</strong> A: The model contains many specialists but consults only a few per word, so it can know more without thinking proportionally slower; memory cost follows total size, speed follows active size.</p>
+<p><strong>Q: Design routing for a support agent.</strong> A: Classify task and difficulty, small model first with calibrated verifier, escalate low-confidence and high-risk classes to frontier, log decisions, eval by slice.</p>
+<p><strong>Q: How much can routing save?</strong> A: Expected cost = small + escalation-rate × frontier; savings depend on acceptance rate at acceptable quality — measure, do not assume.</p>
+<p><strong>Q: What bounds cascade quality?</strong> A: Verifier accuracy: false accepts cap quality, false escalations cap savings.</p>
+<p><strong>Q: Risks of many models in production?</strong> A: Eval/versioning burden per model, routing errors, fallback capacity; keep the fleet as small as the economics justify.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>MoE: total params = memory, active params = compute; router picks top-k experts/token.</li>
+<li>Cascade cost = cost_small + P(escalate) × cost_frontier.</li>
+<li>Verifier calibration bounds both quality and savings.</li>
+<li>Route exceptions by slice evals; log routing decisions on traces.</li>
+<li>Fallbacks need load testing, not just configuration.</li>
 </ul></article><nav class='pager'><a href='0399-reasoning-models-test-time-compute-budgets-as-a-product-dial.html'>&larr; Reasoning models &amp; test-time compute budgets as a product dial</a><a class='next' href='0401-long-context-vs-rag-vs-cag-the-knowledge-architecture-decision.html'>Long context vs RAG vs CAG: the knowledge-architecture decision &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

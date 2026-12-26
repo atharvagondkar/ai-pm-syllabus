@@ -469,62 +469,56 @@
 </aside>
 <main><article><h1 id="version-attribution-prompt-model-tool-skill-and-harness-versions-on-every-trace">Version attribution: prompt, model, tool, skill and harness versions on every trace</h1>
 <blockquote>L10. Telemetry &amp; observability for PMs (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Version attribution: prompt, model, tool, skill and harness versions on every trace is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Without version stamps, quality changes are undebuggable. PM requirement: every trace carries prompt/model/tool/harness versions and experiment cohort. Metrics: % traces fully attributed, regression localisation time. Interview: specify the telemetry and SLOs you would require before launching an AI feature. Learn focus: trace/metric design, attribution, SLOs, privacy controls and vendor evaluation.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Without version stamps, quality changes are undebuggable. PM requirement</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Every trace carries prompt/model/tool/harness versions and experiment cohort. Metrics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>% traces fully attributed, regression localisation time. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Specify the telemetry and SLOs you would require before launching an AI feature. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Trace/metric design</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Attribution, SLOs</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Privacy controls and vendor evaluation</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Version attribution: prompt, model, tool, skill and harness versions on every trace into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Version attribution: prompt, model, tool, skill and harness versions on every trace under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Version attribution: prompt, model, tool, skill and harness versions on every trace is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Version attribution is the practice of stamping every trace, eval result, and feedback signal with the exact versions that produced it: prompt template version, model name and version, tool schema versions, skill or instruction-pack versions, retrieval index version, harness/agent-framework version, and experiment cohort. It makes quality changes localisable — when scores move, you can prove which component changed — and makes results reproducible months later.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A lab notebook that does not record which reagent batch was used cannot explain why Tuesday's experiment differed. AI systems change through many small, frequent edits across prompts, models, and tools; without version stamps on every observation, every regression investigation starts from folklore.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>trace stamped: prompt vX + model vY + tool schema vZ
+             + skill vA + index vB + harness vC + cohort
+        |
+   score moves --&gt; localise which component changed</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Treat the deployed system as a version tuple and log it immutably on the root span of every trace:</p>
+<pre><code>version_tuple = (prompt_v, model_id+version, tool_schema_v, skill_v,
+                 retrieval_index_v, harness_v, guardrail_v, experiment_arm)
+attribution coverage = traces with complete tuple / all traces   # target ≥99%
+regression localisation time = time from alert to implicated component</code></pre>
+<p>Prompts and skills live in version control with semantic versions and changelogs; model versions are pinned where the provider allows, and where it does not, the provider's returned model identifier is logged per call so silent upgrades are at least detectable. Tool schemas version independently because a renamed parameter breaks agents as surely as a model swap. Retrieval index versions matter: re-embedding a corpus or changing chunking alters answers with no prompt change at all. Analysis patterns this unlocks: quality by version tuple (did the regression start exactly at prompt v43?), bisecting changes when several shipped together, canary comparisons with clean cohort separation, and eval results that cite the tuple they measured. Deployment practice follows: change one component at a time where feasible; when bundling is unavoidable, the tuple still lets you segment production data by what each user actually received. Rollback becomes precise — revert the implicated component, not the whole feature. The PM requirement is coverage and discipline: no unversioned prompt edits in production consoles, no "quick tweak" bypassing the tuple, and dashboards that default to splitting by version after every release.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: task success drops from 87% to 81% on a Tuesday. Version-split dashboard shows the drop is confined to traces with retrieval_index_v18, shipped Monday evening; prompt and model versions are unchanged, and users still on index v17 (a staggered rollout) hold at 87%. The new index used larger chunks, diluting precise passages. Rollback of the index alone restores 86.5% within hours. Without attribution, the team would have spent days suspecting the model provider. Localisation time: 40 minutes, most of it confirming the split.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Practice</th><th>Localisation power</th><th>Overhead</th></tr></thead><tbody>
+<tr><td>No version stamps</td><td>Anecdote-driven debugging</td><td>Zero until the first incident</td></tr>
+<tr><td>Model version only</td><td>Catches provider swaps</td><td>Blind to prompt/tool/index changes — the frequent ones</td></tr>
+<tr><td>Full version tuple on traces</td><td>Bisect any component; clean canaries</td><td>Requires release discipline across teams</td></tr>
+<tr><td>Tuple + one-change-at-a-time deploys</td><td>Fastest, unambiguous attribution</td><td>Slower release cadence for bundled work</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Version attribution: prompt, model, tool, skill and harness versions on every trace in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Console edits:</strong> prompts tweaked directly in a vendor UI with no version bump; the tuple lies by omission.</li>
+<li><strong>Floating model aliases:</strong> "latest" endpoints change behaviour silently; pin or log returned model IDs.</li>
+<li><strong>Partial coverage:</strong> subagents or background jobs emit traces without the tuple, hiding exactly the paths that break.</li>
+<li><strong>Version without changelog:</strong> knowing v43 shipped is useless without what changed in v43; link versions to diffs.</li>
+<li><strong>Eval–production mismatch:</strong> eval results recorded without the tuple cannot be compared with production quality later.</li>
+</ul>
+<p>Attribution also protects the team in vendor and customer conversations: when a provider disputes that their model changed, logged model identifiers and quality-by-version splits are evidence; when a customer reports a regression, the tuple shows exactly what their tenant received and when. Retention of version metadata should outlive trace content — even after payloads are deleted for privacy, the tuple and outcome labels preserve the ability to analyse historical quality. Treat the tuple as part of the product's audit record, with the same care as financial logs.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Quality regressed overnight, nobody deployed. First checks?</strong> A: Version splits: provider model ID changes, retrieval index rebuilds, tool schema updates, guardrail changes — then input-mix drift if versions are clean.</p>
+<p><strong>Q: What do you require from engineering before launch?</strong> A: Complete version tuple on every trace with ≥99% coverage, pinned or logged model versions, prompt/skill versioning in source control, and version-split quality dashboards.</p>
+<p><strong>Q: Several changes must ship together. How do you stay safe?</strong> A: Stagger by cohort where possible, keep per-component rollback ready, and rely on tuple segmentation to isolate effects in production data.</p>
+<p><strong>Q: Why version retrieval indexes?</strong> A: Chunking, embedding model, or corpus changes alter answers as much as prompt edits; unattributed, they are invisible suspects.</p>
+<p><strong>Q: How do you enforce discipline?</strong> A: Make the tuple automatic in the harness, block unversioned production edits by process and permissions, and report attribution coverage as a quality metric.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Log the full tuple: prompt, model, tools, skills, index, harness, guardrails, cohort.</li>
+<li>Attribution coverage ≥99%; version-split dashboards after every release.</li>
+<li>Pin model versions or log returned IDs to catch silent provider changes.</li>
+<li>Link each version to its diff/changelog; keep per-component rollback.</li>
+<li>No unversioned production prompt edits — ever.</li>
 </ul></article><nav class='pager'><a href='0380-token-cost-latency-telemetry-attribution-by-user-feature-task-and-customer.html'>&larr; Token, cost &amp; latency telemetry: attribution by user, feature, task and customer</a><a class='next' href='0382-feedback-loop-instrumentation-acceptance-edits-overrides-escalations-as-signals.html'>Feedback-loop instrumentation: acceptance, edits, overrides, escalations as signals &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

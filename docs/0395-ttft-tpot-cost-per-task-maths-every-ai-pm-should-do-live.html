@@ -469,64 +469,63 @@
 </aside>
 <main><article><h1 id="ttft-tpot-cost-per-task-maths-every-ai-pm-should-do-live">TTFT, TPOT &amp; cost-per-task maths every AI PM should do live</h1>
 <blockquote>L11. Inference economics &amp; vLLM for PMs (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>TTFT, TPOT &amp; cost-per-task maths every AI PM should do live is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Time-to-first-token, time-per-output-token, throughput and concurrency maths; convert GPU $/hour into cost per successful task and gross margin. Interview staple: price an AI feature and defend the margin under 10x usage. Interview: do the cost/latency maths live and state the product decision it drives. Learn focus: plain-terms mechanics plus TTFT/TPOT, throughput and cost-per-task calculations. Source: vLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Time-to-first-token</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Time-per-output-token</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Throughput and concurrency maths</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Convert GPU $/hour into cost per successful task and gross margin. Interview staple</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Price an AI feature and defend the margin under 10x usage. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Do the cost/latency maths live and state the product decision it drives. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Plain-terms mechanics plus TTFT/TPOT</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Throughput and cost-per-task calculations. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>VLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break TTFT, TPOT &amp; cost-per-task maths every AI PM should do live into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply TTFT, TPOT &amp; cost-per-task maths every AI PM should do live under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether TTFT, TPOT &amp; cost-per-task maths every AI PM should do live is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>TTFT (time to first token) and TPOT (time per output token) decompose LLM latency into the wait before generation starts and the speed of generation thereafter. Together with throughput, concurrency, and GPU price, they let a PM convert any serving setup into cost per task, cost per successful task, and gross margin — live, on a whiteboard, under questioning. This arithmetic is the core quantitative skill of AI product management.</p>
+<h2 id="intuition">Intuition</h2>
+<p>TTFT is how long the restaurant takes to bring the first dish; TPOT is the pace courses arrive after. Users forgive a short wait if food then flows; they abandon when nothing arrives or the flow stutters. Finance cares about a third number: how many tables each kitchen serves per hour, which sets cost per meal.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>TTFT = time to first token     TPOT = time per output token
+latency ~= TTFT + output_tokens x TPOT
+cost/task = (in_tokens x p_in + out_tokens x p_out) / success rate</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>End-to-end latency for a streamed response:</p>
+<pre><code>latency ≈ queue wait + TTFT + (output_tokens − 1) × TPOT
+TTFT    ≈ queue + prefill time (grows with prompt length, shrinks with cache hits)
+TPOT    ≈ decode step time (grows with batch size and model size)
+throughput (tokens/sec/GPU) ≈ batch_size / TPOT at that batch</code></pre>
+<p>Cost conversion from GPU rental:</p>
+<pre><code>cost per 1M output tokens = GPU $/hour × 1e6 / (tokens/sec × 3600)
+cost per task = (input_tokens×p_in + output_tokens×p_out)  [API]
+              or GPU $/hour ÷ tasks/hour at target utilisation  [self-host]
+cost per successful task = total spend / successful tasks
+gross margin = (price − fully loaded cost per task) / price</code></pre>
+<p>Fluency means holding reference magnitudes: interactive streaming feels fluid around TPOT 20–50ms (20–50 tokens/sec/user); TTFT under ~1s feels responsive, beyond ~3s needs progress UI; a GPU at $2/hour delivering 3,000 output tokens/sec produces tokens at about $0.19 per million. Sensitivity analysis is the interview skill: 10× usage at fixed price, output length doubling (reasoning models), cache-hit rate falling, utilisation dropping from 60% to 30% (doubling self-host unit cost). Always state assumptions — token counts per task, success rate, utilisation, price — and show which assumption the decision is most sensitive to. Include the full cost stack where material: input tokens, tool calls, judge/eval overhead, human review, retries. Retries deserve emphasis: a 10% retry rate is a 10% cost multiplier hiding in reliability data.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: price an AI support-resolution feature. Per task: 4,000 input tokens, 600 output tokens, success rate 85%. API prices (hypothetical): $1.50/1M input, $6/1M output. Cost per task = 4,000×1.5e-6 + 600×6e-6 = $0.006 + $0.0036 ≈ $0.0096. Cost per successful task ≈ $0.0113. At a price of $0.10 per resolution, gross margin on inference alone is ~89% — healthy. Stress it: reasoning mode triples output tokens to 1,800 and success rises to 90%: cost per success becomes (0.006 + 0.0108)/0.90 ≈ $0.0187, still fine. The dangerous sensitivity is elsewhere: if average input balloons to 40K tokens via full-document context, input cost alone is $0.06/task and margin collapses — hence retrieval and prefix caching are margin features, and the PM who did this maths live catches it in design review.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Lever</th><th>Latency effect</th><th>Cost effect</th><th>Watch out</th></tr></thead><tbody>
+<tr><td>Smaller/faster model</td><td>TTFT and TPOT improve</td><td>Falls</td><td>Quality delta on hard slices</td></tr>
+<tr><td>Larger batch</td><td>TPOT worsens</td><td>Cost/token falls</td><td>Tail latency, queueing</td></tr>
+<tr><td>Prefix caching</td><td>TTFT falls on hits</td><td>Input cost falls</td><td>Hit-rate discipline</td></tr>
+<tr><td>Shorter outputs</td><td>End-to-end falls</td><td>Output cost falls</td><td>Completeness/quality</td></tr>
+<tr><td>Streaming UI</td><td>Perceived latency falls</td><td>Neutral</td><td>Does not fix slow TTFT</td></tr>
+<tr><td>Speculative decoding</td><td>TPOT improves at low batch</td><td>May rise at saturation</td><td>Acceptance rate by workload</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain TTFT, TPOT &amp; cost-per-task maths every AI PM should do live in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Mean latency:</strong> p95 TTFT/TPOT by slice is what users feel; averages hide document-length and peak-hour tails.</li>
+<li><strong>Token-count amnesia:</strong> pricing from output tokens while input context dominates the bill.</li>
+<li><strong>Utilisation-free self-host maths:</strong> cost per token at 100% utilisation quoted for a fleet running at 40%.</li>
+<li><strong>Success-free costing:</strong> cheap tasks that fail are not cheap; divide by successes.</li>
+<li><strong>Retry invisibility:</strong> reliability retries multiplying spend outside the pricing model.</li>
+</ul>
+<p>Whiteboard fluency also means converting between units without hesitation: tokens per second to tasks per hour, GPU hours to monthly COGS, latency percentiles to user experience. Practise with your own product's numbers until the conversions are reflexes, and keep a one-page reference of current unit prices, token counts per task, and success rates. In interviews and design reviews, the candidate who states assumptions, does the arithmetic visibly, and identifies the binding sensitivity is demonstrating exactly the judgement the role requires.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Price this AI feature and defend margin at 10× usage.</strong> A: State tokens/task, success rate, unit prices, cost per successful task, margin; then show sensitivities — input length, output length, utilisation, cache hits — and which guardrails (budgets, tiering, routing) protect margin at scale.</p>
+<p><strong>Q: TTFT is 4s, TPOT is great. Problem?</strong> A: Yes for interactive use: long silent wait drives abandonment; fix with caching, shorter prompts, faster prefill, or progress/streaming UX.</p>
+<p><strong>Q: How fast must streaming be?</strong> A: TPOT roughly 20–50ms feels fluid; beyond ~100ms/token reading outpaces generation and users perceive lag.</p>
+<p><strong>Q: Self-host or API on cost?</strong> A: Convert both to cost per successful task at forecast utilisation and volume shape; break-even volume decides.</p>
+<p><strong>Q: Output tokens doubled after enabling reasoning. Response?</strong> A: Recompute cost per success with the quality gain; budget reasoning by task value and route easy tasks to fast paths.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Latency ≈ queue + TTFT + (output−1)×TPOT. Report percentiles by slice.</li>
+<li>Cost/1M tokens = GPU $/hour ×1e6 ÷ (tokens/sec ×3600).</li>
+<li>Cost per successful task = spend ÷ successes; include retries and review.</li>
+<li>Reference: TPOT 20–50ms fluid; TTFT &lt;1s responsive; input length is the margin killer.</li>
+<li>Always show assumptions and the sensitivity that matters most.</li>
 </ul></article><nav class='pager'><a href='0394-disaggregated-prefill-decode-separate-pools-for-prompt-vs-generation.html'>&larr; Disaggregated prefill/decode: separate pools for prompt vs generation</a><a class='next' href='0396-gpu-capacity-planning-ai-cogs-utilisation-autoscaling-cold-starts-peak-pricing.html'>GPU capacity planning &amp; AI COGS: utilisation, autoscaling, cold starts, peak pricing &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

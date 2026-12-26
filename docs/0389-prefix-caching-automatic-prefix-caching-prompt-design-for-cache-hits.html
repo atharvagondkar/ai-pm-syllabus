@@ -469,63 +469,56 @@
 </aside>
 <main><article><h1 id="prefix-caching-automatic-prefix-caching-prompt-design-for-cache-hits">Prefix caching (automatic prefix caching) &amp; prompt design for cache hits</h1>
 <blockquote>L11. Inference economics &amp; vLLM for PMs (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Prefix caching (automatic prefix caching) &amp; prompt design for cache hits is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Shared prompt prefixes (system prompts, docs, few-shot) reuse cached KV instead of recomputing. PM levers: stable prompt prefixes, cache-hit rate as a metric, multi-tenant cache isolation (salting) for privacy. Source: vLLM documentation v0.34.0, Automatic Prefix Caching (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/ Interview: do the cost/latency maths live and state the product decision it drives. Learn focus: plain-terms mechanics plus TTFT/TPOT, throughput and cost-per-task calculations.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Shared prompt prefixes (system prompts</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Docs, few-shot) reuse cached KV instead of recomputing. PM levers</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Stable prompt prefixes</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Cache-hit rate as a metric, multi-tenant cache isolation (salting) for privacy. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>VLLM documentation v0.34.0, Automatic Prefix Caching (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/ Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Do the cost/latency maths live and state the product decision it drives. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Plain-terms mechanics plus TTFT/TPOT</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Throughput and cost-per-task calculations</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Prefix caching (automatic prefix caching) &amp; prompt design for cache hits into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Prefix caching (automatic prefix caching) &amp; prompt design for cache hits under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Prefix caching (automatic prefix caching) &amp; prompt design for cache hits is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Prefix caching (automatic prefix caching in vLLM) reuses the KV cache computed for a shared prompt prefix — system prompt, instructions, few-shot examples, a common document — across requests, instead of recomputing it every time. When a new request's opening tokens match a cached prefix, the engine skips prefill for those tokens, cutting time to first token and freeing compute. It rewards prompt designs with long, stable prefixes and punishes prompts that put volatile content first.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Every request currently re-reads the same instruction manual before starting work. Prefix caching is leaving the manual open on the desk with the relevant pages already absorbed: the agent starts at the page where your specific question begins. Move the question to page one and the manual must be re-read every time.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>shared prompt prefix (system/tools/few-shot)
+        |  computed once, KV blocks reused
+        v
+new request with same prefix --&gt; skip prefill for cached part</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>The engine hashes blocks of tokens (PagedAttention blocks) and indexes computed KV blocks by their token sequence; a new request walks its prefix, reuses matching blocks, and prefills only the remainder. Savings scale with shared-prefix length and hit rate:</p>
+<pre><code>prefill tokens saved per request = matched prefix length
+TTFT reduction ≈ saved prefill compute; cost saving ≈ saved input-token processing
+cache-hit rate = matched prefix tokens / total input tokens   # the PM metric</code></pre>
+<p>Design rules follow directly: put static content first (system prompt, tool definitions, policy documents, few-shot examples), dynamic content last (user query, timestamps, per-user data); keep prefixes byte-identical — a changed date string or reordered tool list busts the cache; version prefixes deliberately so updates roll out knowingly. Multi-turn chat naturally reuses growing history prefixes. Agent workloads benefit hugely: long system prompts plus tool schemas, repeated every step, become nearly free after the first call. Risks: cache memory competes with active KV capacity, eviction under pressure lowers hit rates at peak exactly when savings matter most; and cross-tenant sharing raises privacy questions — cached blocks encode prompt content, so multi-tenant systems need cache isolation or salting per tenant for sensitive prefixes, accepting lower hit rates. Hosted APIs expose the same economics as cached-input pricing discounts; prompt design for cache hits is therefore portable skill, not a vLLM quirk. Measure hit rate by feature and alert on drops — a prompt edit that inserts a timestamp at the top can silently multiply prefill cost.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: an agent sends a 3,000-token system prompt plus tool definitions on every step, averaging 8 steps per task and 200,000 tasks/month. Input tokens from the static prefix alone: 3,000 × 8 × 200,000 = 4.8B tokens/month. With prefix caching at a 92% hit rate on that prefix, prefill compute for roughly 4.4B tokens is avoided; TTFT on cached steps drops from ~900ms to ~180ms in this hypothetical. A prompt refactor that moves a per-request timestamp into the first line collapses hit rate to near zero — caught by a hit-rate alert before the cost report arrives, and fixed by moving the timestamp to the end.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Prompt structure</th><th>Cache behaviour</th><th>Consequence</th></tr></thead><tbody>
+<tr><td>Static prefix, dynamic suffix</td><td>High hit rate</td><td>Low TTFT and prefill cost</td></tr>
+<tr><td>Timestamp/ID first</td><td>Cache busted every request</td><td>Full prefill every call</td></tr>
+<tr><td>Per-user personalised prefix</td><td>Hits only within user</td><td>Moderate savings; isolation easier</td></tr>
+<tr><td>Shared cross-tenant prefix</td><td>Maximum hits</td><td>Privacy review required; salting may apply</td></tr>
+<tr><td>Frequently edited system prompt</td><td>Cold cache after each edit</td><td>Version rollouts; warm-up cost</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Prefix caching (automatic prefix caching) &amp; prompt design for cache hits in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Volatile token early:</strong> timestamps, request IDs, or user names near the top destroy matching for everything after.</li>
+<li><strong>Silent hit-rate collapse:</strong> prompt edits or eviction under load; alert on hit rate by feature.</li>
+<li><strong>Cache memory starvation:</strong> oversized prefix cache evicts active sequences' KV, hurting concurrency.</li>
+<li><strong>Cross-tenant leakage concerns:</strong> shared cached blocks for sensitive content without isolation/salting review.</li>
+<li><strong>Stale prefix semantics:</strong> cached KV is exact for identical tokens — staleness is not a correctness issue, but teams sometimes fear or misunderstand it; the real risk is forgetting a prefix change needs a version bump to take effect everywhere.</li>
+</ul>
+<p>Cache economics also shape agent architecture: a stable, well-structured system prompt reused across thousands of sessions is an asset whose byte-level stability should be protected in code review, like a public API. Prompt changes should report expected cache impact alongside quality impact in the release note. For retrieval-heavy prompts, ordering retrieved documents deterministically and placing them after the static prefix preserves partial hits even when document sets differ, turning an all-or-nothing cache into graceful degradation.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How do you design prompts for cache hits?</strong> A: Static content first and byte-identical, dynamic content last, deliberate versioning, and hit-rate monitoring by feature.</p>
+<p><strong>Q: What metric proves caching works?</strong> A: Cache-hit rate (matched/total input tokens) plus TTFT and prefill cost before/after, sliced by feature.</p>
+<p><strong>Q: Privacy implications in multi-tenant serving?</strong> A: Cached blocks encode content; isolate or salt per tenant for sensitive prefixes and accept the hit-rate cost.</p>
+<p><strong>Q: Hit rate dropped after a prompt release. Likely cause?</strong> A: Volatile content moved early, formatting changed, or tool order shuffled — diff the prefix bytes.</p>
+<p><strong>Q: Does this matter on hosted APIs?</strong> A: Yes: cached-input pricing makes the same prompt-design discipline directly reduce token bills.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Reuse KV for identical prefixes; prefill only the unmatched remainder.</li>
+<li>Static first, dynamic last, byte-identical prefixes; version deliberately.</li>
+<li>Cache-hit rate is the PM metric; alert on drops after prompt changes.</li>
+<li>Agent system prompts/tool schemas are the biggest win.</li>
+<li>Multi-tenant: isolate/salt sensitive prefixes; cache memory trades against concurrency.</li>
 </ul></article><nav class='pager'><a href='0388-continuous-batching-iteration-level-scheduling-and-the-latency-throughput-dial.html'>&larr; Continuous batching: iteration-level scheduling and the latency/throughput dial</a><a class='next' href='0390-chunked-prefill-mixing-long-prompts-with-decoding-to-protect-latency.html'>Chunked prefill: mixing long prompts with decoding to protect latency &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

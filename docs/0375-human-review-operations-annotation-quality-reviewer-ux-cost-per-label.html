@@ -469,63 +469,54 @@
 </aside>
 <main><article><h1 id="human-review-operations-annotation-quality-reviewer-ux-cost-per-label">Human review operations: annotation quality, reviewer UX, cost per label</h1>
 <blockquote>L9. Evals as product specification (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Human review operations: annotation quality, reviewer UX, cost per label is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Human eval is an operations product: guidelines, reviewer tooling, QA sampling, adjudication. PM maths: cost/quality per label, where humans beat judges. Metrics: inter-rater agreement, label throughput, guideline ambiguity rate. Interview: present an eval plan with thresholds, slices and a launch go/no-go rule. Learn focus: eval design, calibration, thresholds, and operating the quality loop in production.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Human eval is an operations product</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Reviewer tooling, QA sampling, adjudication. PM maths</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Cost/quality per label, where humans beat judges. Metrics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Inter-rater agreement</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Label throughput, guideline ambiguity rate. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Present an eval plan with thresholds</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Slices and a launch go/no-go rule. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Thresholds, and operating the quality loop in production</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Human review operations: annotation quality, reviewer UX, cost per label into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Human review operations: annotation quality, reviewer UX, cost per label under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Human review operations: annotation quality, reviewer UX, cost per label is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Human review operations is the production system that turns human judgement into reliable labels at scale: reviewer recruitment and training, annotation guidelines, labelling tool UX, quality assurance sampling, adjudication of disagreements, and throughput management. Its outputs — golden datasets, calibration labels, preference pairs, production quality audits — are only as trustworthy as the operation behind them. The PM treats labelling as a product with users (reviewers), a spec (guidelines), quality metrics (inter-rater agreement), and unit economics (cost per usable label).</p>
+<h2 id="intuition">Intuition</h2>
+<p>A label is manufactured, not found. Like any factory, output quality depends on clear work instructions, good tools, trained operators, and inspection. Teams that treat annotation as an afterthought get labels that encode reviewer confusion, then train and evaluate models against that confusion.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>reviewers (recruited, trained) --&gt; guidelines + labelling UX
+        |  QA sampling, adjudication of disagreements
+        v
+labels with measured agreement + cost per label</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Start with guidelines that define each label with positive and negative examples, edge-case rules, and an explicit "cannot tell" option — forcing a choice on ambiguous items manufactures noise. Pilot on 100 items with two reviewers each; measure inter-rater agreement (Cohen's kappa or Krippendorff's alpha for multiple raters) and, more usefully, mine disagreements: each recurring disagreement class is a guideline ambiguity to fix, not a reviewer to blame. Track guideline ambiguity rate = items flagged unclear / items labelled; a healthy programme drives it down over iterations. Reviewer UX determines quality as much as pay: show context efficiently, keyboard shortcuts for common labels, side-by-side comparison for preference tasks, no pre-filled default that anchors judgement, and randomised item order to prevent drift. QA layers: seeded gold items with known answers (reviewers falling below ~90% on seeds get retrained or removed), double-labelling a sample (10–20%) for agreement tracking, and adjudication by senior reviewers for disagreements that matter. Economics:</p>
+<pre><code>cost per usable label = (reviewer pay + tooling + QA + adjudication) / labels passing QA
+labels needed for ±e precision on a rate p ≈ z²·p(1−p)/e²   (e.g. p=0.8, e=0.03 → ~683)</code></pre>
+<p>Route work by difficulty: cheap fast reviewers for clear cases, domain experts for medical/legal/financial judgement, and model pre-labelling with human verification where verification is genuinely faster than labelling from scratch — measure it, because anchoring on a wrong pre-label can make verification slower and worse. Protect reviewers: content warnings, rotation off disturbing queues, and session limits are quality controls, not perks; fatigued reviewers drift.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a team needs 2,000 preference pairs for fine-tuning. Pilot: two reviewers per item, kappa 0.52 — disagreements cluster on "helpful but verbose" versus "concise but incomplete". Guidelines are rewritten with a priority rule (correctness &gt; completeness &gt; brevity) and six worked examples; kappa rises to 0.74. Throughput is 45 pairs/hour at a loaded cost of $18/hour, plus 15% double-labelling and adjudication, giving roughly $0.52 per usable pair and a total near $1,040. Seeded gold items catch one reviewer at 78% accuracy; retraining lifts them to 93%. The dataset ships with agreement statistics attached, so downstream model gains can be interpreted against label noise.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Labelling route</th><th>Cost/label</th><th>Quality ceiling</th><th>Watch out</th></tr></thead><tbody>
+<tr><td>In-house domain experts</td><td>Highest</td><td>Highest for specialised judgement</td><td>Scarce; slow to scale</td></tr>
+<tr><td>Trained vendor reviewers</td><td>Medium</td><td>High with good guidelines + QA</td><td>Guideline drift; turnover</td></tr>
+<tr><td>Crowd platforms</td><td>Lowest</td><td>Variable; needs heavy QA</td><td>Gaming, bots, low context</td></tr>
+<tr><td>Model pre-label + human verify</td><td>Low–medium</td><td>Bounded by verifier vigilance</td><td>Anchoring on model errors</td></tr>
+<tr><td>LLM judge alone</td><td>Lowest at scale</td><td>Bounded by calibration</td><td>Bias; no novel-failure discovery</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Human review operations: annotation quality, reviewer UX, cost per label in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Ambiguous guidelines, blamed reviewers:</strong> low agreement usually indicts the spec; fix definitions before replacing people.</li>
+<li><strong>Forced choice:</strong> no "cannot tell" option converts genuine ambiguity into random labels that poison training.</li>
+<li><strong>Anchoring UX:</strong> showing model scores or pre-labels before judgement biases reviewers toward the machine.</li>
+<li><strong>Agreement without accuracy:</strong> reviewers can agree on a wrong rule; seeded gold items and expert audits check correctness, not just consistency.</li>
+<li><strong>Static guidelines:</strong> product and failure modes evolve; version guidelines and relabel or flag items labelled under old rules.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Kappa between reviewers is 0.45. What do you do?</strong> A: Mine disagreements by class, rewrite the ambiguous definitions with examples, re-pilot; if agreement stays low, the construct itself may be ill-defined and needs decomposition into clearer sub-labels.</p>
+<p><strong>Q: How many labels do you budget for?</strong> A: From the decision precision needed: estimating an 80% pass rate to ±3 points needs ~680 labels; slicing by five segments multiplies that unless slices are sampled deliberately.</p>
+<p><strong>Q: Where do humans beat LLM judges?</strong> A: Novel failure discovery, high-stakes or regulated judgement, culturally nuanced tone, and generating the calibration ground truth judges are validated against.</p>
+<p><strong>Q: How do you cut cost per label without cutting quality?</strong> A: Better UX, difficulty routing, verified pre-labelling where it measurably helps, and sampling QA instead of double-labelling everything once agreement is stable.</p>
+<p><strong>Q: Reviewers keep disagreeing with the model. Who is right?</strong> A: Adjudicate a sample with experts; if reviewers win, those cases become golden-set additions and guideline examples — disagreement is information.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Guidelines with examples + "cannot tell"; version them.</li>
+<li>Kappa/alpha for agreement, seeded gold for accuracy, ambiguity rate for spec health.</li>
+<li>Double-label 10–20%; adjudicate what matters; retrain below ~90% seed accuracy.</li>
+<li>Cost per usable label includes QA and adjudication, not just reviewer pay.</li>
+<li>Reviewer UX and fatigue management are quality controls.</li>
 </ul></article><nav class='pager'><a href='0374-red-teaming-as-an-eval-discipline-attack-libraries-severity-regression-on-fixes.html'>&larr; Red-teaming as an eval discipline: attack libraries, severity, regression on fixes</a><a class='next' href='0376-eval-gated-launches-regression-ci-for-prompts-models-tools-and-harness.html'>Eval-gated launches &amp; regression CI for prompts, models, tools and harness &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

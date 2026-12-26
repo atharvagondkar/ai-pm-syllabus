@@ -469,61 +469,56 @@
 </aside>
 <main><article><h1 id="reasoning-models-test-time-compute-budgets-as-a-product-dial">Reasoning models &amp; test-time compute budgets as a product dial</h1>
 <blockquote>L12. Latest model &amp; product landscape (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Reasoning models &amp; test-time compute budgets as a product dial is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Thinking budgets trade latency/cost for quality per task. PM design: budget by task value, user-visible effort controls, routing easy tasks to fast models. Metrics: quality per reasoning token, latency by budget tier. Interview: when does more thinking hurt? Learn focus: what changed, product/pricing implications, and when to adopt vs wait.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Thinking budgets trade latency/cost for quality per task. PM design</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Budget by task value</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>User-visible effort controls, routing easy tasks to fast models. Metrics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Quality per reasoning token, latency by budget tier. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>When does more thinking hurt? Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Product/pricing implications, and when to adopt vs wait</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Reasoning models &amp; test-time compute budgets as a product dial into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Reasoning models &amp; test-time compute budgets as a product dial under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Reasoning models &amp; test-time compute budgets as a product dial is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Reasoning models allocate extra computation at inference time — generating internal chains of thought, exploring alternatives, self-checking — before answering, trading latency and cost for accuracy on hard problems. Test-time compute budgets make that trade explicit and controllable: a token or effort budget per request that product design sets by task value, user tier, or user-visible controls. The PM skill is spending thinking where it buys correctness and withholding it where it buys only delay.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A human expert glances at routine questions and deliberates for an hour over a contract clause. Reasoning budgets give the model the same discretion — and the product manager sets the billing policy for deliberation: which questions deserve an hour, which deserve a glance, and who pays for the hour.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>thinking budget dial:  low -------- medium -------- high
+  latency/cost rise with test-time compute; quality gains saturate
+  set budget per task type, measured by evals</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Quality as a function of thinking tokens is concave: steep early gains, then flattening, sometimes reversing when models overthink — second-guessing correct answers, rambling into errors, or burning budget on irrelevant branches. The operating curve per task class:</p>
+<pre><code>quality(budget) rises, saturates; cost(budget) and latency(budget) rise ~linearly
+optimal budget: marginal quality gain per token = marginal cost/latency pain
+route: easy tasks → fast model/low budget; hard tasks → high budget
+metrics: quality per reasoning token, latency by budget tier, cost per successful task</code></pre>
+<p>Product design patterns: automatic difficulty routing (classifier or model self-assessment decides budget), user-visible effort controls ("quick answer" versus "think harder") with honest latency expectations, budget caps per tier/plan, and streaming progress so deliberation feels like work rather than hanging. Failure management: timeouts with best-so-far answers, budget exhaustion behaviour, and caps preventing denial-of-wallet via adversarial prompts that induce endless reasoning. Eval design must measure quality at each budget level per slice — a single score at maximum budget hides that 80% of tasks saturate at low budget — and latency percentiles per tier, since reasoning length variance creates long tails. Pricing follows: reasoning tokens are output tokens for cost purposes, often invisible to users, so flat per-request pricing with unbounded thinking is a margin hazard; per-task budgets and tiered effort are the controls.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a research assistant evaluates answer quality by budget on 600 questions. Low budget (500 thinking tokens): 71% success, median latency 4s, cost/task $0.03. Medium (3,000): 82%, 11s, $0.09. High (12,000): 85%, 34s, $0.26. Slicing shows factual lookup saturates at low budget (89% at all levels), while multi-hop analysis gains throughout. Design: router sends lookup to low, analysis to medium by default, high only on user request or premium tier. Blended success 81%, blended cost $0.07/task versus $0.26 for always-high — most of the quality for a quarter of the cost, with latency users tolerate.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Budget policy</th><th>Quality</th><th>Latency/cost</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Always maximum thinking</td><td>Highest on hard tasks</td><td>Worst; margin hazard</td><td>Overthinking, timeouts, cost blowouts</td></tr>
+<tr><td>Always fast/no thinking</td><td>Fails hard tasks</td><td>Best</td><td>Quality ceiling on valuable work</td></tr>
+<tr><td>Difficulty routing</td><td>Near-max where it matters</td><td>Controlled</td><td>Router errors misallocate budget</td></tr>
+<tr><td>User-controlled effort</td><td>User-matched</td><td>User-visible trade</td><td>Users cannot judge difficulty reliably</td></tr>
+<tr><td>Tiered by plan</td><td>Monetises deliberation</td><td>Predictable per tier</td><td>Free-tier quality perception</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Reasoning models &amp; test-time compute budgets as a product dial in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Overthinking:</strong> extended reasoning talks the model out of correct answers or into fabricated complexity; measure quality versus budget, do not assume monotonicity.</li>
+<li><strong>Invisible cost:</strong> reasoning tokens billed but unseen; flat pricing plus unbounded budgets destroys margin.</li>
+<li><strong>Latency tails:</strong> reasoning length variance makes p99 latency minutes; caps, streaming progress, and best-so-far timeouts required.</li>
+<li><strong>Router misallocation:</strong> hard tasks starved, easy tasks gilded; audit budget by slice against outcomes.</li>
+<li><strong>Denial-of-wallet:</strong> adversarial or pathological prompts inducing maximal reasoning per request; per-user budget caps.</li>
+</ul>
+<p>Reasoning budgets also interact with agent step budgets: an agent that thinks deeply at every step multiplies cost across the trajectory, so budget allocation should consider the whole task, not each call in isolation — deep thinking for planning and final verification, fast execution for routine tool steps. Caching reasoning where tasks repeat, and summarising intermediate conclusions instead of re-deriving them, are further levers. The roadmap question for PMs is whether reasoning quality per token is improving fast enough to re-plan pricing quarterly; treat budget tables as living configuration, reviewed as models change.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: When does more thinking hurt?</strong> A: Past saturation: overthinking errors, latency abandonment, and cost per success rising while quality flatlines — visible only if you eval quality by budget level.</p>
+<p><strong>Q: How do you set budgets by task?</strong> A: Measure quality/latency/cost curves per task class, route by difficulty and value, cap per tier, and expose effort controls where users can judge.</p>
+<p><strong>Q: Pricing implications?</strong> A: Reasoning tokens are COGS; price tiers or per-task budgets must bound them, with premium effort as a monetisable feature.</p>
+<p><strong>Q: User experience during long thinking?</strong> A: Stream progress, show effort level, allow interruption, and return best-so-far on timeout rather than hanging.</p>
+<p><strong>Q: What do you monitor in production?</strong> A: Budget distribution by slice, quality per reasoning token, latency percentiles by tier, and cost per successful task.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Quality vs thinking budget is concave; cost/latency roughly linear.</li>
+<li>Route by difficulty; cap by tier; expose effort controls honestly.</li>
+<li>Eval quality at each budget level per slice — never only at maximum.</li>
+<li>Reasoning tokens are invisible COGS; bound them in pricing design.</li>
+<li>Guard tails: timeouts, best-so-far answers, denial-of-wallet caps.</li>
 </ul></article><nav class='pager'><a href='0398-edge-on-device-inference-as-product-strategy-privacy-latency-cost-shifting.html'>&larr; Edge &amp; on-device inference as product strategy: privacy, latency, cost shifting</a><a class='next' href='0400-moe-mixture-of-experts-model-routing-tiering-in-product-architecture.html'>MoE (mixture-of-experts) &amp; model routing/tiering in product architecture &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -469,61 +469,55 @@
 </aside>
 <main><article><h1 id="pagedattention-in-plain-terms-kv-cache-paging-and-memory-waste">PagedAttention in plain terms: KV-cache paging and memory waste</h1>
 <blockquote>L11. Inference economics &amp; vLLM for PMs (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>PagedAttention in plain terms: KV-cache paging and memory waste is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] PagedAttention pages the KV cache like OS virtual memory, cutting fragmentation so more requests share a GPU. PM translation: concurrency and cost per request, why context length eats capacity. Interview: explain vLLM to an exec in two minutes. Learn focus: plain-terms mechanics plus TTFT/TPOT, throughput and cost-per-task calculations. Source: vLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] PagedAttention pages the KV cache like OS virtual memory, cutting fragmentation so more requests share a GPU. PM translation</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Concurrency and cost per request, why context length eats capacity. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Explain vLLM to an exec in two minutes. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Plain-terms mechanics plus TTFT/TPOT</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Throughput and cost-per-task calculations. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>VLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break PagedAttention in plain terms: KV-cache paging and memory waste into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply PagedAttention in plain terms: KV-cache paging and memory waste under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether PagedAttention in plain terms: KV-cache paging and memory waste is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>PagedAttention is vLLM's memory-management technique for the KV cache — the stored key/value tensors that let a transformer attend to earlier tokens without recomputing them. Instead of reserving one contiguous memory block per request sized for the maximum sequence length, PagedAttention splits each sequence's KV cache into fixed-size blocks (pages) allocated on demand and mapped through a block table, exactly as operating systems page virtual memory. This near-eliminates fragmentation waste and lets many more requests share one GPU.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Reserving a whole hotel floor for every guest who might bring friends wastes most rooms. Paging is booking rooms as guests actually arrive, wherever they fit, with a directory saying who is where. The GPU's memory — the scarce resource in LLM serving — stops being stranded in half-empty reservations.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>KV cache as fixed blocks (pages), allocated on demand
+  sequence A: [blk][blk][blk]     no giant pre-reserved slab
+  sequence B: [blk][blk]          -&gt; less waste, more concurrency</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>KV cache size per token is determined by model architecture:</p>
+<pre><code>KV bytes/token = 2 (K and V) × layers × KV_heads × head_dim × bytes_per_element
+example: 2 × 32 × 8 × 128 × 2 bytes (FP16) = 131,072 bytes ≈ 128 KB/token
+a 4,000-token sequence → ~512 MB of KV cache</code></pre>
+<p>With contiguous allocation, a system must reserve for the maximum length (say 8,192 tokens) or risk failure, while typical sequences use a fraction — internal fragmentation — and freed blocks of mismatched sizes strand memory externally. Reported waste in naive systems reaches 60–80% of KV memory. Paging with small blocks (commonly 16 tokens) bounds waste to under one block per sequence. Consequences PMs feel: concurrency per GPU rises several-fold, which divides cost per request; long-context requests stop evicting everyone else; and block sharing enables prefix caching, where sequences with a common prefix point at the same physical blocks copy-on-write style. The trade-off is engineering complexity inside the engine — attention kernels must gather from scattered blocks — but as a consumer of vLLM you simply benefit. What still bites: KV cache competes with model weights for GPU memory, so context length, batch size, and model size trade against each other in one budget:</p>
+<pre><code>GPU memory = weights + KV cache pool + activations/overhead
+max concurrent tokens ≈ KV pool bytes ÷ KV bytes per token</code></pre>
+<p>A 70B model in FP16 needs ~140GB of weights alone, spanning multiple GPUs before a single token is cached; quantisation and KV compression exist precisely to rebalance this budget.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a 32-layer model with 128KB KV per token runs on an 80GB GPU; weights take 16GB (8B model, FP16), leaving ~60GB for KV after overhead. Token capacity ≈ 60GB ÷ 128KB ≈ 470,000 tokens. At an average sequence of 2,000 tokens, that is roughly 235 concurrent sequences. Under naive max-length reservation at 8,192 tokens per request, the same pool admits only ~57 requests regardless of actual length — a 4× concurrency difference from memory management alone, flowing straight into cost per request at fixed latency.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Allocation scheme</th><th>Memory waste</th><th>Concurrency</th><th>Complexity</th></tr></thead><tbody>
+<tr><td>Contiguous max-length reservation</td><td>Very high (internal fragmentation)</td><td>Low</td><td>Simple</td></tr>
+<tr><td>Contiguous exact-size with compaction</td><td>Medium (external fragmentation, copying cost)</td><td>Medium</td><td>Medium</td></tr>
+<tr><td>PagedAttention (block table)</td><td>Under one block per sequence</td><td>High; enables prefix sharing</td><td>Engine-internal complexity</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain PagedAttention in plain terms: KV-cache paging and memory waste in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Context-length marketing:</strong> advertising 128K context while KV capacity means a handful of such requests saturate the GPU; price and rate-limit by tokens, not requests.</li>
+<li><strong>Weights crowd out cache:</strong> bigger model, less room for KV, lower concurrency — total throughput can fall as model size rises.</li>
+<li><strong>Ignoring KV in capacity plans:</strong> sizing GPUs by weights alone and discovering concurrency limits in production.</li>
+<li><strong>Block-size amnesia in comparisons:</strong> vendor throughput claims at short sequences do not transfer to long-context workloads; benchmark at your length distribution.</li>
+</ul>
+<p>For product planning, KV arithmetic converts context-window marketing into capacity truth: doubling advertised context roughly halves the number of full-length sequences a GPU can hold, so context tiers should be priced and rate-limited as memory reservations, not free features. Prompt-length discipline in agent design — summarising history, retrieving instead of stuffing — is therefore a direct COGS lever. When evaluating models, KV bytes per token belongs on the comparison sheet beside quality scores: an architecture with fewer KV heads serves materially more concurrency on the same fleet.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Explain PagedAttention to an executive in two minutes.</strong> A: Each conversation needs memory for its history; old systems reserved worst-case space per user and wasted most of the GPU. Paging allocates memory in small blocks as conversations actually grow, so several times more users share each GPU and cost per request falls.</p>
+<p><strong>Q: Why does context length eat capacity?</strong> A: KV cache grows linearly with tokens — around 128KB/token for a typical 8B-class model — so long prompts directly displace other requests.</p>
+<p><strong>Q: What product decisions does this drive?</strong> A: Token-based rate limits and pricing, context-length tiers, and prompt-length discipline in agent design.</p>
+<p><strong>Q: How does paging enable prefix caching?</strong> A: Shared prefixes reference the same physical blocks instead of duplicating KV memory per request.</p>
+<p><strong>Q: Bigger model or more concurrency?</strong> A: Compare quality gain against throughput loss from reduced KV pool, measured as cost per successful task at your latency SLO.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>KV cache ≈128KB/token for an 8B-class FP16 model; scales with layers × KV heads.</li>
+<li>Paging bounds waste to &lt;1 block/sequence vs 60–80% waste in naive allocation.</li>
+<li>GPU memory = weights + KV pool + overhead; concurrency is a memory budget.</li>
+<li>Long context displaces other requests — price and limit by tokens.</li>
+<li>Block sharing underpins prefix caching.</li>
 </ul></article><nav class='pager'><a href='0386-vllm-at-pm-depth-what-it-is-openai-compatible-serving-why-teams-self-host.html'>&larr; vLLM at PM depth: what it is, OpenAI-compatible serving, why teams self-host</a><a class='next' href='0388-continuous-batching-iteration-level-scheduling-and-the-latency-throughput-dial.html'>Continuous batching: iteration-level scheduling and the latency/throughput dial &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -469,63 +469,54 @@
 </aside>
 <main><article><h1 id="kv-cache-tiering-offloading-gpu-cpu-disk-cache-hierarchies">KV-cache tiering &amp; offloading: GPU/CPU/disk cache hierarchies</h1>
 <blockquote>L11. Inference economics &amp; vLLM for PMs (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>KV-cache tiering &amp; offloading: GPU/CPU/disk cache hierarchies is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P2] Hot KV cache on GPU, warm on CPU RAM, cold on disk/network. PM relevance: long-context and CAG-style products, cache-hit economics, latency cliffs on tier misses. Metrics: hit rate by tier, TTFT distribution. Interview: do the cost/latency maths live and state the product decision it drives. Learn focus: plain-terms mechanics plus TTFT/TPOT, throughput and cost-per-task calculations. Source: vLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P2] Hot KV cache on GPU, warm on CPU RAM, cold on disk/network. PM relevance</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Long-context and CAG-style products</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Cache-hit economics, latency cliffs on tier misses. Metrics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Hit rate by tier, TTFT distribution. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Do the cost/latency maths live and state the product decision it drives. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Plain-terms mechanics plus TTFT/TPOT</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Throughput and cost-per-task calculations. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>VLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break KV-cache tiering &amp; offloading: GPU/CPU/disk cache hierarchies into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply KV-cache tiering &amp; offloading: GPU/CPU/disk cache hierarchies under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether KV-cache tiering &amp; offloading: GPU/CPU/disk cache hierarchies is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>KV-cache tiering stores attention cache across a memory hierarchy — hot blocks in GPU HBM, warm blocks in CPU RAM, cold blocks on local disk or network storage — so prefixes and long contexts can be retained far beyond GPU memory and reloaded instead of recomputed. Offloading moves blocks down tiers under memory pressure and promotes them on reuse. For PMs, tiering shapes the economics of long-context and cache-augmented products: hit rates by tier determine latency and cost.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A chef keeps tonight's ingredients on the counter, staples in the pantry, and bulk goods in the basement. Counter space is tiny and fast; the basement is vast and slow. KV tiering is the same logistics for model memory: keep what is reused constantly on the GPU, and accept a fetch delay for the rest rather than cooking from scratch.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>GPU KV cache (hot) --&gt; CPU RAM (warm) --&gt; disk (cold)
+  reuse across requests/sessions; eviction + hit-rate economics</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Each tier trades capacity against bandwidth and latency. GPU HBM offers terabytes/sec; CPU RAM over PCIe/NVLink is an order of magnitude slower; NVMe disk slower again; network storage slowest but effectively unbounded and shareable across machines. Reloading a cached prefix of length L tokens costs transfer time proportional to KV bytes (L × ~128KB/token for an 8B-class model), while recomputing it costs prefill compute. Tiering wins when transfer is faster or cheaper than recompute and when reuse probability justifies retention:</p>
+<pre><code>reload time ≈ KV bytes / tier bandwidth
+recompute time ≈ prefill time for L tokens on GPU
+keep in tier if P(reuse) × (recompute cost − reload cost) &gt; storage + eviction cost</code></pre>
+<p>Workloads that benefit: cache-augmented generation (CAG) with a fixed corpus preloaded as KV, multi-turn agents with long histories resumed across sessions, document Q&amp;A where the same large document is queried repeatedly, and shared system/tool prefixes across a fleet. Failure shape is the latency cliff: a request whose prefix sits on disk shows TTFT seconds worse than GPU-resident peers, so p95/p99 TTFT by tier-hit is the metric, alongside hit rate by tier and eviction rates. Policies matter: admission (what earns tier space), eviction (LRU and variants), and prefetching (promote likely-needed blocks during idle bandwidth). Multi-tenant concerns mirror prefix caching: shared tiers need isolation/salting for sensitive content, and a shared network cache is a data store subject to retention and deletion policy.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a legal document-QA product loads 40K-token contracts repeatedly. Recomputing prefill per question costs ~3.5s TTFT and substantial compute. With tiering, contract KV blocks persist on NVMe after first load; reload takes ~0.6s, and hot contracts promote to GPU memory during active matters. Measured: 78% of questions hit disk-or-better tiers, median TTFT falls from 3.5s to 0.8s, prefill compute falls 65%. The p99 tail is first-ever contract loads at 3.8s, handled with progress UI and pre-warming on upload. Storage cost for retained KV is tracked per customer and folded into tier pricing, since heavy archivists consume disk that light users subsidise otherwise.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Tier</th><th>Capacity</th><th>Reload speed</th><th>Best for</th></tr></thead><tbody>
+<tr><td>GPU HBM</td><td>GBs–tens of GB</td><td>Fastest (no reload)</td><td>Active sequences, hot prefixes</td></tr>
+<tr><td>CPU RAM</td><td>Hundreds of GB</td><td>Fast transfer</td><td>Warm prefixes, session resume</td></tr>
+<tr><td>NVMe disk</td><td>TBs</td><td>Moderate</td><td>Document/corpus KV, CAG</td></tr>
+<tr><td>Network/object storage</td><td>Effectively unbounded</td><td>Slowest; shareable fleet-wide</td><td>Cold archives, cross-node sharing</td></tr>
+<tr><td>Recompute (no cache)</td><td>Infinite</td><td>Prefill compute cost</td><td>Rarely reused, short prefixes</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain KV-cache tiering &amp; offloading: GPU/CPU/disk cache hierarchies in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Latency cliffs:</strong> tier misses produce TTFT outliers that averages hide; report TTFT by hit tier.</li>
+<li><strong>Eviction thrash:</strong> working set larger than tiers cycle blocks without reuse; admission policy matters more than raw capacity.</li>
+<li><strong>Storage cost surprise:</strong> retained KV per customer grows unbounded without retention limits and pricing.</li>
+<li><strong>Privacy in shared tiers:</strong> cached KV encodes content; isolation, encryption, and deletion must cover every tier.</li>
+<li><strong>Stale corpus KV:</strong> document updated but cached KV retained; version keys must include document version.</li>
+</ul>
+<p>Prefetching and admission policies can be driven by product signals: a document opened in the UI, a matter scheduled for tomorrow, a customer entering a known workflow — each predicts KV reuse better than generic recency. Expose cache-warming hooks to the product layer where privacy permits. Conversely, speculative retention of every user's context indefinitely creates a growing stored-data liability; retention windows tied to subscription tier align the storage bill with revenue and give customers a comprehensible policy.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: When is KV tiering worth it?</strong> A: Repeated long prefixes/contexts where reload beats recompute: document Q&amp;A, CAG corpora, resumed agent sessions; not for short one-off prompts.</p>
+<p><strong>Q: What metrics do you watch?</strong> A: Hit rate by tier, TTFT percentiles by hit tier, eviction rate, storage per customer, and prefill compute saved.</p>
+<p><strong>Q: How do you handle the cold-load tail?</strong> A: Pre-warm on upload, progress UI, admission of likely-reused content, and pricing that reflects storage.</p>
+<p><strong>Q: Tiering versus bigger GPU memory?</strong> A: Tiering extends effective capacity orders of magnitude cheaper per GB, at reload latency; GPU memory is for the hot working set.</p>
+<p><strong>Q: Privacy requirements?</strong> A: Per-tenant isolation/salting, encryption at rest, retention and erasure covering disk/network tiers.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Hierarchy: GPU HBM → CPU RAM → NVMe → network; capacity up, bandwidth down.</li>
+<li>Keep blocks when P(reuse) × (recompute − reload) beats storage cost.</li>
+<li>Metrics: hit rate and TTFT percentiles by tier; watch latency cliffs.</li>
+<li>Version cache keys with document/prompt versions; pre-warm predictable loads.</li>
+<li>Retained KV is stored customer data: price it, protect it, delete it on request.</li>
 </ul></article><nav class='pager'><a href='0392-quantisation-fp8-int8-int4-kv-cache-compression-quality-vs-capacity.html'>&larr; Quantisation (FP8/INT8/INT4) &amp; KV-cache compression: quality vs capacity</a><a class='next' href='0394-disaggregated-prefill-decode-separate-pools-for-prompt-vs-generation.html'>Disaggregated prefill/decode: separate pools for prompt vs generation &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
