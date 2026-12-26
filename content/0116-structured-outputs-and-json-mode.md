@@ -1,89 +1,192 @@
 ---
-title: structured outputs and JSON mode
+title: Structured outputs and JSON mode
 group: TRACK B — AI Product Management (core to frontier)
 order: 116
 ---
 # Structured outputs and JSON mode
+> Schema-constrained generation: validity guarantees, constrained decoding, and validation layers.
+## Thesis: what this is and why it decides products
 
-## Definition
+Production systems need machine-readable output: fields, types, enums, nested objects. Structured outputs constrain generation to a JSON Schema — via constrained decoding that masks invalid tokens, or post-hoc parsing and repair — turning a probabilistic text generator into a component with a contract. The PM-relevant distinctions: JSON mode (valid JSON, any shape) versus schema enforcement (valid against your schema); syntactic validity versus semantic correctness (a perfectly valid JSON can contain a wrong amount); and schema design as API design, where field names, enums, and nullability shape model behaviour. Structured output is foundational infrastructure for extraction, routing, tool calling, and agent state — and its failure modes move from parse errors to silent semantic errors, which are harder and must be evaluated differently.
 
-Structured outputs constrain a model's reply to a machine-readable schema — typically JSON conforming to a JSON Schema you supply — instead of free prose. JSON mode is the weaker guarantee: the reply will be valid JSON, but not necessarily with your fields, types, or enum values. True structured-output features use constrained decoding: at each step, tokens that would violate the schema grammar are masked out, so the output is syntactically valid by construction. For a PM, this is the difference between an AI feature that demos well and one that downstream code can depend on without a prayer and a regex.
+## Core concepts, in the order you should reason about them
 
-## Intuition
+### 1. JSON mode vs schema enforcement
 
-Free-text output is a colleague emailing you a paragraph when your system needed a form filled in. Sometimes the paragraph contains the answer; sometimes it contains an apology, three answers, or the answer in a different order. A schema is the form: named fields, fixed choices, required entries. The model still decides what goes in each box — structured output guarantees the shape, never the truth.
+JSON mode guarantees parseable JSON; schema mode (strict structured outputs) guarantees conformance to your schema: required fields, types, enums, nested structure. Prefer schema enforcement wherever available; JSON mode plus hope is how pipelines break at 3 a.m. on a missing field. Verify provider semantics precisely — 'structured outputs' implementations differ in supported schema subsets.
 
-## How it works
+### 2. Constrained decoding: how the guarantee works
 
-Three enforcement levels exist. Prompt-only ("reply in JSON") fails at some rate that grows with schema complexity and shrinks with model size. JSON mode guarantees parseable JSON. Schema-constrained decoding guarantees conformance to types, required fields, enums, and nesting, usually via grammar-guided sampling on the provider side. Even then, semantic errors survive: a valid `{"amount": 4500, "currency": "USD"}` can still be the wrong amount.
+At each step, the decoder masks tokens that would violate the schema grammar, so invalid continuations have zero probability. This is a hard syntactic guarantee, unlike prompting. Costs: some latency, schema-subset limits (recursion, complex patterns), and occasional quality effects when the constraint fights the model's preferred phrasing — measure task accuracy with constraints on, not assumed equal.
 
-Design schemas like APIs. Use enums for closed sets (status, category) so the model cannot invent values; use nullable fields plus an explicit "unknown" path so the model is not forced to hallucinate a value; keep nesting shallow; name fields descriptively because field names are part of the prompt; and add a `confidence` or `evidence` field only if you will actually route on it. Validation remains mandatory: parse, validate against the schema in your code, check business rules (amount > 0, date not in the future), and define the retry or fallback path when validation fails.
+### 3. Schema design is prompt design
 
+Field names, descriptions, enum values, and ordering steer the model: 'decline_reason_code' with an enum beats 'reason' free text; descriptions act as instructions; required-but-unknown fields invite fabrication, so nullable fields with explicit null semantics ('null if absent') reduce hallucinated values. Design schemas like APIs: minimal, typed, versioned, with examples in descriptions where ambiguity lives.
+
+### 4. Semantic validation beyond syntax
+
+Schema-valid output still needs business validation: amounts within range, dates plausible, IDs exist, cross-field consistency, totals reconcile. Layer validators in code, reject-and-retry with error feedback, and route persistent failures to humans. The contract is schema plus validators plus retry policy — specify all three in the PRD.
+
+### 5. Retries, repair, and fallback
+
+Even with constraints, providers time out, schemas reject, semantics fail. Design bounded retries with error messages fed back, a repair path for near-valid output (when not using strict mode), and a fallback (smaller model, rules, human queue). Log failure classes separately: syntax, schema, semantic, timeout — each has a different fix and owner.
+
+### 6. Streaming structured output
+
+Partial JSON streaming complicates UX and validation: fields arrive incrementally, early fields can render while later ones generate. Decide whether UI consumes partial objects (with provisional states) or waits for complete validation — in finance, never display an unvalidated amount as final.
+
+### 7. Versioning schemas
+
+Schema changes are API changes: adding fields is usually safe, renaming/removing/retyping breaks consumers and evals. Version schemas, run golden-set regression on every change, and treat enum additions as behaviour changes requiring eval coverage for the new values.
+
+## The mathematics that matters
+
+$$
+P(\text{valid output})=\prod_i P(x_i\mid x_{<i})\cdot \mathbb{1}[x_i\in \mathcal{V}(\text{schema state})], \qquad \text{usable}=P(\text{syntax})\times P(\text{schema})\times P(\text{semantic}\mid\text{schema})
+$$
+
+Constrained decoding zeroes probability outside the schema-valid token set $\mathcal{V}$, making syntactic validity ~1 by construction. Usable output still multiplies by semantic correctness, which constraints do not guarantee. Report the three rates separately in evals; a dashboard showing only parse success hides the semantic failures that reach users.
+
+## System diagram
+
+<figure class="diagram"><svg viewBox="0 0 960 176" role="img" aria-label="Structured outputs and JSON mode diagram" xmlns="http://www.w3.org/2000/svg"><rect x="10" y="38" width="176" height="100" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="98" y="80" text-anchor="middle" font-size="13" fill="currentColor"><tspan x="98" dy="0">Define schema +</tspan><tspan x="98" dy="16">validators</tspan></text><path d="M188 88 L198 88 M193 83 L198 88 L193 93" stroke="currentColor" fill="none" stroke-width="1.5"/><rect x="200" y="38" width="176" height="100" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="288" y="80" text-anchor="middle" font-size="13" fill="currentColor"><tspan x="288" dy="0">Constrained</tspan><tspan x="288" dy="16">generation</tspan></text><path d="M378 88 L388 88 M383 83 L388 88 L383 93" stroke="currentColor" fill="none" stroke-width="1.5"/><rect x="390" y="38" width="176" height="100" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="478" y="88" text-anchor="middle" font-size="13" fill="currentColor"><tspan x="478" dy="0">Parse + schema check</tspan></text><path d="M568 88 L578 88 M573 83 L578 88 L573 93" stroke="currentColor" fill="none" stroke-width="1.5"/><rect x="580" y="38" width="176" height="100" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="668" y="88" text-anchor="middle" font-size="13" fill="currentColor"><tspan x="668" dy="0">Semantic validation</tspan></text><path d="M758 88 L768 88 M763 83 L768 88 L763 93" stroke="currentColor" fill="none" stroke-width="1.5"/><rect x="770" y="38" width="176" height="100" rx="10" fill="none" stroke="currentColor" stroke-width="1.5"/><text x="858" y="88" text-anchor="middle" font-size="13" fill="currentColor"><tspan x="858" dy="0">Retry / escalate</tspan></text></svg><figcaption>Structured outputs and JSON mode — end-to-end flow. Every stage is a place to measure, gate, and fail safely.</figcaption></figure>
+
+Read the diagram left to right as a contract chain: each stage consumes the previous stage's output plus explicit state, and each arrow is an interface you can log, test, and version. When quality drops in production, localise the failing arrow before changing anything — most teams waste weeks tuning the last stage for a defect introduced in the first. The diagram is also the unit of ownership: every box needs an owner, a metric, a latency and cost budget, and a defined behaviour when its input is missing, stale, or adversarial.
+
+## Worked example (hypothetical numbers, real arithmetic): extraction pipeline economics
+
+Hypothetical: 2M documents/month, extracting 9 fields. Prompt-only JSON: parse success 96.5%, schema conformance 94%, semantic field accuracy 91%; failures trigger retries (mean 1.18 calls/doc) and 1.2% go to human review at USD 1.40 each = USD 33,600/month. Strict schema mode: parse/schema ~100%, semantic accuracy 92.5% (nullable fields cut fabrication), retries 1.03, human review 0.5% = USD 14,000/month. Token spend is nearly identical; the saving is failure handling. Adding semantic validators (amount ranges, date plausibility, ID existence) catches a further share before downstream systems consume wrong values. Lesson: structured outputs pay through reduced repair and review, and semantic validation is where correctness is actually defended.
+
+## Code sketch
+
+```python
+from pydantic import BaseModel
+from typing import Optional
+class Extraction(BaseModel):
+    amount: Optional[float]        # null if absent: do not fabricate
+    currency: Optional[str]
+    decline_reason_code: Optional[str]  # enum in production schema
+resp = client.chat.completions.create(model="your-model", temperature=0,
+    messages=[{"role":"user","content":f"Extract from: {doc}"}],
+    response_format={"type":"json_schema","json_schema":{
+        "name":"extraction","strict":True,
+        "schema":Extraction.model_json_schema()}})
+data = Extraction.model_validate_json(resp.choices[0].message.content)
+assert data.amount is None or 0 < data.amount < 10_000_000  # semantic check
 ```
-pipeline: prompt + schema -> constrained decode -> parse -> schema validate
-          -> business-rule checks -> accept | repair-retry (max 2) | fallback/human
-measure:  schema-valid rate, field accuracy, retry rate, cost per accepted record
-```
 
-Retries are not free: each repair loop adds latency and tokens, and repeated sampling of the same prompt tends to reproduce the same semantic error. Better levers are clearer field descriptions, few-shot examples of edge cases, splitting one giant schema into two calls, or moving to a stronger model for that step. Schema changes are API changes: version them, and expect downstream consumers to break if you rename a field casually.
+Schema from typed models, strict enforcement, nullable fields to prevent fabrication, then semantic assertions in code. Each layer catches a different failure class; none substitutes for the others.
 
-## Diagram
+## Trade-offs at a glance
 
-```text
-        [Schema defined (JSON)]
-            |
-            v
-        [Model constrained decoding]
-            |
-            v
-        [Parse + validate fields]
-            |
-            v
-        [Repair / retry on failure]
-            |
-            v
-        [Typed output to product]
-```
+| Approach | Guarantee | Failure mode |
+|---|---|---|
+| Prompt-only JSON | None | Parse errors, missing fields, drift |
+| JSON mode | Parseable JSON | Wrong shape, wrong fields |
+| Strict schema mode | Schema conformance | Semantic errors remain |
+| Schema + validators + retry | Contract with enforcement | Residual semantic tail → human review |
 
-## Worked example
+## Measurement and evaluation plan
 
-Hypothetical: an invoice-extraction feature processes 100,000 invoices/month. Prompt-only JSON from a small model: 91% parse-and-validate, so 9,000 records need retries or manual handling; at a hypothetical $0.40 manual cost each, that is $3,600/month plus delay. Schema-constrained decoding lifts validity to 99.9%, leaving field accuracy as the real metric: amount correct 97.2%, due date 95.8%, tax ID 99.1%. Routing only low-confidence or rule-violating records (4%) to human review costs $1,600 and catches most amount errors. The PM lesson: report validity and accuracy separately; conflating them hides where money should go.
+Measure this capability the way you would measure a payments flow: define the unit of success before launch, instrument every stage, and never let a single aggregate score hide a failing segment. The table below is the minimum viable measurement set. Each metric needs a named owner, a golden dataset or production sample it is computed on, a segment breakdown (at minimum by user type, language or region, and input difficulty), and a pre-agreed threshold that blocks release or triggers rollback. Report confidence intervals, not just point estimates: on a 200-case eval set, a two-point difference is usually noise, and shipping decisions made on noise are how quality silently rots.
 
-## Comparisons & trade-offs
+| Metric | What it tells you | Guardrail / how it can mislead |
+|---|---|---|
+| Parse / schema / semantic success rates | Three separate rates, by document type | Parse success alone hides semantic failure |
+| Field-level accuracy | Per-field precision/recall on labelled docs | Document-level accuracy hides critical-field errors |
+| Retry rate and human-review rate | Failure-handling load and cost | Retries mask quality problems as latency |
+| Fabrication rate on absent fields | Non-null values where source has none | Required fields force invention |
 
-| Approach | Guarantee | Cost/latency | Risk |
-|---|---|---|---|
-| Prompt-only JSON | None | Lowest | Parse failures, invented fields |
-| JSON mode | Valid JSON syntax | Low | Wrong fields/types/enums |
-| Schema-constrained | Full schema conformance | Slightly higher, provider-dependent | Semantic errors remain; schema limits |
-| Tool/function calling | Schema via tool arguments | Similar | Model may not call the tool |
-| Post-hoc extraction model | Second model parses prose | Extra call | Two places to fail |
+In practice, run three loops. The **offline loop** scores every candidate change on a frozen golden set before merge; it is fast and comparable, but it only covers cases you imagined. The **shadow loop** runs the candidate on live traffic without showing its output, which exposes distribution shift and latency under real load. The **online loop** is a phased rollout with Parse / schema / semantic success rates, Field-level accuracy, Retry rate and human-review rate watched against control, plus a human-review sample of failures each week. A change graduates only when all three loops agree; when they disagree, the disagreement itself is the finding — usually a stale golden set, a segment the aggregate hides, or a metric that rewards the wrong behaviour. Keep the golden set versioned and append production failures to it permanently, so every incident becomes a regression test rather than a story.
 
-## Failure modes & traps
+## Failure modes and traps
 
-- Believing valid JSON means correct data; the most dangerous errors are well-formatted.
-- Forcing required fields with no "unknown" option, manufacturing hallucinated values.
-- Schemas with 60 fields and deep nesting that degrade accuracy and hit provider limits.
-- Enum values that do not cover reality, so the model picks the least-wrong category silently.
-- No validation layer because "the API guarantees it" — provider guarantees end at syntax.
-- Infinite retry loops on validation failure, burning budget on unfixable inputs.
+- **Required fields forcing fabrication.** Model invents absent values to satisfy schema. Make fields nullable with explicit null semantics; measure fabrication rate.
+- **Schema-valid, semantically wrong.** Valid JSON, wrong amount. Semantic validators and reconciliation checks are mandatory in finance flows.
+- **Over-complex schemas.** Deep nesting and huge enums degrade accuracy and hit provider subset limits. Flatten, split calls, simplify.
+- **Unversioned schema changes.** Consumers and evals break silently. Version, regression-test, treat enum additions as behaviour changes.
+- **Displaying partial streamed values.** Unvalidated amounts shown as final. Provisional UI states until validation completes.
 
-## Interview follow-ups
+The pattern behind most of these failures is the same: a probabilistic component was given an implicit contract — about input shape, freshness, permissions, or acceptable error — that nobody wrote down or tested. Write the contract, test the contract, and make violations loud (a metric, an alert, a refused request) rather than silent (a plausible-looking wrong answer). In particular, rehearse required fields forcing fabrication in a game-day before launch: inject the failure, watch which dashboards move, and confirm the user-visible behaviour is the graceful one you designed, not an accident of implementation.
 
-**Q1. JSON mode versus structured outputs?** JSON mode guarantees syntax; structured outputs guarantee my schema — fields, types, enums — via constrained decoding. I still validate semantics myself.
+## PM playbook: decisions, specs, and questions
 
-**Q2. How do you handle fields the model cannot know?** Nullable fields with an explicit unknown state, plus evidence spans, so absence is representable instead of hallucinated.
+- Specify schema, validators, retry policy, and human-review routing as one contract in the PRD.
+- Require field-level accuracy and fabrication rates in evals, split by document type and language.
+- Design schemas with engineering: nullable semantics, enums over free text, descriptions as instructions.
+- Budget failure handling (retries, review queue) in unit economics; it is where structured output pays.
+- Version schemas and gate changes on golden-set regression.
 
-**Q3. What metrics do you track?** Schema-valid rate, per-field accuracy, retry rate, human-review rate, and cost per accepted record.
+**Decision procedure.** Work these steps in order; skipping ahead is how teams buy capability they cannot operate:
 
-**Q4. When does schema design hurt quality?** Overly complex or ambiguous schemas; I simplify, split calls, and add examples for edge cases.
+1. Define output contract: schema + semantic validators + retry/escalation.
+2. Prototype strict schema mode; measure syntax/schema/semantic rates separately.
+3. Tune schema design (nullability, enums, descriptions) against field accuracy.
+4. Load-test failure handling; size human-review queue.
+5. Version and regression-gate schema changes.
 
-**Q5. How do you test a schema change?** Treat it as an API change: version it, run the golden set, compare field accuracy, and check downstream consumers.
+**Design-review checklist.** Before approving a launch or a vendor, be able to answer, with evidence rather than assertion: What is the unit of success and its current measured value, by segment? Which stage in the diagram fails first under load, stale data, or adversarial input, and what does the user see? What is the cost and latency per successful outcome at p50 and p95, not per request? What data leaves our boundary, under what retention and residency terms, and how is deletion proven? What is the rollback trigger, who can pull it, and how long does rollback take? Which failures are acceptable, which are escalated to a human, and which must be impossible by construction? If any answer is 'we will find out in production', that is the roadmap item — schedule it before launch, not after the incident review.
+
+## Operating cadence after launch
+
+Launch is the start of measurement, not the end of design. **Weekly**, review a human-labelled sample of production failures, clustered by cause, and check Parse / schema / semantic success rates, Field-level accuracy, Retry rate and human-review rate by segment against the release thresholds; append every confirmed failure to the golden set with its segment tags so it can never silently regress. **Monthly**, re-examine cost per successful resolution and the latency distribution at current traffic mix, because prompt growth, new intents, and vendor changes move unit economics without any code change on your side. **Quarterly**, re-run the full evaluation — golden set, adversarial set, and a fresh production sample — and re-justify the design against the current model landscape; capabilities and prices move fast enough that last quarter's optimum is this quarter's legacy. Assign each cadence an owner and a written decision log: what changed, what evidence supported it, and what would trigger reversal. Teams that skip the cadence discover drift from users and regulators; teams that keep it discover drift from dashboards while it is still cheap.
+
+## Interview questions with model answers
+
+**Q1: JSON mode vs structured outputs?** A: JSON mode guarantees parseable JSON of any shape; strict structured outputs guarantee conformance to your schema via constrained decoding. Neither guarantees semantic correctness — validators and evals handle that layer.
+
+**Q2: How does constrained decoding work?** A: The decoder masks tokens that would violate the schema grammar at each step, so invalid continuations cannot be sampled. Syntactic guarantee by construction; quality effects measured, not assumed.
+
+**Q3: Model fabricates missing fields. Fix?** A: Nullable fields with 'null if absent' semantics, fabrication-rate evals, and semantic validators. Required fields are an instruction to invent.
+
+**Q4: Schema design tips that move accuracy?** A: Descriptive field names, enums over free text, descriptions as instructions, flat over deeply nested, examples for ambiguous fields, minimal required set.
+
+## Practice problems (with solutions)
+
+**P1.** Parse 100%, schema 100%, semantic field accuracy 90% across 9 fields. Fully-correct documents? **Solution:** Assuming independence, $0.9^9\approx39\%$ — field accuracy compounds; report document-level correctness too.
+
+**P2.** Retry rate 18% at USD 0.004/call, 2M docs. Extra monthly cost? **Solution:** $2M\times0.18\times0.004=$ USD 1,440 plus latency — usually smaller than human-review cost it avoids.
+
+**P3.** Enum grows from 6 to 40 values; accuracy drops. Responses? **Solution:** Hierarchical classification, two-stage routing, or retrieval of candidate values; huge flat enums degrade selection.
+
+**P4.** Provider supports only a schema subset; your schema uses recursion. Options? **Solution:** Flatten/redesign schema, split into multiple calls, or validate post-hoc with repair — decide before architecture lock-in.
+
+## Annotated walkthrough: applying this under review pressure
+
+Imagine the design review where this topic is challenged by a sceptical stakeholder asking why the team should invest here rather than in a larger model. The strong answer walks the diagram stage by stage — Define schema + validators → Constrained generation → Parse + schema check → Semantic validation → Retry / escalate — naming the metric watched at each stage (Parse / schema / semantic success rates, Field-level accuracy, Retry rate and human-review rate), the failure that stage is known for, and the evidence that the current design controls it. It distinguishes what was measured from what was assumed, states the cost and latency consequences in per-success terms, and identifies the reopening conditions that would change the decision. Weak answers cite vendor benchmarks, demo quality, or aggregate scores without segment breakdowns. Preparing the strong answer in advance is not presentation polish; it is the forcing function that reveals missing instrumentation, unowned failure modes, and unpriced operating costs while they are still cheap to fix. Teams that can walk their system this way ship fewer surprises and defend roadmap choices with evidence when priorities compete.
+
+## Failure-drill playbook
+
+Rehearse failure before users do it for you. For each named failure mode above, run a drill: inject the failure in a staging or shadow environment, observe which metrics move and how quickly, verify the user-visible behaviour matches the designed degradation, and confirm the on-call owner can execute rollback or escalation without improvisation. Drills expose the gaps dashboards hide — alerts wired to the wrong segment, runbooks referencing retired dashboards, rollback paths that require the one engineer on leave. Record drill outcomes in the decision log with dates and owners, and repeat after major model, prompt, data, or vendor changes, because each change silently invalidates previous rehearsals. A system whose failure behaviour has been rehearsed can be trusted with autonomy and traffic; a system whose failure behaviour is theoretical should be launched like it is — cautiously, in phases, with humans close by.
+
+## Implementation roadmap: first 30/60/90 days
+
+**Days 0–30: evidence before build.** Establish the baseline for structured outputs and json mode on a labelled set that reflects real traffic, including edge and adversarial cases, and record segment-level results with intervals. Identify the limiting stage with diagnostics rather than opinion, and write the decision criteria — quality thresholds, cost and latency budgets, safety gates — before evaluating options. Prototype the simplest sufficient approach and measure it against the baseline; most programmes discover here that the expensive option is unnecessary, or that a data problem must be fixed before any model work pays off. **Days 31–60: harden the winner.** Build the production path with observability, failure handling, security review, and rollback. Run shadow or canary evaluation against control, rehearse the named failure modes, and close gaps in evaluation coverage that production sampling reveals. **Days 61–90: operate and improve.** Ship in phases with pre-agreed success and rollback thresholds, review failure clusters weekly, append production failures to regression sets, and re-justify the design against current model and price landscape. By day 90 the team should own a measured system with an operating cadence, not a launched demo with unknown tail behaviour.
+
+## Questions to ask in review
+
+Use these questions to stress-test any proposal in this area before approving scope or spend. What is the measured baseline, on which labelled set, split by which segments? Which stage of the system limits quality today, and what diagnostic proves it? What is the cheapest intervention that addresses that stage, and what evidence would make us stop or reverse it? What breaks first at ten times volume, with a new language, or under adversarial input? Who owns the operating cadence — eval refresh, failure review, cost monitoring — after the launch announcement? Proposals that answer these crisply are engineering; proposals that answer with model names and demo screenshots are marketing, and should be priced accordingly in roadmap decisions.
+
+## Decision log: what to record and revisit
+
+Keep a short decision log for structured outputs and json mode from the first prototype. Record the options considered, the evidence available at the time, the criteria and thresholds applied, the decision taken, and the conditions that would reopen it — a model release, a price change, a segment regression, a regulatory update, or a volume threshold. This log does three jobs. It prevents relitigating settled questions without new evidence, which is where AI roadmaps quietly burn quarters. It makes reversals cheap and honourable: changing course when a reopening condition fires is execution of the plan, not an admission of failure. And it creates the audit trail that enterprise customers, risk teams, and regulators increasingly expect for AI systems that touch money, health, or access to services. Review the log on the operating cadence above; a decision whose reopening condition fired months ago and was never revisited is technical debt with a date on it.
+
+## Evidence standard for claims in this area
+
+Hold every claim about structured outputs and json mode to the same standard you would apply to a payments change. A claim needs a defined population (which users, languages, and input types), a denominator, a comparison baseline, and an uncertainty statement; 'accuracy improved' without those four elements is an anecdote. Prefer paired comparisons on identical cases over independent samples, because pairing removes case-difficulty variance and resolves smaller differences with fewer labels. Separate exploratory analysis, where you hunt for failure clusters, from confirmatory evaluation on a frozen set, where you test whether a fix worked — reusing the hunting set for confirmation overstates improvement. Finally, record negative results with the same care as wins: the approaches that failed, on which segments, and why, are the institutional memory that stops the next team repeating the experiment at full price.
 
 ## Cheat sheet
 
-- Shape is not truth: constrained decoding fixes syntax, not semantics.
-- Enums for closed sets; nullable + unknown to avoid forced hallucination.
-- Always parse, validate, and business-check in your own code.
-- Track validity, field accuracy, retry rate, cost/accepted record separately.
-- Cap repair retries (e.g. 2), then fallback or human.
+- JSON mode = parseable; schema mode = conformant; neither = correct.
+- Constrained decoding masks invalid tokens: syntax by construction.
+- Nullable fields prevent fabrication; enums beat free text.
+- Semantic validators + retry + human review complete the contract.
+- Report parse/schema/semantic rates separately.
+
+## Sources
+
+- OpenAI, Structured outputs documentation — https://platform.openai.com/docs/guides/structured-outputs
+- Anthropic, Tool use documentation — https://docs.anthropic.com/en/docs/build-with-claude/tool-use
+- JSON Schema specification — https://json-schema.org/
+- Willard & Louf, Efficient Guided Generation (2023) — https://arxiv.org/abs/2307.09702
+- Pydantic documentation — https://docs.pydantic.dev/

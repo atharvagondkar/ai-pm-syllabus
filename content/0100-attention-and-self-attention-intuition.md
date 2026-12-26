@@ -1,85 +1,267 @@
 ---
-title: attention and self-attention intuition
+title: Attention & Self-Attention Intuition — Complete Deep Dive
 group: TRACK B — AI Product Management (core to frontier)
 order: 100
 ---
-# attention and self-attention intuition
 
-> B2. Deep learning, NLP, vision, speech foundations [P1/L1–L2]
+# Attention & Self-Attention Intuition — Complete Deep Dive
 
-## Definition
+Attention is a differentiable lookup: each token emits a query (what am I looking for?), keys (what do I contain?), values (what information do I pass if selected?); compatibility scores become softmax weights mixing values. Self-attention applies this within a sequence, multi-head attention runs parallel relation types, cross-attention queries another sequence. This lesson builds intuition with worked numbers, derives scaled dot-product and masking, explains positional encoding/RoPE, KV cache inference economics, attention interpretability limits, and failure modes — lost-in-the-middle, attention sinks, quadratic cost. Full Transformer architecture deep dive is lesson 0100a; here master attention mechanism itself.
 
-Attention is a mechanism for weighted information retrieval inside a neural network: a query vector expresses what a token is looking for, key vectors advertise what each token offers, and value vectors carry the content to be mixed. Scaled dot-product attention computes Attention(Q,K,V) = softmax(QKᵀ/√d_k)V. Self-attention applies this within one sequence — every token queries all tokens including itself. Multi-head attention runs several attention operations in parallel with different learned projections, letting the model track different relationship types (syntax, coreference, position) simultaneously. Causal masking in decoders prevents attending to future tokens during generation.
+This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.
 
-## Intuition
+## 1. Intuition and mental model
 
-Think of a meeting where each person, before speaking, listens to everyone else with different intensity depending on relevance: the verb attends to its subject, the pronoun to the noun it replaces, "it" in "the trophy doesn't fit in the suitcase because it is too big" attends to trophy. Queries are questions, keys are labels on folders, values are folder contents; softmax turns match scores into weights summing to one, and the output is a weighted blend of contents. Stacked across layers and heads, these blends build contextual meaning. Attention weights are suggestive but not faithful explanations — high weight does not prove causal importance.
+Library analogy: query is your question, keys are book spine labels, values are book contents. Soft retrieval blends many books proportional relevance rather than picking one — differentiable, trainable. In sentence 'The animal didn't cross street because it was tired', token 'it' query matches 'animal' key strongly, value carries animal meaning into 'it' representation. Heads specialise: syntax head attends subject-verb, coreference head pronouns, positional head previous token. Attention weights show routing, not complete explanation — values, MLPs, residuals also determine output.
 
-## How it works
+<svg viewBox="0 0 640 170" width="100%" height="auto" role="img" aria-label="Flow diagram: Tokens embed to Query-Key matching to Softmax weights to Value mixture output" style="max-width:640px;display:block;margin:1rem auto;color:inherit">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<rect x="20" y="45" width="130" height="70" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="85" y="78" text-anchor="middle" fill="currentColor" font-size="13"><tspan x="85" dy="0">Tokens embed</tspan></text>
+<line x1="152" y1="80" x2="171" y2="80" stroke="currentColor" stroke-width="1.8" marker-end="url(#arr)"/>
+<rect x="175" y="45" width="130" height="70" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="240" y="70" text-anchor="middle" fill="currentColor" font-size="13"><tspan x="240" dy="0">Query-Key</tspan><tspan x="240" dy="16">matching</tspan></text>
+<line x1="307" y1="80" x2="326" y2="80" stroke="currentColor" stroke-width="1.8" marker-end="url(#arr)"/>
+<rect x="330" y="45" width="130" height="70" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="395" y="78" text-anchor="middle" fill="currentColor" font-size="13"><tspan x="395" dy="0">Softmax weights</tspan></text>
+<line x1="462" y1="80" x2="481" y2="80" stroke="currentColor" stroke-width="1.8" marker-end="url(#arr)"/>
+<rect x="485" y="45" width="130" height="70" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="550" y="70" text-anchor="middle" fill="currentColor" font-size="13"><tspan x="550" dy="0">Value mixture</tspan><tspan x="550" dy="16">output</tspan></text>
+</svg>
 
-Mechanics: input embeddings X projected to Q = XW_Q, K = XW_K, V = XW_V. Scores QKᵀ scaled by √d_k to keep softmax gradients healthy; mask applied (padding, causal); softmax row-wise; output = weights × V; heads concatenated and projected. Complexity O(n²d) for sequence length n — the root of context-window economics. Optimisations: FlashAttention (IO-aware exact attention, big speed/memory wins), grouped-query/multi-query attention (share K/V across heads, shrinking KV cache), sliding-window attention (attend locally), sparse/linear attention approximations.
+*Figure 1: The working flow for attention and self-attention — Tokens embed → Query-Key matching → Softmax weights → Value mixture output. Keep this chain in mind: most production failures are a break in one link, not a mysterious property of the model.*
 
-Cross-attention: queries from one sequence, keys/values from another — how encoder–decoder models read the source while generating, and how multimodal models attend from text to image patches. Positional information enters via learned embeddings, sinusoidal encodings, or rotary embeddings (RoPE, now standard in LLMs, encoding relative position into Q/K rotations and extrapolating better to longer contexts).
+## 2. Formal core and derivations
 
-Product relevance: context length limits, latency (prefill parallel, decode sequential), KV-cache memory per concurrent user, and failure modes like lost-in-the-middle (models attend less reliably to mid-context content) all trace back to attention mechanics. RAG design — chunk size, ordering, reranking — is applied attention management.
+$$\text{Attention}(Q,K,V)=\text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}+M\right)V$$
 
-## Diagram
+Scaled dot-product with mask $M$ (causal/padding $-\infty$ entries). Scaling $1/\\sqrt{d_k}$ prevents dot products growing with dimension, softmax saturating, gradients vanishing.
 
-```text
-        [Tokens -> Q, K, V projections]
-            |
-            v
-        [Scores QK^T / sqrt(d_k)]
-            |
-            v
-        [Mask + softmax weights]
-            |
-            v
-        [Weighted sum of V]
-            |
-            v
-        [Heads concat -> output]
+$$Q=XW_Q,\quad K=XW_K,\quad V=XW_V$$
+
+Self-attention projections from same input $X$; cross-attention Q from decoder, K/V from encoder/memory. Learned projections define relation space per head.
+
+$$\text{MultiHead}(X)=\text{Concat}(\text{head}_1,\dots,\text{head}_h)W_O$$
+
+Parallel heads different subspaces/relations; output projection mixes. Head count vs head dimension trade-off at fixed model width.
+
+$$\alpha_{ij}=\frac{\exp(q_i^\top k_j/\sqrt{d_k})}{\sum_{j'}\exp(q_i^\top k_{j'}/\sqrt{d_k})}, \qquad o_i=\sum_j\alpha_{ij}v_j$$
+
+Per-token attention weights sum 1 over allowed positions; output convex combination values. Causal mask restricts $j\\le i$ generation.
+
+$$\text{KV cache size}\approx 2\times L\times T\times d_{kv}\times\text{bytes}\times\text{batch}$$
+
+Autoregressive inference caches keys/values per layer/token; memory grows context/batch. GQA/MQA share KV heads reducing cache; FlashAttention optimises training/prefill IO.
+
+### Derivation / step-by-step reasoning
+
+1. Dot product variance: q,k components unit variance independent → dot variance $d_k$, std $\\sqrt{d_k}$; scaling restores unit variance, softmax gradients healthy.
+2. Softmax weights differentiable selection; gradient flows queries/keys/values jointly learning routing + content.
+3. Causal mask derivation generation: position i cannot attend future or next-token prediction leaks answer; training parallel with mask, inference sequential with KV cache.
+4. Positional schemes: sinusoidal absolute, learned absolute, relative biases, RoPE rotates q/k by position encoding relative distance in dot product — length extrapolation properties differ.
+5. Complexity: scores $O(T^2d)$, memory naive $O(T^2)$; FlashAttention tiling IO-aware exact attention, sparse/linear approximations trade quality.
+
+Notice what the derivation buys you as a PM. It tells you which quantities are estimated from data, which are chosen by you (thresholds, costs, hyperparameters, label definitions), and which are assumptions you are silently making about the world. In model reviews, separate those three buckets explicitly: arguments about data are settled with diagnostics, arguments about choices are settled with costs and strategy, and arguments about assumptions are settled with experiments or monitoring. Conflating them is how teams talk past each other for weeks.
+
+## 3. Mechanism in depth
+
+### Queries, keys, values intuition
+
+Asymmetry essential: token seeks (Q), advertises (K), delivers (V) different learned views. Same token different roles per head/layer/context.
+
+**Product implication.** Vendor attention explanations tested Q/K/V roles, not vague 'focus'.
+
+**Watch out.** Attention weight = importance/explanation fallacy; values/MLP/residual ignored.
+
+### Multi-head relations
+
+Heads capture syntax, coreference, position, semantic relations parallel; some heads redundant/prunable, induction heads enable in-context learning copying patterns.
+
+**Product implication.** Head analysis diagnostic, not product requirement; quality/cost measured end-to-end.
+
+**Watch out.** Interpreting single head map as model reasoning proof.
+
+### Masking: causal, padding, custom
+
+Causal generation, padding batching, document/segment masks, sliding-window local attention. Mask bugs leak future/pad contamination silently.
+
+**Product implication.** Mask audit in custom models/fine-tuning; leakage tests.
+
+**Watch out.** Bidirectional context in causal task evaluation inflation.
+
+### Positional encoding and RoPE
+
+Order injected absolute/relative; RoPE rotation encodes relative position, extrapolation scaling tricks (NTK/YaRN) extend context with quality trade-offs.
+
+**Product implication.** Effective context evaluation position-wise; long-context claims tested needle/reasoning tasks.
+
+**Watch out.** Advertised window = usable reasoning context assumption.
+
+### KV cache and inference economics
+
+Decode each token attends cached K/V: memory bandwidth bound; batch/context/head sharing (GQA) determine serving cost/latency. Prefill parallel compute, decode serial memory.
+
+**Product implication.** Cost/latency model includes context length, batch, KV cache, output tokens.
+
+**Watch out.** Per-token price quoted ignoring context/KV memory constraints at scale.
+
+### Attention failure modes
+
+Lost-in-the-middle (U-shaped position performance), attention sinks (first token mass), distraction by irrelevant context, quadratic cost. Context engineering mitigates.
+
+**Product implication.** Position-sensitivity evaluation for RAG/long context; relevant info placement tested.
+
+**Watch out.** Stuffing context assuming attention finds needle equally anywhere.
+
+## 4. Worked numerical example
+
+One query q=(1,0), keys k1=(1,0), k2=(0,1), k3=(1,1), d_k=2. Values v1=(10,0), v2=(0,10), v3=(10,10).
+
+1. Scores q·k/√2: [0.707, 0, 0.707]. Softmax: exp = [2.028,1,2.028], sum5.056, weights [0.401,0.198,0.401].
+2. Output $=0.401(10,0)+0.198(0,10)+0.401(10,10)=(8.02,5.99)$. Soft blend, strongest matching keys dominate but irrelevant k2 still 19.8% — softmax never exact zero without mask/sparsity.
+3. Causal mask if query position2, k3 future masked: weights renormalise [0.67,0.33,0], output (6.7,3.3). Mask changes distribution, not just zeros term.
+4. KV cache: L=32,T=8192,d_kv=1024,fp16 2bytes,batch8: $2\\times32\\times8192\\times1024\\times2\\times8\\approx8.6$GB. Serving memory arithmetic explicit.
+
+**Interpretation.** Attention arithmetic is simple; system consequences — masking, position, cache, cost, position bias — determine product behaviour.
+
+Redo this calculation with the numbers changed by roughly twenty percent in each direction. If your decision flips under small perturbations, the honest output is not a point answer but a sensitivity statement: here is the range over which the decision holds, and here is the measurement that would narrow it. That habit — reporting the stability of a conclusion, not just the conclusion — is what separates expert product judgment from dashboard reading.
+
+## 5. Code
+
+```python
+import torch, torch.nn.functional as F, math
+def attention(Q,K,V,causal=False):
+    d = Q.shape[-1]
+    scores = Q @ K.transpose(-2,-1) / math.sqrt(d)
+    if causal:
+        T = Q.shape[-2]
+        mask = torch.triu(torch.ones(T,T,dtype=torch.bool), diagonal=1)
+        scores = scores.masked_fill(mask, float("-inf"))
+    weights = F.softmax(scores, dim=-1)
+    return weights @ V, weights
+Q=torch.tensor([[[1.,0]]]); K=torch.tensor([[[1.,0],[0,1],[1,1]]])
+V=torch.tensor([[[10.,0],[0,10],[10,10]]])
+out,w = attention(Q,K,V); print(w, out)  # weights ~[.401,.198,.401]
+# Production: scaled_dot_product_attention with FlashAttention backend.
 ```
 
-## Worked example (hypothetical)
+- Masked positions -inf before softmax; fully masked row NaN guard in custom code.
+- Use F.scaled_dot_product_attention for FlashAttention/memory efficiency in production.
+- Attention weight visualisation diagnostic only; validate explanations with ablation/intervention.
 
-Hypothetical: a contract-QA assistant with 32k-token context. Cost/latency test: stuffing a full 28k-token contract into every query vs retrieving top-8 relevant clauses (~3k tokens). Attention compute scales roughly with n² during prefill: (28k)² vs (3k)² is ~87× the attention work, reflected in time-to-first-token (hypothetical 6.5s vs 0.4s) and per-query cost. Accuracy also favours retrieval in tests, because relevant clauses are not buried mid-context. The PM decision: retrieval-first architecture, full-context only for whole-document tasks (summarisation, cross-clause contradiction checks) where global attention is the point. Attention maths, not vendor marketing, sets the architecture.
+Treat the code as a specification, not a demo. Every line encodes a decision a PM should be able to defend: what data is allowed in, what is held out, what metric is computed, and what would be logged in production so the same calculation can be repeated after launch. If a prototype cannot be re-run on next month's data with the same semantics, it is not evidence yet — it is an anecdote with syntax.
 
-## Comparisons & trade-offs
+## 6. Comparisons and trade-offs
 
-| Variant | Idea | Trade-off |
-|---|---|---|
-| Full self-attention | All pairs attend | Best quality; O(n²) cost |
-| Multi-head | Parallel relationship types | More capacity; more compute |
-| Grouped-query attention | Share K/V across head groups | Smaller KV cache; slight quality cost |
-| Sliding-window | Attend to local window | Long context cheap; global links lost |
-| FlashAttention | Exact, IO-optimised | Engineering win, no quality change |
-| Cross-attention | Query one sequence, read another | Enables encoder–decoder/multimodal |
+| Variant | Q source | K/V source | Use |
+|---|---|---|---|
+| Self-attention | Same sequence | Same sequence | Encoder, decoder masked |
+| Cross-attention | Decoder/query | Encoder/memory | Translation, multimodal, RAG fusion |
+| Causal masked | Same, past only | Same, past only | Autoregressive generation |
+| Sliding window | Local window | Local window | Long context efficiency |
+| Grouped-query (GQA) | Many Q heads | Shared KV heads | KV cache reduction |
 
-## Failure modes & traps
+Master Q/K/V, scaling, masking, position, cache economics. Attention is routing mechanism inside larger system; evaluate end-task position sensitivity and serving cost, not heatmaps.
 
-- Treating attention maps as explanations for compliance or debugging; they correlate, not prove.
-- Stuffing maximum context by default: cost, latency and lost-in-the-middle all worsen.
-- Ignoring KV-cache memory in capacity planning: concurrent long-context users exhaust GPU memory before compute.
-- Assuming longer advertised context equals usable context; test needle-retrieval and reasoning at your actual lengths.
-- Ordering retrieved chunks carelessly; position affects attention and answer quality.
+### Diagnostics checklist
 
-## Interview follow-ups
+Before trusting any result on attention and self-attention, run five diagnostics. First, slice performance by segment, time period and input source; aggregates conceal concentrated failure. Second, compare against the simplest credible baseline and state the improvement in business units, not only in metric points. Third, inspect the worst errors individually — twenty read failures teach more than a fourth decimal of aggregate score. Fourth, test sensitivity: perturb thresholds, costs, prevalence or horizon and report where the decision flips. Fifth, verify the production path end to end — feature freshness, latency, logging, fallback behaviour — because a correct model behind a broken pipeline is a broken product. Record all five in the launch review; absence of a diagnostic is itself a finding.
 
-**Q: Explain self-attention in one minute.** A: Each token asks a question (query), every token advertises a label (key) and offers content (value). Match scores become weights; each token's new representation is a weighted blend of everyone's content. Multiple heads do this for different relationship types, layers stack it into meaning.
+Record the comparison as a decision, not a preference: options considered, evidence for each, costs assumed, operating region or population where the choice holds, and the trigger that would reopen it. Future teams inherit the context that made the choice rational, and can tell whether changed conditions invalidate it or whether it still stands. This decision record — a short paragraph in the launch review — prevents both cargo-culting the choice into unsuitable settings and relitigating it from scratch every quarter. Where evidence is thin, say so explicitly and size the rollout to the uncertainty: shadow mode, canary, or limited segment first, with the measurement that will resolve the open question named in advance.
 
-**Q: Why is long context expensive?** A: Attention compares all token pairs — quadratic compute in prefill — and the KV cache storing keys/values grows linearly per user, eating GPU memory. Pricing and latency follow from that maths.
+## 7. Failure modes and traps
 
-**Q: What is lost-in-the-middle and how do you design around it?** A: Models use information at the start/end of context more reliably than the middle. Mitigations: retrieve fewer, better chunks; place key content at edges; rerank; summarise; test with your documents rather than trusting context-size specs.
+**Attention=explanation.** Weights routing only; values/MLP/residual matter. Ablation validation.
 
-**Q: Causal masking — why?** A: During training, a decoder predicting token t must not see future tokens, or it learns to copy rather than predict. The mask enforces left-to-right generation, matching inference conditions.
+**Mask leakage.** Future/pad contamination. Mask audit/tests.
 
-One more intuition for multi-head attention: heads specialise during training without being assigned roles — some track syntactic dependencies, some positional patterns, some rare-token copying. Pruning studies show many heads can be removed with little loss, yet the redundancy aids training. For product purposes, the actionable points remain cost and context management: attention is why long prompts are expensive, why retrieval beats stuffing, why position of evidence matters, and why streaming output hides decode latency. Mechanics explain the economics; that is the level a PM must command.
+**Lost-in-the-middle.** Position performance U-shape. Placement/retrieval evaluation.
 
-## Cheat sheet
+**Quadratic/KV cost surprise.** Context/batch memory arithmetic early.
 
-- Attention(Q,K,V) = softmax(QKᵀ/√d_k)V; Q asks, K advertises, V delivers.
-- Multi-head = parallel relationship types; causal mask = no future peeking.
-- O(n²) prefill + KV-cache memory drive context economics.
-- FlashAttention/GQA/sliding-window are cost optimisations with different trade-offs.
-- Attention weights ≠ faithful explanations.
+**Softmax distraction.** Irrelevant context dilutes. Context curation/compression.
+
+**Head-count cargo cult.** More heads assumed better regardless head dimension, data or latency; architecture choices require measured quality, throughput and memory evidence on representative sequence lengths.
+
+## 8. PM decisions, metrics and launch judgment
+
+- Effective context/position evaluation for long-context features.
+- Serving cost model context/batch/KV/output tokens.
+- Mask/leakage audit custom model work.
+- Attention heatmaps not accepted as explanation evidence.
+- Context placement/curation tested, not stuffed.
+- Evaluate attention-based features with position, length and distraction stress tests: relevant evidence at beginning, middle and end; irrelevant documents added; context length doubled. Report degradation curves, because average benchmark quality can hide systematic failure exactly where production documents place critical clauses, exceptions and numbers.
+
+Frame the launch decision before seeing results: primary metric, guardrails, minimum improvement worth shipping, evaluation population, and rollback trigger. Pre-committing prevents the most common self-deception in AI products — searching across metrics, segments and thresholds until something looks good, then narrating that as the plan. If the result misses the bar, the options are improve, narrow the scope, add a human in the loop, or kill; quietly moving the bar is not on the list.
+
+In a launch or interview setting, present attention and self-attention as a decision package rather than a model description: the decision being changed, the population and period it applies to, the baseline policy it must beat, the primary metric in business units, guardrails by segment, operating constraints such as latency, capacity and review staffing, and the rollback trigger if realised performance diverges from the offline estimate. State the largest uncertainty explicitly and name the cheapest measurement that would reduce it, whether that is a labelled audit sample, a shadow deployment, a canary experiment or a slice analysis on recent data. This framing forces the technical material in this lesson — formulas, thresholds, curves and diagnostics — to connect to an accountable product choice, and it exposes missing evidence before users or revenue absorb the cost of discovering it.
+
+Roll out in stages that generate evidence: shadow mode (score without acting, compare against current policy), canary (small traffic share, guardrails watched), then gradual ramp with pre-committed rollback triggers. At each stage, compare realised outcomes against the offline estimate and explain the gap before proceeding — the gap is where leakage, shift, workflow friction and user adaptation reveal themselves. Budget for the unglamorous assets that make this possible: decision logging with model version and inputs, label pipelines with maturity tracking, dashboards sliced by segment, and an owner for weekly quality review. Products fail less from weak algorithms than from missing feedback infrastructure, and that infrastructure is a PM deliverable as much as an engineering one.
+
+## 9. Interview questions with model answers
+
+**Q1. Q/K/V intuition?**
+
+Query seeks, key advertises, value delivers; compatibility softmax mixes values. Learned projections per head.
+
+**Q2. Why scale sqrt(d_k)?**
+
+Dot variance grows d_k; scaling prevents softmax saturation/vanishing gradients.
+
+**Q3. Causal mask purpose?**
+
+Prevent future leakage in autoregressive training while parallelising positions.
+
+**Q4. Multi-head benefit?**
+
+Parallel relation types/subspaces; concat+project mixes. Induction/syntax/coreference heads examples.
+
+**Q5. KV cache trade-off?**
+
+Avoid recomputing past K/V, memory grows layers×context×batch; GQA/quantisation mitigate.
+
+**Q6. Self-attention vs cross-attention in product terms?**
+
+Self-attention lets tokens in one sequence contextualise each other for understanding or generation; cross-attention lets a decoder or query selectively read a separate source such as an image, document memory or encoder output, which is the mechanism behind multimodal grounding and translation alignment.
+
+## 10. Practice problems with solutions
+
+**Problem 1.** Scores [2,0] softmax weights?
+
+**Solution.** e²/(e²+1)=0.881, 0.119.
+
+**Problem 2.** d_k=64 scale factor?
+
+**Solution.** 1/8.
+
+**Problem 3.** Weights [.5,.5], values (2,0),(0,4): output?
+
+**Solution.** (1,2).
+
+**Problem 4.** Mask future token weight renormalisation effect?
+
+**Solution.** Remaining weights scale up sum1.
+
+**Problem 5.** KV cache double context+batch: memory factor?
+
+**Solution.** 4x.
+
+## 11. Cheat sheet
+
+| Concept | Rule / formula |
+|---|---|
+| Formula | softmax(QKᵀ/√d + M)V |
+| Roles | Q seek, K advertise, V deliver |
+| Mask | Causal/padding/window |
+| Position | Sinusoidal/learned/RoPE |
+| Cache | 2·L·T·d_kv·bytes·batch |
+| Limits | Quadratic, lost-in-middle, not explanation |
+
+## 12. Mastery check
+
+You have mastered attention and self-attention when you can, without notes: state the mental model in two sentences; write and derive the core formulas; recompute the worked example and explain its sensitivity; read the code and name every leakage, evaluation and logging decision in it; choose between the compared approaches for a stated cost structure; diagnose each failure mode from observable symptoms; and defend a ship / no-ship decision with a primary metric, guardrails and a rollback trigger. If any item is shaky, redo the numbers rather than re-reading the prose — this material is learned by computing and deciding, not by highlighting.
+
+Keep a short decision log for this topic in your product work: the framing chosen, alternatives rejected, evidence relied upon, costs and capacities assumed, guardrails set, and the date or trigger for revisiting the decision. Expert practice is not only reaching good answers once, but making reasoning inspectable so teams can update it when data, costs, regulation or user behaviour change. That habit compounds across models and launches, and it is often the visible difference between senior product judgment and enthusiastic model advocacy in reviews with engineering, risk and executive stakeholders.
+
+## Sources
+
+- Vaswani et al., Attention Is All You Need (2017): [https://arxiv.org/abs/1706.03762](https://arxiv.org/abs/1706.03762)
+- Bahdanau et al., Attention for NMT (2015): [https://arxiv.org/abs/1409.0473](https://arxiv.org/abs/1409.0473)
+- Dao et al., FlashAttention (2022): [https://arxiv.org/abs/2205.14135](https://arxiv.org/abs/2205.14135)
+- Liu et al., Lost in the Middle (2023): [https://arxiv.org/abs/2307.03172](https://arxiv.org/abs/2307.03172)
