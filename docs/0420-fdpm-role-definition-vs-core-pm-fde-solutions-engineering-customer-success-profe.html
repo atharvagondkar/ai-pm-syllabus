@@ -468,64 +468,56 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="fdpm-role-definition-vs-core-pm-fde-solutions-engineering-customer-success-professional-services">FDPM role definition: vs core PM, FDE, solutions engineering, customer success, professional services</h1>
-<blockquote>L14. Forward Deployed Product Manager (FDPM) syllabus (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>FDPM role definition: vs core PM, FDE, solutions engineering, customer success, professional services is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Forward Deployed PM owns product outcomes inside enterprise customers — part PM, part builder, part delivery lead — explicitly not a roadmap PM, CSM or solutions engineer. Role is emerging at AI companies deploying agents into messy proprietary data/workflows. Metrics/risk: customer outcome attainment, product-leverage ratio vs bespoke work. Interview: why FDPM, and how is it different from solutions/consulting? Learn focus: role boundaries, archetypes, where the role sits org-wise. Source: Scale AI careers, Forward Deployed Product Manager, Enterprise (accessed Dec 2026) https://scale.com/careers/4644742005 Source: Ode with Anthropic, Forward Deployed Product Manager posting (accessed Dec 2026) https://verith.co/job/6a864e61-f871-4a81-8ef8-f5ed2e657244</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Forward Deployed PM owns product outcomes inside enterprise customers — part PM</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Part builder, part delivery lead — explicitly not a roadmap PM, CSM or solutions engineer. Role is emerging at AI companies deploying agents into messy proprietary data/workflows. Metrics/risk</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Customer outcome attainment, product-leverage ratio vs bespoke work. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Why FDPM, and how is it different from solutions/consulting? Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Role boundaries</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Archetypes, where the role sits org-wise. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Scale AI careers, Forward Deployed Product Manager, Enterprise (accessed Dec 2026) https://scale.com/careers/4644742005 Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Ode with Anthropic, Forward Deployed Product Manager posting (accessed Dec 2026) https://verith.co/job/6a864e61-f871-4a81-8ef8-f5ed2e657244</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break FDPM role definition: vs core PM, FDE, solutions engineering, customer success, professional services into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>A Forward Deployed Product Manager (FDPM) owns product outcomes inside specific enterprise customers: discovering the real workflow, scoping and prototyping an AI solution, driving it to production, and proving measured business value, while feeding generalisable patterns back to the core product team. The role sits between core PM (roadmap for all customers), forward deployed engineering (building the deployed system), solutions engineering (pre-sales technical fit), customer success (adoption and renewal) and professional services (billable delivery). Its distinguishing accountability is outcome ownership in messy, proprietary customer environments rather than features shipped or hours billed.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Core PMs ask what should exist for a market; FDPMs ask what must work by quarter-end inside one customer's data, systems and politics. The role exists because enterprise AI fails less from model capability than from workflow fit, data quality, integration and adoption — problems invisible from headquarters. An FDPM embedded with the customer sees the undocumented spreadsheet, the approval bottleneck and the team that will sabotage a tool threatening its headcount. That proximity is the value; the risk is becoming bespoke consulting with a product title, so the role must convert field evidence into reusable product.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>core PM: one product, many customers, roadmap ownership
+FDE: builds with one customer, code-heavy, deployment depth
+FDPM: product judgement inside customer deployments, feeds roadmap</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Define boundaries by accountability. Core PM owns roadmap, pricing and generalisable capability. FDPM owns a portfolio of customer outcomes and the translation layer between field and roadmap. Forward deployed engineers own deployed-system architecture and code quality. Solutions engineering owns pre-sales technical validation. Customer success owns adoption, health and renewal after deployment. Professional services owns contracted delivery scope. Overlaps are negotiated per engagement, but outcome ownership must be singular.</p>
+<p>Two ratios keep the role honest:</p>
+<pre><code>outcome_attainment   = customer_outcomes_met / outcomes_committed
+product_leverage     = reusable_capability_created / total_deployment_effort
+bespoke_ratio        = customer_specific_work / total_work   # watch trend, cap by policy</code></pre>
+<p>Healthy FDPM work shows high outcome attainment with leverage rising over successive engagements as playbooks and platform features accumulate. Org placement varies — product, engineering or a dedicated forward-deployed unit — but incentives must reward both customer outcomes and generalisation, or one will cannibalise the other. Interviewers probe whether candidates understand this tension rather than romanticising customer proximity.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply FDPM role definition: vs core PM, FDE, solutions engineering, customer success, professional services under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether FDPM role definition: vs core PM, FDE, solutions engineering, customer success, professional services is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: an AI company deploys claims-processing agents at three insurers. The core PM owns the claims platform roadmap. FDPMs embedded at each insurer discover that document intake differs wildly — one scans paper, one receives structured feeds, one relies on broker email — and drive each deployment to measured cycle-time reduction. Patterns across the three (email-intake parsing, confidence-based routing) become platform features; one insurer's idiosyncratic approval chain stays configuration. Suppose outcome attainment is 85% and product leverage rises from 20% on the first deployment to 55% by the third as intake parsers and eval templates are reused. That trajectory is the role working as designed.</p>
+<p>Hiring profiles reflect the hybrid accountability: enough technical depth to prototype and debate architecture, enough commercial sense to build a business case, and enough organisational fluency to negotiate with customer executives and internal roadmap owners in the same week. Candidates from core PM often lack deployment scar tissue; candidates from consulting often lack product generalisation instinct. Interview loops should test both, with a customer case and a pattern-synthesis exercise.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Role</th><th>Owns</th><th>Success metric</th><th>Failure if confused with FDPM</th></tr></thead><tbody>
+<tr><td>Core PM</td><td>Roadmap for all customers</td><td>Adoption, revenue, retention</td><td>Roadmap captured by one account</td></tr>
+<tr><td>FDPM</td><td>Customer outcomes + field-to-product translation</td><td>Outcome attainment, product leverage</td><td>Bespoke consulting drift</td></tr>
+<tr><td>Forward deployed engineer</td><td>Deployed system build</td><td>Quality, reliability, delivery</td><td>Building without outcome ownership</td></tr>
+<tr><td>Solutions engineering</td><td>Pre-sales technical fit</td><td>Win rate, technical validation</td><td>Overpromising deployability</td></tr>
+<tr><td>Customer success</td><td>Adoption, health, renewal</td><td>Retention, expansion</td><td>Deployment gaps discovered post-sale</td></tr>
+<tr><td>Professional services</td><td>Contracted delivery</td><td>Utilisation, margin, scope</td><td>Hours billed over outcomes</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain FDPM role definition: vs core PM, FDE, solutions engineering, customer success, professional services in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Consulting drift:</strong> every customer request built bespoke; leverage ratio falls and the product never compounds.</li>
+<li><strong>Roadmap capture:</strong> loudest enterprise customer dictates core roadmap against market evidence.</li>
+<li><strong>Outcome without authority:</strong> FDPM accountable for results but unable to influence scope, staffing or product priorities.</li>
+<li><strong>Hero dependency:</strong> deployments succeed only through individual heroics, undocumented and unrepeatable.</li>
+<li><strong>Success theatre:</strong> demos and executive praise substituted for measured production outcomes.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Why FDPM, and how is it different from solutions or consulting?</strong> A: FDPM owns measured customer outcomes and converts field patterns into product; solutions validates pre-sales fit, consulting sells expertise by the hour, core PM owns the general roadmap.</p>
+<p><strong>Q: How do you avoid bespoke drift?</strong> A: Track product leverage and bespoke ratio, require generalisation review for customer-specific builds, and price true one-offs as services.</p>
+<p><strong>Q: Where should the role sit organisationally?</strong> A: Where incentives reward both outcomes and generalisation — often a dedicated unit with dotted lines to product and engineering.</p>
+<p><strong>Q: What evidence shows the role is working?</strong> A: Outcome attainment, rising reuse across engagements, falling time-to-first-value and roadmap changes sourced from field evidence.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>FDPM = customer outcome ownership + field-to-product translation.</li>
+<li>Distinct from core PM (market roadmap), FDE (build), SE (pre-sales), CS (renewal), PS (billable delivery).</li>
+<li>Health metrics: outcome_attainment, product_leverage, bespoke_ratio trend.</li>
+<li>Incentives must reward generalisation as well as customer wins.</li>
+<li>Proximity to messy workflows is the value; undocumented heroics are the risk.</li>
 </ul></article><nav class='pager'><a href='0419-build-vs-buy-vs-partner-per-cloud-capability.html'>&larr; Build vs buy vs partner per cloud capability</a><a class='next' href='0421-embedded-discovery-learning-inside-customer-workflows-data-and-politics.html'>Embedded discovery: learning inside customer workflows, data and politics &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

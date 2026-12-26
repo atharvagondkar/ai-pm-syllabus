@@ -469,63 +469,55 @@
 </aside>
 <main><article><h1 id="agent-pricing-per-task-per-outcome-per-resolution-and-metering-by-protocol">Agent pricing: per task, per outcome, per resolution — and metering by protocol</h1>
 <blockquote>L12. Latest model &amp; product landscape (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Agent pricing: per task, per outcome, per resolution — and metering by protocol is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Agent value pricing moves beyond seats/tokens to completed tasks/outcomes. PM design: success definitions, partial-credit rules, cost ceilings per task, metering across MCP/A2A calls. Metrics: gross margin per outcome, dispute rate, expansion revenue. Interview: turn this landscape shift into a roadmap, pricing or build-vs-buy decision. Learn focus: what changed, product/pricing implications, and when to adopt vs wait.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Agent value pricing moves beyond seats/tokens to completed tasks/outcomes. PM design</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Success definitions</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Partial-credit rules</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Cost ceilings per task, metering across MCP/A2A calls. Metrics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Gross margin per outcome</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Dispute rate, expansion revenue. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Turn this landscape shift into a roadmap, pricing or build-vs-buy decision. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Product/pricing implications, and when to adopt vs wait</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Agent pricing: per task, per outcome, per resolution — and metering by protocol into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Agent pricing: per task, per outcome, per resolution — and metering by protocol under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Agent pricing: per task, per outcome, per resolution — and metering by protocol is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Agent pricing charges for completed work rather than access or tokens: per task, per resolution, or per verified outcome, instead of per seat or per million tokens. Metering by protocol extends this to machine-to-machine commerce, where agents calling tools and other agents via MCP/A2A-style protocols generate billable events — tool calls, subagent tasks, data accesses — that must be metered, capped, and attributed. The PM design problem is defining success precisely enough to bill on it without disputes eating the margin.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Seat pricing charges for the gym membership; outcome pricing charges per kilo lost. Customers love paying for results, but someone must define the weigh-in, handle disputed scales, and absorb the cost of members who never lose weight. Outcome pricing transfers risk from buyer to seller — price must include that risk.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>per task / per resolution / per verified outcome
+  margin = price - (cost per attempt / success rate) - review cost
+  metering hooks into protocol events (task completed, artifact)</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Define the billable unit with contractual precision: a resolved ticket (customer confirms or no recontact within 7 days), a booked meeting that occurs, a processed invoice matching source documents. Partial credit rules handle near-misses: escalated to human after genuine progress, task completed but late, outcome achieved then reversed. Unit economics must include failures:</p>
+<pre><code>margin per outcome = price − (cost per attempt ÷ success rate) − review/dispute cost
+example: price $1.00, attempt cost $0.22, success 80% → cost/outcome $0.275 before review
+dispute rate and refund policy are margin variables, not legal footnotes</code></pre>
+<p>Cost ceilings per task protect the seller: step/token/dollar budgets with escalation rather than unbounded effort on pathological cases. Metering infrastructure: every tool call, model call, and subagent delegation emits a metered event with tenant, task, and outcome linkage; protocol-level metering (per MCP tool invocation, per A2A task) enables partners to charge for capabilities agents consume. Fraud and gaming run both directions: customers reclassifying successes as failures, agents declaring premature success, tasks split or merged to game per-task pricing. Defences: outcome verification independent of the agent's self-report, audit sampling, and definitions anchored in customer systems of record. Pricing research: value-based ceiling (cost of human alternative), cost floor (fully loaded cost per outcome), and risk premium for variance the seller absorbs.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a support-agent vendor moves from $30/seat/month to $0.90 per resolved ticket, resolution defined as no recontact within 7 days and no human touch. Attempt cost averages $0.24, success (billable resolution) rate 78%, so inference cost per billed resolution ≈ $0.31; human review sampling and dispute handling add $0.07. Gross margin per resolution ≈ $0.52 (58%). Disputes run 2.1% of billed tickets, mostly recontact-window edge cases; tightening the definition and showing customers the trace evidence cuts disputes to 0.9%. A cost ceiling of $1.50/task with human escalation prevents pathological tickets from erasing a day of margin. Expansion follows: customers route more ticket types once payment tracks outcomes.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Pricing model</th><th>Customer appeal</th><th>Seller risk</th><th>Metering need</th></tr></thead><tbody>
+<tr><td>Per seat</td><td>Familiar, predictable</td><td>Low; value uncaptured</td><td>Minimal</td></tr>
+<tr><td>Per token/usage</td><td>Transparent cost-plus</td><td>Low; bill shock for buyer</td><td>Token metering</td></tr>
+<tr><td>Per task attempted</td><td>Predictable per unit</td><td>Medium; failures billed</td><td>Task counting</td></tr>
+<tr><td>Per resolution/outcome</td><td>Highest; pays for results</td><td>High; success definition + variance</td><td>Outcome verification, dispute process</td></tr>
+<tr><td>Protocol metering (per tool/subagent call)</td><td>Enables agent marketplaces</td><td>Medium; gaming surfaces</td><td>Event metering across protocols</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Agent pricing: per task, per outcome, per resolution — and metering by protocol in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Fuzzy success definitions:</strong> "resolved" undefined invites disputes that cost more than the margin at stake.</li>
+<li><strong>Agent self-certification:</strong> billing on the agent's claim of success without independent verification.</li>
+<li><strong>Uncapped effort:</strong> pathological tasks consuming unbounded cost under fixed outcome price.</li>
+<li><strong>Gaming both ways:</strong> task splitting/merging, premature success, customer reclassification; audit sampling required.</li>
+<li><strong>Margin maths without failures:</strong> pricing from cost per attempt instead of cost per outcome including review and disputes.</li>
+</ul>
+<p>Sales and contracting change with outcome pricing: procurement must agree success definitions, measurement sources, and audit rights, which lengthens cycles but deepens integration once signed. Finance must recognise revenue against verified outcomes rather than seats shipped, and forecasting needs success-rate distributions, not just pipeline. Internally, incentives shift healthily — every point of success-rate improvement is directly margin — but the temptation to redefine success downward must be governed, because customers audit definitions precisely when invoices grow.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Design pricing for a support agent.</strong> A: Per verified resolution anchored in the customer's system, partial-credit and recontact rules, per-task cost ceilings with escalation, dispute process with trace evidence, margin modelled on cost per outcome.</p>
+<p><strong>Q: Why not per seat?</strong> A: Agents decouple value from headcount; outcome pricing captures value and aligns incentives, at the cost of seller-borne variance that price must cover.</p>
+<p><strong>Q: How do you meter agent-to-agent work?</strong> A: Billable events per tool call/subagent task with tenant and outcome linkage, caps per task, and settlement rules between providers.</p>
+<p><strong>Q: Customers dispute 5% of outcomes. Response?</strong> A: Tighten definitions, surface trace evidence, audit sample, and price expected dispute cost in — or the model is not ready.</p>
+<p><strong>Q: What protects margin?</strong> A: Cost ceilings, routing cheap models where quality allows, success-rate improvement, and definitions that exclude out-of-scope work.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Billable unit = verified outcome in customer's system of record, not agent self-report.</li>
+<li>Margin = price − attempt cost/success rate − review/dispute cost.</li>
+<li>Partial-credit, recontact, and reversal rules are pricing design.</li>
+<li>Per-task cost ceilings with escalation; meter tool/subagent events by protocol.</li>
+<li>Audit sampling against gaming in both directions.</li>
 </ul></article><nav class='pager'><a href='0403-post-training-levers-for-pms-rlhf-dpo-grpo-distillation-synthetic-data.html'>&larr; Post-training levers for PMs: RLHF, DPO, GRPO, distillation &amp; synthetic data</a><a class='next' href='0405-agent-commerce-payments-awareness-agents-that-buy-book-and-pay.html'>Agent commerce &amp; payments awareness: agents that buy, book and pay &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

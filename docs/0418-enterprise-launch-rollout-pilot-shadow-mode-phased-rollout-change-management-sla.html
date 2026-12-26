@@ -468,65 +468,55 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="enterprise-launch-rollout-pilot-shadow-mode-phased-rollout-change-management-sla-support-tiers">Enterprise launch &amp; rollout: pilot, shadow mode, phased rollout, change management, SLA/support tiers</h1>
-<blockquote>L13. Cloud deployment for AI PMs: AWS vs Google Cloud vs Azure (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Enterprise launch &amp; rollout: pilot, shadow mode, phased rollout, change management, SLA/support tiers is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Enterprise AI launches are change programmes: pilot cohorts, shadow evaluation against incumbent process, phased rollout with quality gates, training, support/SLA tiers priced by criticality. Metrics/risk: pilot-to-production conversion, adoption by cohort, SLA attainment, support cost per account. Interview: roll out an agent to 10,000 regulated-industry users. Learn focus: rollout design, enablement, SLA/support packaging.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Enterprise AI launches are change programmes</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Pilot cohorts, shadow evaluation against incumbent process</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Phased rollout with quality gates</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Training, support/SLA tiers priced by criticality. Metrics/risk</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Pilot-to-production conversion</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Adoption by cohort, SLA attainment, support cost per account. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Roll out an agent to 10,000 regulated-industry users. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Rollout design</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Enablement, SLA/support packaging</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Enterprise launch &amp; rollout: pilot, shadow mode, phased rollout, change management, SLA/support tiers into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Enterprise launch and rollout is the staged introduction of an AI system into a large organisation: a pilot with a bounded cohort, shadow mode where the system runs against real inputs without affecting decisions, phased rollout expanding by team, region or use case behind quality gates, plus the change management — training, communications, workflow redesign — and SLA/support tiers that make adoption stick. Unlike a consumer launch, success is not downloads but sustained usage inside governed processes, with support obligations priced by criticality.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Rolling an agent out to ten thousand regulated-industry users resembles changing the engine of a plane in flight: the old process must keep working while the new one proves itself. Shadow mode is the wind tunnel — real inputs, no consequences — letting you compare agent output with human decisions before anyone depends on it. Each expansion cohort is a bet sized to the evidence: pilot proves quality, early cohorts prove adoption and support load, later cohorts prove the economics. Skipping stages does not save time; it moves discovery of failures to the largest possible audience.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>pilot (bounded cohort) --&gt; shadow mode --&gt; phased rollout
+        |  quality gates at each stage      |
+        +---- change management, SLA, support tiers ----+</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Design gates before launch. Pilot: named cohort, success metrics, eval thresholds, feedback channel, exit criteria. Shadow mode: agent processes live inputs, outputs compared with incumbent decisions, disagreements sampled and labelled; this yields realistic quality data without user risk. Phased rollout: expand by cohort with quality, adoption and support gates between waves; each wave gets training, champions and updated workflow guidance. SLA tiers define uptime, response times, quality monitoring and escalation by criticality — a customer-facing agent and an internal summariser should not carry the same support price.</p>
+<pre><code>shadow_agreement_rate = agent_outputs_matching_human_decision / compared_outputs
+pilot_conversion      = pilots_reaching_production / pilots_started
+adoption_by_cohort    = weekly_active_users / eligible_users   (per wave)
+support_cost_per_account = support_hours x loaded_rate / active_accounts</code></pre>
+<p>Quality gates should include eval pass rate on fresh samples, escalation rate, complaint or override rate, and latency. Rollback criteria and a kill switch are agreed with the customer before wave one, not improvised during an incident.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Enterprise launch &amp; rollout: pilot, shadow mode, phased rollout, change management, SLA/support tiers under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Enterprise launch &amp; rollout: pilot, shadow mode, phased rollout, change management, SLA/support tiers is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: an insurer rolls a claims-triage agent to 10,000 staff. Shadow mode runs four weeks on live claims: agreement with human triage is 91%, and disagreement analysis shows the agent is actually right in a third of mismatches, refining the baseline. Pilot wave of 300 users hits 68% weekly adoption after role-based training; support tickets average 0.4 per user in week one, falling to 0.1 by week four. Suppose each wave doubles cohort size and gates require eval pass rate above 90% and adoption above 55%. Two waves pass, one region pauses when document quality drops adoption to 41%, and targeted scanning fixes precede resumption — a controlled delay instead of an organisation-wide credibility loss.</p>
+<p>Communications deserve the same staging as technology: announce why the change is happening, what happens to existing roles, where humans remain accountable, and how feedback changes the system. Silence fills with rumour, usually that the agent is a headcount programme, and adoption data then measures fear rather than usefulness. Each wave should publish its gate results to the next cohort; visible evidence from peers persuades more effectively than vendor claims or executive mandates.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Stage</th><th>Purpose</th><th>Gate to proceed</th></tr></thead><tbody>
+<tr><td>Shadow mode</td><td>Real-input quality evidence, zero user risk</td><td>Agreement/eval rate, disagreement analysis</td></tr>
+<tr><td>Pilot cohort</td><td>Adoption, workflow fit, support load</td><td>Adoption, satisfaction, eval pass rate</td></tr>
+<tr><td>Phased waves</td><td>Scale with contained blast radius</td><td>Quality + adoption + support gates per wave</td></tr>
+<tr><td>General availability</td><td>Full eligible population</td><td>SLA attainment, steady-state support cost</td></tr>
+<tr><td>Optimisation</td><td>Expand use cases, raise autonomy</td><td>Outcome delta vs baseline</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Enterprise launch &amp; rollout: pilot, shadow mode, phased rollout, change management, SLA/support tiers in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Big-bang launch:</strong> all users at once, failures discovered at maximum scale with no rollback credibility.</li>
+<li><strong>Pilot with enthusiasts only:</strong> adoption and quality estimates that collapse on the general population.</li>
+<li><strong>Training as a PDF:</strong> no role-based practice, champions or workflow redesign; users revert to old habits.</li>
+<li><strong>SLA overpromise:</strong> consumer-style uptime promises without quality monitoring or staffed escalation behind them.</li>
+<li><strong>No shadow baseline:</strong> claiming improvement without measured comparison to the incumbent human process.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Roll out an agent to 10,000 regulated-industry users.</strong> A: Shadow mode for quality evidence, pilot cohort for adoption, gated waves by region/team, role-based training and champions, SLA tiers by criticality, pre-agreed rollback and kill switch.</p>
+<p><strong>Q: Pilot quality is high but adoption is low — next move?</strong> A: Diagnose workflow fit, trust and incentives with non-users; fix integration points and training before expanding; quality without usage creates no value.</p>
+<p><strong>Q: How do you price support tiers?</strong> A: By criticality, response time, quality-monitoring depth and escalation staffing, using support cost per account from pilot data.</p>
+<p><strong>Q: When do you pause a rollout?</strong> A: When a gate fails — eval, adoption or support load — pause expansion, fix the cause in the current cohort, and resume only on evidence.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Stages: shadow → pilot → gated waves → GA → optimisation.</li>
+<li>Shadow mode gives real-input quality data with zero user risk.</li>
+<li>Gates: eval pass rate, adoption by cohort, support load, SLA attainment.</li>
+<li>Change management — training, champions, workflow redesign — is part of the launch, not garnish.</li>
+<li>Rollback criteria and kill switch agreed before wave one.</li>
 </ul></article><nav class='pager'><a href='0417-cogs-pricing-by-deployment-model-gpu-capacity-constraints-as-product-risk.html'>&larr; COGS &amp; pricing by deployment model; GPU capacity constraints as product risk</a><a class='next' href='0419-build-vs-buy-vs-partner-per-cloud-capability.html'>Build vs buy vs partner per cloud capability &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

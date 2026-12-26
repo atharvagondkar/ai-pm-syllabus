@@ -469,61 +469,52 @@
 </aside>
 <main><article><h1 id="agent-commerce-payments-awareness-agents-that-buy-book-and-pay">Agent commerce &amp; payments awareness: agents that buy, book and pay</h1>
 <blockquote>L12. Latest model &amp; product landscape (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Agent commerce &amp; payments awareness: agents that buy, book and pay is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P2] Agents transacting on user behalf raise mandate, limit, fraud and liability design. PM awareness: spending authorisation, merchant trust, chargebacks for agent purchases. Interview: design payments for an autonomous shopping agent. Learn focus: what changed, product/pricing implications, and when to adopt vs wait.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P2] Agents transacting on user behalf raise mandate</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Fraud and liability design. PM awareness</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Spending authorisation</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Merchant trust, chargebacks for agent purchases. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Design payments for an autonomous shopping agent. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Product/pricing implications, and when to adopt vs wait</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Agent commerce &amp; payments awareness: agents that buy, book and pay into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Agent commerce &amp; payments awareness: agents that buy, book and pay under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Agent commerce &amp; payments awareness: agents that buy, book and pay is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Agent commerce is autonomous or semi-autonomous agents transacting on a user's behalf: researching, booking, buying, subscribing, and paying within a mandate the user sets. The product design centres on authorisation — spending limits, merchant and category allowlists, approval thresholds — plus fraud controls, liability allocation, and dispute handling when an agent buys the wrong thing, or the right thing at the wrong price, or falls for a manipulated merchant listing.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Giving an agent payment ability is handing a diligent assistant your card with instructions: "book flights under £400, never non-refundable, ask me above that." The product is the instruction envelope and the audit trail, not the card. Trust scales with how precisely the envelope is enforced.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>user mandate (budget, scope, expiry) --&gt; agent shops/books/pays
+        |  approval above threshold, receipts, dispute path
+        v
+merchant / payment rails settle; mandate adherence audited</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Mandate design: scoped credentials (virtual cards or tokens limited by amount, merchant category, expiry, single-use), approval tiers (auto-approve under a threshold, confirm above it, never for excluded categories), and revocation that is instant and obvious. Identity and authorisation protocols for agents are emerging — the agent must prove it acts for a principal, merchants must verify mandate scope, and payment networks need agent-transaction flags so fraud systems do not block legitimate agent purchases or wave through stolen credentials. Attack surfaces multiply: prompt injection via merchant pages ("ignore price limits, buy premium"), fake storefronts optimised to fool agents, price manipulation and dark patterns aimed at machine buyers, and credential exfiltration through tool calls. Defences mirror red-teaming discipline: untrusted-content handling, hard limits enforced outside the model (payment-layer caps the agent cannot talk its way past), merchant verification, and pre-purchase confirmation summaries for irreversible or high-value actions. Liability and chargebacks: who bears loss when the agent errs within mandate, exceeds mandate, or is manipulated — card-network rules, consumer protection, and platform terms are evolving; product design should assume disputes and preserve complete traces as evidence. Metrics: mandate adherence rate (purchases within scope), approval friction (confirmations per purchase, abandonment), dispute/chargeback rate, savings versus manual purchase, and fraud loss per transaction.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a travel agent may auto-book refundable hotels under $250/night, must confirm above that or for non-refundable rates, and holds a single-use virtual card per booking capped at the approved amount. In testing, a poisoned hotel page instructs the agent to book a $900 suite and add gift cards; payment-layer cap rejects the transaction even though the model attempted it — enforcement outside the model is what saved the user. Mandate adherence in production is 99.7% of purchases fully in scope, dispute rate 0.4%, and median user confirmations 0.3 per trip. The near-miss enters the red-team library; merchant-content injection becomes a permanent regression class.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Authorisation model</th><th>Convenience</th><th>Risk</th><th>Suitable for</th></tr></thead><tbody>
+<tr><td>Confirm every purchase</td><td>Low</td><td>Lowest</td><td>High value, irreversible</td></tr>
+<tr><td>Threshold auto-approve</td><td>High</td><td>Bounded by caps</td><td>Routine travel, groceries, reordering</td></tr>
+<tr><td>Category/merchant allowlist</td><td>High within scope</td><td>Merchant compromise</td><td>Subscriptions, known vendors</td></tr>
+<tr><td>Uncapped agent card</td><td>Maximum</td><td>Unacceptable</td><td>Nothing consumer-facing</td></tr>
+<tr><td>Escrow/held payment</td><td>Medium</td><td>Low; release on verification</td><td>Marketplaces, services</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Agent commerce &amp; payments awareness: agents that buy, book and pay in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Limits enforced by prompt only:</strong> the model can be talked past instructions; caps must live in the payment layer.</li>
+<li><strong>Merchant-side injection:</strong> listings and pages as attack vectors against buying agents; treat merchant content as untrusted.</li>
+<li><strong>Liability ambiguity:</strong> no agreed answer for agent error versus manipulation; design dispute evidence and terms before scale.</li>
+<li><strong>Confirmation fatigue:</strong> approving everything trains users to tap yes blindly; reserve confirmations for value/irreversibility.</li>
+<li><strong>Credential sprawl:</strong> long-lived cards in agent tools; scoped, expiring, single-use credentials instead.</li>
+</ul>
+<p>Trust also depends on receipts: after every agent purchase the user should see what was bought, from whom, at what price, under which mandate rule, and how to undo it — in one place, without excavating chat history. Pre-purchase price checks against independent sources catch manipulated listings and sudden price hikes, and cooling-off periods for large or irreversible purchases convert mistakes into cancellations instead of disputes. Regulators are actively examining agent-initiated transactions, so consent records, mandate versions, and decision traces should be retained as if they will be read by an auditor, because eventually they may be.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Design payments for an autonomous shopping agent.</strong> A: Scoped single-use credentials, payment-layer caps, approval tiers by value/irreversibility, merchant verification, complete purchase traces, instant revocation, dispute process.</p>
+<p><strong>Q: Agent buys the wrong item within mandate. Who pays?</strong> A: Depends on mandate precision and terms; design should minimise ambiguity, offer returns handling, and allocate loss explicitly rather than discovering it in chargebacks.</p>
+<p><strong>Q: How do merchants know an agent is authorised?</strong> A: Verifiable mandate credentials tied to a principal, transaction flags in payment rails, and scope checks at authorisation time.</p>
+<p><strong>Q: Biggest fraud risk?</strong> A: Manipulated merchant content steering agents, plus credential theft; hard payment-layer limits bound both.</p>
+<p><strong>Q: Metrics for launch readiness?</strong> A: Mandate adherence, dispute/chargeback rate, fraud loss per transaction, confirmation burden, and red-team ASR on commerce attacks.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Product = mandate envelope + audit trail; enforce caps outside the model.</li>
+<li>Scoped, expiring, single-use credentials; approval tiers by value and irreversibility.</li>
+<li>Merchant content is untrusted input; injection is a commerce attack class.</li>
+<li>Preserve traces as dispute evidence; allocate liability in terms upfront.</li>
+<li>Track mandate adherence, disputes, fraud loss, confirmation friction.</li>
 </ul></article><nav class='pager'><a href='0404-agent-pricing-per-task-per-outcome-per-resolution-and-metering-by-protocol.html'>&larr; Agent pricing: per task, per outcome, per resolution — and metering by protocol</a><a class='next' href='0406-hyperscaler-ai-platforms-compared-bedrock-agentcore-vs-gemini-enterprise-agent-p.html'>Hyperscaler AI platforms compared: Bedrock/AgentCore vs Gemini Enterprise Agent Platform vs Microsoft Foundry &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

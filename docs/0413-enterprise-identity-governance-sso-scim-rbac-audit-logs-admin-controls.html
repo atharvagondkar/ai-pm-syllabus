@@ -468,62 +468,54 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="enterprise-identity-governance-sso-scim-rbac-audit-logs-admin-controls">Enterprise identity &amp; governance: SSO/SCIM, RBAC, audit logs, admin controls</h1>
-<blockquote>L13. Cloud deployment for AI PMs: AWS vs Google Cloud vs Azure (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Enterprise identity &amp; governance: SSO/SCIM, RBAC, audit logs, admin controls is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Enterprise readiness basics that gate deals: SAML/OIDC SSO, SCIM provisioning, granular RBAC, audit logs exportable to SIEM, admin policy controls for agents/tools/models. Metrics/risk: security-review pass rate, time-to-SSO-live, audit coverage. Interview: specify enterprise admin controls for an agent platform. Learn focus: identity lifecycle, least-privilege roles, audit design.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Enterprise readiness basics that gate deals</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>SAML/OIDC SSO, SCIM provisioning, granular RBAC, audit logs exportable to SIEM, admin policy controls for agents/tools/models. Metrics/risk</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Security-review pass rate, time-to-SSO-live, audit coverage. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Specify enterprise admin controls for an agent platform. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Identity lifecycle</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Least-privilege roles, audit design</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Enterprise identity &amp; governance: SSO/SCIM, RBAC, audit logs, admin controls into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Enterprise identity and governance is the control layer that lets a large organisation adopt an AI product without losing authority over who can use it, what agents may do, and what evidence exists afterwards. Its components are single sign-on via SAML or OpenID Connect, SCIM provisioning that creates and deprovisions accounts from the customer's identity provider, role-based access control (RBAC) for users and agents, audit logs exportable to the customer's SIEM, and admin policy controls over models, tools, data sources and autonomy levels. These features rarely win a demo, but their absence reliably kills enterprise deals in security review.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Consumers log in; enterprises govern. An individual user cares that sign-in is fast, while a CISO cares that a departing employee loses access within the hour, that a finance agent cannot read HR documents, and that every tool call an agent made last March can be reconstructed. Think of identity as the building's badge system, RBAC as which doors each badge opens, SCIM as HR automatically issuing and revoking badges, and audit logs as the camera archive. An AI agent needs its own badge too, scoped narrower than any human's, because it acts at machine speed on delegated authority.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>IdP --SAML/OIDC SSO + SCIM provisioning--&gt; product
+RBAC for users and agents; audit logs; admin controls
+  deprovision in IdP must kill access everywhere, fast</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Design the identity lifecycle end to end. Authentication: SAML/OIDC SSO with the customer's IdP (Entra ID, Okta, Google Workspace), enforcing their MFA and conditional-access policies rather than your own passwords. Provisioning: SCIM syncs users and groups, so joiners get access and leavers lose it automatically; measure deprovisioning latency in minutes. Authorisation: RBAC roles separate platform admins, agent builders, approvers and end users, with least-privilege defaults and group-based assignment mapped from IdP groups. Agent identity: each agent or tool integration gets its own credential, scoped to specific tools, data sources and spend limits, rotatable and revocable independently.</p>
+<p>Audit design decides whether governance is real. Log authentication events, admin changes, agent invocations, tool calls, data accessed, model and prompt versions, and approval decisions, with tamper-evident storage and export to SIEM in standard formats. Admin controls complete the picture: allowlists for models and tools, data-source restrictions, autonomy ceilings, retention settings and kill switches per agent.</p>
+<pre><code>audit_coverage = logged_security_relevant_events / total_security_relevant_events  # target 1.0
+deprovisioning_latency = time from IdP disable to access revoked everywhere        # target &lt; 60 min</code></pre>
+<p>Track security-review pass rate, time-to-SSO-live per customer, audit coverage and orphaned-account count.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Enterprise identity &amp; governance: SSO/SCIM, RBAC, audit logs, admin controls under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Enterprise identity &amp; governance: SSO/SCIM, RBAC, audit logs, admin controls is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a hospital group requires SSO through its IdP, automatic deprovisioning, and audit export to its SIEM before an agent may summarise clinical documents. You map IdP groups to three roles — clinician (invoke), department lead (approve agent changes), IT admin (policy) — and give the summarisation agent a scoped identity that can read only the document store, never write. During pilot, SCIM deprovisioning is tested with a dummy leaver account: access disappears in 12 minutes. Audit logs show every document the agent touched, which satisfies the privacy officer. The feature work took three weeks, but it unblocked a contract that two model-quality improvements had not, because the buying constraint was governance, not capability.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Control</th><th>Consumer-grade</th><th>Enterprise-grade</th><th>Why it gates deals</th></tr></thead><tbody>
+<tr><td>Sign-in</td><td>Email/password, social login</td><td>SAML/OIDC SSO, customer MFA policies</td><td>Centralised authentication policy</td></tr>
+<tr><td>Provisioning</td><td>Manual invites</td><td>SCIM sync from IdP</td><td>Leavers lose access automatically</td></tr>
+<tr><td>Permissions</td><td>Admin vs user</td><td>Granular RBAC, group mapping</td><td>Least privilege per team/agent</td></tr>
+<tr><td>Agent credentials</td><td>Shared API key</td><td>Per-agent scoped identity</td><td>Revocation and attribution</td></tr>
+<tr><td>Audit</td><td>Internal logs</td><td>Exportable, tamper-evident, SIEM-ready</td><td>Incident investigation, compliance</td></tr>
+<tr><td>Admin policy</td><td>Settings page</td><td>Model/tool allowlists, kill switches</td><td>Central risk control</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Enterprise identity &amp; governance: SSO/SCIM, RBAC, audit logs, admin controls in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>SSO without SCIM:</strong> users sign in through the IdP but accounts are never deprovisioned, leaving orphaned access after departures.</li>
+<li><strong>Over-privileged agents:</strong> one shared credential with broad tool access; a prompt injection then inherits the keys to everything.</li>
+<li><strong>Audit logs nobody can read:</strong> proprietary format, short retention, missing tool-call detail; useless in an incident.</li>
+<li><strong>Role explosion or role poverty:</strong> fifty bespoke roles nobody maintains, or a single admin role everyone shares.</li>
+<li><strong>Governance as paid add-on surprise:</strong> charging extra for SSO/audit after procurement assumed inclusion; enterprise buyers treat this as a trust breach.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Specify enterprise admin controls for an agent platform.</strong> A: SSO/SCIM, granular RBAC mapped to IdP groups, per-agent scoped identities, model/tool allowlists, autonomy ceilings, kill switches, and SIEM-exportable audit logs covering tool calls and approvals.</p>
+<p><strong>Q: How do you sequence identity work on a roadmap?</strong> A: SSO first to pass review, SCIM and RBAC next for lifecycle safety, then audit export and policy controls; measure time-to-SSO-live per customer.</p>
+<p><strong>Q: An agent needs to act for a user — whose permissions apply?</strong> A: The intersection of the agent's scoped identity and the user's entitlements, logged with both identities for attribution.</p>
+<p><strong>Q: What do you measure?</strong> A: Security-review pass rate, deprovisioning latency, audit coverage and orphaned accounts, reviewed monthly.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>SSO (SAML/OIDC) + SCIM provisioning + RBAC + audit export + admin policy = enterprise gate.</li>
+<li>Agents get their own scoped, revocable identities; never shared API keys.</li>
+<li>Effective permission = agent scope ∩ user entitlement, logged with both.</li>
+<li>Targets: audit coverage 1.0, deprovisioning under 60 minutes, zero orphaned accounts.</li>
+<li>Governance features unblock revenue; sequence them before marginal model gains for enterprise segments.</li>
 </ul></article><nav class='pager'><a href='0412-deployment-models-compared-saas-customer-vpc-single-tenant-on-prem-air-gapped-hy.html'>&larr; Deployment models compared: SaaS, customer VPC, single-tenant, on-prem/air-gapped, hybrid, edge</a><a class='next' href='0414-data-residency-sovereignty-retention-training-data-terms.html'>Data residency, sovereignty, retention &amp; training-data terms &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

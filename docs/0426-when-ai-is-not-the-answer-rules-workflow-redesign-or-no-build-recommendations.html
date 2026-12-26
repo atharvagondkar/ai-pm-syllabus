@@ -468,61 +468,56 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="when-ai-is-not-the-answer-rules-workflow-redesign-or-no-build-recommendations">When AI is not the answer: rules, workflow redesign, or no-build recommendations</h1>
-<blockquote>L14. Forward Deployed Product Manager (FDPM) syllabus (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>When AI is not the answer: rules, workflow redesign, or no-build recommendations is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Credibility comes from recommending deterministic automation, process fixes or nothing when AI adds cost/risk without value. Protects trust and margins. Metrics/risk: no-build recommendation rate, customer trust/renewal after pushback. Interview: customer insists on an agent where rules suffice — handle it. Learn focus: fit assessment: determinism, error cost, data readiness, ROI.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Credibility comes from recommending deterministic automation, process fixes or nothing when AI adds cost/risk without value. Protects trust and margins. Metrics/risk</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>No-build recommendation rate, customer trust/renewal after pushback. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Customer insists on an agent where rules suffice — handle it. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Fit assessment</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Data readiness, ROI</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break When AI is not the answer: rules, workflow redesign, or no-build recommendations into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Recommending against AI is the disciplined judgement that a customer's problem is better solved by deterministic rules, workflow redesign, conventional software or nothing at all. Deterministic automation fits stable, well-specified rules; workflow redesign fits problems caused by process structure rather than information processing; no-build fits cases where value cannot cover cost and risk at achievable quality. For a forward deployed PM, the willingness to make this call — with evidence — is a credibility asset that protects customer trust, deployment margins and the product's reputation.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Vendors who sell AI for every problem train customers to discount their advice. The customer insisting on an agent for a rules-shaped problem is often really asking for the outcome — fewer errors, faster processing — and attaching it to the fashionable mechanism. An FDPM who demonstrates that forty lines of rules beat an agent on accuracy, cost and auditability earns the right to be believed when they later say a different problem genuinely needs a model. Saying no to the mechanism while saying yes to the outcome is the move.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>problem --&gt; deterministic rules/workflow enough? --&gt; build that
+        |  no AI needed is a valid, trust-building answer
+        v
+AI only where judgement under uncertainty is the bottleneck</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Assess fit on five dimensions. Determinism: can the correct output be specified as rules over structured inputs? If yes, rules win on cost, latency and auditability. Error cost: what happens when the system is wrong, and can quality reach the required threshold? Data readiness: does usable, accessible data exist, or is the real project data remediation? Value density: volume times unit saving versus build and run cost. Process structure: is the bottleneck information processing, or queueing, approvals and incentives that software alone cannot fix?</p>
+<pre><code>AI_fit_score = value_density x P(quality &gt;= required_threshold) x adoption_probability
+               - (build_cost + run_cost + error_cost_at_expected_quality)
+compare against rules_cost and redesign_cost on the same outcome metric</code></pre>
+<p>Prototype cheaply to settle arguments: run rules and model on the same labelled sample and compare accuracy and cost per case. Present the comparison, recommend the winner, and where AI loses today, define the trigger — data volume, rule complexity, model improvement — that would flip the decision.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply When AI is not the answer: rules, workflow redesign, or no-build recommendations under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether When AI is not the answer: rules, workflow redesign, or no-build recommendations is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a customer wants an agent to validate supplier invoices against purchase orders. Inspection shows 92% of invoices match structured PO data exactly; mismatches follow a handful of patterns — tax rounding, partial deliveries, currency conversion. A rules engine handles the structured majority at near-zero marginal cost with perfect auditability, while an agent adds cost and probabilistic errors to a deterministic task. You recommend rules for matching, reserving AI for the genuinely unstructured residue: reading emailed invoice attachments and extracting fields. Suppose rules cover 92% at $0.01 per invoice and extraction handles the rest at $0.20, versus $0.35 for agent-everything with lower accuracy. The customer gets the outcome cheaper, and trust rises.</p>
+<p>Commercial framing helps the conversation land: position the recommendation as protecting the customer's budget for problems where AI genuinely differentiates, and offer to redirect the same investment there. Document the decision and flip trigger in the account plan so a future sponsor change does not reopen the debate from scratch. Internally, ensure sales compensation does not punish honest no-build calls, or the behaviour will not survive contact with quota pressure.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Situation</th><th>Right answer</th><th>Why</th></tr></thead><tbody>
+<tr><td>Stable rules, structured data</td><td>Deterministic automation</td><td>Cheaper, exact, auditable</td></tr>
+<tr><td>Bottleneck is queues/approvals</td><td>Workflow redesign</td><td>AI speeds the wrong step</td></tr>
+<tr><td>Unstructured input, judgement needed</td><td>AI with eval gates</td><td>Rules cannot express the task</td></tr>
+<tr><td>Low volume, low unit value</td><td>No-build / manual</td><td>Value cannot cover run cost</td></tr>
+<tr><td>Data unusable or inaccessible</td><td>Data remediation first</td><td>Model cannot fix absent inputs</td></tr>
+<tr><td>Error cost extreme, quality unproven</td><td>Human process + AI assist</td><td>Autonomy risk exceeds benefit</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain When AI is not the answer: rules, workflow redesign, or no-build recommendations in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Agent-washing:</strong> dressing a rules problem in agent clothing to chase budget or fashion.</li>
+<li><strong>Automating a broken process:</strong> faster execution of steps that should not exist.</li>
+<li><strong>Ignoring the residue:</strong> rules for the structured majority, forgetting the unstructured tail still needs handling.</li>
+<li><strong>No-build without alternative:</strong> refusing without offering the cheaper mechanism or a flip trigger.</li>
+<li><strong>Quality threshold denial:</strong> promising autonomy where achievable accuracy cannot meet error-cost requirements.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Customer insists on an agent where rules suffice — handle it.</strong> A: Prototype both on the same labelled sample, compare accuracy, cost per case and auditability, recommend rules for the structured majority and AI for the unstructured residue, with a stated flip trigger.</p>
+<p><strong>Q: When is no-build the right recommendation?</strong> A: When value density cannot cover build and run cost at realistic adoption, or data and process prerequisites are absent.</p>
+<p><strong>Q: Does recommending against AI hurt the relationship?</strong> A: It builds credibility that converts later; track trust and renewal after pushback.</p>
+<p><strong>Q: How do you assess AI fit quickly?</strong> A: Determinism, error cost, data readiness, value density and process structure, scored against rules and redesign alternatives.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Fit test: determinism, error cost, data readiness, value density, process structure.</li>
+<li>Rules win structured, stable tasks; AI wins unstructured judgement tasks.</li>
+<li>Compare mechanisms on the same labelled sample and outcome metric.</li>
+<li>Say no to the mechanism, yes to the outcome, with a flip trigger.</li>
+<li>Credibility from honest no-build calls compounds into expansion.</li>
 </ul></article><nav class='pager'><a href='0425-designing-agent-solutions-with-engineering-pods-architecture-trade-offs-for-pms.html'>&larr; Designing agent solutions with engineering pods: architecture trade-offs for PMs</a><a class='next' href='0427-adoption-change-management-champions-training-workflow-redesign.html'>Adoption &amp; change management: champions, training, workflow redesign &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

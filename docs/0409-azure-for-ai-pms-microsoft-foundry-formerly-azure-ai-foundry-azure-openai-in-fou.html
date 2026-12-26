@@ -468,64 +468,54 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="azure-for-ai-pms-microsoft-foundry-formerly-azure-ai-foundry-azure-openai-in-foundry-models">Azure for AI PMs: Microsoft Foundry (formerly Azure AI Foundry) + Azure OpenAI in Foundry Models</h1>
-<blockquote>L13. Cloud deployment for AI PMs: AWS vs Google Cloud vs Azure (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Azure for AI PMs: Microsoft Foundry (formerly Azure AI Foundry) + Azure OpenAI in Foundry Models is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Foundry is the unified Azure AI platform: model deployments incl. Azure OpenAI, Foundry Agent Service, evaluations, governance via Azure RBAC/policy, Entra ID identity — strong where Microsoft estate dominates. Metrics/risk: deployment types/quotas by region, RBAC/policy coverage, eval tooling. Interview: sell into a Microsoft-standardised enterprise without surrendering portability. Learn focus: Foundry resource/project model, agent service, and Azure OpenAI deployment options. Source: Microsoft Learn, Microsoft Foundry documentation — formerly Azure AI Foundry, incl. Azure OpenAI in Foundry Models (accessed Dec 2026) https://learn.microsoft.com/lb-lu/azure/ai-foundry/</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Foundry is the unified Azure AI platform</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Model deployments incl. Azure OpenAI, Foundry Agent Service</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Evaluations, governance via Azure RBAC/policy, Entra ID identity — strong where Microsoft estate dominates. Metrics/risk</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Deployment types/quotas by region, RBAC/policy coverage, eval tooling. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Sell into a Microsoft-standardised enterprise without surrendering portability. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Foundry resource/project model</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Agent service, and Azure OpenAI deployment options. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Microsoft Learn, Microsoft Foundry documentation — formerly Azure AI Foundry, incl. Azure OpenAI in Foundry Models (accessed Dec 2026) https://learn.microsoft.com/lb-lu/azure/ai-foundry/</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Azure for AI PMs: Microsoft Foundry (formerly Azure AI Foundry) + Azure OpenAI in Foundry Models into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Microsoft Foundry, formerly Azure AI Foundry, is Azure's unified platform for building and operating AI applications and agents: model deployments including Azure OpenAI models in Foundry Models, the Foundry Agent Service, evaluations, content-safety tooling, and governance through Azure RBAC, Azure Policy and Microsoft Entra ID. For a PM, Foundry is rarely evaluated on model quality alone. Its decisive advantage is fit with an existing Microsoft estate — Entra identity, Microsoft 365 data, Azure networking, procurement agreements — which can collapse security review and identity integration from months to configuration. The corresponding danger is that convenience quietly standardises the product on Azure-specific agent, eval and identity constructs.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Picture a large enterprise that already trusts Microsoft with email, documents, identity and endpoint management. Selling that customer an agent on Foundry feels like adding a room to a house they own; selling a rival cloud feels like asking them to build a second house and a bridge. That is why Foundry wins deals where the model comparison is a tie. The PM's job is to exploit the estate advantage for speed while keeping the product's own logic — prompts, tools, eval sets, customer data — in formats that could move, so today's fast signature does not become tomorrow's ransom negotiation.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Microsoft Foundry (formerly Azure AI Foundry)
+  Foundry Models (incl. Azure OpenAI) + Agent Service + evals
+  governance: Entra ID, Azure RBAC/Policy, M365 estate fit</code></pre>
+<p>Primary source: Microsoft Foundry (Azure AI Studio -&gt; Azure AI Foundry -&gt; Microsoft Foundry), https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Understand the resource model first. A Foundry resource/project organises model deployments, agents, evaluations and connections; Azure RBAC scopes who can deploy models, invoke agents or read traces, and Azure Policy can restrict regions, models or public network access across subscriptions. Entra ID supplies SSO, conditional access and managed identities, so an agent acts as a governed identity rather than a shared API key. Deployment choice matters commercially: standard on-demand deployments suit variable traffic, provisioned throughput units reserve capacity for predictable latency and volume, and regional versus global deployments trade data-residency strictness against availability and quota.</p>
+<p>Quota is a product constraint, not an ops detail: tokens-per-minute limits are granted per model, region and subscription, so a launch plan needs quota requests ahead of demand. Model the capacity check explicitly:</p>
+<pre><code>required_TPM = peak_tasks_per_minute x avg_tokens_per_task x safety_factor (1.5-2)
+headroom     = granted_quota_TPM - required_TPM   # must stay positive per region/model</code></pre>
+<p>Evaluation tooling, prompt management and tracing inside Foundry shorten the quality loop, but export eval datasets and results in open formats. Measure time-to-SSO-live, quota headroom at peak, eval pass rate, cost per successful task by deployment type, and the share of product logic stored only in Foundry-specific artefacts.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Azure for AI PMs: Microsoft Foundry (formerly Azure AI Foundry) + Azure OpenAI in Foundry Models under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Azure for AI PMs: Microsoft Foundry (formerly Azure AI Foundry) + Azure OpenAI in Foundry Models is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a bank standardised on Microsoft 365 wants a document-review agent over SharePoint content. Entra ID groups already encode who may see which libraries, so the agent inherits permissions instead of rebuilding them — the single biggest schedule saving. You deploy an Azure OpenAI model in Foundry in the bank's home region, request quota for 3x pilot peak, and run evaluations on 400 labelled documents before any user sees output. Suppose provisioned throughput costs $18,000/month and handles 90,000 reviews, i.e. $0.20 of capacity per review before platform costs, while on-demand at the same volume would cost $26,000 with worse latency variance. Provisioned wins only above roughly 62% utilisation, so you start on-demand for the pilot and convert when two consecutive months clear that threshold.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Choice</th><th>Wins when</th><th>Costs / risks</th></tr></thead><tbody>
+<tr><td>Foundry Agent Service</td><td>Fast enterprise launch, Entra-integrated identity</td><td>Azure-specific agent constructs</td></tr>
+<tr><td>Self-hosted agents on Azure (AKS/Container Apps)</td><td>Portability, custom runtime</td><td>More platform engineering</td></tr>
+<tr><td>Azure OpenAI in Foundry</td><td>Frontier models with Azure compliance wrapper</td><td>Quota, region availability, model retirement cycles</td></tr>
+<tr><td>Open models in Foundry catalogue</td><td>Data control, fine-tuning, cost at volume</td><td>You own quality gaps vs frontier models</td></tr>
+<tr><td>Provisioned throughput</td><td>Predictable volume, latency guarantees</td><td>Idle-capacity cost below break-even utilisation</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Azure for AI PMs: Microsoft Foundry (formerly Azure AI Foundry) + Azure OpenAI in Foundry Models in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Quota surprise:</strong> a signed enterprise launch blocked by tokens-per-minute limits in the required region. Request quota during the pilot, not after signature.</li>
+<li><strong>Identity shortcut:</strong> running agents under a broad service account because Entra group mapping is tedious; this destroys per-user permissioning and audit quality.</li>
+<li><strong>Model retirement blindness:</strong> Azure OpenAI model versions retire on schedules; pin versions, monitor deprecation notices and budget re-evaluation time.</li>
+<li><strong>Estate overreach:</strong> assuming Microsoft 365 presence means data is clean; SharePoint permission sprawl and stale documents poison retrieval regardless of platform.</li>
+<li><strong>Portability debt:</strong> prompts, evals and agent definitions trapped in portal-only configuration with no export or infrastructure-as-code.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How do you sell into a Microsoft-standardised enterprise without surrendering portability?</strong> A: Use Entra ID, RBAC and Policy for speed, but keep prompts, tools (via open protocols), eval sets and data in exportable formats, and rehearse an exit on paper with costs.</p>
+<p><strong>Q: Standard versus provisioned deployment?</strong> A: Compute break-even utilisation from the price ratio, start on-demand while demand is uncertain, convert when sustained utilisation clears the threshold with headroom for peaks.</p>
+<p><strong>Q: What breaks first at scale?</strong> A: Quota and regional capacity, then retrieval permissioning, then eval coverage as document types diversify.</p>
+<p><strong>Q: Which governance controls do you demo to a CISO?</strong> A: Entra conditional access, managed identity per agent, RBAC separation of deploy versus invoke, Policy region locks, audit logs to their SIEM, and content-safety filters with measured false-positive rates.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Foundry = models (incl. Azure OpenAI) + Agent Service + evals + governance (RBAC, Policy, Entra ID).</li>
+<li>Estate fit is the moat: identity and Microsoft 365 data already governed.</li>
+<li>Quota is per model/region/subscription; request early, track headroom.</li>
+<li>Provisioned throughput wins only above break-even utilisation; compute it.</li>
+<li>Keep prompts, tools, evals and data exportable to preserve negotiating power.</li>
 </ul></article><nav class='pager'><a href='0408-google-cloud-for-ai-pms-gemini-enterprise-agent-platform-vertex-ai-evolution-adk.html'>&larr; Google Cloud for AI PMs: Gemini Enterprise Agent Platform (Vertex AI evolution), ADK, Agent Runtime</a><a class='next' href='0410-model-catalogue-data-gravity-lock-in-negotiation-across-clouds.html'>Model catalogue, data gravity &amp; lock-in negotiation across clouds &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

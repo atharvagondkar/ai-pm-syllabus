@@ -468,64 +468,59 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="use-case-portfolio-selection-roi-business-case-building-with-customers">Use-case portfolio selection &amp; ROI/business-case building with customers</h1>
-<blockquote>L14. Forward Deployed Product Manager (FDPM) syllabus (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Use-case portfolio selection &amp; ROI/business-case building with customers is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Pick use cases by value, feasibility, data readiness and generalisability; build ROI cases with customer finance owners (baseline cost, success metric, payback). Kill weak use cases early. Metrics/risk: portfolio expected value, ROI realised vs promised, kill rate. Interview: customer wants 12 use cases — sequence and justify three. Learn focus: value/feasibility scoring, business-case maths, executive alignment.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Pick use cases by value</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Data readiness and generalisability</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Build ROI cases with customer finance owners (baseline cost</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Success metric, payback). Kill weak use cases early. Metrics/risk</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Portfolio expected value, ROI realised vs promised, kill rate. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Customer wants 12 use cases — sequence and justify three. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Value/feasibility scoring</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Business-case maths, executive alignment</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Use-case portfolio selection &amp; ROI/business-case building with customers into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Use-case portfolio selection is choosing which AI applications to pursue for a customer from a longer wish list, scoring each on business value, feasibility, data readiness, risk and generalisability to other customers. ROI or business-case building turns the chosen cases into numbers a finance owner can sign: baseline cost, expected improvement, implementation and running costs, payback period and sensitivity to adoption. For a forward deployed PM this is where credibility is earned — killing weak use cases early and sequencing strong ones so early wins fund later ambition.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Customers arrive with twelve ideas, usually sorted by executive enthusiasm rather than value. Enthusiasm is a poor allocator: the glamorous customer-facing chatbot may save little, while unglamorous document intake quietly burns forty staff-hours a day. Portfolio thinking treats deployment capacity as investment capital — each use case is a bet with expected value, risk and time to payoff. The business case is not sales decoration; it is the contract against which production results will be judged, so assumptions must be explicit enough to be proven wrong.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>candidate use cases --&gt; ROI / feasibility / data readiness
+        |  business case built with the customer, not for them
+        v
+portfolio: quick win + strategic bet + explicit no-list</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Score candidates transparently. Value: volume x unit saving or revenue effect, adjusted for strategic importance. Feasibility: data readiness, integration effort, model capability on the actual task, regulatory constraints. Generalisability: will this capability serve other customers or teams? Risk: error cost, adoption resistance, dependency on customer-side changes. Sequence a portfolio: one fast, visible win to build trust; one high-value core case; defer or kill the rest with reasons recorded.</p>
+<p>Build the ROI case with the customer's finance owner, not for them:</p>
+<pre><code>annual_benefit = volume x (baseline_unit_cost - new_unit_cost) x adoption_rate
+                 + quality_gain_value + revenue_uplift
+annual_cost    = platform_fees + inference_and_ops + human_review + amortised_build
+payback_months = upfront_investment / (annual_benefit - annual_cost) x 12
+expected_value = P(success) x annual_benefit - annual_cost   # compare across portfolio</code></pre>
+<p>Sensitivity-test adoption at half forecast and unit saving at 70% of estimate; a case that only works at full optimism is not a case. Track portfolio expected value, realised versus promised ROI, and kill rate — a zero kill rate signals selection is not happening.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Use-case portfolio selection &amp; ROI/business-case building with customers under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Use-case portfolio selection &amp; ROI/business-case building with customers is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a logistics customer proposes twelve use cases. Scoring shows invoice-matching automation first: 60,000 invoices monthly, 9 minutes manual handling at $28/hour loaded, so baseline cost is about $252,000/month. An agent resolving 75% with 2 minutes review on the rest cuts handling cost by roughly 65%, saving near $164,000/month before platform fees of $25,000. Payback on a $180,000 deployment is under two months even at half adoption. A customer chatbot ranks lower: high visibility but deflection estimates are speculative and error cost is reputational. You sequence invoice matching, then shipment-exception triage reusing the same document pipeline, and kill four cases explicitly with the sponsor's agreement.</p>
+<p>Portfolio reviews should recur quarterly, because value and feasibility shift as data improves, models change and early deployments reveal true adoption. A use case killed in January may become viable after the document pipeline built for another case exists. Recording kill reasons makes revival principled rather than political, and gives the sponsor a visible trail showing capacity followed evidence instead of whoever argued loudest in a given month.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Criterion</th><th>Question it answers</th><th>Evidence source</th></tr></thead><tbody>
+<tr><td>Value</td><td>Volume x unit saving or revenue effect?</td><td>Baseline measurement, finance owner</td></tr>
+<tr><td>Feasibility</td><td>Data ready, integrable, model capable?</td><td>Data inspection, prototype</td></tr>
+<tr><td>Error cost</td><td>What happens when it is wrong?</td><td>Process risk review</td></tr>
+<tr><td>Adoption</td><td>Will users and owners actually change?</td><td>Champion strength, incentives</td></tr>
+<tr><td>Generalisability</td><td>Reusable for other teams/customers?</td><td>Pattern match across accounts</td></tr>
+<tr><td>Time to value</td><td>Weeks to measurable outcome?</td><td>Delivery estimate with dependencies</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Use-case portfolio selection &amp; ROI/business-case building with customers in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Enthusiasm ranking:</strong> executive favourite first regardless of value or feasibility.</li>
+<li><strong>Baseline-free ROI:</strong> savings claimed without measuring current unit cost and volume.</li>
+<li><strong>Adoption assumed at 100%:</strong> benefits modelled as if every user switches on day one.</li>
+<li><strong>Hidden customer costs:</strong> integration, data cleaning and change management excluded from the case.</li>
+<li><strong>No kills:</strong> portfolio only grows; weak cases consume the capacity strong ones need.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Customer wants twelve use cases — sequence and justify three.</strong> A: Score value, feasibility, data readiness, error cost and generalisability with the sponsor; pick a fast win, a high-value core case and a reusable platform case; kill or defer the rest with recorded reasons.</p>
+<p><strong>Q: How do you build an ROI case finance trusts?</strong> A: Co-own baseline and assumptions with their finance owner, show payback and sensitivity at half adoption, include customer-side costs.</p>
+<p><strong>Q: When do you kill a use case?</strong> A: When expected value is negative under realistic adoption, data cannot be made ready, or error cost exceeds benefit at achievable quality.</p>
+<p><strong>Q: What if the sponsor insists on the glamorous case first?</strong> A: Price the opportunity cost, propose a bounded pilot with kill criteria, and protect capacity for the high-value case.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Score value, feasibility, data readiness, error cost, adoption, generalisability.</li>
+<li>annual_benefit uses adoption-adjusted savings; payback and expected value compare cases.</li>
+<li>Sensitivity at half adoption is mandatory, not pessimism.</li>
+<li>Co-build baselines with customer finance; include customer-side costs.</li>
+<li>A healthy portfolio has a visible kill rate.</li>
 </ul></article><nav class='pager'><a href='0421-embedded-discovery-learning-inside-customer-workflows-data-and-politics.html'>&larr; Embedded discovery: learning inside customer workflows, data and politics</a><a class='next' href='0423-scoping-pilots-success-metrics-launch-criteria-eval-gates.html'>Scoping pilots: success metrics, launch criteria &amp; eval gates &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

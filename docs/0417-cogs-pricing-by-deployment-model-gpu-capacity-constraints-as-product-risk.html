@@ -468,66 +468,55 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="cogs-pricing-by-deployment-model-gpu-capacity-constraints-as-product-risk">COGS &amp; pricing by deployment model; GPU capacity constraints as product risk</h1>
-<blockquote>L13. Cloud deployment for AI PMs: AWS vs Google Cloud vs Azure (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>COGS &amp; pricing by deployment model; GPU capacity constraints as product risk is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] SaaS vs VPC vs on-prem COGS structures differ (who pays for idle GPUs, support, upgrades); GPU scarcity/quotas can cap growth. PM responses: capacity reservations, queueing, tiered latency, model routing, price pass-through clauses. Metrics/risk: gross margin by deployment model, capacity headroom, quota incidents. Interview: GPU capacity is cut 30% — protect margin and SLAs how? Learn focus: COGS modelling per model and capacity-risk playbooks.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] SaaS vs VPC vs on-prem COGS structures differ (who pays for idle GPUs</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Support, upgrades)</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>GPU scarcity/quotas can cap growth. PM responses</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Capacity reservations</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Tiered latency</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Model routing, price pass-through clauses. Metrics/risk</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Gross margin by deployment model</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Capacity headroom, quota incidents. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>GPU capacity is cut 30% — protect margin and SLAs how? Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>COGS modelling per model and capacity-risk playbooks</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break COGS &amp; pricing by deployment model; GPU capacity constraints as product risk into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>COGS for an AI product is the direct cost of delivering each unit: model inference, GPU or provisioned capacity, retrieval and storage, networking, third-party tool calls, human review, and the support and operations labour attributable to a deployment model. Pricing by deployment model recognises that SaaS, customer-VPC and on-premises delivery have different cost structures — notably who pays for idle GPUs, upgrades and support. GPU capacity constraints add a supply risk: quotas, regional shortages and allocation decisions can cap growth regardless of demand, making capacity a product-management variable rather than a back-office detail.</p>
+<h2 id="intuition">Intuition</h2>
+<p>In classic SaaS, COGS is small and predictable, so pricing can ignore it. In AI products, COGS is the business: a generous free tier or an unpriced dedicated deployment can lose money on every delighted customer. Idle capacity is the silent killer — provisioned GPUs reserved for a customer's peak sit unused most hours, and someone pays for those hours. GPU scarcity compounds this: when capacity is rationed, every token given to a low-value workload is a token denied to a paying one, so routing, caching and tiering become margin decisions.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>COGS/unit = inference + GPU capacity + retrieval/storage
+          + tool calls + human review + support ops
+  SaaS vs VPC vs on-prem: who pays for idle capacity decides price</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Build COGS per deployment model. SaaS: shared inference, cost follows usage, scale economies apply. Single-tenant/VPC: dedicated capacity and per-customer operations raise fixed cost per account. On-prem: customer may own hardware, but vendor bears packaging, upgrade and support cost. Allocate idle capacity honestly:</p>
+<pre><code>cost_per_task = (inference + retrieval + tool_calls + human_review
+                 + allocated_idle_capacity + support_allocation) / successful_tasks
+gross_margin  = (price_per_task - cost_per_task) / price_per_task
+capacity_headroom = (quota_or_reserved_capacity - peak_demand) / peak_demand</code></pre>
+<p>Capacity-risk playbook: reserve capacity ahead of forecast with committed-use agreements, negotiate quota increases early, route tasks to smaller models where evals allow, cache repeated context, queue deferrable work into idle hours, tier latency so premium customers get scarce capacity first, and write price pass-through or capacity-adjustment clauses into enterprise contracts. Track gross margin by deployment model and customer cohort, capacity headroom by region/model, quota incidents and idle-capacity percentage. A margin target — for example 70%+ in SaaS, lower but explicit in dedicated models — should gate discount approvals.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply COGS &amp; pricing by deployment model; GPU capacity constraints as product risk under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether COGS &amp; pricing by deployment model; GPU capacity constraints as product risk is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a customer-VPC deployment reserves GPU capacity costing $22,000/month, but utilisation averages 35% because demand peaks for three hours daily. Inference at full utilisation would cost $0.08 per task; allocated idle capacity raises true cost to roughly $0.23 per task. At a $0.30 task price, margin is 23%, far below the 70% SaaS cohort. Fixes: share capacity across the customer's regions, shift batch work into idle hours, route simple tasks to a smaller model cutting inference 40%, and reprice the dedicated tier with a capacity minimum. Combined, cost per task falls toward $0.13 and margin recovers above 55% — still below SaaS, which is why dedicated pricing must start higher.</p>
+<p>Forecasting discipline ties these pieces together: capacity reservations should follow a rolling demand forecast reviewed monthly with sales pipeline, not annual guesses. When forecast error is high, prefer shorter commitments and overflow pricing over long reservations, and revisit routing thresholds as model prices change. Margin reviews should separate price effects, utilisation effects and model-mix effects so leadership can see whether margin moved because of discounting, idle capacity or workload change, and assign the right corrective action.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Deployment model</th><th>Who pays for idle capacity</th><th>Margin profile</th><th>Pricing response</th></tr></thead><tbody>
+<tr><td>Multi-tenant SaaS</td><td>Vendor, pooled across customers</td><td>Highest, scale economies</td><td>Usage/outcome pricing</td></tr>
+<tr><td>Single-tenant SaaS</td><td>Vendor, per instance</td><td>Medium</td><td>Platform fee + usage</td></tr>
+<tr><td>Customer VPC</td><td>Shared by contract</td><td>Medium-low</td><td>Capacity minimums, pass-through clauses</td></tr>
+<tr><td>On-prem / air-gapped</td><td>Customer hardware, vendor support</td><td>Service-heavy</td><td>Dedicated tier, minimum term</td></tr>
+<tr><td>Edge</td><td>Customer device</td><td>Hardware-dependent</td><td>Licence + support</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain COGS &amp; pricing by deployment model; GPU capacity constraints as product risk in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Averaging away idle capacity:</strong> reporting inference cost at full utilisation while paying for reserved GPUs around the clock.</li>
+<li><strong>Free-tier GPU burn:</strong> unmetered trials consuming scarce capacity that paying customers then cannot get.</li>
+<li><strong>Quota as surprise:</strong> growth plan assuming capacity that was never requested or contracted.</li>
+<li><strong>Discounting below COGS:</strong> enterprise discounts approved on revenue without deployment-model margin checks.</li>
+<li><strong>No pass-through clause:</strong> model or GPU price rises absorbed entirely by vendor margin for multi-year contracts.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: GPU capacity is cut 30% — protect margin and SLAs how?</strong> A: Prioritise by customer tier and task value, route to smaller models where evals allow, cache aggressively, queue deferrable work, invoke contract capacity clauses, and communicate proactively with affected accounts.</p>
+<p><strong>Q: Why does margin differ by deployment model?</strong> A: Idle-capacity ownership, per-customer operations and support allocation; dedicated models need platform fees and minimums.</p>
+<p><strong>Q: How do you price scarce capacity?</strong> A: Tier latency and throughput, charge for reservations, and let deferrable workloads buy idle hours cheaply.</p>
+<p><strong>Q: What metrics go on the dashboard?</strong> A: Gross margin by model/cohort, capacity headroom, idle percentage, quota incidents, cost per successful task.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>cost_per_task includes allocated idle capacity and support, divided by successful tasks.</li>
+<li>Dedicated deployment = dedicated cost; price with platform fees and minimums.</li>
+<li>Capacity playbook: reservations, quota requests, model routing, caching, queueing, latency tiers.</li>
+<li>Contract for pass-through and capacity adjustment before scarcity hits.</li>
+<li>Margin by deployment model gates discounts; blended margin hides losers.</li>
 </ul></article><nav class='pager'><a href='0416-migration-multi-cloud-strategy-exit-portability-planning.html'>&larr; Migration, multi-cloud strategy &amp; exit/portability planning</a><a class='next' href='0418-enterprise-launch-rollout-pilot-shadow-mode-phased-rollout-change-management-sla.html'>Enterprise launch &amp; rollout: pilot, shadow mode, phased rollout, change management, SLA/support tiers &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

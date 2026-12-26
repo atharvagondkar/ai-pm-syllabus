@@ -468,66 +468,56 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="embedded-discovery-learning-inside-customer-workflows-data-and-politics">Embedded discovery: learning inside customer workflows, data and politics</h1>
-<blockquote>L14. Forward Deployed Product Manager (FDPM) syllabus (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Embedded discovery: learning inside customer workflows, data and politics is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Discovery on-site/in-workflow: shadow users, map real process vs documented process, inspect messy data, find champions and blockers. FDPM prototypes early to derisk hardest technical/product unknowns. Metrics/risk: discovery cycle time, prototype validation rate, stakeholder coverage. Interview: enter a customer with fuzzy goals — first two weeks plan? Learn focus: embedded research methods, workflow mapping, rapid prototyping with customers. Source: Ode with Anthropic, Forward Deployed Product Manager posting (accessed Dec 2026) https://verith.co/job/6a864e61-f871-4a81-8ef8-f5ed2e657244</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Discovery on-site/in-workflow</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Map real process vs documented process</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Inspect messy data</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Find champions and blockers. FDPM prototypes early to derisk hardest technical/product unknowns. Metrics/risk</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Discovery cycle time</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Prototype validation rate, stakeholder coverage. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Enter a customer with fuzzy goals — first two weeks plan? Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Embedded research methods</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Workflow mapping, rapid prototyping with customers. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Ode with Anthropic, Forward Deployed Product Manager posting (accessed Dec 2026) https://verith.co/job/6a864e61-f871-4a81-8ef8-f5ed2e657244</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Embedded discovery: learning inside customer workflows, data and politics into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Embedded discovery is learning inside the customer's actual workflow, data and politics rather than from requirements documents: shadowing users, mapping the real process against the documented one, inspecting data quality firsthand, and identifying champions, blockers and budget owners. For a forward deployed PM it is the first phase of an engagement, typically the opening two weeks, ending with a scoped problem, a prototype aimed at the hardest unknown, and stakeholder alignment on what success means. Discovery quality determines whether the deployment solves a valuable problem or automates a fiction.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Every organisation has two processes: the one in the handbook and the one that actually gets work done, held together by spreadsheets, chat messages and one veteran who knows which fields lie. AI deployed against the handbook process fails politely — accurate output nobody uses. Embedded discovery means sitting where work happens, watching exceptions accumulate, and asking who gets blamed when the process breaks. Politics is data too: the team whose budget shrinks if automation works will find reasons it cannot, and discovering that in week one is cheaper than discovering it at rollout.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>sit in customer workflow --&gt; observe workarounds + politics
+        |  map data, owners, incentives, blockers
+        v
+discovery evidence (not stakeholder opinions) --&gt; use-case bets</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Run discovery as a structured sprint. Days 1-3: stakeholder map — sponsor, champion, end users, data owners, blockers — and workflow shadowing across roles and shifts. Days 3-7: process mapping of the real flow including exceptions, handoffs and waiting time; data inspection for completeness, label quality, access paths and refresh cadence. Week 2: prototype against the riskiest unknown — usually data quality or integration, not model capability — and test it with real users on real cases. Close with a findings readout: quantified pain, scoped use case, success metric, risks and a pilot proposal.</p>
+<p>Quantify what you observe:</p>
+<pre><code>process_cost_per_case = touch_time_minutes x loaded_rate + rework_rate x rework_cost
+exception_rate        = cases_leaving_standard_path / total_cases   # often 20-40%
+data_readiness        = required_fields_present_and_trusted / required_fields</code></pre>
+<p>High exception rates change the design: the agent must handle or gracefully escalate the long tail, and eval sets must sample exceptions proportionally. Track discovery cycle time, prototype validation rate and stakeholder coverage — have you met every group that can veto adoption?</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Embedded discovery: learning inside customer workflows, data and politics under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Embedded discovery: learning inside customer workflows, data and politics is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a bank asks for an agent to speed loan-document checks, estimating two days per file. Shadowing reveals touch time is only 35 minutes; the two days are queueing between three teams, and 30% of files bounce back for missing documents. The valuable intervention is not faster checking but an intake agent that validates completeness at submission and routes exceptions to the right team. Data inspection shows document types are mislabelled in 18% of historical files, so the prototype targets classification first. Two weeks of embedded discovery redirected the project from a marginal summariser to a cycle-time reduction worth modelling in the business case.</p>
+<p>Access negotiation is part of discovery craft. Requesting to shadow users, inspect production data and interview sceptics can alarm sponsors who expected a requirements workshop. Frame each request by the decision it informs and the risk it retires, offer confidentiality handling for sensitive observations, and share early findings quickly so the customer sees value before the formal readout. Trust earned here compounds through the whole deployment.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Method</th><th>Reveals</th><th>Watch out for</th></tr></thead><tbody>
+<tr><td>User shadowing</td><td>Real workflow, workarounds, exceptions</td><td>Hawthorne effect; sample across shifts</td></tr>
+<tr><td>Process mapping</td><td>Handoffs, queues, rework loops</td><td>Documented process presented as real</td></tr>
+<tr><td>Data inspection</td><td>Completeness, label quality, access</td><td>Demo datasets cleaner than production</td></tr>
+<tr><td>Stakeholder interviews</td><td>Champions, blockers, incentives</td><td>Sponsor's view mistaken for consensus</td></tr>
+<tr><td>Rapid prototype</td><td>Feasibility of hardest unknown</td><td>Polished demo hiding data problems</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Embedded discovery: learning inside customer workflows, data and politics in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Requirements-document discovery:</strong> building to the handbook process while real work happens elsewhere.</li>
+<li><strong>Sponsor-only access:</strong> never meeting end users or blockers until rollout resistance appears.</li>
+<li><strong>Clean-data illusion:</strong> prototyping on curated samples; production data quality then sinks the pilot.</li>
+<li><strong>Exception blindness:</strong> designing for the standard path when 30% of cases leave it.</li>
+<li><strong>Discovery without end:</strong> weeks of interviews, no prototype, no quantified problem, momentum lost.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Enter a customer with fuzzy goals — first two weeks?</strong> A: Stakeholder map and shadowing, real-process mapping with exception rates, data inspection, prototype on the riskiest unknown, then a quantified readout with scoped pilot proposal.</p>
+<p><strong>Q: How do you find blockers?</strong> A: Ask who loses budget, headcount or status if this works; meet them early, understand their legitimate concerns, and design roles for them in the new process.</p>
+<p><strong>Q: What do you prototype first?</strong> A: The hardest unknown — usually data quality, integration or user trust — on real cases, not a polished demo on clean data.</p>
+<p><strong>Q: How do you know discovery is done?</strong> A: Quantified pain, named users and owners, data readiness assessed, success metric agreed and prototype evidence on the key risk.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Two processes exist: documented and real; deploy against the real one.</li>
+<li>Two-week sprint: stakeholders, shadowing, process map, data inspection, prototype, readout.</li>
+<li>Quantify touch time, queue time, exception rate, data readiness.</li>
+<li>Politics is data: map champions, blockers and budget owners early.</li>
+<li>Prototype the riskiest unknown on real cases.</li>
 </ul></article><nav class='pager'><a href='0420-fdpm-role-definition-vs-core-pm-fde-solutions-engineering-customer-success-profe.html'>&larr; FDPM role definition: vs core PM, FDE, solutions engineering, customer success, professional services</a><a class='next' href='0422-use-case-portfolio-selection-roi-business-case-building-with-customers.html'>Use-case portfolio selection &amp; ROI/business-case building with customers &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -469,60 +469,57 @@
 </aside>
 <main><article><h1 id="long-context-vs-rag-vs-cag-the-knowledge-architecture-decision">Long context vs RAG vs CAG: the knowledge-architecture decision</h1>
 <blockquote>L12. Latest model &amp; product landscape (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Long context vs RAG vs CAG: the knowledge-architecture decision is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Bigger windows don't repeal cost, context rot, permissions or freshness. PM decision matrix by corpus size, update rate, ACL needs and query volume, with evals per option. Interview: a customer wants 'just put everything in context'. Learn focus: what changed, product/pricing implications, and when to adopt vs wait.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Bigger windows don't repeal cost</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Context rot, permissions or freshness. PM decision matrix by corpus size</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Update rate, ACL needs and query volume, with evals per option. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>A customer wants 'just put everything in context'. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Product/pricing implications, and when to adopt vs wait</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Long context vs RAG vs CAG: the knowledge-architecture decision into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Long context vs RAG vs CAG: the knowledge-architecture decision under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Long context vs RAG vs CAG: the knowledge-architecture decision is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Long context, RAG (retrieval-augmented generation), and CAG (cache-augmented generation) are three architectures for giving a model knowledge beyond its weights. Long context stuffs documents directly into the prompt. RAG retrieves relevant chunks from an indexed corpus per query. CAG preloads a fixed corpus into the KV cache once and reuses it across queries. The PM decision turns on corpus size, update rate, permissioning, query volume, and cost per query — bigger windows do not repeal any of those.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Long context is carrying the whole filing cabinet to every meeting. RAG is a librarian fetching the three relevant folders. CAG is leaving the cabinet open on your desk because you consult it all day. Each wins in a different office; the mistake is choosing by fashion.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>knowledge fits + stable? --&gt; long context / CAG
+knowledge large / changing / permissioned? --&gt; RAG
+  decide on freshness, ACLs, cost per query, citation needs</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Cost and quality mechanics differ. Long context: input tokens per query grow with corpus size; attention quality degrades as context fills (context rot — models attend unevenly, middle content gets lost), and every query repays prefill unless prefix caching applies. RAG: indexing cost upfront, small per-query context, freshness via re-indexing, and permission filtering at retrieval time — but retrieval misses cap answer quality, and chunking/embedding choices need evals. CAG: corpus KV computed once and tiered/cached; per-query cost is low and latency good, but corpus must fit cache economics and updates require recompute. Decision matrix variables:</p>
+<pre><code>corpus tokens C, queries/day Q, update rate U, ACL granularity A
+long context cost/query ≈ C × input price (minus cache discount)
+RAG cost/query ≈ retrieved tokens × price + retrieval infra; quality ≤ retrieval recall
+CAG cost/query ≈ cache storage amortised + small marginal; update cost ∝ C per refresh</code></pre>
+<p>Permissioning is often decisive: per-user document access (each employee sees only their files) fits RAG's filtered retrieval naturally, while shared long context or CAG caches risk leaking across permission boundaries unless segmented per audience. Freshness: minutes-level updates favour RAG or long context with current documents; stable corpora (policy manuals, product docs) favour CAG. Eval per option on the same golden questions: answer quality, citation accuracy, latency, cost per query at forecast volume. Hybrids are common: RAG to select documents, long context to read them fully; CAG for the stable core corpus plus RAG for the long tail.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a customer wants support answers over 8M tokens of product documentation, updated weekly, 30,000 queries/day, no per-user ACLs. Long context is impossible per query (corpus exceeds windows and cost). RAG: retrieve ~3K tokens/query; at a hypothetical $1.50/1M input tokens, input cost ≈ $0.0045/query plus retrieval infra; eval answer quality 84%, limited by retrieval recall on multi-document questions. CAG over a distilled 400K-token core corpus (top manuals) plus RAG for the rest: core questions (68% of volume) answer at 88% quality with lower latency; blended cost falls 30%. A second customer with per-employee file permissions gets pure RAG with ACL-filtered retrieval — architecture follows constraints, not preference.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Dimension</th><th>Long context</th><th>RAG</th><th>CAG</th></tr></thead><tbody>
+<tr><td>Corpus size</td><td>Fits window (≤~1M tokens)</td><td>Effectively unbounded</td><td>Fits cache economics</td></tr>
+<tr><td>Freshness</td><td>Per-query current</td><td>Re-index cadence</td><td>Recompute on update</td></tr>
+<tr><td>Permissions</td><td>Hard to segment</td><td>ACL-filtered retrieval</td><td>Segment caches per audience</td></tr>
+<tr><td>Cost/query at volume</td><td>High without caching</td><td>Low–medium</td><td>Low after preload</td></tr>
+<tr><td>Quality risk</td><td>Context rot, distraction</td><td>Retrieval misses</td><td>Stale corpus, cache eviction</td></tr>
+<tr><td>Setup effort</td><td>Minimal</td><td>Indexing + retrieval evals</td><td>Cache infrastructure</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Long context vs RAG vs CAG: the knowledge-architecture decision in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>"Just put everything in context":</strong> cost, latency, context rot, and permission leakage ignored until the invoice or incident.</li>
+<li><strong>Retrieval recall ceiling:</strong> generation evals tuned while the right chunk is never retrieved; measure recall separately.</li>
+<li><strong>Stale CAG corpus:</strong> documents updated, cached KV not invalidated; version cache keys with corpus version.</li>
+<li><strong>ACL leakage via shared cache/context:</strong> one audience's documents answering another's questions.</li>
+<li><strong>No per-option eval:</strong> architecture chosen by demo on five questions instead of golden-set quality/cost at volume.</li>
+</ul>
+<p>Migration paths matter because corpora grow into different architectures: a product that starts with long context over a small corpus should instrument query volume, corpus size, and cost per query so the trigger to adopt RAG or CAG is data-driven rather than crisis-driven. Similarly, RAG systems whose corpus stabilises and query volume explodes should re-evaluate CAG economics. Architecture reviews on a cadence, with the decision matrix re-scored on current numbers, prevent yesterday's right answer becoming today's margin problem.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Customer wants everything in context. Response?</strong> A: Quantify corpus size, query volume, update rate, and ACL needs; show cost/query and context-rot evidence; propose RAG/CAG hybrid with evals on their questions.</p>
+<p><strong>Q: When is long context right?</strong> A: Small, per-query document sets — one contract, one codebase module — where retrieval overhead and miss risk exceed token cost.</p>
+<p><strong>Q: RAG quality is capped. Diagnose.</strong> A: Measure retrieval recall on golden questions; if recall is the cap, fix chunking/embeddings/hybrid search before touching generation.</p>
+<p><strong>Q: Where does CAG beat RAG?</strong> A: Stable, heavily queried corpora fitting cache economics: lower latency and per-query cost, no retrieval misses.</p>
+<p><strong>Q: How do permissions decide architecture?</strong> A: Per-user ACLs strongly favour filtered retrieval; shared caches/contexts need segmentation proofs.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Decide on corpus size, update rate, ACLs, query volume — then eval options head-to-head.</li>
+<li>Long context: simple, costly at volume, context rot, weak permissioning.</li>
+<li>RAG: scalable, fresh, ACL-friendly; quality capped by retrieval recall.</li>
+<li>CAG: stable corpus preloaded in KV cache; cheap queries, update recompute.</li>
+<li>Hybrids win often: RAG selects, long context reads, CAG serves the stable core.</li>
 </ul></article><nav class='pager'><a href='0400-moe-mixture-of-experts-model-routing-tiering-in-product-architecture.html'>&larr; MoE (mixture-of-experts) &amp; model routing/tiering in product architecture</a><a class='next' href='0402-multimodal-omni-realtime-voice-models-product-implications.html'>Multimodal/omni &amp; realtime voice models: product implications &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

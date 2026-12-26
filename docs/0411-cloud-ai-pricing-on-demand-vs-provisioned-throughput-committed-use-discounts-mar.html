@@ -468,65 +468,57 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="cloud-ai-pricing-on-demand-vs-provisioned-throughput-committed-use-discounts-marketplaces-co-sell">Cloud AI pricing: on-demand vs provisioned throughput, committed-use discounts, marketplaces &amp; co-sell</h1>
-<blockquote>L13. Cloud deployment for AI PMs: AWS vs Google Cloud vs Azure (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Cloud AI pricing: on-demand vs provisioned throughput, committed-use discounts, marketplaces &amp; co-sell is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Provisioned throughput trades commitment for guaranteed capacity/latency; committed-use discounts and marketplace/co-sell motions change effective price and sales incentives. PM maths: break-even utilisation, burst handling, margin under commitment. Metrics/risk: utilisation vs commitment, cost per successful task, marketplace-sourced pipeline. Interview: price a product whose COGS is provisioned cloud capacity. Learn focus: pricing models, discount mechanics and co-sell GTM.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Provisioned throughput trades commitment for guaranteed capacity/latency</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Committed-use discounts and marketplace/co-sell motions change effective price and sales incentives. PM maths</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Break-even utilisation</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Burst handling, margin under commitment. Metrics/risk</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Utilisation vs commitment</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Cost per successful task, marketplace-sourced pipeline. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Price a product whose COGS is provisioned cloud capacity. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Pricing models</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Discount mechanics and co-sell GTM</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Cloud AI pricing: on-demand vs provisioned throughput, committed-use discounts, marketplaces &amp; co-sell into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Cloud AI pricing has three interacting layers. On-demand pricing charges per token or request with no commitment, subject to quotas and variable latency. Provisioned throughput reserves dedicated capacity — measured in provisioned throughput units or equivalent — for a fixed hourly or monthly fee, guaranteeing throughput and more predictable latency. Committed-use discounts and enterprise agreements reduce unit prices in exchange for spend commitments over one to three years. Around these sit marketplaces and co-sell programmes, where buying through a cloud marketplace can count against a customer's existing cloud commitment and unlock the cloud vendor's sales force as a channel.</p>
+<h2 id="intuition">Intuition</h2>
+<p>On-demand is a taxi: flexible, pay per trip, but no guarantee a car exists at rush hour. Provisioned throughput is leasing a fleet: cheaper per trip at high utilisation, wasteful when vehicles sit idle. Committed-use discounts are a season ticket bought before you know how often you will travel. The PM error is comparing list prices instead of effective cost per successful task under your actual demand shape — peaky consumer traffic and steady enterprise batch workloads should buy opposite structures even at identical token prices.</p>
+<p>Demand shape matters as much as volume: a workload running flat for sixteen hours a day amortises reserved capacity well, while a consumer feature spiking for ninety minutes after a marketing push wastes it. Always plot hourly utilisation for at least four weeks before committing, and separate deferrable batch traffic, which can fill idle provisioned capacity at near-zero marginal cost, from interactive traffic that needs latency headroom.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>on-demand: per token, no commitment, quota/latency varies
+provisioned throughput: reserved capacity, fixed fee, predictable
+committed-use discounts: lower unit price for term commitment</code></pre>
+<p>Primary source: Amazon Bedrock Provisioned Throughput, https://docs.aws.amazon.com/bedrock/latest/userguide/prov-thru-purchase.html</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>The governing maths is break-even utilisation. If provisioned capacity costs F per month and handles up to Q tokens, while on-demand costs p per token, provisioned wins when actual volume exceeds F/p, i.e. utilisation above F/(p x Q). Burst handling complicates this: provision for the predictable base load, spill peaks to on-demand or a smaller model, and queue deferrable work. Committed-use discounts change p itself, so recompute break-evens at the discounted rate and check whether commitment can be shared across services and regions.</p>
+<pre><code>break_even_volume   = provisioned_fee / on_demand_price_per_token
+break_even_util     = break_even_volume / provisioned_capacity_tokens
+effective_unit_cost = (provisioned_fee + overflow_on_demand + platform_costs)
+                      / successful_tasks
+margin_at_commit    = price_per_task - effective_unit_cost   # test at 50% forecast volume</code></pre>
+<p>Marketplace and co-sell mechanics affect revenue, not just cost: purchases through AWS/Azure/Google marketplaces often draw down the customer's committed cloud spend, shortening procurement; co-sell registration can bring cloud sellers into deals but requires pipeline sharing and marketplace listing hygiene. Track utilisation versus commitment weekly, cost per successful task, overflow percentage, and marketplace-sourced pipeline share.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Cloud AI pricing: on-demand vs provisioned throughput, committed-use discounts, marketplaces &amp; co-sell under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Cloud AI pricing: on-demand vs provisioned throughput, committed-use discounts, marketplaces &amp; co-sell is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: your agent uses 900M tokens/month at peak forecast. On-demand at a blended $4 per million tokens costs $3,600. Provisioned capacity for 1.2B tokens/month costs $2,900 flat. Break-even volume is 725M tokens, about 60% utilisation. Actual demand is 700M in month one, so on-demand would have been cheaper; by month four demand reaches 1B tokens and provisioned saves roughly $1,100/month with better p95 latency. You therefore start on-demand, set a trigger — two consecutive months above 750M tokens — then provision for base load and keep on-demand overflow for campaign spikes, rechecking the maths after any committed-use discount.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Model</th><th>Wins when</th><th>Risks</th></tr></thead><tbody>
+<tr><td>On-demand</td><td>Uncertain, spiky or low volume</td><td>Quota ceilings, latency variance, higher unit price</td></tr>
+<tr><td>Provisioned throughput</td><td>Steady high volume, latency SLAs</td><td>Idle-capacity waste, capacity locked to model/region</td></tr>
+<tr><td>Committed-use discount</td><td>Predictable multi-year spend</td><td>Over-commitment, roadmap change, SKU restrictions</td></tr>
+<tr><td>Marketplace purchase</td><td>Customer has cloud commit to burn down</td><td>Marketplace fees, listing/ops overhead</td></tr>
+<tr><td>Co-sell motion</td><td>Cloud seller access to enterprise accounts</td><td>Pipeline transparency, channel conflict</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Cloud AI pricing: on-demand vs provisioned throughput, committed-use discounts, marketplaces &amp; co-sell in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Provisioning for peak:</strong> buying capacity for the busiest hour and idling it for the other 23; provision base, spill or queue peaks.</li>
+<li><strong>Commitment before product-market fit:</strong> discounts that force spend on a model or region the roadmap abandons.</li>
+<li><strong>Ignoring overflow pricing:</strong> provisioned plans still bill spillover, storage, networking and observability; model the full bill.</li>
+<li><strong>Marketplace fee surprise:</strong> transaction fees and private-offer mechanics change net revenue; confirm before quoting.</li>
+<li><strong>Margin under commitment:</strong> pricing the product on discounted COGS, then losing the discount at renewal while customer prices stay fixed.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Price a product whose COGS is provisioned cloud capacity.</strong> A: Compute break-even utilisation, price per successful task with overflow and human review included, and stress margin at half forecast volume before signing the commitment.</p>
+<p><strong>Q: When do you move from on-demand to provisioned?</strong> A: When sustained volume clears break-even with headroom and latency guarantees matter commercially; use a pre-agreed trigger, not a hunch.</p>
+<p><strong>Q: How does marketplace/co-sell change GTM?</strong> A: It lets customers spend existing cloud commitments and brings cloud sellers into accounts, at the cost of fees, listing operations and shared pipeline visibility.</p>
+<p><strong>Q: Capacity is constrained by quota, not price — response?</strong> A: Request quota early, route to smaller models, cache, queue deferrable tasks and prioritise paying workloads by tier.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>break_even_volume = provisioned_fee / on_demand_unit_price; convert to utilisation.</li>
+<li>Provision base load, spill peaks, queue deferrable work.</li>
+<li>Recompute break-evens after committed-use discounts; check commit flexibility.</li>
+<li>Marketplace drawdown shortens procurement; co-sell trades pipeline visibility for seller access.</li>
+<li>Track utilisation vs commitment and cost per successful task weekly.</li>
 </ul></article><nav class='pager'><a href='0410-model-catalogue-data-gravity-lock-in-negotiation-across-clouds.html'>&larr; Model catalogue, data gravity &amp; lock-in negotiation across clouds</a><a class='next' href='0412-deployment-models-compared-saas-customer-vpc-single-tenant-on-prem-air-gapped-hy.html'>Deployment models compared: SaaS, customer VPC, single-tenant, on-prem/air-gapped, hybrid, edge &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

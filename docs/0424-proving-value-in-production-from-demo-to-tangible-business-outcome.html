@@ -468,64 +468,57 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="proving-value-in-production-from-demo-to-tangible-business-outcome">Proving value in production: from demo to tangible business outcome</h1>
-<blockquote>L14. Forward Deployed Product Manager (FDPM) syllabus (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Proving value in production: from demo to tangible business outcome is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Own journey kickoff → live system → measured outcome, not demo applause. Instrument adoption, task success, time/cost saved, quality vs human baseline; report honestly including failures. Metrics/risk: production adoption, outcome delta vs baseline, renewal/expansion signal. Interview: pilot metrics look great but usage is flat — diagnose. Learn focus: production measurement, attribution, value reporting.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Own journey kickoff → live system → measured outcome, not demo applause. Instrument adoption</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Time/cost saved, quality vs human baseline</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Report honestly including failures. Metrics/risk</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Production adoption</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Outcome delta vs baseline, renewal/expansion signal. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Pilot metrics look great but usage is flat — diagnose. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Production measurement</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Attribution, value reporting</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Proving value in production: from demo to tangible business outcome into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Proving value in production is demonstrating, with measured data from live use, that a deployed AI system improved a business outcome against a credible baseline — cycle time, cost per case, revenue, quality or risk — after accounting for adoption, human review and running costs. It is the phase where forward deployed work either becomes a renewable, expandable asset or is exposed as an impressive pilot. Demos show capability; production measurement shows value, including honest reporting of where the system underperforms.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Every deployment has two audiences: the people who applauded the demo and the finance owner who will sign the renewal. The second audience asks what changed in numbers they already track. Answering requires instrumentation designed before launch — baseline measured, adoption tracked, outcomes attributed — because reconstructing a baseline afterwards invites argument. Honesty is strategic here: reporting a missed target with a diagnosed cause preserves more trust than massaging metrics, and customers expand with vendors whose numbers they believe.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>demo value --&gt; production value: adoption x outcome per user
+        |  measure baseline first; attribute honestly
+        v
+business outcome the customer will renew on</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Instrument four layers. Adoption: eligible users, active users, workflow completion through the AI path versus workarounds. Task success: completion rate, escalation rate, override rate, quality sampling against ground truth. Outcome: cycle time, cost per case, throughput, revenue or loss rates versus baseline, ideally with a comparison cohort or phased rollout providing a natural control. Economics: fully loaded cost including inference, platform fees, human review and support, against benefit.</p>
+<pre><code>outcome_delta   = (baseline_unit_cost - production_unit_cost) x production_volume
+net_value       = outcome_delta - (platform + inference + review + support costs)
+attribution_check: compare exposed cohort vs not-yet-exposed cohort over same period
+value_coverage  = cases_processed_through_AI_path / total_eligible_cases</code></pre>
+<p>Value coverage is the diagnostic multiplier: a system saving 50% per case but touching 10% of cases delivers 5% process improvement. Report on a fixed cadence to sponsor and users, segment by team and case type, and publish failure analysis alongside wins. Renewal and expansion conversations should reuse these numbers rather than new claims.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Proving value in production: from demo to tangible business outcome under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Proving value in production: from demo to tangible business outcome is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a deployed invoice-processing agent reports 94% extraction accuracy, yet the customer's finance lead sees no cost reduction. Layered measurement finds adoption is the leak: only 38% of invoices flow through the AI path because two regional teams still email PDFs to a shared inbox, and reviewers re-check every field regardless of confidence, erasing time savings. Fixes are workflow integration for the regional teams and confidence-based review — auto-approve above a calibrated threshold, sample below it. Within a quarter value coverage rises to 81%, review time per invoice falls 55%, and net value turns clearly positive. Accuracy was never the binding constraint.</p>
+<p>Value reporting should also separate one-off effects from run-rate effects: backlog clearance during launch inflates early savings, while learning curves depress early adoption. Presenting a trailing four-week run rate alongside cumulative totals prevents both overclaiming and undue pessimism. Where outcomes depend on customer actions — staffing changes, process compliance — state that dependency plainly so accountability is shared and the next improvement lever is obvious to both sides.</p>
+<p>Expansion proposals built on this evidence should quantify headroom explicitly: remaining uncovered volume, adjacent teams with similar workflows, and quality improvements that raise autonomy. That turns renewal from a defensive justification into a growth plan with the same measurement discipline attached.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Layer</th><th>Metric</th><th>What it diagnoses</th></tr></thead><tbody>
+<tr><td>Adoption</td><td>Active users, value coverage</td><td>Workflow fit, trust, integration gaps</td></tr>
+<tr><td>Task success</td><td>Completion, escalation, override rates</td><td>Quality in live conditions</td></tr>
+<tr><td>Outcome</td><td>Cycle time, cost per case vs baseline</td><td>Business value creation</td></tr>
+<tr><td>Economics</td><td>Net value after full costs</td><td>Renewal and expansion case</td></tr>
+<tr><td>Quality sampling</td><td>Periodic ground-truth checks</td><td>Drift and silent degradation</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Proving value in production: from demo to tangible business outcome in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Accuracy as value:</strong> model metrics reported while adoption and outcome go unmeasured.</li>
+<li><strong>Baseline reconstruction:</strong> inventing the 'before' number after results arrive; measure it before launch.</li>
+<li><strong>Review-cost blindness:</strong> human checking so thorough that automation saves nothing.</li>
+<li><strong>Cherry-picked cohorts:</strong> reporting the best team as if it were the whole deployment.</li>
+<li><strong>Silent drift:</strong> quality decaying as data changes, discovered by customer complaints instead of sampling.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Pilot metrics look great but usage is flat — diagnose.</strong> A: Check value coverage and adoption by cohort, workflow integration points, trust and incentive barriers, and review burden; quality is rarely the constraint when usage is the symptom.</p>
+<p><strong>Q: How do you attribute outcome improvement to the AI system?</strong> A: Pre-measured baseline plus comparison cohorts from phased rollout, segmented by case mix to control for volume and difficulty shifts.</p>
+<p><strong>Q: What do you report when targets are missed?</strong> A: The miss, the diagnosed cause by layer, the corrective action and the revised forecast; credibility compounds.</p>
+<p><strong>Q: Which single number leads the renewal discussion?</strong> A: Net value — outcome delta minus fully loaded cost — with value coverage explaining how much headroom remains.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Four layers: adoption, task success, outcome vs baseline, net economics.</li>
+<li>Value coverage multiplies per-case savings; low coverage caps total impact.</li>
+<li>Measure baseline before launch; use phased cohorts for attribution.</li>
+<li>Confidence-based review prevents human checking from erasing savings.</li>
+<li>Report failures with causes; believable numbers drive renewal.</li>
 </ul></article><nav class='pager'><a href='0423-scoping-pilots-success-metrics-launch-criteria-eval-gates.html'>&larr; Scoping pilots: success metrics, launch criteria &amp; eval gates</a><a class='next' href='0425-designing-agent-solutions-with-engineering-pods-architecture-trade-offs-for-pms.html'>Designing agent solutions with engineering pods: architecture trade-offs for PMs &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -468,65 +468,57 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="scoping-pilots-success-metrics-launch-criteria-eval-gates">Scoping pilots: success metrics, launch criteria &amp; eval gates</h1>
-<blockquote>L14. Forward Deployed Product Manager (FDPM) syllabus (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Scoping pilots: success metrics, launch criteria &amp; eval gates is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Pilot scope as a contract: users, data, ground-truth set, eval thresholds, launch/expand/kill criteria agreed before building. Build ground truth with client experts; hill-climb quality against it. Metrics/risk: pilot success rate, eval-gate pass rate, time pilot-to-production. Interview: design a 6-week pilot that can actually prove value. Learn focus: pilot design, ground-truth creation, eval-gated launch criteria. Source: Ode with Anthropic, Forward Deployed Product Manager posting (accessed Dec 2026) https://verith.co/job/6a864e61-f871-4a81-8ef8-f5ed2e657244</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Pilot scope as a contract</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Ground-truth set</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Eval thresholds, launch/expand/kill criteria agreed before building. Build ground truth with client experts</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Hill-climb quality against it. Metrics/risk</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Pilot success rate</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Eval-gate pass rate, time pilot-to-production. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Design a 6-week pilot that can actually prove value. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Ground-truth creation, eval-gated launch criteria. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Ode with Anthropic, Forward Deployed Product Manager posting (accessed Dec 2026) https://verith.co/job/6a864e61-f871-4a81-8ef8-f5ed2e657244</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Scoping pilots: success metrics, launch criteria &amp; eval gates into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Scoping a pilot means defining, before building, the users, data, workflow slice, ground-truth evaluation set, success metrics, eval gates and the launch, expand or kill criteria that will be judged at the end. For AI deployments the pilot is an experiment with commercial consequences: it must be small enough to run in weeks, realistic enough that results predict production, and instrumented enough that the decision afterwards is evidence-based. Ground truth — labelled examples judged by customer experts — is the pilot's foundation, because without it quality claims are opinions.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A pilot is a contract disguised as a project. Both sides agree what will be tested, on whose data, against which thresholds, and what happens on success or failure. Without that agreement, pilots drift: scope expands, success gets redefined to whatever was achieved, and a pleasant demo substitutes for proof. The eval gate is the clause that protects everyone — the customer from buying a system that does not work on their cases, the vendor from endless free iteration, and users from a launch justified by enthusiasm.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>pilot scope (bounded) --&gt; success metrics + eval gates agreed
+        |  launch criteria written before the pilot starts
+        v
+go / no-go on evidence, not demo applause</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Scope narrowly and realistically. Choose one workflow slice, a named user cohort, production-like data including exceptions, and a duration — often four to eight weeks — with milestones for data access, ground-truth creation, prototype, shadow evaluation and limited live use. Build ground truth with client experts: sample cases stratified by type and difficulty, label expected outputs or decisions, adjudicate disagreements, and freeze a held-out portion the team cannot tune against. Define metrics in layers: model quality (accuracy, faithfulness, escalation precision), workflow outcome (cycle time, cost per case), adoption (active users, completion rate) and guardrails (error severity, complaints, override rate).</p>
+<pre><code>eval_gate: quality &gt;= threshold AND guardrail_breaches == 0 AND adoption &gt;= floor
+sample_size_for_quality: n cases so that CI width on pass rate &lt;= agreed margin
+   e.g. pass rate 90%, n=300 -&gt; approx +/-3.4 points at 95% confidence
+hill_climb: fix largest failure cluster -&gt; re-eval on full set -&gt; repeat until gate or kill date</code></pre>
+<p>Agree launch criteria (gate passed, support ready, training done), expand criteria (outcome delta at pilot scale) and kill criteria (gate missed after agreed iterations, data access blocked, adoption floor missed) in writing with the sponsor.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Scoping pilots: success metrics, launch criteria &amp; eval gates under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Scoping pilots: success metrics, launch criteria &amp; eval gates is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a six-week pilot for contract-review assistance at a law firm. Week 1 secures data access and selects 40 lawyers; weeks 1-2 build ground truth from 350 historical contracts labelled by senior associates, with 100 held out. Weeks 3-4 prototype and hill-climb: initial clause-extraction accuracy is 84%, failure analysis shows scanned annexes dominate errors, OCR fixes lift accuracy to 92%. Week 5 runs shadow mode on live matters; week 6 limited live use with human approval. The gate — 90% extraction accuracy, zero missed high-risk clauses in held-out set, lawyer time per contract down 30% — is met on quality and time, so expansion proceeds with the annex workflow still human-checked.</p>
+<p>Pilot staffing matters as much as pilot scope: name a customer-side owner with authority to unblock data and users, a vendor delivery lead, and the expert labellers whose time is the scarcest resource. Put their hours in the plan explicitly. A pilot that assumes unlimited expert time for ground truth and feedback will slip silently, and the slip will be misread as product weakness rather than resourcing failure.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Pilot element</th><th>Weak version</th><th>Strong version</th></tr></thead><tbody>
+<tr><td>Scope</td><td>Whole department, all document types</td><td>One workflow slice, named cohort</td></tr>
+<tr><td>Data</td><td>Clean samples provided by sponsor</td><td>Production-like, exceptions included</td></tr>
+<tr><td>Ground truth</td><td>Vendor-judged demo outputs</td><td>Expert-labelled, held-out portion frozen</td></tr>
+<tr><td>Success metric</td><td>User satisfaction quotes</td><td>Quality + outcome + adoption + guardrails</td></tr>
+<tr><td>Duration</td><td>Open-ended</td><td>4-8 weeks, dated milestones</td></tr>
+<tr><td>End decision</td><td>Roll forward by default</td><td>Launch / expand / kill criteria pre-agreed</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Scoping pilots: success metrics, launch criteria &amp; eval gates in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Demo pilot:</strong> curated cases, no ground truth, success declared by applause.</li>
+<li><strong>Scope creep:</strong> new use cases added mid-pilot until nothing is proven well.</li>
+<li><strong>Tuning on the test set:</strong> iterating against the same examples used for the gate, inflating quality estimates.</li>
+<li><strong>Data-access delay:</strong> pilot clock running while security approvals for real data stall; make access a week-one milestone with an owner.</li>
+<li><strong>No kill criteria:</strong> failing pilots zombie on, consuming capacity and credibility.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Design a six-week pilot that can actually prove value.</strong> A: One workflow slice, named cohort, expert-labelled ground truth with held-out set, layered metrics, shadow then limited live use, and written launch/expand/kill gates agreed with the sponsor upfront.</p>
+<p><strong>Q: How large must the ground-truth set be?</strong> A: Large enough that confidence intervals around the gate threshold are decision-useful; a few hundred stratified cases usually beats thousands of easy ones.</p>
+<p><strong>Q: Pilot misses the gate narrowly — extend or kill?</strong> A: Check failure clusters: a fixable dominant cluster justifies one bounded extension; diffuse errors or missed adoption floors argue for kill or rescope.</p>
+<p><strong>Q: Who labels ground truth?</strong> A: Customer experts, with adjudication of disagreements; vendor-only labels do not persuade the customer or predict production.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Pilot = bounded experiment: users, data, ground truth, gates, kill criteria in writing.</li>
+<li>Ground truth expert-labelled, stratified, partly held out from tuning.</li>
+<li>Metrics in layers: quality, outcome, adoption, guardrails.</li>
+<li>Hill-climb largest failure cluster, re-eval on full set each iteration.</li>
+<li>4-8 weeks; data access is a week-one milestone with an owner.</li>
 </ul></article><nav class='pager'><a href='0422-use-case-portfolio-selection-roi-business-case-building-with-customers.html'>&larr; Use-case portfolio selection &amp; ROI/business-case building with customers</a><a class='next' href='0424-proving-value-in-production-from-demo-to-tangible-business-outcome.html'>Proving value in production: from demo to tangible business outcome &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

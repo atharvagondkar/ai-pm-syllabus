@@ -469,62 +469,54 @@
 </aside>
 <main><article><h1 id="post-training-levers-for-pms-rlhf-dpo-grpo-distillation-synthetic-data">Post-training levers for PMs: RLHF, DPO, GRPO, distillation &amp; synthetic data</h1>
 <blockquote>L12. Latest model &amp; product landscape (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Post-training levers for PMs: RLHF, DPO, GRPO, distillation &amp; synthetic data is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] How behaviour is shaped after pre-training, and when to commission fine-tuning/distillation vs prompting/RAG. PM decisions: data quality over quantity, synthetic-data risks, small-model strategy. Metrics: task quality delta, cost/latency saved, regression on general ability. Interview: turn this landscape shift into a roadmap, pricing or build-vs-buy decision. Learn focus: what changed, product/pricing implications, and when to adopt vs wait.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] How behaviour is shaped after pre-training, and when to commission fine-tuning/distillation vs prompting/RAG. PM decisions</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Data quality over quantity</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Synthetic-data risks, small-model strategy. Metrics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Task quality delta</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Cost/latency saved, regression on general ability. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Turn this landscape shift into a roadmap, pricing or build-vs-buy decision. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Product/pricing implications, and when to adopt vs wait</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Post-training levers for PMs: RLHF, DPO, GRPO, distillation &amp; synthetic data into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Post-training levers for PMs: RLHF, DPO, GRPO, distillation &amp; synthetic data under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Post-training levers for PMs: RLHF, DPO, GRPO, distillation &amp; synthetic data is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Post-training is everything done to a pretrained base model to shape behaviour: instruction tuning, preference optimisation (RLHF, DPO and variants), reinforcement learning with verifiable rewards (GRPO-class methods), distillation into smaller models, and training on synthetic data. For PMs, these are levers with different data requirements, costs, and risks, to be weighed against prompting and RAG before commissioning any training run.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Pretraining is a broad education; post-training is job training. Prompting is handing the employee a checklist; RAG is giving them the company wiki; fine-tuning is months of supervised practice until the behaviour is habitual. Habits are powerful and expensive to change — choose them for stable, high-volume behaviours.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>base model --&gt; instruction tuning --&gt; preference opt.
+               (RLHF / DPO / GRPO) --&gt; distillation to small model
+  each lever: data + eval + maintenance cost vs per-request saving</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>The lever ladder by commitment: prompting (instant, reversible, per-request token cost), RAG (fresh knowledge, retrieval complexity), fine-tuning on demonstrations (supervised fine-tuning; teaches format and style reliably, knowledge less so), preference optimisation (DPO: learn from chosen/rejected pairs directly; RLHF: train a reward model from preferences, then optimise against it with RL — more moving parts, historically strong for open-ended quality), GRPO-class RL with verifiable rewards (maths/code correctness checked automatically; drives reasoning gains), and distillation (train a small model on a large model's outputs; capability per dollar at serving time). Data quality dominates quantity: a few thousand clean, representative, deduplicated examples usually beat a hundred thousand noisy ones, and preference pairs must reflect the actual product rubric. Synthetic data scales generation but risks model collapse and inherited blind spots if unfiltered; mix real data, filter by verifiers/judges with calibration, and hold out human-labelled evals. Every post-training run is a model version: eval for target-task gain, regression on general ability (catastrophic forgetting), safety behaviour, and slice effects before release. PM decision criteria: behaviour stability (will requirements change next month?), volume (training cost amortised over how many requests?), latency/cost saving from a smaller distilled model, data availability and rights, and whether prompting/RAG already reach the quality bar.</p>
+<pre><code>train if: volume × (per-request saving + quality value) &gt; data + training + eval + maintenance
+distillation saving example: frontier $0.09/task → distilled $0.012/task at 95% of quality</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a ticket-classification feature runs 2M requests/month on a frontier model at $0.02/request ($40,000/month) with long classification prompts. Prompting already achieves 91% accuracy. The team distils: frontier model labels 60,000 representative tickets, humans audit a sample (label agreement 94%), a small model fine-tunes on the cleaned set and reaches 90.2% accuracy at $0.0015/request. Monthly saving ≈ $37,000 against a one-off data/training/eval cost of $18,000 — payback under a month. Regression evals check rare categories and a new-language slice; two weak categories route back to the frontier model. When taxonomy changes quarterly, retraining is scheduled as routine maintenance, not a crisis.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Lever</th><th>Data needed</th><th>Cost profile</th><th>Best for</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Prompting</td><td>Examples only</td><td>Per-request tokens</td><td>Fast iteration, changing requirements</td><td>Prompt bloat, inconsistency</td></tr>
+<tr><td>RAG</td><td>Corpus + index</td><td>Retrieval infra</td><td>Fresh/private knowledge</td><td>Retrieval misses</td></tr>
+<tr><td>SFT fine-tuning</td><td>Thousands of demos</td><td>Training + maintenance</td><td>Stable format/style/task behaviour</td><td>Forgetting, stale behaviour</td></tr>
+<tr><td>DPO/RLHF</td><td>Preference pairs</td><td>Data + training complexity</td><td>Tone, helpfulness, refusal balance</td><td>Reward hacking, sycophancy</td></tr>
+<tr><td>GRPO/verifiable RL</td><td>Checkable tasks</td><td>Compute-heavy</td><td>Reasoning, code, maths</td><td>Narrow optimisation</td></tr>
+<tr><td>Distillation</td><td>Teacher outputs</td><td>Training once, cheap serving</td><td>High-volume cost/latency</td><td>Student ceiling, inherited errors</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Post-training levers for PMs: RLHF, DPO, GRPO, distillation &amp; synthetic data in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Training before prompting:</strong> commissioning fine-tuning for a problem a better prompt or retrieval fixes this week.</li>
+<li><strong>Noisy data at scale:</strong> quantity worship; label errors teach confidently wrong behaviour.</li>
+<li><strong>Forgetting regressions:</strong> target task improves, general/safety behaviour degrades unmeasured.</li>
+<li><strong>Synthetic echo chamber:</strong> model trained on unfiltered own outputs amplifies blind spots.</li>
+<li><strong>Stale behaviour lock-in:</strong> fine-tuned model cannot adapt when policy/taxonomy changes; retraining cadence is a product commitment.</li>
+</ul>
+<p>Governance follows training data: rights and consent for customer data used in fine-tuning, retention of training sets, and the ability to delete a customer's contribution — or retrain without it — belong in contracts before the first run. Evaluation independence matters too: teams that train on judge-approved synthetic data must keep human-labelled holdouts untouched, or reported gains measure agreement with the judge rather than user value. Budget for the second run, not just the first: taxonomy changes, policy updates, and model upgrades make retraining a recurring line item.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Prompt, RAG, or fine-tune?</strong> A: Prompt for behaviour you are still discovering, RAG for knowledge that changes, fine-tune/distil for stable high-volume behaviour where unit economics or consistency justify training and maintenance.</p>
+<p><strong>Q: DPO versus RLHF?</strong> A: DPO learns directly from preference pairs, simpler and stable; RLHF's reward model plus RL can squeeze more on open-ended quality at higher complexity — data quality matters more than the choice.</p>
+<p><strong>Q: When does distillation pay?</strong> A: High volume, stable task, teacher quality sufficient: saving per request × volume versus data/training/eval/retraining costs.</p>
+<p><strong>Q: Synthetic data risks?</strong> A: Inherited errors, diversity collapse, contamination of evals; filter with verifiers, mix real data, hold out human evals.</p>
+<p><strong>Q: How do you validate a post-trained model?</strong> A: Target-task gain, general-ability and safety regression suites, slice analysis, then gated rollout with version attribution.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Ladder: prompt → RAG → SFT → preference optimisation → verifiable RL → distillation.</li>
+<li>Data quality over quantity; preference pairs must match the product rubric.</li>
+<li>Train when volume × saving beats data+training+eval+maintenance.</li>
+<li>Every run is a model version: target gain plus forgetting/safety regressions.</li>
+<li>Synthetic data needs filtering and human-held-out evals.</li>
 </ul></article><nav class='pager'><a href='0402-multimodal-omni-realtime-voice-models-product-implications.html'>&larr; Multimodal/omni &amp; realtime voice models: product implications</a><a class='next' href='0404-agent-pricing-per-task-per-outcome-per-resolution-and-metering-by-protocol.html'>Agent pricing: per task, per outcome, per resolution — and metering by protocol &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
