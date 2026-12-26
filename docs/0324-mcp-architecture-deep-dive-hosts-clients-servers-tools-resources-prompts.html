@@ -469,64 +469,61 @@
 </aside>
 <main><article><h1 id="mcp-architecture-deep-dive-hosts-clients-servers-tools-resources-prompts">MCP architecture deep dive: hosts, clients, servers, tools/resources/prompts</h1>
 <blockquote>L5. Agent protocols &amp; interoperability deep dive (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>MCP architecture deep dive: hosts, clients, servers, tools/resources/prompts is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Why PMs care: MCP is becoming the integration surface customers ask for; tool vs resource vs prompt choices shape UX, permissions and pricing. Metrics/risk: tool-call success, consent friction, over-broad scopes. Interview: design an MCP server for a fintech product. Learn: primitives, transports, capability negotiation. Source: MCP project, 'The 2026-07-28 Specification' (2026-07-28) https://blog.modelcontextprotocol.io/posts/2026-07-28/</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Why PMs care</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>MCP is becoming the integration surface customers ask for</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Tool vs resource vs prompt choices shape UX</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Permissions and pricing. Metrics/risk</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Tool-call success</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Consent friction, over-broad scopes. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Design an MCP server for a fintech product. Learn</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Transports, capability negotiation. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>MCP project, 'The 2026-07-28 Specification' (2026-07-28) https://blog.modelcontextprotocol.io/posts/2026-07-28/</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break MCP architecture deep dive: hosts, clients, servers, tools/resources/prompts into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply MCP architecture deep dive: hosts, clients, servers, tools/resources/prompts under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether MCP architecture deep dive: hosts, clients, servers, tools/resources/prompts is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>The Model Context Protocol (MCP) standardises how AI applications connect to external tools, data and workflows. Its architecture has three roles: the host (the AI application the user interacts with, e.g. an assistant or IDE), clients (connectors inside the host, one per server connection), and servers (programs exposing capabilities). Servers offer three primitives: tools (model-invoked actions), resources (application/user-selected data), and prompts (reusable, user-invoked templates). For PMs, MCP is becoming the integration surface customers ask for; primitive choices shape UX, permissions and pricing.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Before MCP, every AI app hand-built integrations to every system — an M×N problem. MCP turns it into M+N: build a server once, any compliant host can use it; build a host once, it gains an ecosystem. The subtlety is control: who decides invocation — model, application or user — determines consent UX, safety and who can be charged. Choosing a primitive is therefore a product decision disguised as an API decision.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------+
+| HOST (app: UX, model, consent, policy)           |
+|   client A          client B          client C   |
++------|----------------|----------------|---------+
+       v                v                v
+   MCP server       MCP server       MCP server
+   tools (model) / resources (app) / prompts (user)</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>The host manages user experience, model calls, consent and policy; it instantiates a client per server, maintaining isolation between servers. Clients and servers exchange JSON-RPC messages over transports such as stdio (local processes) or streamable HTTP (remote servers). Capability declaration is version-dependent: pre-2026-07-28 revisions negotiate at connection time via the <code>initialize</code> handshake, while 2026-07-28 removes the handshake and protocol-level sessions -- each request carries version/identity/capabilities in <code>_meta</code>, with optional <code>server/discover</code> to learn capabilities up front; servers list their tools/resources/prompts with schemas and descriptions the model or UI can discover.</p>
+<p>Primitive semantics:</p>
+<pre><code>tools     -&gt; model-controlled actions with input schemas; side effects possible
+resources -&gt; app/user-controlled data identified by URI; read-oriented context
+prompts   -&gt; user-controlled templates surfaced in UI (slash commands etc.)</code></pre>
+<p>Design guidance: actions that change state belong in tools with tight schemas, idempotency where possible, and annotations signalling read-only/destructive/open-world behaviour so hosts can gate consent. Data the user or app selects belongs in resources — files, records, dashboards — avoiding model fishing expeditions. Repeatable workflows users explicitly trigger belong in prompts. Tool description quality is product copy for a model reader: vague descriptions cause wrong-tool selection; overlapping tools cause confusion; dozens of tools bloat context and degrade selection accuracy, so scope servers narrowly and paginate/filter tool lists where the host supports it.</p>
+<p>PM metrics and risks: tool-call success rate, wrong-tool rate, consent friction (approval prompts per task, abandonment), over-broad scopes granted, latency added per call, and cost per successful task. Pricing can attach per server seat, per tool call, or bundled platform access. Security posture: servers are code with credentials; hosts must sandbox local servers, scope remote-server authorisation, and treat tool results as untrusted content. Source for protocol direction: MCP project, "The 2026-07-28 Specification" (2026-07-28), https://blog.modelcontextprotocol.io/posts/2026-07-28/</p>
+<p>Ecosystem dynamics matter commercially. Hosts compete on the quality of their server catalogue and consent UX; server builders compete on reliability, description quality and trust signals. A PM shipping an MCP server should plan discovery (registry listing, documentation, examples), versioning (tool schema changes break model behaviour silently), and support boundaries when hosts misuse tools. Instrument server-side analytics — calls per tool, error classes, client/host mix — while respecting that hosts own the user relationship and much of the telemetry. The integration surface is also a pricing surface: metered tool calls create a natural usage unit, but only if value per call is legible to the buyer.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a fintech designs an MCP server for payment operations. Tools: <code>get_payment_status</code> (read-only), <code>initiate_refund</code> (destructive, capped, requires host-side approval), <code>search_transactions</code> (read-only, scoped). Resources: <code>payments://policies/refund-policy</code> and account statements the user attaches. Prompts: "Reconcile this week" template guiding a multi-step workflow. Early version exposes 38 tools mirroring the internal API; wrong-tool rate is 14% and consent prompts exhaust users. Redesign to 9 task-shaped tools with precise descriptions and read-only annotations cuts wrong-tool rate to 4% and approvals per task from 6 to 1.5 (hypothetical). The lesson: mirror user tasks, not internal endpoints.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Primitive</th><th>Controlled by</th><th>Side effects</th><th>Consent pattern</th><th>Example</th></tr></thead><tbody>
+<tr><td>Tool</td><td>Model</td><td>Possible, must gate</td><td>Per-call or policy approval</td><td>Initiate refund</td></tr>
+<tr><td>Resource</td><td>App/user</td><td>None, read context</td><td>Selection/attachment</td><td>Policy document, statement</td></tr>
+<tr><td>Prompt</td><td>User</td><td>Via resulting conversation</td><td>Explicit invocation</td><td>"Reconcile this week"</td></tr>
+<tr><td>Plain API (non-MCP)</td><td>Developer code</td><td>As designed</td><td>App-level auth</td><td>Backend integration</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain MCP architecture deep dive: hosts, clients, servers, tools/resources/prompts in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Tool sprawl:</strong> mirroring whole APIs; selection accuracy and context collapse.</li>
+<li><strong>Vague descriptions:</strong> model guesses purpose; wrong-tool calls and unsafe arguments.</li>
+<li><strong>State-changing tools without gates:</strong> destructive actions lacking approval annotations.</li>
+<li><strong>Resource/tool confusion:</strong> data exposed as tools invites model fishing; actions hidden as resources break UX.</li>
+<li><strong>Over-broad scopes:</strong> server credentials exceeding task needs.</li>
+<li><strong>Unversioned schema changes:</strong> hosts and models break silently.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Design an MCP server for a fintech product.</strong> A: Task-shaped tools with privilege annotations, resources for policy/statements, prompts for workflows, scoped auth, consent for destructive calls, success/consent metrics.</p>
+<p><strong>Q2. Tool vs resource vs prompt?</strong> A: Model-invoked action, app/user-selected data, user-invoked template — control determines consent and safety.</p>
+<p><strong>Q3. Host vs client vs server?</strong> A: Host owns UX/model/policy; client is per-server connector inside host; server exposes primitives.</p>
+<p><strong>Q4. Why not just APIs?</strong> A: MCP gives discovery, schemas, consent patterns and ecosystem reach; APIs remain right for deterministic backend integration.</p>
+<p><strong>Q5. Pricing an MCP server?</strong> A: Per-seat platform, per-call metering, or bundled; align with value per successful task and consent friction.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Host = app + policy; client = per-server connector; server = capability provider.</li>
+<li>Tools (model acts), resources (data selected), prompts (user invokes).</li>
+<li>Task-shaped, few, well-described tools beat API mirrors.</li>
+<li>Annotate read-only/destructive; gate side effects with consent.</li>
+<li>Metrics: tool success, wrong-tool rate, consent friction, cost per success.</li>
 </ul></article><nav class='pager'><a href='0323-ai-pm-interviews-2026.html'>&larr; AI PM interviews 2026</a><a class='next' href='0325-mcp-2026-07-28-stateless-core-no-handshake-sessions-server-discover-mrtr-cache-h.html'>MCP 2026-07-28 stateless core: no handshake/sessions, server/discover, MRTR, cache hints &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

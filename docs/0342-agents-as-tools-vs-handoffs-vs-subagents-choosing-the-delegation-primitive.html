@@ -468,62 +468,60 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="agents-as-tools-vs-handoffs-vs-subagents-choosing-the-delegation-primitive">Agents-as-tools vs handoffs vs subagents: choosing the delegation primitive</h1>
-<blockquote>L6. Multi-agent product patterns (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Agents-as-tools vs handoffs vs subagents: choosing the delegation primitive is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Three delegation shapes with different control, context and accountability properties. PM decision table by task coupling, context size, autonomy and audit needs. Interview: redesign a monolithic agent into subagents without losing reliability. Learn focus: pattern mechanics, coordination failure modes, and architecture-selection maths.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Three delegation shapes with different control</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Context and accountability properties. PM decision table by task coupling</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Autonomy and audit needs. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Redesign a monolithic agent into subagents without losing reliability. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Pattern mechanics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Coordination failure modes, and architecture-selection maths</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Agents-as-tools vs handoffs vs subagents: choosing the delegation primitive into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Agents-as-tools vs handoffs vs subagents: choosing the delegation primitive under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Agents-as-tools vs handoffs vs subagents: choosing the delegation primitive is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Three delegation primitives cover most multi-agent designs. <strong>Agents-as-tools:</strong> a parent agent calls a specialist agent like a function — bounded input, returned output, parent retains control and conversation ownership. <strong>Handoffs:</strong> control transfers to a peer agent, which owns the interaction until it hands off again. <strong>Subagents:</strong> a parent spawns isolated workers (often in parallel) with fresh context, which return distilled results; the parent merges and remains accountable. They differ in control flow, context sharing, autonomy granted, and how failure surfaces.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Agents-as-tools is asking a colleague a question in the corridor: you keep the meeting, they answer and leave. A handoff is transferring the client to that colleague entirely — their meeting now. Subagents are sending three analysts to three archives simultaneously and reading their one-page summaries. Choosing wrongly creates familiar pain: a handoff where you needed a quick answer loses your place in the conversation; an agent-as-tool where the specialist needed a ten-turn dialogue with the user strangles it into single exchanges; subagents where context was deeply shared return summaries missing the one detail that mattered.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>agents-as-tools: caller keeps control, callee returns result
+handoffs:        control + conversation transfer to specialist
+subagents:       isolated context, parallel work, result contract</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Decide on four axes. <strong>Task coupling:</strong> tightly coupled, context-heavy work favours keeping one owner (tool calls or single agent); loosely coupled subtasks favour subagents. <strong>Context size:</strong> if the subtask needs a huge context the parent should not carry (searching 500 files), subagent isolation protects the parent's window. <strong>Autonomy and duration:</strong> long, open-ended, user-facing phases suit handoffs; bounded queries suit tools. <strong>Audit and accountability:</strong> tool calls and subagents keep a clear parent owner; handoffs move ownership and need explicit transfer records.</p>
+<pre><code>choose tool-call  if: bounded I/O, parent must retain control,
+                      specialist needs no user dialogue
+choose handoff    if: sequential phase change, specialist should
+                      own user interaction, persona/tools differ
+choose subagent   if: parallelisable, context-heavy exploration,
+                      parent needs summary not transcript
+overhead(tool) &lt; overhead(subagent) &lt; overhead(handoff) typically,
+in context transferred and coordination risk</code></pre>
+<p>Primitives compose: a supervisor spawns subagents, one of which calls a pricing agent-as-tool, then hands the user to a billing agent for payment. Define result contracts for tools/subagents (schema, evidence, confidence, failure format) and handoff contracts for transfers (facts, commitments, open items). Budgets attach at each delegation: tokens, time, tool permissions — narrower than the parent's, always.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: redesigning a monolithic support-and-sales agent that resolves 52% of sessions. Analysis shows three distinct needs. Product-compatibility questions are bounded lookups → pricing/compatibility agent-as-tool, parent keeps conversation. Deep troubleshooting needs 15-turn dialogue with device tools → handoff to a technical agent with a structured contract. "Compare plans for my 40-person company" needs parallel research across catalogues → three subagents return comparison tables for the parent to present. Hypothetical result after redesign: resolution 66%, average handoffs 0.4/session, subagent tasks on 12% of sessions costing $0.35 each but lifting enterprise conversion enough to pay for themselves. The monolith's problem was never intelligence; it was one control shape forced onto three kinds of work.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Primitive</th><th>Control</th><th>Context</th><th>Parallelism</th><th>Accountability</th><th>Failure mode</th></tr></thead><tbody>
+<tr><td>Agent-as-tool</td><td>Parent retains</td><td>Scoped input/output</td><td>Possible</td><td>Parent</td><td>Specialist starved of context/dialogue</td></tr>
+<tr><td>Handoff</td><td>Transfers to peer</td><td>Contract or history moves</td><td>No</td><td>Current owner</td><td>Loops, context loss</td></tr>
+<tr><td>Subagent</td><td>Parent retains</td><td>Isolated, summary returns</td><td>Yes</td><td>Parent</td><td>Summary omits key detail</td></tr>
+<tr><td>Single agent</td><td>One owner</td><td>One window</td><td>No</td><td>Clear</td><td>Context overflow, no specialisation</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Agents-as-tools vs handoffs vs subagents: choosing the delegation primitive in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Handoff for a lookup:</strong> user loses conversational thread for a question a tool call would have answered invisibly.</li>
+<li><strong>Tool-call straitjacket:</strong> specialist needing iterative clarification is forced into one-shot exchanges, guessing instead of asking.</li>
+<li><strong>Subagent summary loss:</strong> parallel workers return confident summaries; the contradicting evidence stayed in their discarded context.</li>
+<li><strong>Unbounded delegation:</strong> no budget or permission narrowing at any primitive, so cost and risk compound invisibly.</li>
+<li><strong>Primitive soup:</strong> all three used everywhere with no decision rule, making traces unreadable and ownership unanswerable.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Give your decision rule in one breath.</strong> A: Bounded query, keep control: agent-as-tool. Phase change with user dialogue: handoff. Parallel context-heavy exploration: subagents. Otherwise, one agent.</p>
+<p><strong>Q: How do you redesign a monolithic agent without losing reliability?</strong> A: Mine failure traces to find distinct work shapes, extract one primitive at a time behind evals, keep the parent accountable, and compare against the monolith baseline per slice.</p>
+<p><strong>Q: What goes in a subagent result contract?</strong> A: Answer, evidence pointers, confidence, assumptions, and explicit gaps — so the parent can merge and challenge rather than trust.</p>
+<p><strong>Q: Which primitive is hardest to audit?</strong> A: Handoffs, because ownership moves; mitigate with transfer records and shared task state enforced by the harness.</p>
+<p><strong>Q: Can a subagent hand off?</strong> A: It can request escalation to its parent; letting subagents transfer user ownership breaks the parent's accountability model.</p>
+<h2 id="operating-notes">Operating notes</h2>
+<p>Document the delegation decision rule where engineers will actually find it, with worked examples from your own system, and review architecture proposals against it. In traces, tag every delegation with its primitive type so cost, latency and failure can be sliced by primitive rather than guessed. Audit a sample of agent-as-tool calls for context starvation and a sample of handoffs for commitment loss; these two failure classes are invisible in aggregate success metrics. When a specialist's usage pattern changes — a lookup tool that now needs dialogue, a handoff target that mostly answers one question — migrate its primitive deliberately instead of letting the mismatch calcify.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Tool = ask and retain control; handoff = transfer ownership; subagent = parallel isolated worker, summary returns.</li>
+<li>Axes: coupling, context size, autonomy/duration, audit needs.</li>
+<li>Narrow budgets and permissions at every delegation.</li>
+<li>Result contracts for tools/subagents; handoff contracts for transfers.</li>
+<li>Compose deliberately; document the decision rule for the team.</li>
 </ul></article><nav class='pager'><a href='0341-critic-reviewer-debate-patterns-quality-gains-vs-cost-latency-multiplication.html'>&larr; Critic, reviewer &amp; debate patterns: quality gains vs cost/latency multiplication</a><a class='next' href='0343-shared-state-blackboard-memory-conflicts-in-multi-agent-systems.html'>Shared state, blackboard &amp; memory conflicts in multi-agent systems &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#operating-notes'>Operating notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

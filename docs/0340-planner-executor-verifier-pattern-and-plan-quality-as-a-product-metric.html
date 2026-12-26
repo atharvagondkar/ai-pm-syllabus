@@ -468,66 +468,58 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="planner-executor-verifier-pattern-and-plan-quality-as-a-product-metric">Planner–executor–verifier pattern and plan quality as a product metric</h1>
-<blockquote>L6. Multi-agent product patterns (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Planner–executor–verifier pattern and plan quality as a product metric is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Separate planning, execution and verification so plans can be approved, priced and audited before action. PM angle: plan-approval UX, replan triggers, verifier independence. Metrics: plan acceptance rate, replan rate, verified-completion rate. Interview: justify this pattern vs a single agent with cost, latency and reliability numbers. Learn focus: pattern mechanics, coordination failure modes, and architecture-selection maths.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Separate planning</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Execution and verification so plans can be approved</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Priced and audited before action. PM angle</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Plan-approval UX</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Replan triggers, verifier independence. Metrics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Plan acceptance rate</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Replan rate, verified-completion rate. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Justify this pattern vs a single agent with cost</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Latency and reliability numbers. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Pattern mechanics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Planner–executor–verifier pattern and plan quality as a product metric into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Planner–executor–verifier pattern and plan quality as a product metric under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Planner–executor–verifier pattern and plan quality as a product metric is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>The planner–executor–verifier pattern separates three roles that a single agent usually blurs: a <strong>planner</strong> that produces an explicit, inspectable plan before acting; an <strong>executor</strong> that carries out plan steps with tools; and a <strong>verifier</strong> that independently checks whether the outcome satisfies the goal and constraints. The separation makes plans approvable, priceable and auditable before irreversible actions occur, and makes plan quality itself a measurable product metric rather than an invisible internal monologue.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Construction separates architect, builder and inspector for a reason: each catches errors the others are motivated to miss. An agent that plans, acts and grades itself in one stream tends to rationalise its own first idea and declare success at the first plausible stopping point. Splitting roles creates checkpoints where a human, a cheaper model, or deterministic checks can intervene — before money moves, messages send, or records change. The cost is latency and coordination, so the pattern earns its place where actions are consequential, multi-step, or regulated, not for drafting a haiku.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>planner --&gt; plan --&gt; executor --&gt; result --&gt; verifier
+   ^                                            | pass/fail
+   +-------------- replan on failure -----------+</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>The planner emits a structured plan: steps, dependencies, tools, expected inputs/outputs, cost estimate, risks, and approval points. Execution proceeds step by step, logging actual versus planned. The verifier — ideally independent in prompt, model or method, and including deterministic checks where possible (schema validation, balance reconciliation, test suites) — judges completion against acceptance criteria written before execution. Replanning triggers are explicit: step failure, new information, budget breach, or verifier rejection with reasons fed back to the planner.</p>
+<pre><code>plan acceptance rate   = plans approved without edit / plans proposed
+replan rate            = tasks replanned &gt;=1 time / total tasks
+verified completion    = tasks passing verifier / tasks claimed complete
+plan quality score     = f(step necessity, ordering, coverage of constraints,
+                           cost estimate accuracy)
+cost(task) = planner + executor steps + verifier + replans x (planner+executor)</code></pre>
+<p>Plan quality can be scored offline against reference plans and online via edit distance between proposed and approved plans: if users routinely delete step 3, the planner has a systematic flaw. Verifier independence is the crux — a verifier sharing the executor's context and incentives becomes a rubber stamp. Give it the goal, criteria and evidence, not the executor's self-justifying narrative. Approval UX matters equally: show the plan at the right altitude (outcomes and irreversible steps, not 40 tool calls), with edit-in-place rather than approve/reject only.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: an accounts-payable agent. Planner proposes: extract invoice, match purchase order, check duplicate payment, verify bank details unchanged, schedule payment — flagging bank-detail change as an approval point. Executor runs steps; verifier independently reconciles amount, PO and ledger entry. Over a hypothetical 5,000 invoices/month: plan acceptance without edit 86%, replan rate 9% (mostly missing POs), verified completion 97.5%, and duplicate payments caught 23 versus 4 under a single-agent baseline. Added latency is 20 seconds per invoice, irrelevant in batch processing; added cost is $0.06/invoice against a hypothetical average duplicate loss of $1,900. The verifier's independence shows in the data: when it shared the executor's reasoning trace in an experiment, catch rate fell by a third.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Architecture</th><th>Pre-action approval</th><th>Error catching</th><th>Latency/cost</th><th>Fits</th></tr></thead><tbody>
+<tr><td>Single reactive agent</td><td>None</td><td>Self-check only</td><td>Lowest</td><td>Low-stakes, reversible</td></tr>
+<tr><td>Planner + executor</td><td>Yes</td><td>Plan review</td><td>Medium</td><td>Consequential multi-step</td></tr>
+<tr><td>Planner–executor–verifier</td><td>Yes</td><td>Plan + outcome, independent</td><td>Highest</td><td>Regulated, irreversible, audited</td></tr>
+<tr><td>Fixed workflow + LLM steps</td><td>By design</td><td>Deterministic checks</td><td>Predictable</td><td>Stable processes</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Planner–executor–verifier pattern and plan quality as a product metric in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Rubber-stamp verifier:</strong> same model, same context, asked "did you do well?" — agreement is not verification.</li>
+<li><strong>Plan theatre:</strong> beautiful plan, executor improvises anyway; no step-level adherence checking.</li>
+<li><strong>Approval fatigue:</strong> users approve 30-step plans unread; surface only irreversible/costly steps for real review.</li>
+<li><strong>Replan loops:</strong> planner and verifier bounce a task indefinitely; cap replans and escalate with the disagreement summarised.</li>
+<li><strong>Criteria written after execution:</strong> acceptance defined to match whatever happened, guaranteeing a pass.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: When is this pattern overkill?</strong> A: Reversible, low-cost, single-step tasks. Separation pays when errors are expensive, actions irreversible, or audit is required.</p>
+<p><strong>Q: How do you make the verifier genuinely independent?</strong> A: Different prompt/model/method, deterministic checks where possible, evidence without the executor's narrative, and criteria fixed before execution.</p>
+<p><strong>Q: How do you measure plan quality?</strong> A: Acceptance-without-edit rate, edit distance to approved plan, cost-estimate accuracy, and downstream replan/failure attributed to plan defects.</p>
+<p><strong>Q: What triggers a replan versus a retry?</strong> A: Retry for transient step failure; replan when assumptions break — missing inputs, changed constraints, verifier rejection of approach.</p>
+<p><strong>Q: How do you present plans to users?</strong> A: Outcome-level steps, highlighted irreversible actions and costs, editable in place, with detail expandable on demand.</p>
+<h2 id="operating-notes">Operating notes</h2>
+<p>Instrument the three roles separately in dashboards. Planner health shows in acceptance and edit-distance trends; executor health in step failure and retry rates; verifier health in catch rate and false-rejection rate measured against sampled human judgement. Review verifier rejections weekly — they are a labelled dataset of near-misses that should feed planner improvements and eval cases. Watch approval behaviour too: if median plan-review time falls to two seconds, users have stopped reading, and the approval gate is decorative. Shorten plans, highlight irreversible steps more aggressively, or reduce approval frequency to restore real scrutiny.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Planner proposes, executor acts, verifier independently judges against pre-set criteria.</li>
+<li>Plan acceptance, replan rate and verified completion are product metrics.</li>
+<li>Verifier independence: separate context/method, deterministic checks first.</li>
+<li>Cap replans; escalate disagreements, do not loop.</li>
+<li>Worth it when irreversibility × cost × audit need is high.</li>
 </ul></article><nav class='pager'><a href='0339-swarm-handoff-patterns-peer-agents-context-transfer-loop-prevention.html'>&larr; Swarm &amp; handoff patterns: peer agents, context transfer, loop prevention</a><a class='next' href='0341-critic-reviewer-debate-patterns-quality-gains-vs-cost-latency-multiplication.html'>Critic, reviewer &amp; debate patterns: quality gains vs cost/latency multiplication &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#operating-notes'>Operating notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

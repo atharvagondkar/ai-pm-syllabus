@@ -468,66 +468,61 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="agent-skills-deep-dive-skill-md-progressive-disclosure-allowed-tools-governance">Agent Skills deep dive: SKILL.md, progressive disclosure, allowed-tools, governance</h1>
-<blockquote>L5. Agent protocols &amp; interoperability deep dive (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Agent Skills deep dive: SKILL.md, progressive disclosure, allowed-tools, governance is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Skills package procedural knowledge loaded progressively (metadata first, body on activation, references/scripts on demand). PM angle: skill marketplace, versioning, evals per skill, permission scoping, enterprise skill governance. Risk: untrusted skills as instruction injection. Source: Agent Skills Specification (updated 2026-08-04) https://agentskills.io/specification Interview: design this for an enterprise AI platform and defend trust, pricing and failure handling. Learn focus: protocol mechanics at PM depth, composition boundaries, auth/trust and ecosystem strategy.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Skills package procedural knowledge loaded progressively (metadata first</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Body on activation, references/scripts on demand). PM angle</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Skill marketplace</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Evals per skill</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Permission scoping, enterprise skill governance. Risk</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Untrusted skills as instruction injection. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Agent Skills Specification (updated 2026-08-04) https://agentskills.io/specification Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Design this for an enterprise AI platform and defend trust</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Pricing and failure handling. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Protocol mechanics at PM depth</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Agent Skills deep dive: SKILL.md, progressive disclosure, allowed-tools, governance into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Agent Skills deep dive: SKILL.md, progressive disclosure, allowed-tools, governance under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Agent Skills deep dive: SKILL.md, progressive disclosure, allowed-tools, governance is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Agent Skills are packaged units of procedural knowledge — a folder containing a <code>SKILL.md</code> file with YAML frontmatter (name, description, optionally allowed tools) plus optional scripts, references and assets — that an agent loads on demand. The defining mechanic is <strong>progressive disclosure</strong>: at startup the agent sees only each skill's name and description; when a task matches, it loads the full instructions; referenced files and scripts are read or executed only when needed. A skill teaches <em>how</em> to do a class of task (expense-report formatting, database migration runbook, brand-voice writing) in a portable, versionable artefact.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A skill is a well-organised binder on a shelf. The spine label (description) tells the agent the binder exists and when to pull it. Opening it reveals the procedure; appendices and calculators (references and scripts) stay closed until the step that needs them. Compare stuffing every procedure into the system prompt: the desk disappears under paper, attention dilutes, and updating one procedure means reissuing the whole pile. Progressive disclosure keeps context lean while making expertise discoverable.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>catalogue: name+description (~100 tokens/skill)
+        |  match
+        v
+SKILL.md body (&lt;5k tokens) --&gt; scripts/references/assets on demand
+  allowed-tools: experimental, pre-approved tool list</code></pre>
+<p>Primary source: Agent Skills specification (allowed-tools is experimental), https://agentskills.io/specification</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Discovery: the harness lists installed skills' metadata — roughly tens of tokens each — in context. Activation: the model (or a router) matches task intent to a description and loads the body, typically hundreds to a few thousand tokens. Execution: instructions may direct the agent to run bundled scripts (deterministic code for calculations, file transforms) or read reference files. <code>allowed-tools</code> in frontmatter can scope which tools the skill may use, a least-privilege control. Governance layers on top: signing/provenance, version pinning, per-skill evals, approval for third-party skills, and telemetry on activation and success.</p>
+<pre><code>context cost approx N_skills x metadata_tokens
+             + sum over activated skills (body + references actually read)
+vs monolithic prompt approx sum of ALL procedure bodies, every turn
+
+skill ROI = (success_with - success_without) x task volume
+            - (context + maintenance + review cost)</code></pre>
+<p>Description quality is the routing layer: a vague description ("helps with documents") causes false activations and missed activations alike. Treat descriptions like search ads — specific triggers, explicit non-goals. Scripts inside skills shift work from probabilistic generation to deterministic execution, which is where reliability gains usually come from: the model decides <em>when</em>, code decides <em>exactly how</em>.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a finance team ships a "quarterly-close" skill. Metadata: 60 tokens. Body: 1,800 tokens of checklist and judgement rules. References: chart-of-accounts mapping (read only for reclassification steps); script: a reconciliation calculator. Across a hypothetical 300 close tasks/quarter, activation precision is 96%, task success rises from 71% to 88% versus prompt-only, and average context per task falls because the other 40 installed skills contribute only metadata. A bad update to the mapping reference is caught by the skill's eval suite (25 golden tasks) before rollout, and version pinning lets two subsidiaries stay on the prior version during their audit.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Mechanism</th><th>Loads when</th><th>Context cost</th><th>Determinism</th><th>Governance</th></tr></thead><tbody>
+<tr><td>System prompt blob</td><td>Every turn</td><td>Highest</td><td>Low</td><td>One owner, slow change</td></tr>
+<tr><td>RAG over docs</td><td>Retrieved per query</td><td>Medium</td><td>Low</td><td>Corpus controls</td></tr>
+<tr><td>MCP tool</td><td>Called by model</td><td>Schema only</td><td>High (code)</td><td>Server permissions</td></tr>
+<tr><td>Skill</td><td>Task matches description</td><td>Metadata until activated</td><td>Mixed: prose + scripts</td><td>Versioning, signing, evals</td></tr>
+<tr><td>Fine-tuning</td><td>Baked into weights</td><td>Zero</td><td>Medium</td><td>Hard to update/audit</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Agent Skills deep dive: SKILL.md, progressive disclosure, allowed-tools, governance in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Instruction injection via skills:</strong> an untrusted skill is untrusted instructions with tool access; marketplace skills need review, signing and sandboxing like code.</li>
+<li><strong>Description collisions:</strong> two skills claim the same trigger; activation becomes a coin flip. Namespace and sharpen triggers.</li>
+<li><strong>Stale procedures:</strong> the skill encodes last year's policy; without owners and expiry/review dates it confidently teaches wrong steps.</li>
+<li><strong>Over-scoped allowed-tools:</strong> a formatting skill with shell and network access is a breach waiting for a prompt.</li>
+<li><strong>Skill sprawl:</strong> hundreds of near-duplicate skills from different teams; discovery quality and maintenance collapse.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Skill versus MCP tool — when each?</strong> A: Tools provide capability (call this API); skills provide procedure (how to accomplish this outcome, possibly using several tools). They compose: skills orchestrate, tools execute.</p>
+<p><strong>Q: How do you evaluate a skill?</strong> A: Golden tasks with and without the skill, measuring success, steps, cost and activation precision/recall; gate releases on no regression.</p>
+<p><strong>Q: How do you govern third-party skills in an enterprise?</strong> A: Allowlist publishers, signature verification, allowed-tools review, sandboxed script execution, version pinning and audit logs of activation.</p>
+<p><strong>Q: Why progressive disclosure rather than loading everything?</strong> A: Context is a scarce, quality-affecting resource; metadata-first keeps dozens of skills available at near-zero marginal cost.</p>
+<h2 id="operating-notes">Operating notes</h2>
+<p>Operate skills like a product catalogue, not a shared drive. Each published skill needs an owner, a changelog, activation telemetry and a deprecation path, because agents will keep invoking whatever remains installed. Review descriptions whenever activation precision drops; a description that was accurate for one model generation may over-trigger on the next. For enterprise rollout, stage skills by team with allowlists, and scan bundled scripts with the same static analysis applied to application code. A useful health metric is the share of installed skills activated in the last 90 days — a long tail of dormant skills is governance debt, not capability.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Skill = SKILL.md (metadata + procedure) + optional scripts/references/assets.</li>
+<li>Progressive disclosure: metadata always, body on activation, references on demand.</li>
+<li>Description is the router — write triggers and non-goals precisely.</li>
+<li>allowed-tools = least privilege; untrusted skill = untrusted code + instructions.</li>
+<li>Per-skill evals, versioning and owners, or skills rot silently.</li>
 </ul></article><nav class='pager'><a href='0335-ag-ui-deep-dive-event-streams-shared-state-interrupts-generative-ui.html'>&larr; AG-UI deep dive: event streams, shared state, interrupts, generative UI</a><a class='next' href='0337-agent-identity-delegation-chains-accountability-across-vendors.html'>Agent identity, delegation chains &amp; accountability across vendors &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#operating-notes'>Operating notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

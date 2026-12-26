@@ -468,64 +468,60 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="subagents-context-isolation-parallel-work-result-contracts-cost-control">Subagents &amp; context isolation: parallel work, result contracts, cost control</h1>
-<blockquote>L7. Agent harness, context &amp; memory deep dive (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Subagents &amp; context isolation: parallel work, result contracts, cost control is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Subagents explore in isolated context and return distilled results. PM angle: parallelism vs cost, result-quality contracts, when isolation hides needed context. Metrics: wall-clock saved, token overhead, merge/conflict rate. Interview: design the harness behaviour for a high-stakes, long-running agent task. Learn focus: harness mechanics, reliability design, and user-facing failure/approval UX.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Subagents explore in isolated context and return distilled results. PM angle</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Parallelism vs cost</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Result-quality contracts, when isolation hides needed context. Metrics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Wall-clock saved</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Token overhead, merge/conflict rate. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Design the harness behaviour for a high-stakes, long-running agent task. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Harness mechanics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Reliability design, and user-facing failure/approval UX</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Subagents &amp; context isolation: parallel work, result contracts, cost control into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Subagents &amp; context isolation: parallel work, result contracts, cost control under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Subagents &amp; context isolation: parallel work, result contracts, cost control is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Subagents are worker agents spawned by a parent agent to handle bounded subtasks in isolated context windows, returning distilled results rather than full transcripts. Isolation is the point: the subagent can read fifty files, run twenty searches, or explore three dead ends without polluting the parent's context, and several subagents can work in parallel. The parent retains ownership, merges results, and remains accountable — subagents are a context-management and parallelism primitive, not a transfer of responsibility.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A lead investigator does not personally read every archive box; she sends researchers to separate archives and reads their memos. Her desk stays clear for judgement, and the work finishes in an afternoon instead of a week. The failure mode is also familiar: a memo that omits the one contradictory document, written by a researcher who did not know it mattered. Subagent design is therefore mostly contract design — what to investigate, what evidence to bring back, what uncertainty to declare.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>parent agent --&gt; subagent 1 (isolated context) --+
+             --&gt; subagent 2 (isolated context) --+--&gt; merge results
+             --&gt; subagent 3 (isolated context) --+
+  contract: inputs, output format, budget, timeout</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>The parent decomposes work, spawns subagents with scoped instructions, tools, permissions and budgets, and receives structured results: answer, evidence pointers, confidence, assumptions, gaps. Parallel spawn suits independent subtasks; sequential spawn suits staged exploration where each result shapes the next brief. Context isolation cuts both ways — the subagent lacks the parent's full context, so briefs must carry relevant constraints explicitly, and result contracts must surface assumptions the parent would otherwise never see.</p>
+<pre><code>wall-clock(parallel) approx max(subagent times) + merge time
+token cost = parent context + sum(subagent contexts)
+             (isolation saves parent tokens, not total tokens)
+net benefit = value of parallelism + parent-context protection
+              - coordination, merge and omission risk
+merge/conflict rate = results needing reconciliation / total results</code></pre>
+<p>Cost control: cap subagent count, depth (subagents spawning subagents multiplies fast), tokens and time per subagent; tier models so exploration uses cheaper models and synthesis uses the strong one. Decide spawn policy by task shape, not enthusiasm: parallelisable, context-heavy, independently verifiable subtasks are ideal; tightly coupled reasoning where each step depends on subtle prior context belongs in one agent. Tracing must link parent and child runs so a bad final answer can be attributed to brief, subagent, or merge.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a codebase-migration agent. Parent plans the migration; subagents each explore one module (dependencies, test coverage, risky patterns) in parallel, returning structured reports. Sequential single-agent exploration: 48 minutes, parent context saturated with file dumps, migration plan quality rated 3.2/5 by engineers. Subagent version: 11 minutes wall-clock, parent context holds only six module reports, plan quality 4.1/5. Token cost rises 1.9× ($2.30 to $4.40 per migration assessment, hypothetical), but engineer review time falls by a hypothetical 35 minutes. One failure is instructive: a subagent omits a generated-code directory from its report because the brief did not mention it — brief templates gain a mandatory "exclusions and blind spots" field.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Context protection</th><th>Parallelism</th><th>Cost</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Single agent</td><td>None</td><td>No</td><td>Lowest tokens</td><td>Window saturation, slow</td></tr>
+<tr><td>Subagents</td><td>Strong</td><td>Yes</td><td>Higher total tokens</td><td>Omission in summaries</td></tr>
+<tr><td>Supervisor–workers</td><td>Strong</td><td>Yes</td><td>Coordination overhead</td><td>Routing/synthesis errors</td></tr>
+<tr><td>Agent-as-tool</td><td>Scoped</td><td>Possible</td><td>Low</td><td>Bounded I/O only</td></tr>
+<tr><td>Handoff</td><td>Transfers</td><td>No</td><td>Context transfer</td><td>Ownership moves</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Subagents &amp; context isolation: parallel work, result contracts, cost control in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Summary omission:</strong> the decisive detail stays in the subagent's discarded context.</li>
+<li><strong>Spawn explosion:</strong> recursive subagents, each spawning more; cost and latency detonate without caps.</li>
+<li><strong>Brief starvation:</strong> subagent lacks a constraint the parent assumed was obvious, optimises the wrong thing.</li>
+<li><strong>Merge mush:</strong> parent averages contradictory reports instead of investigating the contradiction.</li>
+<li><strong>Parallel waste:</strong> spawning five subagents for work one search would settle.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: When do subagents beat one agent?</strong> A: Parallelisable, context-heavy exploration where the parent needs conclusions and evidence, not transcripts — and where subtasks are independently briefable.</p>
+<p><strong>Q: What belongs in a result contract?</strong> A: Answer, evidence pointers, confidence, assumptions, exclusions/blind spots, and gaps — enabling merge and challenge.</p>
+<p><strong>Q: How do you control cost?</strong> A: Caps on count, depth, tokens and time; cheaper models for exploration; spawn only when parallelism or isolation pays.</p>
+<p><strong>Q: How do you debug a bad merged answer?</strong> A: Linked traces parent-to-child; attribute to brief quality, subagent execution, or merge logic, each with its own eval slice.</p>
+<p><strong>Q: Subagents versus supervisor–worker?</strong> A: Subagents are an ephemeral spawn-and-return primitive inside a parent's task; supervisor–worker is a standing architecture with routing and synthesis ownership. They compose.</p>
+<h2 id="operating-notes">Operating notes</h2>
+<p>Manage subagent fleets with explicit budgets per task tier and dashboards showing spawn counts, depth distribution, token share and merge-conflict rates. Sample subagent reports against their full transcripts to estimate omission rates; if decisive details are being lost, strengthen result contracts before blaming models. Cache or reuse subagent findings within a task where subtasks overlap, and deduplicate briefs the parent generates in parallel. Review spawn policy whenever base models improve: longer context windows and stronger single agents shrink the region where isolation pays, and the spawn threshold should move accordingly rather than remaining a launch-day constant.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Subagent = isolated context, bounded brief, distilled structured result, parent accountable.</li>
+<li>Isolation protects parent context; total tokens usually rise.</li>
+<li>Result contract: answer, evidence, confidence, assumptions, blind spots.</li>
+<li>Cap count, depth, tokens, time; tier models by role.</li>
+<li>Ideal: parallel, context-heavy, independently verifiable subtasks.</li>
 </ul></article><nav class='pager'><a href='0347-context-compaction-summarisation-context-rot-management.html'>&larr; Context compaction, summarisation &amp; context-rot management</a><a class='next' href='0349-hooks-plugins-middleware-policy-injection-points-in-the-agent-loop.html'>Hooks, plugins &amp; middleware: policy injection points in the agent loop &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#operating-notes'>Operating notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

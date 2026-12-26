@@ -468,65 +468,59 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="critic-reviewer-debate-patterns-quality-gains-vs-cost-latency-multiplication">Critic, reviewer &amp; debate patterns: quality gains vs cost/latency multiplication</h1>
-<blockquote>L6. Multi-agent product patterns (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Critic, reviewer &amp; debate patterns: quality gains vs cost/latency multiplication is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] A second agent critiques or debates the first. PM maths: quality lift per extra token/second; where critics help (high-stakes, verifiable) vs hurt (latency-sensitive chat). Metrics: defect catch rate, false-rejection rate, cost per accepted output. Interview: justify this pattern vs a single agent with cost, latency and reliability numbers. Learn focus: pattern mechanics, coordination failure modes, and architecture-selection maths.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] A second agent critiques or debates the first. PM maths</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Quality lift per extra token/second</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Where critics help (high-stakes, verifiable) vs hurt (latency-sensitive chat). Metrics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Defect catch rate</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>False-rejection rate, cost per accepted output. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Justify this pattern vs a single agent with cost</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Latency and reliability numbers. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Pattern mechanics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Coordination failure modes, and architecture-selection maths</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Critic, reviewer &amp; debate patterns: quality gains vs cost/latency multiplication into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Critic, reviewer &amp; debate patterns: quality gains vs cost/latency multiplication under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Critic, reviewer &amp; debate patterns: quality gains vs cost/latency multiplication is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Critic, reviewer and debate patterns add one or more agents whose job is to challenge another agent's output: a critic scores or annotates a draft, a reviewer checks it against criteria and can block release, and debate pits agents arguing opposing positions before a judge decides. The promise is quality through adversarial scrutiny; the price is multiplied tokens, latency and complexity. The PM question is never "does a critic help?" in the abstract, but "what quality lift per extra dollar and second, on which slice of tasks?"</p>
+<h2 id="intuition">Intuition</h2>
+<p>A second pair of eyes catches the typo you have read past five times — but only if the eyes are actually looking at the page, not nodding along. LLM critics share failure modes with the generator (same training data, similar blind spots), so naive "review your answer" often produces agreeable noise. Critics earn their keep when they have something the generator lacked: different tools, retrieved evidence, executable tests, a checklist of known failure modes, or a genuinely opposing brief. Debate works similarly: forced opposition surfaces weak assumptions, provided a judge can tell rhetoric from evidence.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>generator --&gt; draft --&gt; critic/reviewer --&gt; verdict
+     ^                       |  (or debate: A vs B vs judge)
+     +---- revise -----------+   cost/latency multiply per round</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Common shapes: generate-then-critique-then-revise (one loop), reviewer gate (pass/fail against rubric, block or escalate), multi-critic panel (specialists for factuality, policy, style), and debate (two advocates, N rounds, judge verdict). Grounding the critic is decisive: give it sources to check claims against, code to run, or a failure taxonomy to hunt for. Structured verdicts — defect list with severity and location — beat free-text impressions because they are countable.</p>
+<pre><code>defect catch rate      = true defects flagged / true defects present
+false rejection rate   = good outputs blocked / good outputs reviewed
+cost per accepted      = (generation + critique + revision costs)
+                         / outputs accepted
+quality lift per dollar = (success_with - success_without) / added cost
+latency multiplier     = p95 latency with critic / without</code></pre>
+<p>Route critics selectively: high-stakes, verifiable, or low-confidence outputs get review; latency-sensitive chat usually does not. A confidence- or risk-based trigger (claim contains numbers, money moves, generator self-uncertainty high) concentrates spend where defects are costly. Measure the critic itself on labelled outputs before trusting its gate: an uncalibrated reviewer that blocks 30% of good work is a tax, not a safeguard.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a research-brief product. Single-agent briefs contain a material factual error in 14% of outputs. Adding a grounded critic that checks each claim against retrieved sources: material errors fall to 6%, false rejections 5% (sent for one revision round), latency p95 rises from 45s to 95s, cost per brief from $0.80 to $1.55. For enterprise customers paying per brief, error reduction justifies it; for a free tier with 10-second expectations, it does not — so the critic runs only on paid and high-risk topics. A debate variant tested on the same set reached 7% errors at $2.90/brief: more theatre, worse economics, rejected.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Pattern</th><th>Quality mechanism</th><th>Cost/latency</th><th>Risk</th><th>Best for</th></tr></thead><tbody>
+<tr><td>Self-reflection (same agent)</td><td>Re-reading own output</td><td>Low</td><td>Blind spots persist</td><td>Cheap polish</td></tr>
+<tr><td>Grounded critic</td><td>Evidence/tool checking</td><td>Medium</td><td>False rejections</td><td>Factual, verifiable outputs</td></tr>
+<tr><td>Reviewer gate</td><td>Rubric pass/fail</td><td>Medium</td><td>Bottleneck, gaming rubric</td><td>Regulated release</td></tr>
+<tr><td>Debate + judge</td><td>Adversarial argument</td><td>High</td><td>Rhetoric beats truth</td><td>Judgement calls, options analysis</td></tr>
+<tr><td>Human review</td><td>Accountability</td><td>Highest, slow</td><td>Capacity</td><td>Highest stakes</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Critic, reviewer &amp; debate patterns: quality gains vs cost/latency multiplication in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Agreeable critic:</strong> same model, no evidence, praises the draft; you paid double for confidence theatre.</li>
+<li><strong>Critic-induced damage:</strong> revision rounds "fix" correct content into errors; measure net, not gross, defect change.</li>
+<li><strong>Latency blow-up in chat:</strong> multi-round debate on a question needing a two-second answer.</li>
+<li><strong>Rubric gaming:</strong> generator optimises for the reviewer's checklist while real quality stagnates.</li>
+<li><strong>Judge capture in debate:</strong> the more fluent advocate wins regardless of evidence quality.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: When do critics help most?</strong> A: High-stakes, verifiable outputs where the critic has independent evidence or tools — code with tests, claims with sources, calculations with recomputation.</p>
+<p><strong>Q: How do you evaluate the critic itself?</strong> A: Labelled outputs with known defects; measure catch rate, false rejection rate, and net quality after revision.</p>
+<p><strong>Q: Debate versus single critic?</strong> A: Debate suits genuinely contestable judgements; for factual checking a grounded critic is cheaper and more reliable.</p>
+<p><strong>Q: How do you control the cost multiplication?</strong> A: Risk/confidence-based routing, one revision round cap, cheaper critic models for screening, cost-per-accepted-output as the metric.</p>
+<p><strong>Q: What if generator and critic disagree repeatedly?</strong> A: Cap rounds, escalate to human or a stronger judge with both positions and evidence summarised.</p>
+<h2 id="operating-notes">Operating notes</h2>
+<p>Calibrate critics continuously, because generator improvements quietly change what critique is worth. Keep a labelled defect set and re-score critic catch and false-rejection rates on every model or prompt change. Track revision outcomes: how often does the post-critique version actually beat the original in blind comparison? If that number approaches half, the critic is churn, not quality. Segment results by defect type — critics are usually strong on format and internal consistency, weaker on subtle factual errors without grounding — and invest grounding tools where the segment data says defects actually escape.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Critic value = independent evidence/tools/checklists, not a second opinion from the same blind spot.</li>
+<li>Measure catch rate, false rejection rate, cost per accepted output.</li>
+<li>Route review by stakes and verifiability; skip it for latency-sensitive chat.</li>
+<li>Structured defect lists beat prose impressions.</li>
+<li>Debate for judgement calls; grounded critique for facts.</li>
 </ul></article><nav class='pager'><a href='0340-planner-executor-verifier-pattern-and-plan-quality-as-a-product-metric.html'>&larr; Planner–executor–verifier pattern and plan quality as a product metric</a><a class='next' href='0342-agents-as-tools-vs-handoffs-vs-subagents-choosing-the-delegation-primitive.html'>Agents-as-tools vs handoffs vs subagents: choosing the delegation primitive &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#operating-notes'>Operating notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

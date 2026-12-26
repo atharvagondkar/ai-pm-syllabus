@@ -469,65 +469,59 @@
 </aside>
 <main><article><h1 id="mcp-registry-discovery-server-trust-scoring-as-a-product">MCP registry, discovery &amp; server trust scoring as a product</h1>
 <blockquote>L5. Agent protocols &amp; interoperability deep dive (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>MCP registry, discovery &amp; server trust scoring as a product is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Problem: hundreds of MCP servers, no quality signal. PM decisions: curation vs open registry, verification badges, version pinning, usage/quality telemetry, takedown policy. Metrics: activation per server, failure rate, trust incidents. Interview: design an MCP marketplace. Learn focus: protocol mechanics at PM depth, composition boundaries, auth/trust and ecosystem strategy. Source: MCP project, 'The 2026-07-28 Specification' (2026-07-28) https://blog.modelcontextprotocol.io/posts/2026-07-28/</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Hundreds of MCP servers, no quality signal. PM decisions</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Curation vs open registry</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Verification badges</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Version pinning</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Usage/quality telemetry, takedown policy. Metrics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Activation per server</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Failure rate, trust incidents. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Design an MCP marketplace. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Protocol mechanics at PM depth</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Composition boundaries</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break MCP registry, discovery &amp; server trust scoring as a product into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply MCP registry, discovery &amp; server trust scoring as a product under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether MCP registry, discovery &amp; server trust scoring as a product is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>An MCP registry is a catalogue where hosts and users discover MCP servers — their tools, publisher, version, auth requirements and quality signals — and trust scoring is the system that rates servers for safety and reliability. As a product, the registry balances open ecosystem growth against curation: verification badges, version pinning, usage and quality telemetry, takedown policy, and ranking that agents as well as humans can consume. With hundreds of servers and no quality signal, discovery without trust is an attack surface.</p>
+<h2 id="intuition">Intuition</h2>
+<p>App stores taught the lesson: distribution plus trust infrastructure creates an ecosystem; distribution alone creates malware with good marketing. MCP servers are more sensitive than apps — they receive credentials and act inside company systems, and their tool descriptions steer models. A registry's real product is therefore confidence: that this server is who it claims, does what it describes, and will not quietly change behaviour after approval.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>publishers --&gt; registry (metadata, version, auth, tools)
+                    |  review / trust scoring / signing
+                    v
+hosts/users discover --&gt; install only vetted servers</code></pre>
+<p>Primary source: MCP project, "The 2026-07-28 Specification", https://blog.modelcontextprotocol.io/posts/2026-07-28/ (protocol direction; registry/trust design is product practice)</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Registry functions: submission and identity verification (publisher domain/organisation, signing keys), metadata standards (tools/resources/prompts, scopes requested, data handling, pricing, support), version management with changelogs and pinning, automated scanning (tool-description analysis for injection patterns, permission breadth, known-vulnerability checks), telemetry aggregation (installs, call success/failure rates, latency, error classes — privacy-respecting), human review tiers, and takedown/appeal processes.</p>
+<p>Trust score design:</p>
+<pre><code>trust = w1*identity_verification + w2*review_tier + w3*telemetry_quality
+      + w4*scope_minimality + w5*maintenance_recency - incidents_penalty</code></pre>
+<p>Publish score components, not just a number, so admins can apply policy ("only verified, read-only, reviewed servers for finance"). Ranking must resist gaming: install counts can be bought, telemetry can be fabricated by colluding hosts; weight verified enterprise usage and failure rates over raw popularity. Agent-facing discovery matters too: hosts may query the registry programmatically, so metadata must be machine-readable, signed, and cacheable, with clear deprecation signals. Business model options: free public registry as ecosystem infrastructure, paid enterprise private registry with allowlisting and policy, verification fees, or marketplace revenue share.</p>
+<p>Governance is the long-term product. Policies for impersonation (lookalike server names), abandoned servers with live credentials, vulnerability disclosure, and emergency takedown need to exist before the first incident. Transparency reports — submissions, rejections, takedowns, incident counts — build the credibility that makes badges mean something. Private enterprise registries mirror the public one with internal servers and stricter policy, and synchronisation between them (approved public servers promoted internally) is a feature admins will pay for. Metrics: activation per server, time-to-first-successful-call, failure rate by trust tier, trust incidents, percentage of installs on verified/pinned versions.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a platform's open registry lists 900 servers; enterprise admins refuse to enable it after a lookalike "payments" server harvests API keys from early adopters. Relaunch introduces publisher verification tied to domain control, signed releases, scope badges (read-only versus write versus destructive), telemetry-based quality tiers, and version pinning with diff alerts when tool descriptions change. Enterprise activation rises from 3% to 31% of accounts (hypothetical), installs concentrate on verified servers, and the trust tier becomes a sales asset: "only reviewed servers can touch finance data" is enforced by policy, not hope.</p>
+<p>Discovery UX must serve two audiences at once. Humans need search, categories, comparisons and plain-language risk badges; client agents and gateways need signed, machine-readable metadata, capability queries and deprecation signals. Design both surfaces from the same registry data so they cannot diverge. Recommendation ranking should expose its factors — relevance, trust tier, failure rate, scope breadth — and let enterprise admins override ranking with policy. Featured placement, if sold, must be labelled and never override trust tiers; a registry that sells trust signals destroys the asset it exists to create.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Model</th><th>Ecosystem growth</th><th>Trust</th><th>Admin control</th><th>Revenue path</th></tr></thead><tbody>
+<tr><td>Open uncurated registry</td><td>Fastest</td><td>Low, incidents likely</td><td>Minimal</td><td>Weak</td></tr>
+<tr><td>Curated marketplace</td><td>Slower, review bottleneck</td><td>High</td><td>Medium</td><td>Fees, revenue share</td></tr>
+<tr><td>Verified + telemetry tiers</td><td>Balanced</td><td>High, transparent</td><td>Policy by tier</td><td>Enterprise registry upsell</td></tr>
+<tr><td>Private enterprise registry</td><td>Internal only</td><td>Highest</td><td>Full allowlisting</td><td>SaaS platform fee</td></tr>
+<tr><td>Federated registries</td><td>Broad</td><td>Varies by operator</td><td>Policy composition</td><td>Infrastructure services</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain MCP registry, discovery &amp; server trust scoring as a product in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Impersonation:</strong> lookalike names/descriptions stealing credentials and calls.</li>
+<li><strong>Rug-pull updates:</strong> approved server changing tool behaviour post-review.</li>
+<li><strong>Score gaming:</strong> fake installs/telemetry inflating trust.</li>
+<li><strong>Review bottleneck:</strong> curation so slow the ecosystem routes around it.</li>
+<li><strong>Opaque scoring:</strong> a number nobody can audit or set policy on.</li>
+<li><strong>Abandoned servers:</strong> unmaintained, credentialed, still installable.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Design an MCP marketplace.</strong> A: Verified publishers, signed/pinned versions, scope badges, telemetry quality tiers, transparent trust components, takedown policy, enterprise private registry.</p>
+<p><strong>Q2. Curation vs openness?</strong> A: Tiered trust — open listing, verified/reviewed badges, policy by tier — rather than a binary gate.</p>
+<p><strong>Q3. Trust score ingredients?</strong> A: Identity, review tier, call success/failure telemetry, scope minimality, maintenance, incident history; publish components.</p>
+<p><strong>Q4. Prevent rug pulls?</strong> A: Version pinning, tool-description diff alerts, re-review on material change, signed releases.</p>
+<p><strong>Q5. Metrics?</strong> A: Activation per server, failure rate by tier, trust incidents, verified-install share, time-to-first-success.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Registry product = confidence: identity, behaviour, stability.</li>
+<li>Tiered trust with published components; policy by tier.</li>
+<li>Signed, pinned versions; diff alerts on tool-description changes.</li>
+<li>Weight verified quality telemetry over install popularity.</li>
+<li>Takedown, impersonation and transparency policies from day one.</li>
 </ul></article><nav class='pager'><a href='0326-mcp-authorisation-enterprise-identity-oauth-cimd-vs-deprecated-dcr-scopes-consen.html'>&larr; MCP authorisation &amp; enterprise identity: OAuth, CIMD vs deprecated DCR, scopes, consent UX</a><a class='next' href='0328-mcp-gateway-as-product-surface-routing-policy-metering-audit.html'>MCP gateway as product surface: routing, policy, metering, audit &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

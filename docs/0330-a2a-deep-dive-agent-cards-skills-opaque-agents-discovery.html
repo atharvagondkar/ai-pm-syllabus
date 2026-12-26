@@ -469,65 +469,56 @@
 </aside>
 <main><article><h1 id="a2a-deep-dive-agent-cards-skills-opaque-agents-discovery">A2A deep dive: Agent Cards, skills, opaque agents, discovery</h1>
 <blockquote>L5. Agent protocols &amp; interoperability deep dive (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>A2A deep dive: Agent Cards, skills, opaque agents, discovery is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] A2A lets independent, potentially opaque agents discover capabilities via Agent Cards and collaborate without sharing internals. PM angle: what to advertise vs hide, skill granularity, versioning, trust between vendors. Metrics: delegation success, time-to-complete, dispute rate. Source: A2A Protocol Specification, latest released 1.0.0 (accessed Dec 2026) https://a2a-protocol.org/dev/specification/ Interview: design this for an enterprise AI platform and defend trust, pricing and failure handling. Learn focus: protocol mechanics at PM depth, composition boundaries, auth/trust and ecosystem strategy.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] A2A lets independent, potentially opaque agents discover capabilities via Agent Cards and collaborate without sharing internals. PM angle</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>What to advertise vs hide</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Skill granularity</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Versioning, trust between vendors. Metrics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Delegation success</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Time-to-complete, dispute rate. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>A2A Protocol Specification, latest released 1.0.0 (accessed Dec 2026) https://a2a-protocol.org/dev/specification/ Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Design this for an enterprise AI platform and defend trust</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Pricing and failure handling. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Protocol mechanics at PM depth</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break A2A deep dive: Agent Cards, skills, opaque agents, discovery into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply A2A deep dive: Agent Cards, skills, opaque agents, discovery under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether A2A deep dive: Agent Cards, skills, opaque agents, discovery is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Agent2Agent (A2A) is a protocol for independent agents — potentially from different vendors, frameworks and organisations — to discover each other and collaborate on tasks without sharing internal implementation. Its discovery artefact is the Agent Card: a machine-readable description of an agent's identity, endpoint, capabilities, skills, input/output modes, authentication requirements and provider. Skills declare what the agent can do; opacity means collaborators interact through tasks and messages, not by inspecting prompts, memory or tools. Source: A2A Protocol Specification, latest released 1.0.0 (accessed Dec 2026), https://a2a-protocol.org/dev/specification/</p>
+<h2 id="intuition">Intuition</h2>
+<p>MCP connects an agent downward to tools and data; A2A connects agents sideways to peers. The peer relationship changes the trust model: the other agent is a counterparty with its own incentives, pricing and failure modes, more like a vendor API with judgement than a function call. The Agent Card is its storefront and contract summary — what it claims to do, how to authenticate, what it accepts and returns — while opacity protects its internals and forces collaboration through explicit task artefacts.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Agent Card (identity, endpoint, skills, auth, I/O modes)
+        |  discovered via well-known URL / registry
+        v
+client agent selects peer --&gt; delegates task (internals opaque)</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Discovery: Agent Cards are published at well-known locations or via registries/directories, fetched and cached by client agents, and used to select a suitable peer for a task. A card typically declares name, description, version, endpoint URL, capabilities (streaming, push notifications), skills (id, name, description, tags, examples, input/output modes), authentication schemes, and provider identity. Skill granularity is a product decision: too broad ("finance") gives no selection signal; too narrow fragments the catalogue and leaks internal structure. Examples in skill declarations materially improve client-agent selection accuracy.</p>
+<p>Opacity implications: clients cannot see the remote agent's reasoning, tools or memory, so contracts must specify inputs, outputs, artifacts, error semantics, SLAs and pricing explicitly. Trust is established through identity verification, signed cards where supported, registry curation, trial tasks, and reputation telemetry — delegation success rate, time-to-complete, dispute rate. Versioning matters: card or skill changes alter selection and behaviour; clients should pin expectations and monitor drift. Security: authenticate clients, authorise per skill, validate inputs as untrusted, and never let a peer agent's messages become instructions to your privileged tools without policy checks — peer content is data, not authority.</p>
+<p>Commercial design follows. What to advertise versus hide balances discoverability against competitive leakage and abuse surface; public cards suit marketplaces, authenticated cards suit enterprise partnerships. Pricing can attach per task, per skill invocation, or subscription, with metering tied to task lifecycle events. Discovery channels — public registries, enterprise directories, direct card exchange — determine distribution strategy much as app stores did for mobile. PMs should instrument selection funnel metrics: card impressions, selection rate, task acceptance, completion, repeat delegation; a skill nobody selects has a description or trust problem, not necessarily a capability problem.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a travel platform exposes a "disruption rebooking" agent via A2A to airline and corporate-travel agents. Its Agent Card declares skills for rebooking, hotel arrangement and compensation claims, with examples, supported languages, streaming capability and OAuth requirements. Client agents select it when flights cancel; tasks carry passenger constraints, artifacts return new itineraries. Early card describes skills vaguely ("travel help"); selection rate is low and misrouted tasks high. Rewriting skills with precise scope, examples and input modes doubles qualified delegations and cuts disputes (hypothetical). Internals — pricing logic, supplier contracts — remain opaque; the card sells outcomes, not implementation.</p>
+<p>Card lifecycle management is unglamorous and essential. Cards need owners, review dates, and change notifications to known clients when skills, endpoints or auth requirements shift. Stale cards cause failed delegations that look like agent unreliability. Registries should health-check endpoints, expire unverified listings, and surface last-verified timestamps. Clients, for their part, should cache cards with TTLs, handle card-fetch failure gracefully, and re-validate skills before high-value delegations rather than trusting a months-old snapshot.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Aspect</th><th>A2A peer agent</th><th>MCP server</th><th>Plain API</th></tr></thead><tbody>
+<tr><td>Counterparty</td><td>Independent agent/vendor</td><td>Tool/data provider</td><td>Deterministic service</td></tr>
+<tr><td>Discovery</td><td>Agent Card + registries</td><td>Server listing/discover</td><td>Docs/OpenAPI</td></tr>
+<tr><td>Interaction</td><td>Tasks, messages, artifacts</td><td>Tool calls, resources</td><td>Requests/responses</td></tr>
+<tr><td>Transparency</td><td>Opaque internals</td><td>Tools/schemas visible</td><td>Contract visible</td></tr>
+<tr><td>Trust basis</td><td>Identity, reputation, SLA</td><td>Scopes, consent, pinning</td><td>Auth, contract</td></tr>
+<tr><td>Best for</td><td>Cross-vendor delegation</td><td>Agent-to-tool integration</td><td>Predictable operations</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain A2A deep dive: Agent Cards, skills, opaque agents, discovery in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Vague skills:</strong> selection failures and misrouted tasks.</li>
+<li><strong>Over-advertising:</strong> card promising capabilities the agent cannot reliably deliver.</li>
+<li><strong>Trust by card alone:</strong> unverified identity, no reputation or trial discipline.</li>
+<li><strong>Opacity as excuse:</strong> no error semantics, SLA or artifact contract.</li>
+<li><strong>Peer instruction injection:</strong> remote agent messages steering local privileged tools.</li>
+<li><strong>Unversioned drift:</strong> skills/behaviour changing under existing delegations.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Design cross-vendor agent delegation.</strong> A: Agent Cards with precise skills/examples, authenticated discovery, task contracts with artifacts/SLA/pricing, reputation telemetry, policy checks on peer content.</p>
+<p><strong>Q2. A2A vs MCP?</strong> A: A2A is agent-to-agent delegation between opaque peers; MCP is agent-to-tools/data integration.</p>
+<p><strong>Q3. Skill granularity?</strong> A: Task-shaped, example-rich, narrow enough to select accurately, broad enough to hide internals.</p>
+<p><strong>Q4. Trust between vendors?</strong> A: Verified identity, registry curation, trial tasks, delegation success/dispute telemetry, contractual SLA.</p>
+<p><strong>Q5. Metrics?</strong> A: Selection rate, task acceptance/completion, time-to-complete, dispute rate, repeat delegation.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Agent Card = identity, endpoint, skills, modes, auth, provider.</li>
+<li>Skills are selection copy: precise, example-rich, task-shaped.</li>
+<li>Opaque peers require explicit task/artifact/SLA contracts.</li>
+<li>Peer messages are untrusted data, never local instructions.</li>
+<li>Reputation telemetry: delegation success, completion time, disputes.</li>
 </ul></article><nav class='pager'><a href='0329-mcp-security-tool-poisoning-rug-pulls-indirect-injection-via-tool-results.html'>&larr; MCP security: tool poisoning, rug pulls, indirect injection via tool results</a><a class='next' href='0331-a2a-task-lifecycle-streaming-push-notifications-cancellation-artifacts-input-req.html'>A2A task lifecycle: streaming, push notifications, cancellation, artifacts, input-required &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -468,64 +468,59 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="supervisor-orchestrator-worker-pattern-routing-budgets-failure-isolation">Supervisor / orchestrator–worker pattern: routing, budgets, failure isolation</h1>
-<blockquote>L6. Multi-agent product patterns (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Supervisor / orchestrator–worker pattern: routing, budgets, failure isolation is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] One orchestrator plans and delegates to specialist workers. PM decisions: routing quality, per-worker budgets, parallel vs sequential, partial-failure UX. Metrics: task success, cost/latency per success, worker utilisation. Interview: when does orchestration beat one strong agent? Learn focus: pattern mechanics, coordination failure modes, and architecture-selection maths.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] One orchestrator plans and delegates to specialist workers. PM decisions</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Routing quality</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Per-worker budgets</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Parallel vs sequential, partial-failure UX. Metrics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Cost/latency per success, worker utilisation. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>When does orchestration beat one strong agent? Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Pattern mechanics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Coordination failure modes, and architecture-selection maths</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Supervisor / orchestrator–worker pattern: routing, budgets, failure isolation into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Supervisor / orchestrator–worker pattern: routing, budgets, failure isolation under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Supervisor / orchestrator–worker pattern: routing, budgets, failure isolation is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>The supervisor (orchestrator–worker) pattern places one coordinating agent in charge of decomposing a task, routing subtasks to specialist worker agents, tracking their progress and budgets, and synthesising results. Workers may be distinct models, prompts, tool sets or even vendor agents; the supervisor owns the plan, the user relationship and final accountability. It is a hierarchy, not a peer swarm: workers report up, they do not hand control sideways.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A good editor-in-chief does not write every story. She assigns the economics piece to the economics reporter, sets word counts and deadlines, kills a duplicated angle, and stitches the edition together. The value is specialisation plus coordination; the cost is that the editor becomes a bottleneck and a single point of misunderstanding. Supervisor architectures succeed when routing is reliable and workers are genuinely better at their slice than one generalist would be — different tools, data access, permissions or model strengths, not merely different persona adjectives in a prompt.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>              supervisor (routes, budgets, isolates failure)
+              /          |           \
+        worker A     worker B     worker C
+        (scoped)     (scoped)     (scoped)</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>The supervisor receives the goal, produces a task graph (sequential, parallel or conditional branches), and dispatches subtasks with scoped context, tool permissions and per-worker budgets (tokens, time, money, retries). Workers return structured results with confidence and evidence. The supervisor validates, merges, requests rework, or escalates. Routing can be rule-based (task type to worker), classifier-based, or model-decided; each step trades flexibility for predictability.</p>
+<pre><code>P(task success) approx P(correct decomposition)
+                x product over workers P(worker success)
+                x P(correct synthesis)
+cost = supervisor tokens + sum(worker tokens) + retry costs
+latency(parallel)   approx supervisor + max(worker latencies) + synthesis
+latency(sequential) approx supervisor + sum(worker latencies) + synthesis</code></pre>
+<p>Key PM decisions: worker granularity (too fine and coordination overhead dominates; too coarse and specialisation is fictional), parallel vs sequential dispatch, per-worker budget caps, partial-failure UX (deliver 4 of 5 sections with a flagged gap, or fail whole?), and routing-quality measurement — a misrouted subtask fails no matter how good the worker is. Failure isolation is the pattern's promise: a crashing research worker should not corrupt the writing worker's state, so workers get isolated context and the supervisor mediates all shared state. Model tiering usually follows: a strong supervisor for planning and synthesis, cheaper workers for bounded extraction or drafting.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a due-diligence assistant. The supervisor splits a target company review into financials, legal, market and technical workers running in parallel, each capped at a hypothetical $0.40 and 90 seconds. Single-agent baseline: 62% of reports pass analyst review, 6 minutes, $1.10 per report, so cost per accepted report is $1.77. Supervisor version: 78% pass, 2.5 minutes wall-clock, $1.85 per report, cost per accepted report $2.37. The PM must decide whether analyst time saved (hypothetical 25 minutes/report) justifies the higher compute cost. Routing errors account for 9% of failures (legal questions sent to the market worker), making the router, not the workers, the next investment.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Architecture</th><th>Specialisation</th><th>Coordination cost</th><th>Failure isolation</th><th>Best for</th></tr></thead><tbody>
+<tr><td>Single agent</td><td>None</td><td>Zero</td><td>N/A</td><td>Coherent, sequential tasks</td></tr>
+<tr><td>Supervisor–worker</td><td>High</td><td>Supervisor tokens + routing</td><td>Strong</td><td>Parallelisable, heterogeneous subtasks</td></tr>
+<tr><td>Swarm/handoffs</td><td>Medium</td><td>Context transfer each hop</td><td>Weak</td><td>Conversational routing</td></tr>
+<tr><td>Fixed pipeline</td><td>High</td><td>Low, predetermined</td><td>Strong</td><td>Stable, known workflows</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Supervisor / orchestrator–worker pattern: routing, budgets, failure isolation in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Supervisor bottleneck:</strong> every worker result re-enters one context window; synthesis quality collapses on large outputs.</li>
+<li><strong>Routing theatre:</strong> workers differ only by prompt adjectives, not tools/data/model — paying multi-agent cost for one agent in costumes.</li>
+<li><strong>Budget leakage:</strong> retries and rework loops quietly triple cost; no per-worker or per-task hard caps.</li>
+<li><strong>Silent partial failure:</strong> synthesis papers over a failed worker with plausible text instead of flagging the missing section.</li>
+<li><strong>Decomposition errors:</strong> the plan itself is wrong, so flawless workers execute the wrong task graph.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: When does orchestration beat one strong agent?</strong> A: When subtasks are parallelisable, need different tools/data/permissions, or exceed one context window — and evals show success gain exceeding coordination cost.</p>
+<p><strong>Q: How do you measure routing quality?</strong> A: Labelled subtask set with correct worker; track routing accuracy, misroute-attributed failures, and worker utilisation balance.</p>
+<p><strong>Q: What happens when a worker fails?</strong> A: Bounded retries, fallback worker or degraded delivery with explicit gaps; never silent fabrication in synthesis.</p>
+<p><strong>Q: How do you control cost?</strong> A: Per-worker and per-task budgets, model tiering (cheap workers, strong supervisor), and cost-per-success as the headline metric.</p>
+<p><strong>Q: How do you debug a bad final answer?</strong> A: Trace the task graph: was decomposition, routing, a worker, or synthesis at fault? Each stage needs its own logged inputs, outputs and eval slice.</p>
+<h2 id="operating-notes">Operating notes</h2>
+<p>Tune the supervisor like a product surface. Log every routing decision with the subtask text and chosen worker so misroutes can be labelled and turned into router evals. Review worker utilisation weekly: a worker receiving 2% of subtasks is either misdescribed or unnecessary, and both findings save money. Cap synthesis input by requiring workers to return evidence-linked summaries rather than raw dumps, and test synthesis separately with deliberately contradictory worker outputs to see whether the supervisor surfaces disagreement or averages it away. Revisit granularity quarterly, because stronger base models routinely make yesterday's specialist workers redundant.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Supervisor owns plan, routing, budgets, synthesis, accountability.</li>
+<li>Success multiplies across decomposition × workers × synthesis — measure each.</li>
+<li>Parallel dispatch cuts latency to max(worker), not sum.</li>
+<li>Isolate worker context; mediate shared state through the supervisor.</li>
+<li>Headline metric: cost and latency per successful task, not per call.</li>
 </ul></article><nav class='pager'><a href='0337-agent-identity-delegation-chains-accountability-across-vendors.html'>&larr; Agent identity, delegation chains &amp; accountability across vendors</a><a class='next' href='0339-swarm-handoff-patterns-peer-agents-context-transfer-loop-prevention.html'>Swarm &amp; handoff patterns: peer agents, context transfer, loop prevention &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#operating-notes'>Operating notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

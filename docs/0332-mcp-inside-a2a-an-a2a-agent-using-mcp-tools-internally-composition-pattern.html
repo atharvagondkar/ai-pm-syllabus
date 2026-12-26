@@ -469,65 +469,61 @@
 </aside>
 <main><article><h1 id="mcp-inside-a2a-an-a2a-agent-using-mcp-tools-internally-composition-pattern">MCP inside A2A: an A2A agent using MCP tools internally (composition pattern)</h1>
 <blockquote>L5. Agent protocols &amp; interoperability deep dive (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>MCP inside A2A: an A2A agent using MCP tools internally (composition pattern) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Composition: A2A is the agent-to-agent boundary; inside, the receiving agent uses MCP servers for tools/data. PM decisions: where accountability sits, what context crosses the boundary, trace correlation across both protocols. Interview: draw the full stack for a multi-vendor workflow. Learn focus: protocol mechanics at PM depth, composition boundaries, auth/trust and ecosystem strategy. Source: MCP project, 'The 2026-07-28 Specification' (2026-07-28) https://blog.modelcontextprotocol.io/posts/2026-07-28/</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Composition</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>A2A is the agent-to-agent boundary</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Inside, the receiving agent uses MCP servers for tools/data. PM decisions</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Where accountability sits</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>What context crosses the boundary, trace correlation across both protocols. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Draw the full stack for a multi-vendor workflow. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Protocol mechanics at PM depth</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Composition boundaries</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Auth/trust and ecosystem strategy. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>MCP project, 'The 2026-07-28 Specification' (2026-07-28) https://blog.modelcontextprotocol.io/posts/2026-07-28/</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break MCP inside A2A: an A2A agent using MCP tools internally (composition pattern) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply MCP inside A2A: an A2A agent using MCP tools internally (composition pattern) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether MCP inside A2A: an A2A agent using MCP tools internally (composition pattern) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>This composition pattern places A2A at the agent-to-agent boundary and MCP inside each agent: a client delegates a task via A2A to a specialist agent, which internally uses MCP servers for its tools, data and prompts to do the work, returning artifacts through the A2A task lifecycle. The protocols are complements, not competitors — A2A governs delegation between opaque peers, MCP governs integration between an agent and its capabilities. PM decisions centre on where accountability sits, what context crosses the boundary, and how traces correlate across both protocols.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Think of a specialist firm: clients engage it through a contract and deliverables (A2A), while inside, staff use their own systems, databases and tools (MCP) that clients neither see nor govern directly. The firm is accountable for outcomes; its internal tool choices are its own business — until something goes wrong, when the client needs enough transparency to diagnose without demanding the firm's entire playbook. Composition design is drawing that boundary well.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>client agent --A2A task--&gt; specialist agent (opaque peer)
+                                |  internally:
+                                v
+                           MCP servers (tools/data/prompts)
+                                |
+                           artifacts back via A2A</code></pre>
+<p>Primary source: MCP project, "The 2026-07-28 Specification", https://blog.modelcontextprotocol.io/posts/2026-07-28/ ; A2A Protocol Specification (latest released 1.0.0), https://a2a-protocol.org/dev/specification/</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Flow: client agent discovers the specialist via its Agent Card, creates an A2A task with inputs and constraints; the specialist's internal agent plans, calling MCP tools (search, databases, payment or document systems) under its own credentials and policy; progress streams back as A2A status/artifact updates; input-required pauses when client input is needed; final artifacts complete the task. Context crossing the boundary should be minimal and purposeful: task inputs, constraints, identity claims needed for authorisation — not the client's full memory or unrelated data. Inside, MCP scopes are the specialist's responsibility, enforced by its gateway/policy layer.</p>
+<p>Accountability and observability design:</p>
+<pre><code>client task ID --correlates--&gt; specialist task ID --correlates--&gt; internal MCP trace IDs
+client sees: states, artifacts, errors, SLA, billing
+client does not see: internal prompts, tool-by-tool reasoning (unless contracted)</code></pre>
+<p>Error semantics must translate: internal MCP tool failures become A2A task states or structured errors the client can act on, not raw stack traces or silent stalls. Security: the specialist must treat client task content as untrusted input to its internal tools (injection can ride delegation), and the client must treat returned artifacts as untrusted content. Identity delegation needs care: when the specialist acts on the client's behalf in third systems, whose credentials, what scopes, what audit trail? Pricing composes too: A2A per-task price must absorb internal MCP call costs, with budgets preventing runaway tool use.</p>
+<p>Operationally, this pattern lets each side evolve independently: the specialist swaps internal MCP servers or models without client changes; the client swaps specialists behind the same A2A contract. That independence is the strategic value — and it depends on contract discipline at the boundary: skill definitions, artifact schemas, error taxonomy, SLA, data-retention and sub-processor disclosure. Enterprises will ask which internal systems touch their data even if they cannot see tool calls; a data-flow summary per skill answers without surrendering implementation. Versioning applies at both layers, and compatibility testing should cover the composed system, because failures often live at the seam: artifact schema drift, timeout mismatches between A2A SLA and internal tool latency, input-required questions the client UI cannot render.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a bank's client agent delegates "enhanced due diligence on supplier X" via A2A to a specialist compliance agent. Internally, the specialist queries MCP servers for corporate registries, sanctions lists, adverse-media search and document stores, under its own scoped credentials. The bank receives streamed status, an input-required pause when ownership documents are ambiguous, and a final artifact: a structured risk report with citations. Internal tool traces stay with the specialist; correlation IDs let both sides reconstruct the task during a dispute. When the specialist later replaces its media-search MCP server with a better one, bank-side integration is untouched and report quality rises — composition paying off (hypothetical).</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Pattern</th><th>Boundary</th><th>Transparency</th><th>Accountability</th><th>Best for</th></tr></thead><tbody>
+<tr><td>MCP inside A2A</td><td>A2A outside, MCP inside</td><td>Artifacts/states only</td><td>Specialist owns outcome</td><td>Cross-vendor specialist delegation</td></tr>
+<tr><td>MCP only</td><td>Host to tools</td><td>Full tool visibility</td><td>Host owns everything</td><td>Single-organisation agents</td></tr>
+<tr><td>A2A only, no MCP inside</td><td>Peer delegation</td><td>Artifacts only</td><td>Specialist, ad-hoc internals</td><td>Simple specialist agents</td></tr>
+<tr><td>Shared MCP across agents</td><td>Common tool layer</td><td>Tool-level shared</td><td>Blurred between agents</td><td>Internal multi-agent platforms</td></tr>
+<tr><td>Monolith agent</td><td>None</td><td>Internal</td><td>One team</td><td>Prototypes, tight coupling</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain MCP inside A2A: an A2A agent using MCP tools internally (composition pattern) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Boundary leakage:</strong> client data over-shared into specialist context, or internal details leaking into artifacts.</li>
+<li><strong>Accountability gap:</strong> client blames specialist, specialist blames internal tool vendor; contract silent.</li>
+<li><strong>Injection across layers:</strong> client task content steering specialist's privileged MCP tools.</li>
+<li><strong>Error opacity:</strong> internal failures surfacing as stalls or meaningless task errors.</li>
+<li><strong>Timeout mismatch:</strong> A2A SLA shorter than internal tool chains can honour.</li>
+<li><strong>Cost runaway:</strong> internal MCP usage unbounded inside a fixed per-task price.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Draw the stack for a multi-vendor workflow.</strong> A: Client agent → A2A task → specialist agent → internal MCP servers/tools → artifacts back; correlation IDs across layers, policy at each boundary.</p>
+<p><strong>Q2. What context crosses the A2A boundary?</strong> A: Minimal task inputs, constraints, identity claims; not full memory or unrelated data.</p>
+<p><strong>Q3. Who is accountable for failure?</strong> A: Specialist for outcome under SLA; internal tool accountability is theirs to manage, with data-flow and sub-processor disclosure.</p>
+<p><strong>Q4. Security across composition?</strong> A: Treat task content and artifacts as untrusted both ways; scoped internal credentials; egress and approval controls inside.</p>
+<p><strong>Q5. Why compose rather than pick one protocol?</strong> A: A2A delegates between opaque peers, MCP integrates tools; each layer evolves independently behind its contract.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>A2A outside (delegation), MCP inside (tools/data) — complements.</li>
+<li>Minimal context crosses the boundary; artifacts and states return.</li>
+<li>Correlate IDs across client task, specialist task, internal traces.</li>
+<li>Translate internal errors into client-actionable task states.</li>
+<li>Specialist owns outcome, internal costs and tool governance.</li>
 </ul></article><nav class='pager'><a href='0331-a2a-task-lifecycle-streaming-push-notifications-cancellation-artifacts-input-req.html'>&larr; A2A task lifecycle: streaming, push notifications, cancellation, artifacts, input-required</a><a class='next' href='0333-a2a-agent-as-an-mcp-tool-wrapping-a-remote-agent-for-a-host-application.html'>A2A agent as an MCP tool: wrapping a remote agent for a host application &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
