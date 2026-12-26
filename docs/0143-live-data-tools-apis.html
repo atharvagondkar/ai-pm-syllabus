@@ -467,60 +467,70 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="live-data-tools-apis">live data → tools/APIs)</h1>
-<blockquote>B5. Search, RAG and knowledge systems [P0/L2, P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>live data → tools/APIs) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>live data → tools/APIs) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state live data → tools/APIs) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break live data → tools/APIs) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply live data → tools/APIs) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether live data → tools/APIs) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="live-data-tools-apis">Live data: tools/APIs</h1>
+<h2 id="definition">Definition</h2>
+<p>When answers depend on live or transactional data — account balances, order status, inventory, prices, calendar availability, ticket state — the correct mechanism is tool/API access, not retrieval over documents or model memory. The model calls governed APIs through tool calling, receives current state, and answers or acts on it. This is the third leg of the classic triage: static knowledge may be stuffed, large changing knowledge retrieved, behaviour fine-tuned, and live state fetched through tools at request time.</p>
+<h2 id="intuition">Intuition</h2>
+<p>No document, however fresh, tells you your current bank balance; you query the ledger. Indexing balances into a vector store would be stale on arrival and a security nightmare. Live-data questions need a phone call to the system of record, made with the user's credentials, at the moment of asking. Tools are that phone call, with the model deciding when to dial and your code controlling the line.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Design starts by classifying data by volatility and authority. Reference data (policies, manuals) changes slowly and suits retrieval. Operational data (balances, statuses, availability) changes constantly and has a system of record; it must be fetched live, with the API's own authorisation enforcing what the user may see. Derived data (metrics, aggregates) comes through semantic layers or analytics APIs with governed definitions.</p>
+<p>Tool design for live data emphasises contracts: precise parameters with enums and formats, bounded result sizes, pagination, explicit freshness timestamps in results, and errors the model can act on. Read tools and write tools are governed differently — writes need idempotency keys, confirmation for irreversible actions, and audit logs. Caching is allowed only with TTLs matched to volatility and permission-scoped keys; a cached balance shown as current is a trust-destroying bug.</p>
+<pre><code>classify data: static knowledge -&gt; stuff/RAG | behaviour -&gt; fine-tune
+               live/transactional state -&gt; tools/APIs (system of record)
+tool result carries: value + timestamp + source; answer states "as of" when relevant
+governance: user-scoped auth, least privilege, idempotent writes, audit log</code></pre>
+<p>Latency and failure handling are product decisions: tool calls add hops, APIs time out, and partial data must produce honest partial answers ("I could check your orders but the payments service is unavailable") rather than invention. Rate limits and cost per call belong in the design, especially when models may call tools in loops; step budgets and result-size caps protect both.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Need live/private data?]
+            |
+            v
+        [Tool/API call authorised]
+            |
+            v
+        [Fresh result returned]
+            |
+            v
+        &lt; Model answers from result &gt;
+            |
+            v
+        [No stale memorised facts]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a retail assistant initially answers order-status questions from a nightly-synced document index; 14% of answers are stale, generating "where is my parcel" contacts the assistant was meant to deflect. Replacing the index with a live <code>get_order_status</code> tool — user-scoped, returning status, carrier, and timestamp — cuts stale answers to near zero and deflection rises. A write tool for address changes ships later with confirmation and idempotency after read tools prove reliable. Hypothetical numbers; the mechanism correction — live state from the system of record — is the lesson.</p>
+<p>API readiness is often the real project timeline. Legacy systems may lack user-scoped auth, rate-limit headroom, or stable contracts; building a governed tool layer over them — with caching where safe, circuit breakers, and contract tests — is platform work that benefits every future agent. Agree SLAs and error semantics with API owners before launch, and instrument tool calls as first-class product analytics: call volume, error classes, latency, and the share of conversations resolved without human help. When an API deprecates, tool versioning and regression tests prevent silent agent breakage.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Data type</th><th>Mechanism</th><th>Freshness</th><th>Main risk</th></tr></thead><tbody>
+<tr><td>Static knowledge</td><td>Context stuffing</td><td>Manual updates</td><td>Rot at scale</td></tr>
+<tr><td>Large changing knowledge</td><td>RAG retrieval</td><td>Ingestion lag</td><td>Stale/unauthorised chunks</td></tr>
+<tr><td>Live transactional state</td><td>Tools/APIs</td><td>Real-time</td><td>Auth, latency, API failure</td></tr>
+<tr><td>Behaviour/format</td><td>Fine-tuning</td><td>Until retrained</td><td>Forgetting, stale habits</td></tr>
+<tr><td>Governed metrics</td><td>Semantic layer</td><td>Warehouse lag</td><td>Definition drift</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Freshness communication is part of the answer, not metadata for engineers. "Balance as of 14:32" or "2 rooms left at this price, checked just now" lets users judge how much to trust and whether to act quickly. Where data may have changed since fetching — long conversations, delayed confirmations — re-fetch before consequential actions rather than acting on conversational memory. Designing these re-check points is product judgement about where staleness becomes harm.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain live data → tools/APIs) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Indexing live state into RAG and answering from stale snapshots.</li>
+<li>Tool results without timestamps, so old cached values pose as current.</li>
+<li>Broad service-account credentials instead of user-scoped authorisation.</li>
+<li>Write tools without idempotency or confirmation; retries double-act.</li>
+<li>No partial-failure behaviour, so API outages become hallucinations.</li>
+<li>Unbounded tool loops burning rate limits and budget.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. RAG or tools for order status?</strong> Tools: live transactional state belongs to the system of record, fetched user-scoped at request time.</p>
+<p><strong>Q2. How do you classify data for mechanism choice?</strong> By volatility, authority, and permission shape: static, changing knowledge, live state, behaviour, governed metrics.</p>
+<p><strong>Q3. How do you govern write tools?</strong> Idempotency keys, confirmation for irreversible actions, least privilege, audit logs, and step budgets.</p>
+<p><strong>Q4. What happens when the API fails?</strong> Honest partial answers with stated limits, never invention; fallback paths designed in advance.</p>
+<p><strong>Q5. Can you cache live data?</strong> Only with TTLs matched to volatility, permission-scoped keys, and timestamps shown to users.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Live state → tools/APIs; never index balances into RAG.</li>
+<li>Tool results carry value + timestamp + source.</li>
+<li>User-scoped auth, least privilege, idempotent writes, audit.</li>
+<li>Design partial-failure honesty; cap tool loops and result sizes.</li>
+<li>Triage: stuff static, retrieve changing, tune behaviour, call for live.</li>
 </ul></article><nav class='pager'><a href='0142-behaviour-change-fine-tuning.html'>&larr; behaviour change → fine-tuning</a><a class='next' href='0144-rag-evaluation-recall-k-faithfulness-answer-relevance.html'>RAG evaluation (recall@k, faithfulness, answer relevance &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -467,60 +467,64 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="computer-browser-use-agents">computer/browser use agents</h1>
-<blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>computer/browser use agents is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>computer/browser use agents — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state computer/browser use agents in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break computer/browser use agents into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply computer/browser use agents under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether computer/browser use agents is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="computer-browser-use-agents">Computer/browser use agents</h1>
+<h2 id="definition">Definition</h2>
+<p>Computer-use and browser-use agents operate software through its human interface: they perceive screenshots or page structure (DOM/accessibility tree), and act by clicking, typing, scrolling and navigating. Unlike API-based agents, they need no integration with the target system — anything a human can operate in a browser or desktop app is, in principle, operable. That universality is bought with brittleness, latency and a large security surface.</p>
+<h2 id="intuition">Intuition</h2>
+<p>An API agent is an employee with a keycard and a procedure manual for specific systems. A browser agent is a temp worker sitting at a borrowed desk, reading the screen and using the mouse. The temp can work in any office, including ones with no procedure manual — legacy portals, supplier websites, government forms — but works slowly, misreads occasionally, and should not be left alone with the banking login.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Goal -&gt; screenshot/DOM -&gt; model picks click/type/scroll -&gt; browser acts
+  ^                                                    |
+  +--------- observe new page state &lt;------------------+
+Stop: goal verified | step/cost cap | human takeover</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>The loop: observe (screenshot, DOM snapshot, or both), ground (map the intended element to coordinates or a selector), act (click, type, keypress), observe again. Grounding is the hard technical problem: models must locate the right button among dozens, including after layout shifts, popups and lazy loading. DOM/accessibility-tree approaches ground more reliably where structure is clean; pure vision works anywhere but errs on small targets and dense screens.</p>
+<p>Reliability compounds brutally because tasks are long. A 30-step form flow at 97% per-step success completes only about 40% of the time unattended:</p>
+<pre><code>(illustrative, assuming equal independent per-step success)
+0.97^30 = 0.40     0.99^30 = 0.74     0.995^30 = 0.86</code></pre>
+<p>Hence production designs add verification steps (did the page change as expected?), recovery (backtrack, retry, re-ground), and human checkpoints before submission. Latency is also structural: each step costs a screenshot, a model call and a render wait, so 30 steps at 4 seconds is two minutes — fine for background work, poor for interactive use. Cost follows the same multiplication, especially with vision tokens per screenshot.</p>
+<p>Security deserves emphasis: the agent operates inside an authenticated session, and page content is untrusted input that can contain instructions aimed at the agent. Credential handling, session isolation per user, allowlisted domains and approval before final submit are not optional extras.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: an operations team files a monthly return on a legacy portal with no API: login, navigate 6 screens, enter 40 fields from a spreadsheet, upload two documents, submit. A human takes 25 minutes; the browser agent takes 6 minutes and succeeds end-to-end 78% of the time, failing mostly on a date-picker widget and a session timeout. Design: agent fills everything, human reviews a summary screen and clicks submit. Effective human time falls to 3 minutes, submission errors near zero, and the failure modes become delays rather than wrong filings. The winning pattern is rarely full autonomy here; it is agent-does-the-typing, human-owns-the-submit.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Coverage</th><th>Reliability</th><th>Speed/cost</th><th>Risk</th></tr></thead><tbody>
+<tr><td>API/tool integration</td><td>Only integrated systems</td><td>High</td><td>Fast, cheap</td><td>Bounded by permissions</td></tr>
+<tr><td>Browser agent, DOM-based</td><td>Most web apps</td><td>Medium</td><td>Slow</td><td>Session misuse, injection</td></tr>
+<tr><td>Browser agent, vision-based</td><td>Anything on screen</td><td>Lower on dense UIs</td><td>Slowest, priciest</td><td>Same, plus mis-clicks</td></tr>
+<tr><td>RPA scripts</td><td>Specific recorded flows</td><td>High until UI changes</td><td>Fast</td><td>Brittle to redesigns</td></tr>
+<tr><td>Human operator</td><td>Universal</td><td>High judgement</td><td>Expensive, scarce</td><td>Inconsistency</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain computer/browser use agents in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Grounding errors:</strong> clicking the near-identical wrong button, especially destructive ones adjacent to safe ones.</li>
+<li><strong>Layout drift:</strong> a redesign or A/B test silently breaks flows that worked last week; monitor success rate per site.</li>
+<li><strong>Injection via page content:</strong> text on a page instructing the agent to email data elsewhere. Treat page content as data, never instructions; allowlist domains and actions.</li>
+<li><strong>Credential sprawl:</strong> agents sharing human logins destroys auditability. Use dedicated accounts with least privilege.</li>
+<li><strong>Irreversible submits:</strong> final submission, payment or deletion without a human checkpoint.</li>
+<li><strong>Session and captcha walls:</strong> automation detection, MFA and timeouts are product constraints to design around legitimately, not obstacles to evade against a site's terms.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: When is a browser agent the right answer?</strong></p>
+<p>A: No API exists, the counterparty will not build one, volume justifies it, and the task tolerates minutes of latency with a human checkpoint before irreversible steps. Legacy portals and long-tail supplier sites are the canonical case.</p>
+<p><strong>Q: API integration versus browser agent for a partner system?</strong></p>
+<p>A: API if obtainable: reliability, speed, audit. Browser agent as bridge while negotiating, or permanently for the long tail where integration cost exceeds task value.</p>
+<p><strong>Q: How do you make a 30-step flow reliable?</strong></p>
+<p>A: Verify after each consequential step, checkpoint progress, design recovery per failure type, and put the human gate at submission. Quote completion rate, not per-step accuracy.</p>
+<p><strong>Q: Biggest security concern?</strong></p>
+<p>A: An authenticated session steered by untrusted page content. Domain allowlists, least-privilege accounts, action approvals and full session recording are the controls.</p>
+<p><strong>Q: How do you evaluate browser agents?</strong></p>
+<p>A: Task completion rate on realistic flows, steps and time per task, recovery rate after induced failures, and wrong-action rate — weighted by consequence, not averaged flat.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Operates human interfaces via screenshots/DOM plus click/type actions.</li>
+<li>Universality traded against brittleness, latency and security surface.</li>
+<li>Long flows compound errors: 0.97^30 = 0.40 unattended.</li>
+<li>Verify steps, checkpoint, human owns irreversible submits.</li>
+<li>Page content is untrusted data; allowlist domains, least-privilege accounts.</li>
+<li>Best fit: no-API legacy and long-tail web tasks in the background.</li>
 </ul></article><nav class='pager'><a href='0156-agent-harness-engineering-runtime-state-tool-execution-checks-recovery.html'>&larr; agent harness engineering (runtime, state, tool execution, checks, recovery)</a><a class='next' href='0158-coding-agents-and-what-they-change-for-pms-spec-quality-review-prototyping-veloc.html'>coding agents and what they change for PMs (spec quality, review, prototyping velocity) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -468,59 +468,67 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="a2a-and-agent-to-agent-protocols-awareness">A2A and agent-to-agent protocols awareness</h1>
-<blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>A2A and agent-to-agent protocols awareness is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>A2A and agent-to-agent protocols awareness — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state A2A and agent-to-agent protocols awareness in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break A2A and agent-to-agent protocols awareness into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply A2A and agent-to-agent protocols awareness under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether A2A and agent-to-agent protocols awareness is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Agent-to-agent protocols standardise how autonomous agents discover each other, advertise capabilities, delegate tasks and exchange results across organisational or vendor boundaries. The best-known example is Google's Agent2Agent (A2A) protocol, announced by Google in 2025 and now at v1.0: each agent publishes an Agent Card, a JSON document describing identity, skills, supported interfaces and authentication requirements, and clients submit tasks that move through states (<code>TASK_STATE_SUBMITTED</code>, <code>TASK_STATE_WORKING</code>, <code>TASK_STATE_INPUT_REQUIRED</code>, <code>TASK_STATE_AUTH_REQUIRED</code>, then terminal completed/failed/canceled/rejected), exchanging messages and artefacts over JSON-RPC, gRPC or HTTP+JSON bindings, with streaming and push notifications for long-running work.</p>
+<h2 id="intuition">Intuition</h2>
+<p>MCP connects an agent to tools: things that do exactly what they are told. A2A connects an agent to another agent: a counterpart that interprets, plans, may ask clarifying questions, may refuse, and returns a result whose steps you cannot fully inspect. The analogy is API versus hiring a contractor. With a tool you specify the operation; with an agent you specify the outcome and negotiate the rest.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Client agent -&gt; fetch Agent Card (/.well-known/agent-card.json)
+  -&gt; SendMessage(task) -&gt; SUBMITTED -&gt; WORKING -&gt; COMPLETED + artefacts
+                     \-&gt; INPUT_REQUIRED / AUTH_REQUIRED -&gt; resume
+                     \-&gt; FAILED / CANCELED / REJECTED (terminal)</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Discovery means fetching the Agent Card from its well-known URL (<code>/.well-known/agent-card.json</code>), a registry, or direct configuration and reading skills and authentication schemes. Delegation means sending a task with a message; the remote agent may stream status updates, request more input — a first-class state, unlike tool calls — and finally return artefacts: documents, structured data, files. Identity and trust rest on standard web mechanisms: TLS, OAuth or API keys declared in the card, and JWS-signed Agent Cards (in v1.0) for card-integrity verification. The remote agent's reasoning, tools and prompts stay opaque; you contract on inputs, outputs and service levels.</p>
+<p>Opacity changes the product maths. With a tool, failure is an error code. With a delegated agent, failure can be a plausible-looking wrong artefact delivered on time. The contract therefore needs acceptance criteria, and the client needs verification: programmatic checks, sampling, or a reviewing agent. Cost becomes two-sided — your agent's tokens plus the remote agent's price — and latency sums two planning loops.</p>
+<pre><code>total latency ~ client planning + remote task time + verification
+total cost    = client tokens + remote agent fee + verification cost</code></pre>
+<p>MCP standardises vertical integration (agent down to tools and data); A2A standardises horizontal collaboration (agent across to peers). They compose: your agent uses MCP to reach your systems and A2A to delegate, say, travel booking or compliance review to a specialist agent run by another firm.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a procurement agent must source quotes for 200 laptops. It discovers three supplier agents from their cards and sends each the same specification task. One returns in 40 seconds; one asks a clarifying question about warranty, entering input-required; one returns a quote 18% below the others but with consumer-grade machines quietly substituted. Without verification, the cheapest wins and the error surfaces at delivery. With an acceptance check — quoted model numbers must match the specification exactly, verified programmatically — the substitution is caught and that agent's reliability score drops. Notice where the product work sits: the acceptance test and the scorecard, not the protocol plumbing.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Dimension</th><th>Tool via MCP</th><th>Peer agent via A2A</th><th>Human contractor</th></tr></thead><tbody>
+<tr><td>Contract</td><td>Exact operation</td><td>Outcome plus acceptance criteria</td><td>Outcome plus judgement</td></tr>
+<tr><td>Transparency</td><td>Full</td><td>Opaque internals</td><td>Partial</td></tr>
+<tr><td>Failure mode</td><td>Error code</td><td>Plausible wrong result</td><td>Variable, accountable</td></tr>
+<tr><td>Clarifying questions</td><td>No</td><td>Yes, as a task state</td><td>Yes</td></tr>
+<tr><td>Accountability to user</td><td>Yours</td><td>Still yours, contractually shared</td><td>Theirs, partly</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain A2A and agent-to-agent protocols awareness in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Trusting the Agent Card:</strong> capability claims are self-declared. Verify with test tasks; track delivered quality per agent over time.</li>
+<li><strong>No acceptance criteria:</strong> delegating outcomes without machine-checkable criteria invites plausible wrong artefacts.</li>
+<li><strong>Looping delegation:</strong> agents delegating to each other in cycles, burning budget. Carry task lineage and depth limits in every task.</li>
+<li><strong>Data leakage:</strong> the task message may carry customer data to a third party. Classify what may leave your boundary before delegating anything.</li>
+<li><strong>Accountability gap:</strong> your user blames you, not the remote agent. UX, refunds and escalation must assume the failure is yours.</li>
+<li><strong>Premature standardisation bets:</strong> the space is young; isolate protocol specifics behind your own delegation interface so you can swap.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: MCP versus A2A in one line?</strong></p>
+<p>A: MCP connects agents to tools and data; A2A connects agents to other agents as opaque peers. Most systems need the first today and may need the second for cross-company workflows.</p>
+<p><strong>Q: When delegate to an external agent rather than build?</strong></p>
+<p>A: The capability is specialised, the provider holds data or licences you lack, volume is low or spiky, and you can write acceptance criteria that catch bad output cheaply.</p>
+<p><strong>Q: How do you price a product built on delegated agents?</strong></p>
+<p>A: Bundle remote fees with margin for verification and failure handling, cap per-task spend, and never let an unbounded remote task run against a fixed-price user plan.</p>
+<p><strong>Q: Biggest risk in multi-vendor agent chains?</strong></p>
+<p>A: Compounding opacity — nobody can reconstruct why the final artefact is wrong. Require task IDs, artefacts and status history at every hop for audit.</p>
+<p><strong>Q: Is A2A ready for production dependence?</strong></p>
+<p>A: The concepts — cards, task states, artefacts — are sound and worth designing around; treat any specific protocol version as replaceable and keep your delegation layer protocol-agnostic.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>A2A: Agent Cards for discovery, tasks with states including input-required, artefacts as outputs.</li>
+<li>Tools are exact operations; peer agents are opaque outcome contracts.</li>
+<li>Verification and acceptance criteria are the product, not the transport.</li>
+<li>Carry lineage and depth limits to prevent delegation loops.</li>
+<li>Classify data before it crosses to another operator's agent.</li>
+<li>Design protocol-agnostic; the standard is still settling.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>A2A Protocol, "What's New in v1.0" (task states, signed Agent Cards, bindings): https://a2a-protocol.org/latest/whats-new-v1/</li>
+<li>A2A Protocol specification: https://a2a-protocol.org/dev/specification/</li>
 </ul></article><nav class='pager'><a href='0150-mcp-model-context-protocol.html'>&larr; MCP (Model Context Protocol)</a><a class='next' href='0152-multi-agent-patterns-orchestrator-worker-subagents-critic-reflection-debate.html'>multi-agent patterns (orchestrator–worker, subagents, critic/reflection, debate &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#sources'>Sources</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

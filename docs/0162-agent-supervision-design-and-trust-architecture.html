@@ -467,60 +467,63 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="agent-supervision-design-and-trust-architecture">agent supervision design and trust architecture</h1>
-<blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>agent supervision design and trust architecture is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>agent supervision design and trust architecture — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state agent supervision design and trust architecture in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break agent supervision design and trust architecture into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply agent supervision design and trust architecture under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether agent supervision design and trust architecture is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="agent-supervision-design-and-trust-architecture">Agent supervision design and trust architecture</h1>
+<h2 id="definition">Definition</h2>
+<p>Agent supervision design is the system of oversight around an agent: what is logged, who can see and intervene, how autonomy is granted and revoked, how incidents are detected and handled, and how users calibrate reliance. Trust architecture is the deliberate design of that system so that trust is earned, bounded and verifiable rather than requested. It spans product UX, runtime controls, audit, and organisational accountability.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Nobody trusts a new employee because of a confident interview; they trust the combination of a bounded remit, visible work, a manager who checks, and consequences when things go wrong. Agent trust works identically. Marketing claims of reliability are the interview; supervision design is the employment structure. Enterprises buy the structure.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Bounded autonomy + visible work + human control points
+        + attributable audit trail + tested recovery
+                    = supervisable agent system</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Four layers. Visibility: users and operators can see what the agent is doing, has done, and is about to do — activity feeds, traces, pending approvals, spend so far. Control: pause, stop, edit, revoke permissions, narrow the envelope, kill switch per agent and per customer. Accountability: every action attributable — which agent, on whose behalf, under which policy version, approved by whom — retained for audit and dispute. Recovery: undo where possible, compensation where not, incident process with severity levels and customer communication.</p>
+<p>Trust calibration is the UX goal: users should rely on the agent exactly as much as its demonstrated reliability warrants, per task type. Over-trust causes unreviewed errors; under-trust wastes the product. Design levers: show evidence and uncertainty, make review effort proportional to risk, publish reliability statistics honestly, and make the first-run experience supervised by default with autonomy earned visibly.</p>
+<pre><code>trustworthy system = bounded autonomy + visible work
+                   + human control points + attributable audit
+                   + tested recovery</code></pre>
+<p>Supervision also has an operations side: dashboards for success, escalation and cost; alerting on anomaly (a customer's agent suddenly sending 10x volume); sampling of completed work for quality review; and periodic access recertification. The ratio matters: one supervisor overseeing 50 agents needs exception-based tooling, not 50 chat windows.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a finance-ops agent reconciles invoices. Supervision design: read-only by default; posting entries requires approval until a category earns autonomy; every entry links to source documents; a daily digest shows actions, exceptions and spend; any user can pause the agent instantly; a weekly sample of 30 auto-posted entries is reviewed by an accountant. After two months, matched-invoice posting shows 99.7% accuracy on 4,000 entries, so that category moves to auto-post with sampling, while unmatched invoices stay gated. Trust expanded on published evidence, category by category — and the customer's auditor accepts the trail.</p>
+<p>Supervision design also determines what happens to organisational knowledge. When an agent handles a category autonomously, humans stop practising it, and within a year nobody can review the agent's work competently — the supervision capability decays exactly as dependence grows. Counter this deliberately: rotate reviewers through manual handling, keep sampling meaningful rather than ceremonial, and treat reviewer skill as an asset on the risk register. The goal is a human organisation that could take the work back, because that capability is what makes delegation safe rather than merely convenient.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Posture</th><th>Adoption speed</th><th>Risk</th><th>Operating cost</th><th>Fits</th></tr></thead><tbody>
+<tr><td>Supervised by default, earn autonomy</td><td>Slower start</td><td>Low, bounded</td><td>Review tooling</td><td>Finance, enterprise, regulated</td></tr>
+<tr><td>Autonomous by default, opt-out controls</td><td>Fast</td><td>Tail incidents</td><td>Incident handling</td><td>Low-stakes consumer tasks</td></tr>
+<tr><td>Fully manual approval forever</td><td>Slow</td><td>Lowest</td><td>High reviewer cost</td><td>Rare, extreme consequence</td></tr>
+<tr><td>Black box with SLA promises</td><td>Fast until incident</td><td>Unbounded reputational</td><td>Low until it is not</td><td>Almost nothing durable</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain agent supervision design and trust architecture in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Visibility without control:</strong> users can watch the agent err but cannot pause or revoke. Spectating is not supervision.</li>
+<li><strong>Control without visibility:</strong> a kill switch nobody dares use because nobody knows what the agent is doing.</li>
+<li><strong>Audit that cannot answer questions:</strong> logs exist but cannot reconstruct who approved what under which policy.</li>
+<li><strong>Trust theatre:</strong> confidence badges and "AI-powered" reassurance with no evidence, sampling or recourse behind them.</li>
+<li><strong>Supervisor overload:</strong> exception queues grow faster than staffing; review quality collapses silently.</li>
+<li><strong>No incident playbook:</strong> first serious failure improvised in public, with no severity levels, comms owner or compensation policy.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: What makes an agent trustworthy to an enterprise?</strong></p>
+<p>A: Bounded autonomy envelope, visible activity, human control points including pause/revoke, attributable audit, and tested recovery — demonstrated, not asserted.</p>
+<p><strong>Q: How do you calibrate user trust?</strong></p>
+<p>A: Supervised defaults, evidence and uncertainty shown per action, reliability statistics by task type, autonomy earned visibly category by category.</p>
+<p><strong>Q: What does a supervisor's console need?</strong></p>
+<p>A: Exception queues ranked by risk, pending approvals with full artefacts, anomaly alerts, spend and success dashboards, sampling tools, and one-click pause per agent or customer.</p>
+<p><strong>Q: Over-trust versus under-trust — which do you design against?</strong></p>
+<p>A: Both, measured separately: unreviewed acceptance of wrong output signals over-trust; refusal to delegate proven categories signals under-trust. Fixes differ.</p>
+<p><strong>Q: First serious incident. What happens?</strong></p>
+<p>A: Pre-agreed playbook: contain (pause scope), assess blast radius from audit, notify affected customers, compensate, publish cause and the control change that prevents recurrence.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Trust architecture = visibility + control + accountability + recovery.</li>
+<li>Supervised by default; autonomy earned per category on evidence.</li>
+<li>Every action attributable: agent, principal, policy version, approver.</li>
+<li>Exception-based supervision tooling, staffed to queue volume.</li>
+<li>Measure over-trust and under-trust separately.</li>
+<li>Incident playbook written before the incident.</li>
 </ul></article><nav class='pager'><a href='0161-agent-failure-modes-loops-tool-misuse-compounding-errors-runaway-cost.html'>&larr; agent failure modes (loops, tool misuse, compounding errors, runaway cost</a><a class='next' href='0163-agent-evaluation-trajectory-evaluation-task-completion-tool-call-correctness-cos.html'>agent evaluation (trajectory evaluation, task completion, tool-call correctness, cost/time per task) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

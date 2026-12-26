@@ -468,59 +468,65 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="mcp-model-context-protocol">MCP (Model Context Protocol)</h1>
-<blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>MCP (Model Context Protocol) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>MCP (Model Context Protocol): servers, clients, tools/resources/prompts, auth, security model, when MCP beats bespoke integrations</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>MCP (Model Context Protocol)</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Tools/resources/prompts</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Security model, when MCP beats bespoke integrations</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break MCP (Model Context Protocol) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply MCP (Model Context Protocol) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether MCP (Model Context Protocol) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>The Model Context Protocol is an open protocol, introduced by Anthropic in late 2024, that standardises how AI applications (hosts and their clients) connect to external tools, data and prompts provided by servers. An MCP server exposes three primitives — tools (callable functions), resources (readable data identified by URI) and prompts (reusable templates) — over JSON-RPC, typically via stdio for local servers or streamable HTTP for remote ones. The host discovers capabilities at connection time instead of hard-coding each integration.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Before USB, every peripheral had its own cable and driver. MCP is the USB-C bet for AI integrations: build a server once for your CRM, database or ticketing system, and any MCP-compatible host — an IDE, a chat app, an agent framework — can plug into it. The value is not any single integration; it is collapsing an M x N integration matrix into M + N. If there is no matrix, there is no value, only ceremony.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Host: model+consent] &lt;-&gt; [Client] &lt;-&gt; JSON-RPC &lt;-&gt; [MCP Server]
+Server exposes: tools (model-controlled) | resources (app-controlled)
+                prompts (user-controlled)   via stdio / Streamable HTTP</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Version matters: revisions before 2026-07-28 used an initialisation handshake exchanging protocol versions and capabilities; the 2026-07-28 revision is stateless at the protocol layer — no <code>initialize</code> handshake or protocol session, each request carries its version and capabilities in <code>_meta</code>, with optional <code>server/discover</code> for capabilities up front. Pin and test the revision you deploy against. The client lists tools (<code>tools/list</code>), receiving names, descriptions and JSON Schemas — the same schema discipline as function calling, because underneath, the model still selects a tool and fills arguments. A call (<code>tools/call</code>) returns content blocks: text, images or structured data. Resources are read by URI (<code>resources/read</code>), suiting reference data the application, not the model, decides to include. Prompts are user-invoked templates, often surfaced as slash commands. Two reverse-direction primitives matter: elicitation, where a server requests input from the user through the client, and sampling, where a server asks the client's model to generate text (deprecated in the 2026-07-28 revision, with a minimum twelve-month deprecation window; both now run through Multi Round-Trip Requests rather than held-open server-initiated streams).</p>
+<p>Three product consequences follow. First, integration quality moves to server quality: descriptions, schemas and error messages determine whether any host's model can use your system. Second, the trust boundary moves — a third-party server's tool descriptions enter the model's context, so a malicious or sloppy server can attempt prompt injection through its own metadata. Third, authentication is the hard part: remote servers need OAuth, token scoping and per-user permissions; the specification provides an authorization framework for HTTP transports, but token scoping, per-user permissions, revocation and audit remain implementer responsibilities.</p>
+<p>Context cost is concrete and recurring: every connected server's tool list is sent on every turn.</p>
+<pre><code>context overhead = sum over servers (tools x avg schema tokens)
+10 servers x 15 tools x ~150 tokens = ~22,500 tokens before the user speaks</code></pre>
+<p>That overhead also degrades tool-selection accuracy, so connecting everything available is actively harmful.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: your team maintains integrations between 4 internal AI surfaces (support copilot, sales assistant, IDE agent, ops console) and 6 systems (CRM, billing, tickets, docs, warehouse, HR). Bespoke, that is up to 24 integrations to build and maintain. With MCP: 6 servers plus 4 clients = 10 artefacts, and a seventh system is one server rather than four projects. But the arithmetic cuts both ways: if only one surface will ever use the HR system, a direct function-calling integration is less code than a server with discovery, transport and auth. MCP pays when reuse is real and scheduled, not hoped for in a roadmap slide.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Option</th><th>Reuse</th><th>Control</th><th>Overhead</th><th>Best for</th></tr></thead><tbody>
+<tr><td>MCP server</td><td>Any compatible host</td><td>Shared spec, versioning</td><td>Discovery, transport, auth</td><td>Multi-host use, ecosystem distribution</td></tr>
+<tr><td>Direct function calling</td><td>One application</td><td>Full</td><td>Minimal</td><td>Single product, tight UX</td></tr>
+<tr><td>Vendor plugin marketplace</td><td>One vendor's host</td><td>Vendor rules</td><td>Review process</td><td>Distribution inside one platform</td></tr>
+<tr><td>Plain REST API plus docs</td><td>Humans and code</td><td>Full</td><td>Model must be taught per app</td><td>Non-AI consumers</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain MCP (Model Context Protocol) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Tool-description injection:</strong> server metadata is untrusted input to the model. Vet servers, pin versions, show users exactly what is connected.</li>
+<li><strong>Permission overreach:</strong> a server authenticated as the user can do anything the user can. Scope tokens, and require approval for mutating tools.</li>
+<li><strong>Context bloat:</strong> connecting every available server inflates cost and hurts selection. Curate per task or per user role.</li>
+<li><strong>Versioning drift:</strong> protocol and server versions evolve; a host update can break a server silently. Contract-test the tools you depend on.</li>
+<li><strong>Treating MCP as a security model:</strong> it standardises transport and discovery, not authorisation. The host still owns approval gates and audit logs.</li>
+<li><strong>Building servers nobody reuses:</strong> protocol overhead without the M x N payoff, plus a new surface to support.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: When would you not use MCP?</strong></p>
+<p>A: One application, one integration, tight latency or UX control, or a server that would only ever serve your own host. Direct tool definitions are simpler and easier to secure.</p>
+<p><strong>Q: Name the three server primitives and who controls each.</strong></p>
+<p>A: Tools are model-controlled, resources are application-controlled, prompts are user-controlled. That control distinction is the design's core idea and a favourite interview probe.</p>
+<p><strong>Q: What is the biggest enterprise blocker?</strong></p>
+<p>A: Authentication and authorisation for remote servers — per-user OAuth, scoping, revocation, audit — plus vetting third-party servers whose descriptions enter model context.</p>
+<p><strong>Q: How does MCP change your roadmap?</strong></p>
+<p>A: Integrations become distributable assets: customers' own AI hosts can use your product's server, which is a channel, not just plumbing. Pricing, support and abuse models have to follow.</p>
+<p><strong>Q: How do you evaluate an MCP server's quality?</strong></p>
+<p>A: Tool-selection accuracy using its descriptions, argument error rate, error-message recoverability, latency, and behaviour under permission denial — tested through a real host, not only unit tests.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Open protocol: hosts connect to servers exposing tools, resources, prompts over JSON-RPC.</li>
+<li>Value = M x N integrations collapse to M + N; pointless without reuse.</li>
+<li>Tools model-controlled, resources app-controlled, prompts user-controlled.</li>
+<li>Tool lists cost context every turn; curate connections aggressively.</li>
+<li>Server metadata is untrusted input; MCP is not an authorisation model.</li>
+<li>Remote servers: OAuth, scoping, revocation and audit remain your problem.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Model Context Protocol, "The 2026-07-28 Specification" (stateless core, MRTR, deprecation policy): https://blog.modelcontextprotocol.io/posts/2026-07-28/</li>
 </ul></article><nav class='pager'><a href='0149-function-calling-in-depth.html'>&larr; function calling in depth</a><a class='next' href='0151-a2a-and-agent-to-agent-protocols-awareness.html'>A2A and agent-to-agent protocols awareness &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#sources'>Sources</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

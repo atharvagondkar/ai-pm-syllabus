@@ -467,60 +467,64 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="agent-harness-engineering-runtime-state-tool-execution-checks-recovery">agent harness engineering (runtime, state, tool execution, checks, recovery)</h1>
-<blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>agent harness engineering (runtime, state, tool execution, checks, recovery) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>agent harness engineering (runtime, state, tool execution, checks, recovery) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state agent harness engineering (runtime, state, tool execution, checks, recovery) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break agent harness engineering (runtime, state, tool execution, checks, recovery) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply agent harness engineering (runtime, state, tool execution, checks, recovery) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether agent harness engineering (runtime, state, tool execution, checks, recovery) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="agent-harness-engineering-runtime-state-tool-execution-checks-recovery">Agent harness engineering (runtime, state, tool execution, checks, recovery)</h1>
+<h2 id="definition">Definition</h2>
+<p>The agent harness is everything around the model that turns text generation into reliable action: the runtime loop, context assembly, tool execution and validation, state persistence, permission and budget checks, error handling and recovery, logging and tracing. If the model is the engine, the harness is the rest of the car — brakes, steering, dashboard, seatbelts. Two products using the same model differ mostly in harness quality.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A brilliant analyst with no desk, no filing system, no phone etiquette and no manager will underperform a good analyst inside a well-run office. The harness is the office: how briefs arrive, what tools are on the desk, which forms need signatures, how work is filed, and what happens when something goes wrong at 2 a.m. PMs who only evaluate models are hiring analysts and ignoring the office.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>User task -&gt; [Harness: context assembly -&gt; model -&gt; tool execution
+             -&gt; checks/guardrails -&gt; state/checkpoint -&gt; recovery]
+Loop until done / step, cost or time limit; every step traced</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>A production harness loop: assemble context (instructions, memory, retrieved data, tool definitions), call the model, parse its proposed action, run checks (schema validation, permission and envelope checks, policy filters), execute the tool with timeouts and retries, record the result in state and trace, and repeat until done, budget exhausted or escalation triggered.</p>
+<p>Each stage has known engineering answers. Tool execution: timeouts per tool, retry only idempotent operations with backoff, circuit breakers for failing dependencies. Checks: validate arguments against schema and business rules before execution; verify results after (did the refund actually post?). Recovery: checkpoint state, resume after crashes, and define fallbacks — smaller model, cached answer, human handoff — per failure type. Context assembly: prune and summarise history, inject only relevant tools, and protect instruction hierarchy against injected content from tool results.</p>
+<pre><code>per-step reliability multiplies across steps (illustrative: assumes equal, independent per-step success probabilities):
+0.99^20 = 0.82    0.995^20 = 0.90    0.999^20 = 0.98
+harness work is how you move the base, step by step</code></pre>
+<p>That exponent is the argument for harness investment: in a 20-step task, lifting per-step reliability from 99% to 99.5% beats most model upgrades, and it is engineering you control. Observability belongs in the harness from day one: every step traced with inputs, outputs, latency, cost and check outcomes, because without traces every failure is an anecdote.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: an invoice-processing agent fails 18% of tasks. Tracing shows the model reasons fine; failures are a PDF parser timing out (7%), duplicate invoice creation on retry (5%), context overflow on long email threads (4%) and a currency field parsed as string (2%). Harness fixes: parser timeout with async fallback, idempotency key on invoice creation, thread summarisation before context assembly, schema coercion with validation. Failure rate falls to 4% with the same model and prompt. The roadmap lesson: instrument first, and expect the top fixes to be unglamorous plumbing.</p>
+<p>One more harness responsibility deserves explicit naming: deterministic guardrails around nondeterministic components. Budgets, permission checks, schema validation, rate limits and output filters should behave identically on every run, so that when behaviour varies you know the variation came from the model, not the scaffolding. Teams often invert this — rigid prompts, loose runtime — and then cannot reproduce failures. Invert it back: flexible model, rigid harness, and every incident becomes diagnosable because the deterministic layer's logs can be trusted absolutely.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Investment</th><th>Reliability gain</th><th>Cost</th><th>When it dominates</th></tr></thead><tbody>
+<tr><td>Bigger model</td><td>Reasoning quality</td><td>Per-token, ongoing</td><td>Genuinely hard reasoning steps</td></tr>
+<tr><td>Harness checks and recovery</td><td>Per-step reliability</td><td>Engineering time, once</td><td>Long tasks, real side effects</td></tr>
+<tr><td>Better prompts</td><td>Behaviour shaping</td><td>Cheap, fragile</td><td>Early prototypes</td></tr>
+<tr><td>More tools</td><td>Capability breadth</td><td>Selection accuracy, risk</td><td>Missing capability, not reliability</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain agent harness engineering (runtime, state, tool execution, checks, recovery) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>No timeouts:</strong> one hung tool hangs the task and the user's patience with it.</li>
+<li><strong>Retry everything:</strong> non-idempotent retries create duplicates; classify operations first.</li>
+<li><strong>Checks only before execution:</strong> never verifying the result landed; silent partial failures accumulate.</li>
+<li><strong>Context assembly as dumping:</strong> full history plus all tools every turn — cost, latency and confusion.</li>
+<li><strong>Recovery as restart:</strong> crashing runs restart and repeat side effects instead of resuming from checkpoints.</li>
+<li><strong>No trace, no learning:</strong> failures cannot be clustered or counted, so the roadmap becomes opinion.</li>
+<li><strong>Harness logic in prompts:</strong> budget and permission rules the model is asked to remember instead of the runtime enforcing.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Model versus harness — where do you invest?</strong></p>
+<p>A: Instrument first. If failures are reasoning, model and prompts; if they are timeouts, duplicates, context and validation — the usual majority — harness. Per-step reliability compounds across steps.</p>
+<p><strong>Q: What checks run before a tool executes?</strong></p>
+<p>A: Schema validation, permission and envelope checks, business-rule caps, and injection screening on arguments derived from untrusted content.</p>
+<p><strong>Q: How do you handle a failing dependency mid-task?</strong></p>
+<p>A: Timeout, bounded retry if idempotent, circuit breaker, then a designed fallback: queue for later, degrade gracefully, or escalate with state preserved.</p>
+<p><strong>Q: What must every trace contain?</strong></p>
+<p>A: Task and step IDs, context version, model and prompt versions, proposed action, check outcomes, tool result, latency and cost — enough to replay and to cluster failures.</p>
+<p><strong>Q: Build or buy the harness?</strong></p>
+<p>A: Buy commodity loop and tracing; build the parts encoding your permissions, business rules and recovery semantics, because those are your product's risk model.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Harness = loop, context, tool execution, checks, state, recovery, traces.</li>
+<li>Per-step reliability compounds: 0.99^20 = 0.82; plumbing moves the base.</li>
+<li>Timeouts everywhere; retry only idempotent operations.</li>
+<li>Validate before execution, verify after.</li>
+<li>Checkpoint and resume; never restart into duplicate side effects.</li>
+<li>Trace every step or fly blind.</li>
 </ul></article><nav class='pager'><a href='0155-autonomy-envelope-permissions-budgets-approval-thresholds-escalation.html'>&larr; autonomy envelope (permissions, budgets, approval thresholds, escalation)</a><a class='next' href='0157-computer-browser-use-agents.html'>computer/browser use agents &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

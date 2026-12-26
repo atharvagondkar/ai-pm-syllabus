@@ -468,59 +468,62 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="why-evals-are-now-a-core-pm-skill">Why evals are now a core PM skill</h1>
-<blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Why evals are now a core PM skill is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Why evals are now a core PM skill — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Why evals are now a core PM skill in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Why evals are now a core PM skill into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Why evals are now a core PM skill under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Why evals are now a core PM skill is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Evals are systematic measurements of AI system quality: curated test sets, scoring rubrics, human and model judges, and production quality monitoring, used to decide what to build, whether a change helped, and whether to ship. They are now a core PM skill because AI products are probabilistic: behaviour cannot be fully specified in advance, so defining and measuring "good" becomes the product definition itself.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Traditional software PMs write requirements and engineering verifies them deterministically: the button either works or it does not. An AI feature is more like hiring and training a team member whose judgement you shape but never fully script. Evals are the performance-management system: what good looks like, how you sample the work, how you know training helped. A PM who cannot run that system is managing by anecdote.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Model/prompt change -&gt; golden set -&gt; eval scores by slice
+  -&gt; ship / no-ship decision -&gt; production feedback -&gt; new eval cases
+Evals turn 'feels better' into a repeatable PM decision</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>The shift has four causes. First, specification moved: prompts and models do not encode behaviour the way code does, so the eval set is the closest thing to a spec — it says what quality means on cases that matter. Second, change is constant and risky: model swaps, prompt edits and retrieval changes can improve one slice and regress another silently; only regression evals catch this before users do. Third, demos lie: a feature that dazzles on ten hand-picked examples can fail on the long tail of real inputs, and evals are how you see the tail before launch. Fourth, trade-offs are quantitative: quality versus cost versus latency decisions need numbers per segment, not opinions.</p>
+<p>The PM's specific contribution is not writing judge code; it is defining quality. What counts as a failure for this user and task? Which slices matter (new users, regional languages, high-value accounts)? What threshold blocks launch? Those are product decisions that engineers cannot make alone, and if the PM does not make them, they get made by default — by whatever the benchmark or the loudest stakeholder rewards.</p>
+<pre><code>PM owns:  quality definition, slices, thresholds, launch call
+Eng owns: eval infrastructure, judges, pipelines
+Shared:   error analysis, failure taxonomy, fix prioritisation</code></pre>
+<p>Career-wise, eval fluency is also a differentiator: it signals you can ship probabilistic products responsibly, which is precisely what hiring managers for AI PM roles probe. The skill stack is learnable: failure taxonomies, golden datasets, judge calibration, error analysis and online metrics — the topics that follow in this syllabus.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a team swaps to a cheaper model for a support assistant. Demo conversations look identical; the PM without evals ships and saves 30% on inference. The PM with evals runs 600 golden cases first: overall quality drops 1 point, but refund-related answers drop 9 points and Hindi-language quality drops 12. Decision: route refund and Hindi traffic to the stronger model, cheap model elsewhere — capturing most of the saving without the hidden regressions. Same model swap, opposite outcomes, decided entirely by measurement the PM insisted on.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Practice</th><th>Traditional PM</th><th>AI PM with evals</th><th>AI PM without</th></tr></thead><tbody>
+<tr><td>Spec</td><td>Requirements doc</td><td>Eval set plus rubric as living spec</td><td>Prompt tweaks and hope</td></tr>
+<tr><td>Change safety</td><td>QA pass/fail</td><td>Regression suites per slice</td><td>Users find regressions</td></tr>
+<tr><td>Launch call</td><td>Feature complete</td><td>Thresholds on quality, harm, cost</td><td>Demo looked good</td></tr>
+<tr><td>Prioritisation</td><td>Roadmap opinion</td><td>Largest failure cluster first</td><td>Loudest anecdote first</td></tr>
+<tr><td>Vendor/model choice</td><td>Feature checklist</td><td>Bake-off on own eval set</td><td>Benchmark marketing</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Why evals are now a core PM skill in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Evals as engineering's problem:</strong> quality definition defaults to generic benchmarks that do not reflect your users.</li>
+<li><strong>Demo-driven shipping:</strong> hand-picked examples substituting for representative measurement.</li>
+<li><strong>One blended score:</strong> slice regressions hidden inside a stable average.</li>
+<li><strong>Eval set built once:</strong> frozen while users, data and product move; scores become fiction.</li>
+<li><strong>Measuring what is easy:</strong> exact-match on tasks where judgement matters, because rubrics take effort.</li>
+<li><strong>No threshold, no decision:</strong> dashboards nobody acts on; evals must gate launches and prioritise fixes or they are decoration.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Why must PMs own evals rather than delegate to engineering?</strong></p>
+<p>A: Defining quality — failures, slices, thresholds, launch criteria — is product judgement. Engineering owns infrastructure; if PMs abdicate the definition, benchmarks and anecdotes define the product.</p>
+<p><strong>Q: How do evals change your roadmap process?</strong></p>
+<p>A: Failure-cluster sizes prioritise fixes, regression suites gate changes, and model or vendor decisions become bake-offs on our own cases with cost and latency attached.</p>
+<p><strong>Q: A stakeholder wants to ship based on a great demo. Response?</strong></p>
+<p>A: Show the eval results on representative and adversarial slices, name the known failure rate and its cost, and agree the threshold explicitly — ship if the numbers clear it, with monitoring and rollback if not.</p>
+<p><strong>Q: What eval skills should an AI PM build first?</strong></p>
+<p>A: Error analysis and failure taxonomies, golden dataset design, rubric writing, judge calibration basics, and reading online quality metrics by slice.</p>
+<p><strong>Q: How do evals relate to product sense?</strong></p>
+<p>A: They operationalise it. Product sense says what good means for this user; evals make that definition testable, trackable and arguable with evidence.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Probabilistic products cannot be fully specced; evals are the living spec.</li>
+<li>PM owns quality definition, slices, thresholds and the launch call.</li>
+<li>Model/prompt changes regress silently; regression evals catch it first.</li>
+<li>Demos hide the long tail; representative eval sets reveal it.</li>
+<li>Quality-cost-latency trade-offs need numbers per slice.</li>
+<li>Eval fluency is a hiring differentiator for AI PM roles.</li>
 </ul></article><nav class='pager'><a href='0163-agent-evaluation-trajectory-evaluation-task-completion-tool-call-correctness-cos.html'>&larr; agent evaluation (trajectory evaluation, task completion, tool-call correctness, cost/time per task)</a><a class='next' href='0165-defining-quality-and-failure-taxonomies.html'>defining quality and failure taxonomies &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

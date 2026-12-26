@@ -467,60 +467,62 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="defining-quality-and-failure-taxonomies">defining quality and failure taxonomies</h1>
-<blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>defining quality and failure taxonomies is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>defining quality and failure taxonomies — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state defining quality and failure taxonomies in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break defining quality and failure taxonomies into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply defining quality and failure taxonomies under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether defining quality and failure taxonomies is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="defining-quality-and-failure-taxonomies">Defining quality and failure taxonomies</h1>
+<h2 id="definition">Definition</h2>
+<p>Defining quality means stating, for a specific user and task, what a good output is, what failures matter and how much each matters. A failure taxonomy is the structured catalogue of ways outputs can go wrong — categories with definitions, examples and severity — used to label eval cases, cluster production errors and prioritise fixes. Together they convert "quality feels off" into countable, arguable facts.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A hospital does not track "bad outcomes" as one number; it distinguishes infection, medication error, delayed diagnosis and communication failure, because each has different causes, severity and fixes. AI quality needs the same discipline. Until failures have names, every review meeting relitigates impressions; once they have names and counts, the roadmap writes itself.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Raw failures -&gt; taxonomy (type x severity x slice) -&gt; label cases
+  -&gt; count harm-weighted failures -&gt; fix biggest class -&gt; re-measure</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Start from the task and its stakes. For a support assistant: correctness (factually right), groundedness (supported by retrieved sources), completeness (all parts answered), tone, policy compliance, and action correctness if tools are involved. Each dimension needs a rubric with anchored levels — what a 1, 3 and 5 look like, with examples — because unanchored scales drift between raters and over time.</p>
+<p>The taxonomy is built bottom-up from real failures, not invented top-down in a workshop. Sample outputs, label what went wrong in plain language, cluster into categories, then formalise: each category gets a definition, inclusion and exclusion rules, examples and counterexamples, and a severity weight reflecting user harm.</p>
+<pre><code>quality score = sum over dimensions (weight x dimension score)
+harm-weighted failure rate = sum(severity_i x count_i) / total outputs</code></pre>
+<p>Severity weighting is the PM's key judgement: a wrong refund amount and a slightly stiff tone are both "failures" but must never count equally. Taxonomies also need an "other" bucket whose size you monitor; when "other" exceeds roughly 10% of failures, the taxonomy no longer describes reality and needs revision. Version the taxonomy, because changing categories breaks trend lines — keep mappings from old to new.</p>
+<p>Slices matter as much as categories: quality by language, user segment, intent and input difficulty. A taxonomy without slicing hides concentrated harm inside acceptable averages.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a loan-eligibility assistant's outputs are sampled: 400 responses labelled. Failure clusters: invented policy details 11%, correct policy but missing a required disclosure 8%, arithmetic errors in EMI calculation 6%, tone too casual for a rejection 4%, other 3%. Severity weights: invented policy and missing disclosure are compliance-grade (weight 5), arithmetic weight 3, tone weight 1. Harm-weighted, invented policy dominates despite similar counts. Fixes follow the weighted ranking: retrieval grounding and disclosure templates first, calculator tool second, tone prompt last. Without the taxonomy, the team would have polished tone because it was most visible in demos.</p>
+<p>Quality definitions also need an owner and a review rhythm, because they encode policy that changes. When regulation, pricing or product scope shifts, yesterday's rubric silently grades against yesterday's rules, and teams optimise toward compliance with a ghost. Put the quality definition under the same change control as the product spec: versioned, reviewed when policy moves, and communicated to everyone labelling or judging. The taxonomy is a living document or it is a historical artefact; there is no third state.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Signal</th><th>Cost</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>Single satisfaction score</td><td>Overall trend</td><td>Low</td><td>No diagnosis, hides severity</td></tr>
+<tr><td>Dimension rubrics</td><td>Where quality is weak</td><td>Rubric design, rater training</td><td>Drift without anchors</td></tr>
+<tr><td>Failure taxonomy with counts</td><td>What to fix first</td><td>Labelling effort</td><td>Needs maintenance as product changes</td></tr>
+<tr><td>Severity-weighted harm rate</td><td>Risk-aligned priority</td><td>Judgement calls on weights</td><td>Weights can be gamed or disputed</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain defining quality and failure taxonomies in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Taxonomy from imagination:</strong> categories invented in a workshop that match no real failure; build from sampled outputs.</li>
+<li><strong>Overlapping categories:</strong> raters cannot choose consistently, counts become noise. Test with inter-rater agreement.</li>
+<li><strong>Equal weighting:</strong> cosmetic and compliance failures averaged together.</li>
+<li><strong>"Other" bucket ignored:</strong> taxonomy silently stops describing the product.</li>
+<li><strong>No severity or slice view:</strong> concentrated harm to a small segment invisible in the average.</li>
+<li><strong>Unversioned changes:</strong> category edits break every trend chart and launch comparison.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How do you define quality for a new AI feature?</strong></p>
+<p>A: From task and stakes: dimensions that matter, anchored rubrics with examples, severity weights for failures, and slices where harm could concentrate. Then validate against real outputs.</p>
+<p><strong>Q: How is a failure taxonomy built?</strong></p>
+<p>A: Bottom-up: sample outputs, label failures in plain language, cluster, formalise with definitions and examples, check rater agreement, version it.</p>
+<p><strong>Q: Why severity-weight failures?</strong></p>
+<p>A: Because counts alone mislead: ten tone slips matter less than one invented policy. Weighting aligns the roadmap with user harm and regulatory risk.</p>
+<p><strong>Q: When do you revise the taxonomy?</strong></p>
+<p>A: When "other" grows beyond about 10% of failures, when the product gains new capabilities or users, or when raters consistently disagree on a boundary.</p>
+<p><strong>Q: Quality definition versus eval set — which first?</strong></p>
+<p>A: Definition first, briefly; then the eval set tests whether the definition survives contact with real cases. Iterate both together.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Quality = dimensions, anchored rubrics, severity weights, slices.</li>
+<li>Build taxonomies bottom-up from sampled real failures.</li>
+<li>Harm-weighted failure rate beats raw counts for prioritisation.</li>
+<li>Monitor the "other" bucket; over ~10% means revise.</li>
+<li>Version the taxonomy; map old categories to new.</li>
+<li>Averages hide concentrated harm; always slice.</li>
 </ul></article><nav class='pager'><a href='0164-why-evals-are-now-a-core-pm-skill.html'>&larr; Why evals are now a core PM skill</a><a class='next' href='0166-golden-datasets-representative-edge-adversarial.html'>golden datasets (representative, edge, adversarial &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

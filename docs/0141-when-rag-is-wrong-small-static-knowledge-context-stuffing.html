@@ -467,60 +467,70 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="when-rag-is-wrong-small-static-knowledge-context-stuffing">when RAG is wrong (small static knowledge → context stuffing</h1>
-<blockquote>B5. Search, RAG and knowledge systems [P0/L2, P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>when RAG is wrong (small static knowledge → context stuffing is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>when RAG is wrong (small static knowledge → context stuffing — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state when RAG is wrong (small static knowledge → context stuffing in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break when RAG is wrong (small static knowledge → context stuffing into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply when RAG is wrong (small static knowledge → context stuffing under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether when RAG is wrong (small static knowledge → context stuffing is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="when-rag-is-wrong-small-static-knowledge-and-context-stuffing">When RAG is wrong: small static knowledge and context stuffing</h1>
+<h2 id="definition">Definition</h2>
+<p>RAG is the wrong tool when the knowledge is small, static, and fits comfortably in context — a product manual of 40 pages, a fixed policy set, a single codebase module — where placing the full text (context stuffing) in every request, ideally with prompt caching, beats building retrieval infrastructure. It is also wrong when the need is behaviour change (fine-tuning), live data (tools/APIs), or exact computation (code/SQL), which neighbouring topics cover. The PM skill is matching mechanism to knowledge shape instead of defaulting to the fashionable architecture.</p>
+<h2 id="intuition">Intuition</h2>
+<p>You do not build a library catalogue and hire a librarian for the twelve books on your desk. You keep them open in front of you. Retrieval infrastructure — chunking, embeddings, vector indexes, sync pipelines — is a librarian: worth it for a warehouse, overhead for a desk. Modern long-context models with caching have moved many corpora from warehouse to desk.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>The decision variables: corpus size in tokens, change frequency, query volume, permission complexity, and citation needs. If the corpus is under roughly 50–100K tokens, changes rarely, and has uniform permissions, stuffing it into context (cached prefix) gives the model complete information, eliminates retrieval misses entirely, and simplifies the system to prompt plus cache. Cost per query is input tokens times price, discounted heavily on cache hits; compare against RAG's embedding, indexing, retrieval, and maintenance costs plus its failure modes.</p>
+<pre><code>stuffing cost/query  ~ corpus_tokens x p_in x (1 - cache_discount) + output cost
+RAG cost/query       ~ retrieved_tokens x p_in + retrieval infra + ingestion upkeep
+choose stuffing when: corpus small/static, permissions uniform, cache hit rate high
+choose RAG when: corpus large/changing, per-user permissions, many sources</code></pre>
+<p>Limits appear quickly. Context rot degrades recall as stuffed size grows toward hundreds of thousands of tokens, especially with similar, conflicting material. Per-user permission differences break stuffing — you cannot stuff documents some users must not see. Frequent updates invalidate caches and require version discipline. Latency grows with prefill size on cache misses. And citation precision is weaker when the model reads everything versus a few labelled passages.</p>
+<p>Hybrid patterns exist: stuff the stable core (policy, glossary, product spec) as a cached prefix, retrieve the variable tail (tickets, records, recent changes). This often beats either pure approach and should be the default consideration.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Knowledge small + static?]
+            |
+            v
+        [Fits context safely?]
+            |
+            v
+        [Stuff context, skip RAG]
+            |
+            v
+        &lt; Else retrieve (RAG) &gt;
+            |
+            v
+        [Re-check as corpus grows]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a device-support assistant over a 60-page manual, about 45K tokens, updated quarterly, same content for all users. A RAG build would take weeks and introduce retrieval misses on cross-referencing questions ("does the warranty in section 9 cover the accessory in section 3?"). Stuffing the manual as a cached prefix: hypothetical input cost per query falls to a few tenths of a cent at high cache-hit rates, answer accuracy on the golden set is 91% versus 84% for a quick RAG prototype, and there is no index to keep fresh. When the manual grows to 400 pages across 30 product variants with regional differences, the calculus flips to retrieval with metadata filtering. Hypothetical numbers; corpus shape decides.</p>
+<p>The boundary moves over time in both directions. Models gain context and caching gets cheaper, pulling larger corpora into stuffing range; corpora grow and diversify, pushing toward retrieval. Revisit the decision on a schedule with current numbers: corpus tokens, change rate, query volume, cache hit rate, answer accuracy, and cost per success for the incumbent approach. Teams that treat the choice as permanent architecture rather than a revisable trade-off end up either maintaining retrieval infrastructure for a pamphlet or stuffing a library into every request at ruinous cost.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Dimension</th><th>Context stuffing</th><th>RAG retrieval</th></tr></thead><tbody>
+<tr><td>Corpus fit</td><td>Small, static, uniform access</td><td>Large, changing, permissioned</td></tr>
+<tr><td>Failure modes</td><td>Rot, distraction, cache staleness</td><td>Retrieval misses, stale index</td></tr>
+<tr><td>Build/ops cost</td><td>Minimal</td><td>Connectors, index, sync, evals</td></tr>
+<tr><td>Cost per query</td><td>Higher tokens, cache-discounted</td><td>Lower tokens, infra overhead</td></tr>
+<tr><td>Cross-references</td><td>Excellent (sees everything)</td><td>Weak if passages not co-retrieved</td></tr>
+<tr><td>Citations</td><td>Coarser</td><td>Passage-level, precise</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain when RAG is wrong (small static knowledge → context stuffing in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Building RAG infrastructure for a 30-page static document.</li>
+<li>Stuffing a growing corpus until rot and cost quietly destroy quality and margin.</li>
+<li>Stuffing permissioned content where users have differing access.</li>
+<li>Forgetting cache invalidation when the stuffed document updates.</li>
+<li>Comparing stuffing cost without cache discounts, or RAG cost without upkeep.</li>
+<li>No exit plan: the corpus will grow; design the migration trigger in advance.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. When is RAG overkill?</strong> Small, static, uniformly-accessible knowledge that fits context with caching — stuffing is simpler, cheaper, and more accurate there.</p>
+<p><strong>Q2. What flips the decision to RAG?</strong> Corpus growth, frequent change, per-user permissions, many sources, or citation precision needs.</p>
+<p><strong>Q3. How do you compare costs honestly?</strong> Stuffing with cache-hit rates versus RAG tokens plus infrastructure and ingestion upkeep, per successful answer.</p>
+<p><strong>Q4. What is the hybrid pattern?</strong> Cached stuffed core for stable knowledge, retrieval for the variable tail.</p>
+<p><strong>Q5. How do you guard against rot when stuffing?</strong> Cap stuffed size, structure with headings, place key material prominently, and eval recall at real corpus size.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Small + static + uniform access → stuff context, cache the prefix.</li>
+<li>Large + changing + permissioned → RAG.</li>
+<li>Hybrid: stuffed core, retrieved tail.</li>
+<li>Compare cost per success including upkeep and cache effects.</li>
+<li>Set the migration trigger before the corpus outgrows stuffing.</li>
 </ul></article><nav class='pager'><a href='0140-rag-failure-taxonomy-retrieval-failure-vs-generation-failure-vs-stale-unauthoris.html'>&larr; RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content</a><a class='next' href='0142-behaviour-change-fine-tuning.html'>behaviour change → fine-tuning &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

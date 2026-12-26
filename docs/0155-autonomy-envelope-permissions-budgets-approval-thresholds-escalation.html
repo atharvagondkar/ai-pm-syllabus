@@ -467,60 +467,65 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="autonomy-envelope-permissions-budgets-approval-thresholds-escalation">autonomy envelope (permissions, budgets, approval thresholds, escalation)</h1>
-<blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>autonomy envelope (permissions, budgets, approval thresholds, escalation) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>autonomy envelope (permissions, budgets, approval thresholds, escalation) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state autonomy envelope (permissions, budgets, approval thresholds, escalation) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break autonomy envelope (permissions, budgets, approval thresholds, escalation) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply autonomy envelope (permissions, budgets, approval thresholds, escalation) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether autonomy envelope (permissions, budgets, approval thresholds, escalation) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="autonomy-envelope-permissions-budgets-approval-thresholds-escalation">Autonomy envelope (permissions, budgets, approval thresholds, escalation)</h1>
+<h2 id="definition">Definition</h2>
+<p>An autonomy envelope is the explicit boundary within which an agent may act without asking: which tools and data it may use, how much money, time and compute it may spend, which actions need approval above which thresholds, and what triggers escalation to a human. It is a product and policy artefact, versioned and auditable, not a vibe in a system prompt. Everything inside the envelope is the agent's discretion; everything outside requires permission or stops.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A company credit card with a limit, approved merchant categories and a manager who gets pinged above a threshold. The cardholder does not ask before every coffee, and cannot buy a car. The envelope is what lets you delegate at speed: trust is not binary, it is a shaped region, and good design makes the region as large as the evidence supports — no larger.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Proposed action -&gt; [tool allowed? scope? amount&lt;=threshold?
+                    budget + time left?] --all yes--&gt; execute + log
+                                      --any no---&gt; approval / escalate</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>An envelope has at least five dimensions. Permissions: tools, data scopes, and whether each is read or write. Budgets: tokens, tool calls, wall-clock time, and money the agent may commit. Thresholds: approval required above amount X, for recipients outside set Y, for actions affecting more than N records. Escalation triggers: low confidence, repeated failure, policy conflict, user distress, anything irreversible. Expiry: envelopes can be per-task, per-session or standing, and standing envelopes need review dates.</p>
+<p>Enforcement must live in the runtime, not the prompt. A prompt saying "never spend over Rs 10,000" is a request; a tool layer that rejects calls above the limit is a control. The model may be manipulated by injected content; the envelope check cannot be.</p>
+<pre><code>allow(action) if:
+  tool in permitted_tools AND scope within data_scope
+  AND amount &lt;= threshold[action_type]
+  AND spent + cost &lt;= budget AND elapsed &lt;= time_limit
+else: require approval or escalate, with reason logged</code></pre>
+<p>Envelope design is also a negotiation surface with customers: enterprise buyers ask exactly these questions — what can it do, what can it spend, who approves, what is logged. A clear envelope is a sales asset. Per-customer and per-role envelopes follow naturally: an intern's agent and a finance director's agent should not share one.</p>
+<p>Widening the envelope should be evidence-based and incremental: one dimension at a time, with monitoring on the newly permitted region and a pre-agreed rollback trigger.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a procurement agent's envelope: read catalogue and inventory; create purchase orders up to Rs 25,000 per order and Rs 2,00,000 per day from approved vendors; anything above, or any new vendor, needs manager approval; escalate on price variance over 10% from last purchase; task budget 15 minutes and a fixed token cap. In its first month it places 340 orders autonomously, escalates 41, and one escalation catches a vendor price error worth Rs 18,000. Finance then raises the per-order limit to Rs 40,000 for two proven categories only. The envelope grew where evidence was strong and stayed put elsewhere — the pattern to copy.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Design</th><th>Speed</th><th>Risk</th><th>Overhead</th><th>Fits</th></tr></thead><tbody>
+<tr><td>Wide envelope, post-hoc audit</td><td>Fast</td><td>Higher tail risk</td><td>Low</td><td>Low-value, reversible actions</td></tr>
+<tr><td>Narrow envelope, many gates</td><td>Slow</td><td>Low</td><td>Reviewer cost</td><td>Regulated, irreversible actions</td></tr>
+<tr><td>Tiered by amount/category</td><td>Balanced</td><td>Bounded</td><td>Policy design effort</td><td>Most real deployments</td></tr>
+<tr><td>Prompt-only instructions</td><td>Fast</td><td>Uncontrolled</td><td>None</td><td>Never for real side effects</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain autonomy envelope (permissions, budgets, approval thresholds, escalation) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Envelope in the prompt only:</strong> injection or model error walks straight through it. Enforce in the tool layer.</li>
+<li><strong>One dimension forgotten:</strong> spend capped but not time; tools capped but data scope wide open; per-action limit but no daily aggregate, so 500 small actions drain the budget.</li>
+<li><strong>Threshold gaming:</strong> actions split to stay under limits — by the model optimising, or by users. Aggregate limits and anomaly detection answer this.</li>
+<li><strong>Escalation to nowhere:</strong> triggers fire but no staffed queue receives them; the agent stalls or, worse, proceeds.</li>
+<li><strong>Static envelope:</strong> never widened despite evidence (value left on the table) or never narrowed after incidents.</li>
+<li><strong>Invisible envelope:</strong> users cannot see what the agent may do on their behalf, so trust and error reporting both suffer.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: What belongs in an autonomy envelope?</strong></p>
+<p>A: Permissions (tools, data, read/write), budgets (money, tokens, time, calls), approval thresholds, escalation triggers and expiry — enforced in the runtime and logged.</p>
+<p><strong>Q: Why not just instruct the model in the prompt?</strong></p>
+<p>A: Prompts are advisory and manipulable; envelope checks in the tool layer are deterministic. Defence in depth uses both, but only one is a control.</p>
+<p><strong>Q: How do you widen an envelope safely?</strong></p>
+<p>A: One dimension at a time, on approval-rate and incident evidence, with monitoring on the new region and a rollback trigger agreed before widening.</p>
+<p><strong>Q: Per-action limit versus aggregate limit?</strong></p>
+<p>A: You need both; per-action caps bound single mistakes, aggregates bound splitting, loops and slow drains.</p>
+<p><strong>Q: How do enterprises evaluate your agent?</strong></p>
+<p>A: Largely by its envelope: what it can access, spend and change, who approves, and what audit trail exists. A crisp envelope shortens security review.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Envelope = permissions + budgets + thresholds + escalation + expiry.</li>
+<li>Enforce in the runtime/tool layer, never only in the prompt.</li>
+<li>Cap per-action and aggregate spend, time, calls and tokens.</li>
+<li>Escalation triggers need a staffed destination and a deadline policy.</li>
+<li>Widen one dimension at a time on evidence; pre-agree rollback.</li>
+<li>Show users the envelope; visibility is part of trust.</li>
 </ul></article><nav class='pager'><a href='0154-human-in-the-loop-and-approval-gates.html'>&larr; human-in-the-loop and approval gates</a><a class='next' href='0156-agent-harness-engineering-runtime-state-tool-execution-checks-recovery.html'>agent harness engineering (runtime, state, tool execution, checks, recovery) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

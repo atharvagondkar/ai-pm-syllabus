@@ -467,59 +467,66 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="multi-agent-patterns-orchestrator-worker-subagents-critic-reflection-debate">multi-agent patterns (orchestrator–worker, subagents, critic/reflection, debate</h1>
-<blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>multi-agent patterns (orchestrator–worker, subagents, critic/reflection, debate is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>multi-agent patterns (orchestrator–worker, subagents, critic/reflection, debate) and their cost/failure overhead</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Multi-agent patterns (orchestrator–worker</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Critic/reflection, debate) and their cost/failure overhead</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break multi-agent patterns (orchestrator–worker, subagents, critic/reflection, debate into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply multi-agent patterns (orchestrator–worker, subagents, critic/reflection, debate under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether multi-agent patterns (orchestrator–worker, subagents, critic/reflection, debate is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="multi-agent-patterns-orchestrator-worker-subagents-critic-reflection-debate">Multi-agent patterns (orchestrator–worker, subagents, critic/reflection, debate)</h1>
+<h2 id="definition">Definition</h2>
+<p>Multi-agent patterns split work across several model instances with distinct roles and contexts. The main patterns: orchestrator–worker, where a lead agent decomposes a task, delegates subtasks to workers and synthesises results; subagents, workers with isolated context windows returning summaries; critic/reflection, a second pass that reviews and revises an output; and debate, where multiple agents argue positions and a judge or vote decides. A pattern is defined by who holds context, who decides, and what crosses each boundary.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A single agent with a huge context is one person researching, drafting and proofreading in one sitting, increasingly confused by their own notes. Multi-agent design is an org chart: a lead who briefs specialists, specialists who return memos rather than raw notebooks, and an editor who only checks. You pay coordination overhead to buy focus, parallelism and fresh eyes. Like an org chart, it can also buy meetings about meetings.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Orchestrator -&gt; decompose -&gt; Worker A --\
+                           -&gt; Worker B ---+-&gt; synthesis -&gt; answer
+                           -&gt; Worker C --/        ^
+Critic/reflection reviews draft ------------------/ (revise loop)</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>The strongest reason for subagents is context isolation: a worker can burn 50,000 tokens exploring a codebase or literature and return a 500-token summary, keeping the orchestrator's context clean for decisions. Parallelism is second: independent subtasks run concurrently, so wall-clock time approaches the slowest worker rather than the sum. Specialisation is third: different prompts, tools and even models per role — a cheap fast model for extraction, a strong model for synthesis.</p>
+<p>Costs scale just as concretely. Each agent re-reads its briefing, summaries lose detail, and the orchestrator can mis-decompose. Multi-agent research systems commonly report token use an order of magnitude above single-agent chat.</p>
+<pre><code>cost    ~ orchestrator tokens + sum(worker tokens) + synthesis tokens
+latency ~ decomposition + max(worker latency) + synthesis   (if parallel)
+gain    = coverage (parallel search) + verification (critic)
+loss    = bad decomposition + summary information loss</code></pre>
+<p>Critic/reflection works when the critic has a different vantage: a rubric, the source material, or a checker tool such as tests, a calculator or retrieval. A critic with the same context and no rubric mostly agrees — self-preference bias. Debate helps where disagreement is checkable or well structured; on open-ended taste questions it produces longer text, not better answers, and a majority vote among correlated models is weak evidence.</p>
+<p>Choose by task shape: breadth-first research suits orchestrator–worker; long-horizon coding suits a lead with subagents for exploration; high-stakes single outputs suit generate-then-critic; genuinely contested analysis may suit debate with a judge given explicit criteria.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: competitive research on 12 rival products. A single agent working sequentially takes about 36 minutes, and by product 8 its context is polluted and early details are being forgotten. Orchestrator–worker: 12 workers in parallel, each returning a structured one-page brief — pricing, positioning, evidence links — in about 4 minutes; the orchestrator synthesises a comparison in 3 more. Wall clock about 7 minutes, but token cost roughly 3-4x the single run because each worker re-reads instructions and sources. If the deliverable is a board one-pager, that trade is usually right; if it is a quick internal answer, it is waste. The PM decision is which tasks earn the multiplier, encoded as routing rules rather than left to user choice.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Pattern</th><th>Buys</th><th>Costs</th><th>Fails when</th></tr></thead><tbody>
+<tr><td>Orchestrator–worker</td><td>Coverage, parallelism</td><td>Decomposition errors, token multiplier</td><td>Subtasks are tightly coupled</td></tr>
+<tr><td>Subagents, isolated context</td><td>Clean lead context</td><td>Summary loss</td><td>Detail matters more than gist</td></tr>
+<tr><td>Critic/reflection</td><td>Error catching with rubric or tools</td><td>Latency, false alarms</td><td>Critic shares the blind spots</td></tr>
+<tr><td>Debate</td><td>Surfaces counterarguments</td><td>Long, correlated, judge-dependent</td><td>No checkable criteria</td></tr>
+<tr><td>Single agent</td><td>Simplicity, coherence</td><td>Context rot, sequential</td><td>Breadth or length is large</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain multi-agent patterns (orchestrator–worker, subagents, critic/reflection, debate in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Decomposition theatre:</strong> splitting a task that needed one coherent line of reasoning into fragments nobody can reassemble.</li>
+<li><strong>Summary telephone game:</strong> each handoff loses caveats; the final answer states confidently what a worker flagged as uncertain. Require evidence and uncertainty fields in worker output schemas.</li>
+<li><strong>Critic as rubber stamp:</strong> same model, same context, no rubric — agreement, not verification.</li>
+<li><strong>Unbounded fan-out:</strong> workers spawning workers. Cap depth, count and total budget at the orchestrator.</li>
+<li><strong>Blended accountability:</strong> when output is wrong, no single trace explains it. Log briefs, worker outputs and synthesis inputs.</li>
+<li><strong>Paying 10x for 2%:</strong> multi-agent machinery for tasks one well-prompted call already does at ceiling.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: When is multi-agent worth it?</strong></p>
+<p>A: Breadth across many independent subtasks, context pressure from exploration, or verification value from a critic with tools or a rubric. Not for tightly coupled reasoning that belongs in one head.</p>
+<p><strong>Q: How do you brief a worker?</strong></p>
+<p>A: Objective, scope boundaries, output schema, evidence requirements, budget, and what to do when blocked. Vague briefs are the top cause of useless worker output.</p>
+<p><strong>Q: Debate versus critic?</strong></p>
+<p>A: Critic for checking a draft against criteria; debate for contested questions where counterarguments themselves are the value, judged against stated criteria.</p>
+<p><strong>Q: How do you control cost?</strong></p>
+<p>A: Per-task token budgets, cheaper models for workers, caps on fan-out and depth, and routing rules so only qualifying tasks receive multi-agent treatment.</p>
+<p><strong>Q: How do you evaluate a multi-agent system?</strong></p>
+<p>A: End-task quality plus per-role diagnostics: decomposition quality, worker output quality sampled independently, synthesis faithfulness to worker evidence, and cost and latency per task.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Patterns: orchestrator–worker, isolated subagents, critic/reflection, debate.</li>
+<li>Real benefits: context isolation, parallelism, specialisation, verification.</li>
+<li>Real costs: token multiplier, summary loss, decomposition errors.</li>
+<li>A critic needs a rubric, tools or a different vantage, else it rubber-stamps.</li>
+<li>Worker briefs: objective, boundaries, schema, evidence, budget.</li>
+<li>Cap fan-out, depth and spend at the orchestrator; log every handoff.</li>
 </ul></article><nav class='pager'><a href='0151-a2a-and-agent-to-agent-protocols-awareness.html'>&larr; A2A and agent-to-agent protocols awareness</a><a class='next' href='0153-agent-memory-and-state-checkpointing-resumability.html'>agent memory and state, checkpointing, resumability &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

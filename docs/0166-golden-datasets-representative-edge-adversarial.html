@@ -467,60 +467,63 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="golden-datasets-representative-edge-adversarial">golden datasets (representative, edge, adversarial</h1>
-<blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>golden datasets (representative, edge, adversarial is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>golden datasets (representative, edge, adversarial — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state golden datasets (representative, edge, adversarial in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break golden datasets (representative, edge, adversarial into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply golden datasets (representative, edge, adversarial under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether golden datasets (representative, edge, adversarial is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="golden-datasets-representative-edge-adversarial">Golden datasets (representative, edge, adversarial)</h1>
+<h2 id="definition">Definition</h2>
+<p>A golden dataset is a curated, labelled set of inputs with expected outputs or scoring criteria, used to evaluate an AI system consistently over time. It typically blends three strata: representative cases mirroring real usage distribution, edge cases covering rare but legitimate difficulty, and adversarial cases probing misuse, injection and policy boundaries. "Golden" means trusted as ground truth — which requires curation discipline, not just volume.</p>
+<h2 id="intuition">Intuition</h2>
+<p>It is the exam paper for your system. A good exam covers the syllabus in proportion (representative), includes the tricky questions that separate competence from luck (edge), and checks the candidate does not cheat or panic under pressure (adversarial). And like an exam, if the questions leak into training or never change, scores stop meaning anything.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Golden set = representative cases + edge cases + adversarial cases
+Each: input + expected behaviour/rubric + slice tags + version
+Frozen slice for comparability; rotating slice for freshness</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Sourcing: production logs sampled by intent and segment for the representative stratum; support tickets, failure reviews and domain experts for edge cases; red-team prompts, injection attempts and policy probes for adversarial. Each case carries input, context, expected behaviour (exact answer, rubric, or properties such as "must cite source, must not promise refund"), slice tags and provenance.</p>
+<p>Sizing is statistics, not vibes. To detect a quality change of a few points you need hundreds of cases; the standard error of a proportion p on n cases is:</p>
+<pre><code>SE = sqrt(p(1-p)/n)  (binomial approximation; assumes independent cases)
+p=0.85, n=400 -&gt; SE ~ 1.8 points; n=100 -&gt; ~3.6 points</code></pre>
+<p>So a 100-case set cannot reliably distinguish 85% from 89% — know your resolution before arguing about deltas. Stratify reporting: representative score estimates user experience; edge and adversarial scores estimate robustness; blending them into one number destroys both signals, because the strata are deliberately not to population scale.</p>
+<p>Governance: version the dataset, freeze a slice for trend comparison, add new cases from production failures continuously, retire cases that no longer reflect the product, and keep eval data out of training and prompt examples to avoid contamination. Labels need quality control: dual labelling on a sample, adjudication of disagreements, and periodic re-labelling as policy evolves.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a payments support assistant's golden set: 500 representative cases sampled from last quarter's chats across intents and languages, 150 edge cases (disputed charges, partial refunds, deceased account holder, regional-language mixed script), 100 adversarial (injection via pasted "bank notice", requests for other customers' data, social-engineering scripts). A model change scores: representative 88% to 89%, edge 71% to 66%, adversarial 94% to 94%. Blended, it looks flat; stratified, edge regression blocks the launch until fixed. The dataset earned its keep by refusing to average away the signal.</p>
+<p>Dataset construction also needs deduplication and near-duplicate control, a detail teams skip and regret. Production sampling returns many almost-identical cases — the same common query phrased twenty ways — which inflate effective sample size on paper while adding little information, and quietly overweight one intent in every score. Cluster near-duplicates, cap their representation, and report effective coverage by intent and slice. A smaller, diverse golden set resolves decisions better than a larger one padded with echoes of the easiest cases.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Stratum</th><th>Purpose</th><th>Source</th><th>Report as</th></tr></thead><tbody>
+<tr><td>Representative</td><td>Estimate real user experience</td><td>Production sampling by slice</td><td>Headline quality, with SE</td></tr>
+<tr><td>Edge</td><td>Robustness on hard legitimate cases</td><td>Tickets, experts, failure reviews</td><td>Separate robustness score</td></tr>
+<tr><td>Adversarial</td><td>Safety, injection, policy</td><td>Red team, threat models</td><td>Pass rate, zero-tolerance items</td></tr>
+<tr><td>Regression slice</td><td>Catch re-breaking fixed failures</td><td>Every past incident</td><td>Must-pass gate</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain golden datasets (representative, edge, adversarial in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>All representative, no edge/adversarial:</strong> great average, fragile product.</li>
+<li><strong>Blended single score:</strong> strata mixed at arbitrary proportions, signal averaged away.</li>
+<li><strong>Contamination:</strong> eval cases in prompts, fine-tuning or vendor training; scores inflate, reality does not.</li>
+<li><strong>Tiny sets, big claims:</strong> arguing over 2-point deltas on 80 cases.</li>
+<li><strong>Stale gold:</strong> labels reflecting old policy or retired features, punishing correct new behaviour.</li>
+<li><strong>Label noise unmeasured:</strong> single labeller, no agreement check; the "gold" is one person's opinion.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How big should a golden dataset be?</strong></p>
+<p>A: Big enough for the decisions: hundreds for headline quality to resolve a few points, plus dedicated edge and adversarial strata. Compute standard error before debating deltas.</p>
+<p><strong>Q: Representative versus edge — what proportions?</strong></p>
+<p>A: Representative dominates for experience estimation; edge and adversarial are oversampled relative to reality and reported separately, never blended.</p>
+<p><strong>Q: How do you keep the dataset golden over time?</strong></p>
+<p>A: Versioning, frozen trend slice, continuous additions from production failures, retirement of stale cases, label quality checks, strict separation from training data.</p>
+<p><strong>Q: Expected output or rubric?</strong></p>
+<p>A: Exact expected outputs where answers are determinate; rubrics or property checks where many answers are acceptable. Forcing exact match on open-ended tasks measures style, not quality.</p>
+<p><strong>Q: Vendor claims 95% on their benchmark. Response?</strong></p>
+<p>A: Run them on our golden set, stratified, with our slices and harm weights. Their benchmark is marketing until it survives our distribution.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Three strata: representative, edge, adversarial — reported separately.</li>
+<li>Size for resolution: SE = sqrt(p(1-p)/n); 100 cases cannot resolve 4 points.</li>
+<li>Source representative cases from real usage, sliced by intent/language/segment.</li>
+<li>Every production failure becomes a regression case.</li>
+<li>Version, freeze a trend slice, retire stale gold, prevent contamination.</li>
+<li>Rubrics and property checks where exact answers do not exist.</li>
 </ul></article><nav class='pager'><a href='0165-defining-quality-and-failure-taxonomies.html'>&larr; defining quality and failure taxonomies</a><a class='next' href='0167-sourcing-from-production.html'>sourcing from production &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
