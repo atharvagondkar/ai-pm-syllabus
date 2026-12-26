@@ -467,60 +467,67 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="drift-and-quality-monitoring">drift and quality monitoring</h1>
-<blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>drift and quality monitoring is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>drift and quality monitoring — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state drift and quality monitoring in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break drift and quality monitoring into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply drift and quality monitoring under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether drift and quality monitoring is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="drift-and-quality-monitoring">Drift and quality monitoring</h1>
+<h2 id="definition">Definition</h2>
+<p>Drift is change over time in inputs, behaviour or quality: input drift (users ask different things, in different languages or formats), concept drift (the right answer changes because policy, prices or facts changed), and model/behaviour drift (a provider updates a model, or your own changes shift outputs). Quality monitoring is the continuous measurement — sampled judging, online metrics, guardrail signals — that detects drift before users or auditors do.</p>
+<h2 id="intuition">Intuition</h2>
+<p>An AI system is less like a bridge, built once and inspected annually, and more like a garden in changing weather: conditions shift daily, and yesterday's healthy state guarantees nothing. Monitoring is walking the garden with instruments. The dangerous failures are rarely sudden collapses; they are slow slides — a language mix shifting, a policy ageing, a provider model quietly changing — that nobody notices because no single day looks alarming.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Baseline quality/inputs -&gt; monitor live samples + input mix
+  -&gt; drift or quality drop detected -&gt; alert -&gt; root-cause -&gt; fix
+Frozen golden set separates system change from traffic change</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Monitor three layers. Inputs: intent distribution, language mix, input length, new entity rates, retrieval hit quality. Outputs: sampled quality judging against rubrics, refusal and escalation rates, format compliance, citation rates. Outcomes: task success, acceptance/edit/override, complaints, business metrics. Drift in inputs explains quality movement; quality movement without input drift points at the system or the world.</p>
+<p>Detection methods range from threshold alerts on key metrics to distribution comparisons (population stability index and similar) on input features, to scheduled eval runs on frozen golden sets — the frozen set isolates system change, while fresh production sampling captures world change. Both are needed; each alone misattributes.</p>
+<pre><code>alert design:
+quality sample: judge 300 production cases/day, alert on
+  3-day rolling drop &gt; 3 points vs 28-day baseline, per major slice
+input drift: weekly intent/language distribution vs baseline
+frozen golden set: nightly run; movement = system change</code></pre>
+<p>Alert quality matters as much as coverage: thresholds inside noise produce alarm fatigue and ignored pages. Use rolling windows, minimum sample sizes, slice-level alerts only where volume supports them, and a named responder with a runbook: verify, localise (input, system or world), mitigate (rollback, prompt fix, data refresh), and add regression cases.</p>
+<p>Provider model updates deserve explicit handling: pin versions where possible, re-run evals on version change, and monitor behaviour fingerprints — refusal rate, verbosity, format — that shift when a silent update lands.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a support assistant's quality sample slides from 88% to 84% over five weeks, no single week alarming. Slice view: one regional language fell from 86% to 71% while others held. Input monitoring shows that language's share doubled after a marketing campaign, bringing dialectal phrasing the retrieval corpus handles poorly. Diagnosis: input drift exposing a coverage gap, not model decay. Response: corpus expansion for that dialect, golden-set additions, and a slice-level alert so the next slide is caught in days. Without slice monitoring, the average would have hidden the slide until complaints organised themselves.</p>
+<p>Monitoring also needs a periodic review of what is not monitored. New features, new languages and new user segments routinely launch without quality sampling, because instrumentation was scoped to the original product. A quarterly coverage audit — every significant slice listed beside its quality estimate and sample size — exposes blind spots before they become incidents. The most dangerous drift is in the slice nobody is watching, and only an explicit coverage review finds it.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Signal</th><th>Detects</th><th>Speed</th><th>False-alarm risk</th></tr></thead><tbody>
+<tr><td>Frozen golden set, nightly</td><td>System/model change</td><td>Fast</td><td>Low; blind to world change</td></tr>
+<tr><td>Production quality sampling</td><td>Real quality movement</td><td>Medium</td><td>Judge noise, sampling variance</td></tr>
+<tr><td>Input distribution monitoring</td><td>User/world shift</td><td>Fast</td><td>Benign shifts alert too</td></tr>
+<tr><td>Online outcome metrics</td><td>Business impact</td><td>Slow, confounded</td><td>Many causes, one number</td></tr>
+<tr><td>Complaint monitoring</td><td>Severe visible harm</td><td>Slow</td><td>Only the vocal minority</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain drift and quality monitoring in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Averages only:</strong> slice slides diluted into a calm-looking mean.</li>
+<li><strong>Thresholds inside noise:</strong> alarm fatigue; real alerts ignored with the false ones.</li>
+<li><strong>No frozen reference:</strong> cannot separate system change from world change.</li>
+<li><strong>Monitoring without runbook:</strong> alerts fire, nobody owns response, drift continues.</li>
+<li><strong>Silent provider updates:</strong> behaviour shifts with no version change on your side; fingerprint refusal/verbosity/format.</li>
+<li><strong>Judge drift:</strong> the measuring instrument changes and masquerades as quality movement; recalibrate judges.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Types of drift and how you detect each?</strong></p>
+<p>A: Input drift via distribution monitoring, concept drift via policy/fact change tracking and production sampling, system drift via frozen golden-set runs and behaviour fingerprints.</p>
+<p><strong>Q: Quality dropped 3 points this month. First steps?</strong></p>
+<p>A: Slice it, check input distributions, run the frozen set, verify judge calibration — localise to input, system or world before fixing anything.</p>
+<p><strong>Q: How do you avoid alarm fatigue?</strong></p>
+<p>A: Rolling windows, minimum samples, thresholds beyond noise, slice alerts only where volume supports them, and periodic alert review.</p>
+<p><strong>Q: Provider silently updates the model. Defences?</strong></p>
+<p>A: Version pinning where offered, eval re-runs on change, behaviour fingerprint monitoring, and contractual notice where negotiable.</p>
+<p><strong>Q: Monitoring cadence?</strong></p>
+<p>A: Continuous online metrics, daily quality sampling, nightly frozen-set runs, weekly input-drift review — scaled to traffic and stakes.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Drift: inputs, concepts (right answers), system behaviour.</li>
+<li>Monitor inputs, outputs and outcomes; slice everything.</li>
+<li>Frozen golden set isolates system change; production sampling catches world change.</li>
+<li>Thresholds beyond noise, rolling windows, named responder with runbook.</li>
+<li>Fingerprint provider behaviour; pin versions where possible.</li>
+<li>Slow slides are the norm; design detection for them.</li>
 </ul></article><nav class='pager'><a href='0177-observability-and-tracing-prompt-response-tool-traces-latency-cost-errors.html'>&larr; observability and tracing (prompt/response/tool traces, latency, cost, errors</a><a class='next' href='0179-feedback-loops-explicit-implicit.html'>feedback loops (explicit/implicit &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

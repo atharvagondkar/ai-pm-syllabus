@@ -469,58 +469,54 @@
 </aside>
 <main><article><h1 id="personalisation-controls-and-memory-transparency">personalisation controls and memory transparency</h1>
 <blockquote>B8. AI UX and human–AI interaction [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>personalisation controls and memory transparency is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>personalisation controls and memory transparency — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state personalisation controls and memory transparency in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break personalisation controls and memory transparency into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Personalisation controls and memory transparency let users see what an AI system remembers about them, correct or delete it, and decide whether personalisation is on at all. Memory here means stored facts, preferences and past interactions injected into future context — distinct from model training. Transparency means the user can inspect that store in plain language, not guess why the assistant suddenly knows their dog's name.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Memory creates the "how did it know that?" moment, which reads as either magic or surveillance depending on whether the user remembers granting it. The same recalled preference delights when expected and alarms when surprising. Controls convert memory from something done to the user into something the user curates — and curation also improves quality, because stale or wrong memories are a leading cause of confidently wrong personalised answers.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Stored memory/preferences -&gt; visible list user can view/edit/delete
+  -&gt; used in answers with attribution ('based on your saved X')</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Separate memory into types with different rules: <strong>profile facts</strong> (name, role, location), <strong>preferences</strong> (tone, format, dietary), <strong>episodic history</strong> (past conversations, documents), and <strong>inferred traits</strong> (likely interests, risk appetite). Inferred traits need the strongest controls because users never stated them. The control surface needs: a readable memory list with source and date ("You told me on 3 May…"), edit and delete per item, pause/forget-all, per-context scoping (work vs personal, per workspace), and a clear statement of whether memory trains shared models — it should not, by default. In-product, signal memory use at the moment it matters: "Using your saved preference for concise summaries — change" with a one-tap path to the control. Technically, memory is retrieval: stored items are embedded or keyed and injected into context, so deletion must remove them from the store, indexes and caches, and propagate to backups on a defined schedule. Consent must be granular and revocable; a single buried toggle fails both ethics and, in many jurisdictions, law.</p>
+<pre><code>memory value = relevance × accuracy × user awareness
+if awareness ≈ 0, even accurate memory feels like surveillance</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply personalisation controls and memory transparency under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether personalisation controls and memory transparency is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a finance assistant remembers "prefers SGD, monthly summaries, risk-averse". A user later asks about a leveraged product; the assistant, using stale memory, frames the answer around capital preservation and omits the product's upside the user actually asked about. With transparency, the answer carries a chip: "Personalised using 3 saved preferences" expanding to the list, where the user updates risk preference in one tap. Hypothetical test result: users shown the chip rate trust 4.4/5 versus 3.6/5 without, and correction rate triples — corrections that improve every future answer.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>User control</th><th>Quality effect</th><th>Risk</th></tr></thead><tbody>
+<tr><td>No memory</td><td>Total</td><td>Generic answers, repetition</td><td>Feels dumb</td></tr>
+<tr><td>Silent memory</td><td>None</td><td>Relevant but surprising</td><td>Surveillance feeling, stale facts</td></tr>
+<tr><td>Memory + view/edit/delete</td><td>High</td><td>Improves via corrections</td><td>Build and deletion-propagation cost</td></tr>
+<tr><td>Session-only memory</td><td>Medium</td><td>Within-task continuity</td><td>No long-term benefit</td></tr>
+<tr><td>Inferred-trait personalisation</td><td>Low unless exposed</td><td>High relevance</td><td>Wrong inferences, sensitive traits</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain personalisation controls and memory transparency in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0191-feedback-capture-ux.html'>&larr; feedback capture UX</a><a class='next' href='0193-voice-ux-turn-taking-interruption-latency.html'>voice UX (turn-taking, interruption, latency) &rarr;</a></nav>
+<li><strong>Creepy recall</strong>: surfacing a sensitive fact (health, finances, location) in an unrelated context or on a shared screen.</li>
+<li><strong>Stale memory</strong>: old job, old address, old preference silently steering answers; add expiry and confirmation for volatile facts.</li>
+<li><strong>Delete that doesn't</strong>: item removed from UI but still in vector index or logs used for retrieval. Test deletion end-to-end.</li>
+<li><strong>Cross-context leakage</strong>: work memory appearing in a personal workspace, or one family member's facts in another's session.</li>
+<li><strong>Consent theatre</strong>: controls exist but are buried five menus deep; regulators and users judge findability, not existence.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Should memory be on by default?</strong> A: For low-sensitivity preferences with clear signalling, opt-out can work; for inferred or sensitive traits, opt-in. Default follows sensitivity and surprise, not growth targets.</p>
+<p><strong>Q: How do you handle wrong memories?</strong> A: Show provenance, make correction one tap at point of use, expire volatile facts, and let corrections override inference permanently.</p>
+<p><strong>Q: Memory vs training — what do you tell users?</strong> A: Plainly: "Saved memories personalise your answers; they are not used to train shared models" — if true. If training use exists, separate consent.</p>
+<p><strong>Q: How do you measure control quality?</strong> A: Findability in usability tests, correction and deletion completion rates, personalisation-off rate, and complaints mentioning unexpected recall.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Types: profile facts, preferences, episodic history, inferred traits — controls scale with inference.</li>
+<li>Show source and date per memory; edit/delete per item; pause and forget-all.</li>
+<li>Signal memory use in context with a path to controls.</li>
+<li>Deletion must propagate to indexes and caches, not just UI.</li>
+<li>Scope memory by workspace/context; expire volatile facts.</li>
+</ul>
+<h2 id="metrics-and-rollout">Metrics and rollout</h2>
+<p>Track memory-item correction rate, deletion completion, opt-out rate, and personalised-answer acceptance versus generic. A high opt-out rate after a memory launch usually indicates surprise, not dislike of relevance — fix signalling before removing capability. Roll out in stages: explicit preferences first, then episodic recall with provenance, then inferred traits only with explicit opt-in and sensitive-category exclusions. Publish a plain-language memory policy and test that users can find controls unaided; if findability fails in testing, it fails in production and possibly in a regulatory review.</p>
+<h2 id="edge-cases-to-design-for">Edge cases to design for</h2>
+<p>Shared devices and family accounts need profile separation so one person's memory never surfaces in another's session. Enterprise deployments need admin policy: memory off by default, retention caps, and exclusion of sensitive categories such as health, politics and precise location from inference altogether. Children and vulnerable users warrant stricter defaults and simpler controls. When memory conflicts with current instructions — saved preference says concise, user now asks for detail — the present instruction wins and the system may offer to update the preference. These edge cases are where memory products earn or lose trust, so test them explicitly rather than discovering them in complaints.</p></article><nav class='pager'><a href='0191-feedback-capture-ux.html'>&larr; feedback capture UX</a><a class='next' href='0193-voice-ux-turn-taking-interruption-latency.html'>voice UX (turn-taking, interruption, latency) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#metrics-and-rollout'>Metrics and rollout</a><a class='toc-2' href='#edge-cases-to-design-for'>Edge cases to design for</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

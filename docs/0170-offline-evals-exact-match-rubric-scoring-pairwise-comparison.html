@@ -467,60 +467,62 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="offline-evals-exact-match-rubric-scoring-pairwise-comparison">offline evals (exact match, rubric scoring, pairwise comparison)</h1>
-<blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>offline evals (exact match, rubric scoring, pairwise comparison) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>offline evals (exact match, rubric scoring, pairwise comparison) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state offline evals (exact match, rubric scoring, pairwise comparison) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break offline evals (exact match, rubric scoring, pairwise comparison) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply offline evals (exact match, rubric scoring, pairwise comparison) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether offline evals (exact match, rubric scoring, pairwise comparison) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="offline-evals-exact-match-rubric-scoring-pairwise-comparison">Offline evals (exact match, rubric scoring, pairwise comparison)</h1>
+<h2 id="definition">Definition</h2>
+<p>Offline evals measure system quality on fixed datasets before or outside production traffic. Three core scoring methods: exact match (output equals a reference, possibly after normalisation), rubric scoring (a human or model grades against defined criteria and levels), and pairwise comparison (a judge picks the better of two outputs, aggregated into win rates or ratings). Each answers a different question, and choosing wrongly manufactures misleading precision.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Exact match is a spelling test: unambiguous, narrow. Rubric scoring is a driving test: criteria, levels, examiner judgement. Pairwise comparison is a taste test between two recipes: easy to judge relatively, silent on whether either is actually good. A mature eval programme uses all three where each fits, the way a school uses spelling tests, driving tests and rankings for different purposes.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Candidate output vs baseline -&gt; exact match / rubric score / pairwise
+  -&gt; aggregate with uncertainty (SE) -&gt; ship only if gap &gt; noise</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Exact match suits determinate outputs: extracted fields, classifications, tool calls with canonical arguments, code that must pass tests. Normalise before comparing — whitespace, case, number formats, date formats — and consider semantic equivalence where formats legitimately vary. Its virtue is zero judge cost and perfect reproducibility; its vice is punishing correct answers in unexpected clothing, so it under-measures open-ended quality.</p>
+<p>Rubric scoring suits judgement tasks. Quality hinges on rubric design: dimensions, anchored levels with examples, and severity rules. Scores can be absolute (1-5 per dimension) enabling thresholds and trend tracking, at the cost of rater or judge calibration work.</p>
+<p>Pairwise comparison suits relative decisions — model A versus B, prompt v1 versus v2 — because judges compare more reliably than they score absolutely. Aggregate wins into win rates with confidence intervals, or fit Elo/Bradley-Terry ratings for many contenders. Control position bias by swapping order and averaging; a judge that prefers the first or longer answer will otherwise decide your roadmap.</p>
+<pre><code>win rate 54% on n=200 pairs: SE ~ 3.5 points (binomial approx., independent pairs) -&gt; not yet a decision
+win rate 58% on n=400 pairs: SE ~ 2.5 points -&gt; probably real</code></pre>
+<p>Offline evals share limits: fixed datasets age, judges have biases, and none of it measures real user outcomes. They gate and compare; online metrics confirm.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: choosing between two models for a summarisation feature. Exact match is useless — many good summaries exist. Rubric scoring on 300 cases: model A averages 4.1, model B 4.0 on faithfulness, but raters disagree on what 4 versus 5 means, so the gap is within noise. Pairwise: judges prefer A in 57% of 400 comparisons, order-swapped, with faithfulness cited most often; A also costs 20% less. Decision: ship A, keep rubric scoring for absolute threshold monitoring in production sampling, because pairwise alone would not notice both models degrading together after a data change. Each method covered the others' blind spot.</p>
+<p>A practical sequencing helps teams new to offline evals: begin with property checks and exact match where outputs are determinate, because they are cheap and unambiguous; add rubric scoring for the judgement dimensions users feel; introduce pairwise when a genuine model or prompt decision arrives. Building all three at once, before knowing which decisions they serve, produces infrastructure in search of a purpose. Each method should enter the programme attached to a named decision it will inform.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Method</th><th>Best for</th><th>Cost</th><th>Bias/failure</th></tr></thead><tbody>
+<tr><td>Exact match</td><td>Extraction, classification, tool args</td><td>Near zero</td><td>Punishes valid variation</td></tr>
+<tr><td>Rubric scoring</td><td>Absolute quality, thresholds, trends</td><td>Rater/judge calibration</td><td>Scale drift, anchoring failures</td></tr>
+<tr><td>Pairwise comparison</td><td>A/B model and prompt choices</td><td>Judge calls x pairs</td><td>Position/length bias, no absolute bar</td></tr>
+<tr><td>Property checks</td><td>Must/must-not constraints</td><td>Rule writing</td><td>Only checks what you listed</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain offline evals (exact match, rubric scoring, pairwise comparison) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Exact match on open-ended tasks:</strong> measuring phrasing conformity, calling it quality.</li>
+<li><strong>Unanchored rubrics:</strong> 1-5 scales with no examples drift between raters and months.</li>
+<li><strong>Pairwise without order swapping:</strong> position bias decides the winner.</li>
+<li><strong>Win rate without interval:</strong> 52% on 100 pairs treated as a verdict.</li>
+<li><strong>Relative-only monitoring:</strong> pairwise champion degrading in absolute terms, unnoticed.</li>
+<li><strong>Judge = contestant:</strong> a model judging its own outputs, with self-preference unexamined.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Which scoring method for which task?</strong></p>
+<p>A: Exact match for determinate outputs, rubric for absolute quality and thresholds, pairwise for relative model/prompt decisions. Most programmes need all three.</p>
+<p><strong>Q: Why do judges prefer pairwise?</strong></p>
+<p>A: Comparison is an easier judgement than absolute scoring, so agreement and consistency rise. The cost is losing the absolute bar.</p>
+<p><strong>Q: How do you control pairwise bias?</strong></p>
+<p>A: Swap presentation order, blind model identity, watch length correlation, use enough pairs for the interval to exclude 50% before deciding.</p>
+<p><strong>Q: Rubric scores drift upward over time. Why?</strong></p>
+<p>A: Rater leniency, judge prompt changes, or genuinely better outputs. Anchored examples, calibration sets and frozen reference outputs separate the causes.</p>
+<p><strong>Q: Offline evals say ship; what else before launch?</strong></p>
+<p>A: Slice and harm checks, cost/latency verification, shadow or canary exposure, online metrics and rollback triggers. Offline gates, online confirms.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Exact match: determinate outputs, normalised, zero judge cost.</li>
+<li>Rubric: absolute quality and thresholds; anchors prevent drift.</li>
+<li>Pairwise: relative decisions; swap order, report intervals.</li>
+<li>54% wins on 200 pairs is not yet a decision.</li>
+<li>Relative methods cannot detect joint degradation; keep an absolute bar.</li>
+<li>Offline evals gate and compare; online metrics confirm.</li>
 </ul></article><nav class='pager'><a href='0169-refresh-discipline.html'>&larr; refresh discipline)</a><a class='next' href='0171-llm-as-judge-design-calibration-against-human-labels-biases.html'>LLM-as-judge (design, calibration against human labels, biases &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

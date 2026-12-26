@@ -469,58 +469,52 @@
 </aside>
 <main><article><h1 id="approval-and-intervention-ux">approval and intervention UX</h1>
 <blockquote>B8. AI UX and human–AI interaction [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>approval and intervention UX is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>approval and intervention UX — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state approval and intervention UX in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break approval and intervention UX into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Approval and intervention UX is the set of controls by which a human authorises, edits, redirects, pauses or stops AI actions — before execution (approval gates), during execution (interrupt, steer), and after execution (reject, revert). It operationalises human-in-the-loop: the design question is not whether a human is involved, but where their judgement is applied so it catches real errors without becoming a rubber stamp.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Approval is a scarce resource: human attention. Spend it where error cost is high and human judgement actually outperforms the model. If you gate everything, reviewers stop reading and approve reflexively — the gate becomes decoration that adds latency and false assurance. If you gate nothing, the first visible failure destroys trust. The craft is allocating attention by risk.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Agent proposes consequential action -&gt; approval card (what/why/cost)
+User: approve / edit / reject -&gt; agent proceeds or replans; all logged</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Design four elements. <strong>Trigger policy</strong>: which actions need approval — by irreversibility, value threshold, novelty, low model confidence, or policy sensitivity. <strong>Review payload</strong>: what the approver sees — proposed action, diff against current state, evidence, confidence, and what happens if rejected; never just "Approve?" with no context. <strong>Actions available</strong>: approve, edit-then-approve, reject with reason, escalate, and bulk-approve for homogeneous low-risk batches with sampling. <strong>Queue mechanics</strong>: SLA timers, delegation, expiry (stale approvals auto-cancel), and separation of duties for high-value items (requester ≠ approver). Measure reviewer behaviour: approval rate, median review time, override rate. A 99.5% approval rate with 2-second reviews signals a broken gate — either the model is so good the gate should be sampled, or reviewers have given up. Intervention during execution needs a visible stop control and checkpointing so stopping leaves a consistent state, not half-written records.</p>
+<pre><code>gate an action when: P(error) × cost_of_error &gt; review_cost + delay_cost
+sample-review when error cost is low but drift detection still matters</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply approval and intervention UX under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether approval and intervention UX is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: an AI agent processes supplier invoice payments. Policy: auto-pay under $1,000 from known vendors with matching PO; approval required above $1,000, for new vendors, or when bank details changed. Of 5,000 monthly invoices, 4,200 auto-pay, 800 enter the queue. Reviewers see invoice image, extracted fields, PO match status and bank-detail diff. Median review is 45 seconds; rejection rate 6%, mostly duplicate invoices. The bank-detail-change rule catches the highest-value fraud pattern while the queue stays small enough that reviewers still read. If everything were gated, 5,000 reviews at 45 seconds is 62 hours monthly — and quality would collapse.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Pattern</th><th>Catches errors</th><th>Latency</th><th>Failure risk</th></tr></thead><tbody>
+<tr><td>Approve every action</td><td>In theory</td><td>High</td><td>Rubber-stamping</td></tr>
+<tr><td>Risk-based gates</td><td>Where it matters</td><td>Low overall</td><td>Threshold gaming, missed classes</td></tr>
+<tr><td>Post-hoc sampling review</td><td>Drift, not single errors</td><td>None</td><td>Harm already done</td></tr>
+<tr><td>Edit-then-approve</td><td>Yes, and improves data</td><td>Medium</td><td>Reviewer becomes unpaid operator</td></tr>
+<tr><td>Two-person rule</td><td>Fraud, collusion-resistant</td><td>Highest</td><td>Bottlenecks, diffusion of responsibility</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain approval and intervention UX in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0187-progressive-disclosure-of-ai-reasoning-actions.html'>&larr; progressive disclosure of AI reasoning/actions</a><a class='next' href='0189-expectation-setting-and-capability-communication.html'>expectation setting and capability communication &rarr;</a></nav>
+<li><strong>Context-free approval</strong>: approver cannot verify, so they trust the AI — the gate adds accountability theatre, not safety. If a human cannot realistically check it, redesign the payload or drop the gate.</li>
+<li><strong>Alert fatigue</strong>: too many low-value gates; the one critical approval gets clicked through.</li>
+<li><strong>Stale approvals</strong>: approving a proposal whose underlying data changed hours ago; bind approval to a state version and expire it.</li>
+<li><strong>No reject path with feedback</strong>: rejections without reasons teach the system nothing and frustrate reviewers.</li>
+<li><strong>Blame sink</strong>: using approval to transfer liability to the reviewer for model behaviour they could not assess. Regulators and courts see through this.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How do you stop rubber-stamping?</strong> A: Fewer, higher-value gates; rich review payloads; monitor approval rate and review time; seed known-bad items to test reviewer vigilance; rotate and cap queue load.</p>
+<p><strong>Q: When is human approval the wrong control?</strong> A: When volume or speed exceeds human capacity, or the human has no informational advantage. Then use constraints, simulations, sampling and post-hoc audit instead.</p>
+<p><strong>Q: What metrics for an approval queue?</strong> A: Queue age vs SLA, approval/override rates, seeded-error catch rate, downstream error rate of approved items, reviewer time per decision.</p>
+<p><strong>Q: How do approvals interact with autonomy over time?</strong> A: Earn autonomy: start gated, publish accuracy by action class, relax thresholds where sustained performance and low harm justify it, tighten automatically on incidents.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Gate by risk: irreversibility × value × novelty × low confidence.</li>
+<li>Payload = proposed action + diff + evidence + consequence of rejection.</li>
+<li>99%+ approval with seconds-long reviews = broken gate; sample instead.</li>
+<li>Expire stale approvals; separate requester and approver for high value.</li>
+<li>Capture rejection reasons; they are training and policy data.</li>
+</ul>
+<h2 id="metrics-and-rollout">Metrics and rollout</h2>
+<p>Run the queue as an operations product: track arrival rate, reviewer capacity, queue age percentiles, SLA breach rate, and decision quality measured by downstream outcomes of approved and rejected items. Staffing maths matters — if arrivals exceed reviewer throughput at quality-preserving review times, the answer is narrower gates or better models, not faster clicking. Roll out gates conservatively for a new action class, publish weekly accuracy and override data, and pre-commit to the thresholds at which gates relax or tighten, so autonomy changes are evidence-driven rather than vibes-driven. Include reviewer experience in the roadmap: keyboard shortcuts, batch handling and clear diffs are safety features, because a miserable queue produces careless approvals.</p></article><nav class='pager'><a href='0187-progressive-disclosure-of-ai-reasoning-actions.html'>&larr; progressive disclosure of AI reasoning/actions</a><a class='next' href='0189-expectation-setting-and-capability-communication.html'>expectation setting and capability communication &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#metrics-and-rollout'>Metrics and rollout</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

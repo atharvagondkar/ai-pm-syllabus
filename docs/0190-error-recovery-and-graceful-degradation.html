@@ -469,58 +469,53 @@
 </aside>
 <main><article><h1 id="error-recovery-and-graceful-degradation">error recovery and graceful degradation</h1>
 <blockquote>B8. AI UX and human–AI interaction [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>error recovery and graceful degradation is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>error recovery and graceful degradation — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state error recovery and graceful degradation in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break error recovery and graceful degradation into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Error recovery and graceful degradation describe how an AI feature behaves when the model, a tool, or the data fails: the user still completes their task by another route, understands what happened, and loses no work. Graceful degradation means capability steps down in planned tiers — full AI, reduced AI, deterministic fallback, human handoff — instead of falling off a cliff from magic to error page.</p>
+<h2 id="intuition">Intuition</h2>
+<p>AI systems fail probabilistically and partially: timeouts, rate limits, malformed outputs, empty retrieval, a tool returning stale data. Traditional software fails binary; AI fails fuzzy. Users judge the product at the failure moment. A feature that says "I couldn't read that scan — type the total or upload a clearer photo" retains trust; one that spins and dies teaches users to avoid it.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Full AI -&gt; smaller/faster model -&gt; rules/templates -&gt; manual workflow
+  -&gt; human support with context attached (graceful degradation tiers)</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Map failure classes and assign each a recovery: <strong>model errors</strong> (wrong but fluent) → verification cues, citations, edit affordances; <strong>output-format errors</strong> → schema validation, automatic repair/retry with constrained decoding; <strong>tool/API errors</strong> → retry with backoff, cached or stale-labelled data, queue for later; <strong>retrieval emptiness</strong> → say so, widen search, offer manual path; <strong>safety refusals</strong> → explain boundary, redirect; <strong>latency</strong> → streaming, progress states, async completion with notification. Design degradation tiers explicitly:</p>
+<pre><code>Tier 0 full AI → Tier 1 smaller/faster model → Tier 2 deterministic rules/templates
+→ Tier 3 manual workflow preserved → Tier 4 human support with context attached</code></pre>
+<p>Rules: never lose user input; preserve partial results and label them partial; make retry idempotent so recovery doesn't duplicate actions; carry context into human handoff so users don't repeat themselves; and instrument every fallback — fallback rate is a product metric, not just an ops metric. Circuit breakers stop hammering a failing provider and flip tiers automatically; feature flags let you degrade a misbehaving capability without a deploy.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply error recovery and graceful degradation under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether error recovery and graceful degradation is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: an invoice-extraction feature processes 20,000 invoices monthly. Provider outage for 3 hours would previously have blocked month-end close. With tiers: requests queue with a visible "processing delayed, ETA 2 hours" state; a smaller on-prem model handles single-page invoices at 91% field accuracy (vs 97%), flagged for review; multi-page invoices route to manual entry with the image pre-attached. Result (hypothetical): close completes on time, 1,900 invoices auto-processed, 300 manually keyed, zero lost. The fallback rate spike also triggers a provider review — degradation data becomes vendor leverage.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Failure</th><th>Bad recovery</th><th>Graceful recovery</th></tr></thead><tbody>
+<tr><td>Model timeout</td><td>Spinner, then error</td><td>Stream partial, queue async, notify</td></tr>
+<tr><td>Malformed JSON output</td><td>Crash / raw text shown</td><td>Schema repair, retry, template fallback</td></tr>
+<tr><td>Empty retrieval</td><td>Hallucinated answer</td><td>"No matching policy found" + broaden/manual</td></tr>
+<tr><td>Tool returns stale data</td><td>Silent use</td><td>Label age, offer refresh</td></tr>
+<tr><td>Refusal</td><td>Dead-end apology</td><td>Boundary + nearest allowed help</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain error recovery and graceful degradation in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0189-expectation-setting-and-capability-communication.html'>&larr; expectation setting and capability communication</a><a class='next' href='0191-feedback-capture-ux.html'>feedback capture UX &rarr;</a></nav>
+<li><strong>Silent degradation</strong>: quietly switching to a weaker model or stale cache; users notice quality drop without explanation and lose trust. Label the tier when it affects output.</li>
+<li><strong>Retry storms</strong>: naive retries multiply cost and can duplicate side effects without idempotency keys.</li>
+<li><strong>Fallback that hallucinates</strong>: when retrieval fails, the model answers from memory — the worst failure, because it looks like success.</li>
+<li><strong>Losing the user's work</strong>: form resets on error; always persist drafts.</li>
+<li><strong>Untested fallbacks</strong>: degradation paths that only run during incidents are broken when needed; game-day them.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How do you prioritise which failures to design for?</strong> A: By frequency × user cost from logs and evals: timeouts and empty retrieval usually beat exotic model errors. Every top failure class gets a named recovery and an owner.</p>
+<p><strong>Q: When should the system retry vs ask the user?</strong> A: Retry transient, idempotent failures automatically with backoff; ask when the fix needs user information (clearer image, missing field) or a consequential choice.</p>
+<p><strong>Q: How do you measure recovery quality?</strong> A: Task completion rate during incidents, fallback-tier distribution, time-to-complete vs baseline, repeat-contact rate after handoff.</p>
+<p><strong>Q: What is the minimum viable degradation?</strong> A: Preserve input, explain plainly, offer the pre-AI manual path. If the AI feature's failure blocks the underlying task entirely, the architecture is wrong.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Plan tiers: full AI → smaller model → rules/templates → manual → human with context.</li>
+<li>Never lose input; label partial/stale results; idempotent retries.</li>
+<li>Empty retrieval must say so — never answer from memory silently.</li>
+<li>Fallback rate is a product metric; alert and review it.</li>
+<li>Test degradation paths before incidents do it for you.</li>
+</ul>
+<h2 id="metrics-and-rollout">Metrics and rollout</h2>
+<p>Define service-level objectives per tier: for example, 99.5% of requests complete at tier 0 or 1, 99.9% complete at any tier including manual, and zero requests lose user input. Alert on tier distribution shifts, not only on hard errors, because a silent slide into fallback is an incident in slow motion. Roll out degradation in reverse order of glamour: manual path preservation and input persistence first, then queueing and async completion, then model fallbacks. Run quarterly game days that kill the primary provider in staging and verify each tier, the user messaging, and the support macros. Post-incident reviews should report how many users were degraded, for how long, and what they were told — that is the user-facing truth of reliability.</p></article><nav class='pager'><a href='0189-expectation-setting-and-capability-communication.html'>&larr; expectation setting and capability communication</a><a class='next' href='0191-feedback-capture-ux.html'>feedback capture UX &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#metrics-and-rollout'>Metrics and rollout</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

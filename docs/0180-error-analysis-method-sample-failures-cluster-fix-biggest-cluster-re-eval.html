@@ -467,60 +467,64 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="error-analysis-method-sample-failures-cluster-fix-biggest-cluster-re-eval">error analysis method (sample failures, cluster, fix biggest cluster, re-eval)</h1>
-<blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>error analysis method (sample failures, cluster, fix biggest cluster, re-eval) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>error analysis method (sample failures, cluster, fix biggest cluster, re-eval) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state error analysis method (sample failures, cluster, fix biggest cluster, re-eval) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break error analysis method (sample failures, cluster, fix biggest cluster, re-eval) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply error analysis method (sample failures, cluster, fix biggest cluster, re-eval) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether error analysis method (sample failures, cluster, fix biggest cluster, re-eval) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="error-analysis-method-sample-failures-cluster-fix-biggest-cluster-re-eval">Error analysis method (sample failures, cluster, fix biggest cluster, re-eval)</h1>
+<h2 id="definition">Definition</h2>
+<p>Error analysis is the disciplined loop for improving AI quality: sample real failures, label and cluster them by cause, quantify clusters by frequency and severity, fix the largest harm-weighted cluster, then re-evaluate to verify improvement without regressions. It is the engine that converts eval infrastructure into product progress, and the single highest-value habit in AI product work.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A doctor facing a ward of sick patients does not prescribe from the doorway; she examines cases, finds that most share one infection, treats that, and re-checks. Error analysis is clinical method for AI systems. The alternative — brainstorming improvements from intuition and shipping them — is prescribing by horoscope: occasionally right, never cumulative.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Sample failures -&gt; cluster by cause -&gt; rank count x severity x fixability
+  -&gt; fix top cluster only -&gt; re-eval -&gt; repeat (clean attribution)</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Step one, sample: pull failures from production (negative feedback, escalations, low judge scores, overrides) plus a random sample to estimate base rates. Read them yourself; PMs who delegate all reading lose the pattern sense that makes prioritisation good. Step two, label and cluster: assign each failure a cause from the taxonomy, extending the taxonomy when reality demands. Cluster by cause, not symptom — "wrong amount" may be retrieval, arithmetic or stale data, each with a different fix.</p>
+<p>Step three, quantify: rank clusters by harm-weighted frequency.</p>
+<pre><code>priority(cluster) = count x severity weight x fixability
+fix the top cluster; resist fixing five at once
+(one change at a time keeps attribution clean)</code></pre>
+<p>Step four, fix: the cheapest intervention that addresses the cause — data refresh, prompt clarification, tool addition, routing change, model swap, UX guardrail — in roughly that order of cost. Step five, re-eval: run the golden set and regression suite, check the target cluster shrank, check nothing else regressed, then monitor production to confirm the improvement survives real distribution. Add the sampled failures to the regression suite so the cluster cannot silently regrow.</p>
+<p>Cadence: weekly error analysis on fresh samples for active products. Each cycle should produce a ranked cluster list, one or two shipped fixes, and verified movement. Over months, this compounds into quality that competitors cannot copy by buying the same model, because the knowledge is in your failure data.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: 300 sampled failures from a travel assistant cluster as: stale fare rules from an old document 31%, date arithmetic errors 22%, missing baggage policy for one airline 14%, tone issues 9%, other 24% spread thin. Severity weights put stale fares and date errors top. Fix one: corpus refresh with document expiry dates — cheap, no model change. Re-eval: stale-fare cluster falls to 4% of failures, overall quality up 5 points. Fix two: a date-calculator tool; arithmetic cluster falls to 6%. Two cycles, two causes, verified gains — while a competitor team debates model upgrades. Note the discipline: one fix at a time, measured, before the next.</p>
+<p>Error analysis also produces organisational memory if its artefacts are kept: dated cluster rankings, fixes shipped, verified movements. Over quarters this record shows which causes recur, which fixes actually held, and where quality investment paid. It also protects new team members from re-proposing interventions that failed last year for documented reasons. Treat the error-analysis log as a product asset, reviewed in planning, not as meeting notes that evaporate.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Improvement approach</th><th>Evidence base</th><th>Attribution</th><th>Typical yield</th></tr></thead><tbody>
+<tr><td>Error analysis loop</td><td>Sampled real failures, clustered</td><td>Clean, one fix at a time</td><td>High, compounding</td></tr>
+<tr><td>Intuition-driven tweaks</td><td>Anecdotes, demos</td><td>Murky</td><td>Random walk</td></tr>
+<tr><td>Model upgrade first</td><td>Vendor benchmarks</td><td>Confounded</td><td>Sometimes; often expensive placebo</td></tr>
+<tr><td>Prompt rewriting wholesale</td><td>Hope</td><td>None</td><td>Regressions included free</td></tr>
+<tr><td>More data, unexamined</td><td>Volume</td><td>Unknown</td><td>Garbage in, confidently out</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain error analysis method (sample failures, cluster, fix biggest cluster, re-eval) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Fixing symptoms:</strong> clustering by surface error instead of cause; five fixes for one root.</li>
+<li><strong>Five changes at once:</strong> improvement or regression unattributable; learning lost.</li>
+<li><strong>No re-eval:</strong> fix assumed effective; production disagrees silently.</li>
+<li><strong>Sampling only complaints:</strong> no base rate; loudest failure mistaken for largest.</li>
+<li><strong>PM never reads failures:</strong> prioritisation delegated to dashboards; pattern sense never develops.</li>
+<li><strong>Clusters not added to regression suite:</strong> fixed failures regrow with the next model change.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Walk me through improving a struggling AI feature.</strong></p>
+<p>A: Sample failures plus a random base-rate sample, label and cluster by cause, rank harm-weighted, fix the top cluster with the cheapest causal intervention, re-eval, add cases to regression, repeat weekly.</p>
+<p><strong>Q: Why one fix at a time?</strong></p>
+<p>A: Attribution. Bundled changes cannot teach you what worked, and regressions hide inside improvements.</p>
+<p><strong>Q: Largest cluster is hard; second is easy. Order?</strong></p>
+<p>A: Harm-weighted priority with fixability factored in; shipping the easy win while scoping the hard one is legitimate if the ranking is explicit.</p>
+<p><strong>Q: How many failures to sample?</strong></p>
+<p>A: Enough for cluster proportions to stabilise — typically 200-400 for a major analysis, smaller weekly refreshes once the taxonomy is stable.</p>
+<p><strong>Q: Error analysis versus A/B testing?</strong></p>
+<p>A: Error analysis finds and fixes causes offline and in production samples; A/B tests verify user-level impact of changes. They sequence: analyse, fix, then test where stakes justify.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Sample failures, cluster by cause, rank harm-weighted, fix top, re-eval.</li>
+<li>Read failures personally; pattern sense is a PM asset.</li>
+<li>Cheapest causal fix first: data, prompt, tool, routing, model, UX.</li>
+<li>One change at a time for clean attribution.</li>
+<li>Add fixed failures to the regression suite permanently.</li>
+<li>Weekly cadence compounds into uncopyable quality.</li>
 </ul></article><nav class='pager'><a href='0179-feedback-loops-explicit-implicit.html'>&larr; feedback loops (explicit/implicit</a><a class='next' href='0181-launch-go-no-go-thresholds-and-rollback-triggers.html'>launch go/no-go thresholds and rollback triggers &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

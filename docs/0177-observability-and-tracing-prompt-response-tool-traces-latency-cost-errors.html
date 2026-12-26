@@ -467,59 +467,62 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="observability-and-tracing-prompt-response-tool-traces-latency-cost-errors">observability and tracing (prompt/response/tool traces, latency, cost, errors</h1>
-<blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>observability and tracing (prompt/response/tool traces, latency, cost, errors is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>observability and tracing (prompt/response/tool traces, latency, cost, errors — LangSmith/Phoenix-style tooling at concept level)</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Observability and tracing (prompt/response/tool traces</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Cost, errors — LangSmith/Phoenix-style tooling at concept level)</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break observability and tracing (prompt/response/tool traces, latency, cost, errors into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply observability and tracing (prompt/response/tool traces, latency, cost, errors under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether observability and tracing (prompt/response/tool traces, latency, cost, errors is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="observability-and-tracing-prompt-response-tool-traces-latency-cost-errors">Observability and tracing (prompt/response/tool traces, latency, cost, errors)</h1>
+<h2 id="definition">Definition</h2>
+<p>Observability for AI systems is the ability to reconstruct what happened in any interaction and understand system behaviour in aggregate: full traces of prompts, retrieved context, model responses, tool calls and results, with latency, token and cost accounting, error classification and quality signals attached. Tracing is the per-request record; observability is what the collection of traces lets you diagnose.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Running an AI product without traces is flying with the cockpit voice recorder thrown away. When a user reports "it told me the wrong fee", you need the exact prompt, the documents retrieved, the model version and the tool results from that moment — not a similar conversation you generate later and hope matches. Every serious AI incident review begins with the same question: show me the trace.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Request -&gt; trace: prompt, retrieval, tool calls, tokens, latency, cost
+  -&gt; dashboards + alerts -&gt; drill into failing traces -&gt; fix + eval case</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>A trace is a tree of spans: request, context assembly, retrieval, model call, tool calls, guardrail checks, response. Each span records inputs, outputs, timing, tokens, cost, model and prompt versions, and outcome. Attach identifiers that join the AI trace to product analytics and support tickets, so a complaint, a metric dip and a trace are one investigation, not three.</p>
+<p>Aggregate views matter as much as individual traces: latency percentiles (p50/p95/p99) per stage, cost per task distribution, error rates by type, tool failure rates, quality scores from sampled judging joined to traces. Percentiles, not averages: mean latency hides the tail users actually complain about.</p>
+<pre><code>per-request cost = sum over model calls (input tokens x price_in
+                   + output tokens x price_out) + tool/API costs
+track: median and p95 cost per successful task, not per request</code></pre>
+<p>Privacy engineering is integral: traces contain user data and sometimes secrets pasted into prompts. Redact at capture, encrypt at rest, restrict access by role, set retention by data class, and honour deletion. Sampling strategy balances cost and completeness: full traces for errors, escalations and sampled successes; metrics for everything. Finally, traces feed the improvement loop — failure clustering, eval case mining, regression suites — which is where observability pays for itself.</p>
+<p>A further consideration is versioning discipline: model, prompt template, retrieval index and tool schemas all change, and a trace without versions cannot be compared across time. Stamp every trace with the full configuration identity, so quality movements can be attributed to a change rather than debated from memory. The same stamp makes rollbacks verifiable: after reverting, traces should show the old configuration serving traffic.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: users report intermittent wrong account balances from an assistant. Aggregate metrics look normal. Trace inspection of complaint-linked requests shows a pattern: when a balance tool call times out, the model answers from an earlier cached figure in the conversation instead of admitting failure. The trace makes the mechanism undeniable — tool span error, followed by a confident answer citing the stale number. Fix: on tool failure, the harness injects an explicit "balance unavailable" result and the prompt forbids answering balances from history; a regression case is added. Without traces, the team would have debated model quality for weeks; with them, diagnosis took an afternoon.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Practice</th><th>Diagnoses</th><th>Cost</th><th>Blind spot</th></tr></thead><tbody>
+<tr><td>Full traces, sampled retention</td><td>Individual failures, mechanisms</td><td>Storage, privacy engineering</td><td>Aggregate trends need metrics layer</td></tr>
+<tr><td>Metrics only</td><td>Trends, alerts</td><td>Low</td><td>Cannot explain any single failure</td></tr>
+<tr><td>User reports only</td><td>Severe visible issues</td><td>Support burden</td><td>Silent failures, no mechanism</td></tr>
+<tr><td>Quality judging joined to traces</td><td>Failure clusters at scale</td><td>Judge cost</td><td>Judge bias, sampling limits</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain observability and tracing (prompt/response/tool traces, latency, cost, errors in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Logging outputs without inputs:</strong> the answer is recorded, the prompt and retrieved context that caused it are not.</li>
+<li><strong>No version stamps:</strong> model/prompt/index changes invisible in traces; regressions unattributable.</li>
+<li><strong>Averages instead of percentiles:</strong> tail latency and cost explosions hidden.</li>
+<li><strong>Traces as privacy liability:</strong> raw user data retained indefinitely, broadly accessible.</li>
+<li><strong>Unjoinable systems:</strong> AI traces, analytics and tickets with no shared IDs.</li>
+<li><strong>Collecting without mining:</strong> terabytes of traces, no failure clustering or eval-case pipeline.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: What must a trace contain?</strong></p>
+<p>A: Inputs, retrieved context, model/prompt/index versions, tool calls and results, guardrail outcomes, latency, tokens, cost, and IDs joining to analytics and tickets.</p>
+<p><strong>Q: Full logging versus sampling?</strong></p>
+<p>A: Metrics for everything; full traces for errors, escalations and a success sample, with retention and redaction by data class. Cost and privacy both demand sampling design.</p>
+<p><strong>Q: How does observability drive quality work?</strong></p>
+<p>A: Failure clustering from traces prioritises fixes; mined failures become regression cases; quality judging joined to traces shows which slices degrade.</p>
+<p><strong>Q: Latency p95 spiked. Where do you look?</strong></p>
+<p>A: Stage-level percentiles: retrieval, model time-to-first-token, tool calls, guardrails. The span tree localises the regression.</p>
+<p><strong>Q: Privacy controls on traces?</strong></p>
+<p>A: Redaction at capture, encryption, role-based access, retention limits, deletion honouring — designed before launch, not after an audit.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Trace = span tree: context, retrieval, model, tools, checks, versions.</li>
+<li>Stamp configuration versions or lose attribution.</li>
+<li>Percentiles for latency and cost; cost per successful task.</li>
+<li>Join traces to analytics and tickets with shared IDs.</li>
+<li>Redact, restrict, retain deliberately — traces hold user data.</li>
+<li>Mine traces for failure clusters and regression cases.</li>
 </ul></article><nav class='pager'><a href='0176-online-metrics-task-success-acceptance-edit-override-rates-escalation-csat-busin.html'>&larr; online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome)</a><a class='next' href='0178-drift-and-quality-monitoring.html'>drift and quality monitoring &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -467,58 +467,65 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="feedback-loops-explicit-implicit">feedback loops (explicit/implicit</h1>
-<blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>feedback loops (explicit/implicit is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>feedback loops (explicit/implicit) into eval sets and training data</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Feedback loops (explicit/implicit) into eval sets and training data</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break feedback loops (explicit/implicit into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply feedback loops (explicit/implicit under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether feedback loops (explicit/implicit is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="feedback-loops-explicit-implicit">Feedback loops (explicit/implicit)</h1>
+<h2 id="definition">Definition</h2>
+<p>Feedback loops capture signals about AI output quality and route them into improvement. Explicit feedback is deliberately given: thumbs up/down, ratings, corrections, reported errors. Implicit feedback is inferred from behaviour: acceptance, edits, overrides, retries, abandonment, escalation, downstream outcomes. A loop exists only when signals change the system — prompts, retrieval, data, models, routing — and the change is verified.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Explicit feedback is customers filling in comment cards: rare, biased toward extremes, but articulate. Implicit feedback is watching what customers actually do: they reorder the dish or leave it uneaten. A good restaurant reads both and, crucially, changes the menu. Collecting comment cards that nobody reads is not a feedback loop; it is a suggestion box over a bin.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>User feedback (explicit ratings + implicit edits/retries/abandon)
+  -&gt; label + cluster -&gt; eval cases + training data -&gt; improved model
+  -&gt; measure whether feedback rate actually falls</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Explicit signals: low volume (often 1-5% of interactions), self-selected, but rich — especially free-text corrections and error reports, which are pre-labelled failure cases. Design for low friction and specificity: one tap plus optional reason categories mapped to your failure taxonomy, so feedback arrives pre-clustered.</p>
+<p>Implicit signals: high volume, continuous, but ambiguous. An edit may mean the draft was wrong or merely not to taste; abandonment may mean failure or a phone call. Interpretation requires joining signals: acceptance plus outcome success is strong; acceptance plus reopen is automation bias. Edit distance, override, retry-with-rephrase and escalation are the workhorses for copilots and agents.</p>
+<pre><code>loop closure test:
+signal captured -&gt; clustered -&gt; fix shipped -&gt; metric verified moved
+if any arrow is missing, you have telemetry, not a loop</code></pre>
+<p>Routing matters: feedback should land in the same failure taxonomy as evals, so production signals, golden-set gaps and fix priorities share one vocabulary. Close the loop with users where possible — "you reported this; it is fixed" — which measurably increases future feedback quality and trust. Guard against feedback poisoning and gaming: coordinated ratings, competitors, or users training the system toward their private benefit; weight signals by account standing and corroborate before acting.</p>
+<p>Feedback also has a time dimension: immediate signals suit interface and tone; outcome signals (reopen, refund, churn) arrive days later and must be joined back to the original interaction to be useful.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a drafting copilot collects thumbs ratings: 4% of drafts rated, 82% positive — reassuring and nearly useless. Implicit signals tell another story: 38% of drafts edited heavily, and heavy-edit drafts correlate with one intent, billing disputes, where retrieval pulls outdated policy. Explicit free-text on that intent, though sparse, names the exact stale document. Fix: corpus refresh, regression cases from reported examples, and a reason-category button added to the rating UI. Heavy-edit rate on disputes falls from 52% to 24%. Neither signal alone sufficed: implicit found where, explicit explained why.</p>
+<p>Feedback design should also respect the moment of asking. Prompting for ratings mid-task, after errors, or on every interaction trains users to dismiss reflexively and poisons the signal with annoyance. Ask at natural completion points, sample rather than census, and make the negative path as easy as the positive — a feedback system that makes praise one tap and complaint five screens will report a satisfaction that does not exist.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Signal</th><th>Volume</th><th>Clarity</th><th>Bias</th><th>Best use</th></tr></thead><tbody>
+<tr><td>Thumbs/ratings</td><td>Low</td><td>Medium</td><td>Self-selection, extremes</td><td>Sampling trigger, trend</td></tr>
+<tr><td>Free-text corrections</td><td>Very low</td><td>High</td><td>Vocal users</td><td>Failure cases, taxonomy growth</td></tr>
+<tr><td>Acceptance/edit/override</td><td>High</td><td>Medium</td><td>Ambiguous motives</td><td>Quality proxy, fix targeting</td></tr>
+<tr><td>Retry/rephrase</td><td>High</td><td>Medium</td><td>User skill varies</td><td>Comprehension failures</td></tr>
+<tr><td>Downstream outcomes</td><td>Medium, delayed</td><td>High</td><td>Confounding</td><td>Ground truth, loop verification</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain feedback loops (explicit/implicit in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Suggestion-box syndrome:</strong> feedback collected, never clustered, never shipped against.</li>
+<li><strong>Literalism:</strong> thumbs-down treated as ground-truth labels without reading cases.</li>
+<li><strong>Implicit over-reading:</strong> every edit counted as failure; taste edits swamp real errors.</li>
+<li><strong>No taxonomy join:</strong> feedback vocabulary separate from eval vocabulary; signals cannot prioritise fixes.</li>
+<li><strong>Poisoning and gaming:</strong> unweighted signals manipulated by coordinated or self-interested users.</li>
+<li><strong>Loop never verified:</strong> fix shipped, metric never checked; the loop is open at the last arrow.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Explicit versus implicit feedback?</strong></p>
+<p>A: Explicit is sparse, biased, articulate; implicit is voluminous, continuous, ambiguous. Use implicit to find where, explicit to learn why, outcomes to verify.</p>
+<p><strong>Q: Thumbs-up rate is 85%. Meaningful?</strong></p>
+<p>A: Weakly. Check rating volume, self-selection, and behavioural signals alongside; treat ratings as a sampling trigger for reading cases.</p>
+<p><strong>Q: How do you close the loop?</strong></p>
+<p>A: Cluster into the failure taxonomy, prioritise fixes, ship, verify the metric moved, and tell reporting users. Missing any step means telemetry, not a loop.</p>
+<p><strong>Q: Feedback poisoning defences?</strong></p>
+<p>A: Weight by account standing, corroborate across signals, rate-limit, and require human review before feedback changes policy-sensitive behaviour.</p>
+<p><strong>Q: Which implicit signals for an agent?</strong></p>
+<p>A: Override and undo, escalation, task completion and reversal, retry patterns, and downstream outcomes joined back to the episode.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Explicit: sparse and articulate. Implicit: voluminous and ambiguous.</li>
+<li>Implicit finds where; explicit explains why; outcomes verify.</li>
+<li>Map feedback reasons to the failure taxonomy at capture time.</li>
+<li>A loop requires signal, cluster, fix and verified movement.</li>
+<li>Weight signals; guard against poisoning and gaming.</li>
+<li>Tell users when their report caused a fix.</li>
 </ul></article><nav class='pager'><a href='0178-drift-and-quality-monitoring.html'>&larr; drift and quality monitoring</a><a class='next' href='0180-error-analysis-method-sample-failures-cluster-fix-biggest-cluster-re-eval.html'>error analysis method (sample failures, cluster, fix biggest cluster, re-eval) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

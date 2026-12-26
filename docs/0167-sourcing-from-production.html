@@ -467,60 +467,66 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="sourcing-from-production">sourcing from production</h1>
-<blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>sourcing from production is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>sourcing from production — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state sourcing from production in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break sourcing from production into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply sourcing from production under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether sourcing from production is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="sourcing-from-production">Sourcing from production</h1>
+<h2 id="definition">Definition</h2>
+<p>Sourcing from production means building and refreshing eval datasets, failure taxonomies and training signals from real usage: sampled conversations, tool traces, user feedback, support tickets and incident reviews — with privacy controls. It is the discipline that keeps evaluation honest about the distribution users actually present, as opposed to the distribution the team imagines.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A restaurant that only tastes its own test kitchen food drifts from what customers eat. Production sourcing is tasting what actually leaves the pass, every day, including the dishes sent back. Your imagined user writes clean, complete, polite queries; your real user pastes screenshots, mixes languages, omits the crucial detail and asks three things at once.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Production traffic -&gt; sample (random + low-confidence + complaints)
+  -&gt; redact PII -&gt; label -&gt; add to eval set -&gt; retire stale cases</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>The pipeline: capture (logs of inputs, outputs, traces, outcomes, feedback), sample (stratified by intent, language, segment, outcome — including successes, not only failures), de-identify (strip personal data, secrets, identifiers before human review), label (against the failure taxonomy and rubrics), and route into golden sets, regression suites or fix backlogs.</p>
+<p>Sampling design decides what you learn. Pure random sampling mirrors volume and drowns rare-but-critical slices; pure failure sampling teaches only pathology. A practical mix: majority stratified-random for representative measurement, deliberate oversampling of high-stakes intents, new features, low-confidence outputs and explicit negative feedback.</p>
+<pre><code>weekly sourcing mix (illustrative):
+60% stratified random by intent/language
+20% low-confidence or escalated cases
+10% explicit negative feedback
+10% new-feature / new-segment traffic</code></pre>
+<p>Privacy and consent are design constraints, not afterthoughts: minimise what is captured, redact before labelling, restrict access, set retention, honour deletion requests, and check that terms and regulation permit the use. In finance and health this gates the whole pipeline; synthetic or consented data may be required for some slices.</p>
+<p>Production sourcing also closes the loop on fixes: a failure found in production becomes a regression case, the fix is verified against it, and the case stays in the suite so the failure cannot quietly return with the next model change.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a team believes its assistant mainly answers balance and card questions, based on launch research. Production sampling shows 34% of traffic is actually dispute-related, 18% arrives in mixed Hindi-English, and 9% includes pasted third-party messages containing injection attempts. The golden set, built from imagined usage, covered none of these proportionally. Rebuilding strata from production reality drops measured quality from 91% to 83% — the system did not get worse; the measurement got honest. Roadmap reorders toward disputes and language handling, where users actually are.</p>
+<p>One further discipline: preserve the context around sourced cases, not just the final exchange. A failure often only makes sense with the preceding turns, the retrieved documents, the tool results and the account state at that moment. Stripping context for convenience produces eval cases that cannot reproduce the failure, and fixes verified against them prove nothing. Capture the full episode under the same privacy controls, so a sourced case can be replayed faithfully in the eval environment.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Source</th><th>Realism</th><th>Bias risk</th><th>Privacy burden</th><th>Best for</th></tr></thead><tbody>
+<tr><td>Production logs</td><td>Highest</td><td>Survivorship: only users who tried</td><td>High; redaction required</td><td>Representative evals, failure discovery</td></tr>
+<tr><td>Support tickets</td><td>High for pain points</td><td>Skews to failures and complainers</td><td>Medium</td><td>Edge cases</td></tr>
+<tr><td>Synthetic generation</td><td>Controllable coverage</td><td>Reflects generator's imagination</td><td>Low</td><td>Adversarial, rare cases, augmentation</td></tr>
+<tr><td>Expert-written cases</td><td>Domain-accurate</td><td>Expert blind spots</td><td>Low</td><td>Policy, compliance checks</td></tr>
+<tr><td>User studies</td><td>Deep context</td><td>Small n, Hawthorne effect</td><td>Consent-based</td><td>Understanding, not measurement</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain sourcing from production in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Failure-only sampling:</strong> no base rate, so you cannot tell whether failures are 1% or 30% of traffic.</li>
+<li><strong>Privacy shortcuts:</strong> raw conversations with personal data circulating for labelling; a breach waiting for a date.</li>
+<li><strong>Feedback literalism:</strong> thumbs-down treated as ground truth without reading the case; feedback is a sampling signal, not a label.</li>
+<li><strong>Distribution lag:</strong> sourcing from last year's usage while marketing just launched a new segment.</li>
+<li><strong>Leakage into training:</strong> production eval cases fine-tuned on, then "improvement" measured on memorised cases.</li>
+<li><strong>No route to action:</strong> samples collected, dashboards built, nothing becomes a regression case or a fix.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How do you sample production for evals?</strong></p>
+<p>A: Stratified random by intent, language and segment for base rates, plus oversamples of high-stakes, low-confidence, escalated and negatively-rated cases. Report strata separately.</p>
+<p><strong>Q: Privacy controls before labelling?</strong></p>
+<p>A: Capture minimisation, automated redaction of identifiers and secrets, access control, retention limits, deletion honouring, and legal basis checked per use.</p>
+<p><strong>Q: Production data versus synthetic?</strong></p>
+<p>A: Production for realism and base rates; synthetic for coverage of rare, dangerous or private cases. Validate synthetic cases against real failure patterns.</p>
+<p><strong>Q: Measured quality dropped after re-sourcing. Did the product regress?</strong></p>
+<p>A: Probably measurement got honest. Re-baseline, explain the distribution change, and judge future changes against the new set.</p>
+<p><strong>Q: How does a production failure become permanent protection?</strong></p>
+<p>A: It becomes a labelled regression case in the suite, the fix is verified against it, and it stays as a must-pass gate for future model and prompt changes.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Real usage distribution beats imagined usage every time.</li>
+<li>Stratified sampling for base rates; oversample high-stakes and failure signals.</li>
+<li>Redact and govern before humans label; privacy gates the pipeline.</li>
+<li>Feedback is a sampling signal, not a ground-truth label.</li>
+<li>Every production failure becomes a regression case.</li>
+<li>Re-sourcing may lower scores; that is honesty, not regression.</li>
 </ul></article><nav class='pager'><a href='0166-golden-datasets-representative-edge-adversarial.html'>&larr; golden datasets (representative, edge, adversarial</a><a class='next' href='0168-inter-rater-agreement.html'>inter-rater agreement &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

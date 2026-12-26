@@ -468,59 +468,64 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="rag-evals-agent-trajectory-evals-multimodal-evals">RAG evals, agent/trajectory evals, multimodal evals</h1>
-<blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>RAG evals, agent/trajectory evals, multimodal evals is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>RAG evals, agent/trajectory evals, multimodal evals — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state RAG evals, agent/trajectory evals, multimodal evals in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break RAG evals, agent/trajectory evals, multimodal evals into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply RAG evals, agent/trajectory evals, multimodal evals under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether RAG evals, agent/trajectory evals, multimodal evals is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>These are evaluation specialisations for systems whose failures hide between components. RAG evals separately measure retrieval (did we fetch the right passages) and generation (did the answer use them faithfully). Agent/trajectory evals measure multi-step episodes: completion, step quality, tool correctness, harm, cost. Multimodal evals measure systems consuming or producing images, audio and documents, where perception errors and reasoning errors must be distinguished.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A single end-to-end score on a compound system is a fever reading without a diagnosis. The patient is unwell; you still do not know whether to prescribe antibiotics or surgery. Component evals are the diagnostic tests: each isolates one organ — retriever, generator, planner, tool layer, vision encoder — so fixes land where the fault is instead of where the argument is loudest.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>RAG: retrieval recall@k -&gt; faithfulness of answer to sources
+Agent: trajectory + final state;  Multimodal: perception + reasoning
+Diagnose stage first: retrieval, generation, or perception failure?</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>RAG: retrieval metrics include recall@k (fraction of needed passages in top k), precision@k and ranking quality such as MRR or nDCG where graded relevance exists. Generation metrics include faithfulness/groundedness (claims supported by retrieved context), answer relevance, and citation correctness. The diagnostic matrix matters: good retrieval plus unfaithful answer means generation or prompt work; poor retrieval plus fluent answer means the model is confabulating from memory — the dangerous cell, because output quality masks system failure until the corpus changes.</p>
+<p>Agent evals, covered in depth earlier in this syllabus, add trajectory judging, harmful-action rate and cost/time distributions to state-verified completion. Multimodal evals add perception checks: OCR accuracy on documents, object/region grounding, chart reading, audio transcription word error rate by accent — each measured before reasoning over the perceived content, because a model cannot reason correctly over a misread number. Cross-modal consistency matters too: does the caption match the image, does the spoken answer match the displayed figures?</p>
+<pre><code>diagnose before fixing:
+retrieval recall@5 = 0.92, faithfulness = 0.78  -&gt; generation problem
+retrieval recall@5 = 0.61, answer quality = 0.85 -&gt; confabulation risk
+perception WER = 18% on accented speech          -&gt; fix ASR before prompts</code></pre>
+<p>Shared discipline across all three: stratified golden sets, slice reporting, calibrated judges, and harm weighting. What changes is where the instrumentation points.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a document-QA product over insurance policies scores 76% answer correctness and the team debates a bigger model. Component evals: retrieval recall@5 is 0.94, faithfulness 0.81, and errors concentrate in tables — premium figures read from the wrong row. Perception check on table extraction: 71% cell accuracy on multi-page tables. The fix is table-aware parsing and citation-to-cell verification, not a model swap. Correctness rises to 88% at the same inference cost. The component view also prevents a classic waste: fine-tuning generation to compensate for retrieval or parsing faults, which bakes today's workaround into tomorrow's rigidity.</p>
+<p>Budgeting component evals deserves a rule of thumb: instrument the component whose failure would be hardest to detect end-to-end. Retrieval failure masked by fluent generation, perception failure masked by plausible reasoning, and unsafe trajectory masked by successful completion are exactly the failures averages hide. If a component's faults are visible in final outcomes quickly and unambiguously, end-to-end measurement may suffice; where masking is possible, component evals are not optional refinement but the only honest signal.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Eval type</th><th>Isolates</th><th>Key metrics</th><th>Classic blind spot</th></tr></thead><tbody>
+<tr><td>RAG retrieval</td><td>Fetching</td><td>Recall@k, precision@k, MRR/nDCG</td><td>Fluent answers hiding poor retrieval</td></tr>
+<tr><td>RAG generation</td><td>Using context</td><td>Faithfulness, citation correctness</td><td>Judging against context that was wrong</td></tr>
+<tr><td>Agent trajectory</td><td>Step quality and safety</td><td>Completion, tool precision, harm, cost</td><td>Final-message grading</td></tr>
+<tr><td>Multimodal perception</td><td>Seeing/hearing</td><td>OCR accuracy, WER, grounding</td><td>Reasoning blamed for perception errors</td></tr>
+<tr><td>End-to-end only</td><td>Overall outcome</td><td>Task success</td><td>No diagnosis, fixes by opinion</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain RAG evals, agent/trajectory evals, multimodal evals in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>End-to-end score only:</strong> every fix is a guess; teams upgrade models for parsing faults.</li>
+<li><strong>Faithfulness judged against retrieved context without checking retrieval:</strong> faithful to the wrong passage scores well.</li>
+<li><strong>Citation presence counted, correctness ignored:</strong> decorative citations that do not support the claim.</li>
+<li><strong>Perception unmeasured in multimodal systems:</strong> reasoning prompts tuned to compensate for misread inputs.</li>
+<li><strong>Trajectory judged by final message:</strong> fluent completion claims, nothing actually done.</li>
+<li><strong>Slice blindness:</strong> table-heavy documents, accented speech or one language failing inside a healthy average.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: RAG answers are wrong. First diagnostic?</strong></p>
+<p>A: Split retrieval from generation: recall@k on labelled queries, faithfulness of answers to retrieved context. The cell of that matrix decides the fix.</p>
+<p><strong>Q: Why is good answer quality with poor retrieval dangerous?</strong></p>
+<p>A: The model is answering from memory; quality collapses when facts change or leave its training data, and citations become decoration.</p>
+<p><strong>Q: How do multimodal evals differ?</strong></p>
+<p>A: Perception is measured separately — OCR, transcription, grounding — before reasoning, plus cross-modal consistency. Otherwise fixes target the wrong layer.</p>
+<p><strong>Q: Agent evals in one line?</strong></p>
+<p>A: State-verified completion plus trajectory quality, tool correctness, harmful actions and cost/time distributions, over repeated runs.</p>
+<p><strong>Q: What do all three share?</strong></p>
+<p>A: Stratified golden sets, slice reporting, calibrated judges, harm weighting — and instrumentation pointed at components, not only outcomes.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Compound systems need component evals, not only end-to-end scores.</li>
+<li>RAG: recall@k for retrieval, faithfulness and citation correctness for generation.</li>
+<li>Good answers plus poor retrieval equals confabulation risk.</li>
+<li>Multimodal: measure perception before reasoning; check cross-modal consistency.</li>
+<li>Agents: completion, trajectory, harm, cost — repeated runs.</li>
+<li>Diagnose the failing layer before buying a bigger model.</li>
 </ul></article><nav class='pager'><a href='0172-human-evaluation-operations-annotation-workflows-quality-control-cost.html'>&larr; human evaluation operations (annotation workflows, quality control, cost)</a><a class='next' href='0174-regression-suites-and-ci-quality-gates.html'>regression suites and CI quality gates &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

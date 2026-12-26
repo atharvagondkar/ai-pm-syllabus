@@ -467,60 +467,65 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="regression-suites-and-ci-quality-gates">regression suites and CI quality gates</h1>
-<blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>regression suites and CI quality gates is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>regression suites and CI quality gates — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state regression suites and CI quality gates in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break regression suites and CI quality gates into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply regression suites and CI quality gates under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether regression suites and CI quality gates is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="regression-suites-and-ci-quality-gates">Regression suites and CI quality gates</h1>
+<h2 id="definition">Definition</h2>
+<p>A regression suite is a fixed set of eval cases — especially every previously fixed failure — run automatically on each change to model, prompt, retrieval or tools. CI quality gates are the pass/fail rules attached to that suite in the delivery pipeline: merge or deploy is blocked, or requires explicit override, when quality, harm or cost metrics breach thresholds. Together they convert evals from reports into controls.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Software teams learned decades ago that "we fixed that bug" means nothing without a test that would catch its return. AI systems regress more subtly — a prompt edit for tone quietly breaks refund calculations — and more often, because models, data and prompts all change. The regression suite is the institutional memory that says: these specific failures must never come back, and we check every time, automatically, before users do.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Code/prompt/model change -&gt; CI runs regression suite -&gt; quality gates
+  pass -&gt; merge/deploy;  fail -&gt; block + show failing slices/cases</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Suite composition: must-pass cases (safety, compliance, past incidents — zero tolerance), golden-set slices (representative quality with statistical thresholds), and cost/latency checks. Tiering by speed and cost keeps CI usable: a fast smoke suite on every commit, the full suite on merge or nightly, expensive human-labelled evaluation on release candidates.</p>
+<p>Gate design is statistics plus policy. For sampled quality metrics, gates must respect measurement noise: blocking deploys on a 1-point dip within standard error trains teams to override reflexively, destroying the gate's authority.</p>
+<pre><code>gate rule example:
+must-pass suite: 100% required, no override without incident review
+representative quality: block if drop &gt; 2 points AND beyond noise band
+harm-weighted failures: block on any increase in severity-5 category
+cost per task: warn at +10%, block at +25% without approval</code></pre>
+<p>Overrides exist — emergencies happen — but are logged, time-boxed and reviewed; an override rate above a few percent means thresholds or the suite need work. Flaky cases (nondeterministic outputs flipping pass/fail) get quarantined, investigated and either stabilised with property checks or removed; a flaky gate is worse than none. Version everything the suite depends on: dataset, rubric, judge model and prompt, so a red build is attributable to the change under test, not measurement drift.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a prompt change improves tone scores and passes manual review. CI regression: representative quality flat, must-pass suite fails two cases — a disclosure omitted in a lending answer, an old injection case succeeding again. Merge blocked. Investigation: the tone edit shortened responses and dropped a disclosure instruction's emphasis. Revised prompt restores disclosure, keeps tone gains, suite green. Total cost: one blocked merge. Without the gate: a compliance incident discovered by audit weeks later, plus an injection regression nobody would have retested manually. The suite paid for a year of its maintenance in one afternoon.</p>
+<p>Suite runtime is a quality issue in its own right. A regression suite that takes three hours will be skipped, batched or resented into irrelevance, however good its cases. Parallelise execution, cache deterministic components, use smaller calibrated judges for smoke tiers, and publish suite duration as a tracked metric with an owner. Fast gates get run; slow gates get routed around, and a routed-around gate protects nothing.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Gate style</th><th>Protection</th><th>Friction</th><th>Failure mode</th></tr></thead><tbody>
+<tr><td>Must-pass zero tolerance</td><td>Safety, past incidents</td><td>Blocks on single case</td><td>Flaky case halts all delivery</td></tr>
+<tr><td>Statistical threshold</td><td>Quality trends</td><td>Needs noise-aware rules</td><td>Thresholds gamed or ignored</td></tr>
+<tr><td>Warn-only dashboards</td><td>Visibility</td><td>None</td><td>Nobody acts; decoration</td></tr>
+<tr><td>Human release review</td><td>Judgement</td><td>Slow, inconsistent</td><td>Reviewer fatigue, rubber stamps</td></tr>
+<tr><td>Tiered: smoke/full/release</td><td>Balanced</td><td>Pipeline design effort</td><td>Tiers drift out of sync</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain regression suites and CI quality gates in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Gate inside the noise band:</strong> random dips block deploys; overrides become routine and the gate dies.</li>
+<li><strong>Flaky cases left in:</strong> same code passes and fails; trust evaporates.</li>
+<li><strong>Suite never grows:</strong> new incidents fixed but not added as cases; regressions return on schedule.</li>
+<li><strong>Judge drift unversioned:</strong> red builds caused by measurement change, blamed on developers.</li>
+<li><strong>Override without review:</strong> emergency path becomes the normal path.</li>
+<li><strong>Full suite too slow:</strong> teams route around CI; tier by speed instead of abandoning gates.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: What belongs in a regression suite?</strong></p>
+<p>A: Every past incident and fixed failure as must-pass, representative golden slices for quality, adversarial cases, and cost/latency checks — tiered by speed.</p>
+<p><strong>Q: How do you set gate thresholds?</strong></p>
+<p>A: Zero tolerance for safety and must-pass; statistical thresholds beyond the noise band for sampled quality; explicit cost gates. Review override rates to recalibrate.</p>
+<p><strong>Q: A gate blocks an urgent fix. Then?</strong></p>
+<p>A: Logged, time-boxed override with named approver and a follow-up task; override frequency itself is a metric of gate health.</p>
+<p><strong>Q: How do you handle flaky eval cases?</strong></p>
+<p>A: Quarantine, diagnose nondeterminism, convert to property checks or stabilise sampling; never leave flakiness in a blocking gate.</p>
+<p><strong>Q: CI evals versus production monitoring?</strong></p>
+<p>A: CI prevents known failures returning; production monitoring discovers new ones. Each production failure feeds the suite, closing the loop.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Regression suite = institutional memory, checked automatically.</li>
+<li>Must-pass zero tolerance; statistical gates beyond noise for quality.</li>
+<li>Tier suites by speed: smoke, full, release-candidate.</li>
+<li>Every incident becomes a case; version dataset, rubric and judge.</li>
+<li>Overrides logged and reviewed; high override rate means fix the gate.</li>
+<li>Quarantine flaky cases immediately.</li>
 </ul></article><nav class='pager'><a href='0173-rag-evals-agent-trajectory-evals-multimodal-evals.html'>&larr; RAG evals, agent/trajectory evals, multimodal evals</a><a class='next' href='0175-shadow-mode-canary-phased-rollout-with-quality-gates.html'>shadow mode, canary, phased rollout with quality gates &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

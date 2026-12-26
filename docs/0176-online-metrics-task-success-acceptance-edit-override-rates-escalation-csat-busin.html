@@ -467,60 +467,68 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="online-metrics-task-success-acceptance-edit-override-rates-escalation-csat-business-outcome">online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome)</h1>
-<blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="online-metrics-task-success-acceptance-edit-override-rates-escalation-csat-business-outcome">Online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome)</h1>
+<h2 id="definition">Definition</h2>
+<p>Online metrics measure an AI system in real use: task success (the user's goal achieved), acceptance rate (output used as-is), edit rate and edit distance (how much users change outputs), override rate (users rejecting or reversing AI actions), escalation rate (handover to humans), CSAT, and ultimately business outcomes such as conversion, resolution cost or retention. They are the ground truth offline evals only approximate.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Offline evals are rehearsals; online metrics are opening night, every night, with an audience that did not read your script. Users reveal what quality actually means by what they accept, fix, undo and abandon. A system can ace its golden set and still fail online if the golden set imagined the wrong users — which is why online metrics arbitrate every argument offline evals start.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Live usage -&gt; task success | accept/edit/override | escalation
+           -&gt; CSAT + business outcome -&gt; slice by segment/intent
+High acceptance + flat outcomes = suspect automation bias</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Design a metric stack from behaviour to business. Task success needs a definition per product: ticket resolved without reopening, refund completed, draft sent. Acceptance/edit/override are the copilot trio: high acceptance with low edits suggests genuine usefulness — or automation bias, which is why acceptance must be paired with outcome quality sampling. Edit distance distinguishes cosmetic tweaks from wholesale rewrites; a draft edited 80% is a rejection wearing acceptance's clothes.</p>
+<p>Escalation rate is double-edged: too high means the AI is not coping; suspiciously low may mean users cannot reach humans. CSAT is lagging, sparse and self-selected — useful as a trend, treacherous as a target. Business outcomes close the loop but arrive slowly and confounded; attribute carefully with holdouts or phased rollouts where possible.</p>
+<pre><code>healthy copilot signature (illustrative):
+acceptance 65%, median edit distance 12%, override 4%
+escalation 9%, task success 88%, CSAT stable, cost/resolution -30%
+warning signature: acceptance 92%, edits ~0, outcomes flat
+-&gt; suspect automation bias, sample output quality directly</code></pre>
+<p>Segment everything: intent, language, user tenure, account value. Guardrail metrics — harm reports, complaint rate, latency, cost per task — sit beside success metrics with their own thresholds, because optimising success alone will eventually spend safety or money to buy it.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: an AI drafting assistant for support agents. Acceptance 71%, but median edit distance 45% and task success (resolution without reopen) unchanged from pre-AI baseline. Reading edits shows agents keep the greeting and rewrite the substantive middle — the draft saves typing, not thinking. The team retrains retrieval on resolved-ticket language and adds structured answer sections. Edit distance falls to 18%, resolution time drops 22%, reopen rate flat. Acceptance alone would have declared victory at launch; edit distance told the truth and directed the fix.</p>
+<p>Metric definitions need the same version control as code. When task success is redefined — a longer reopen window, a new completion criterion — trend lines break, and teams argue about whether quality moved or the ruler did. Version definitions, dual-report through transitions, and annotate dashboards. Online metrics are the ground truth only when their definitions are stable enough to trust; casual redefinition turns ground truth into opinion with decimals.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Metric</th><th>Signal speed</th><th>Truth value</th><th>Gaming risk</th><th>Watch with</th></tr></thead><tbody>
+<tr><td>Task success</td><td>Medium</td><td>High if well defined</td><td>Narrow definitions</td><td>Harm, reopen/reversal rate</td></tr>
+<tr><td>Acceptance rate</td><td>Fast</td><td>Medium</td><td>Automation bias</td><td>Outcome sampling</td></tr>
+<tr><td>Edit distance</td><td>Fast</td><td>High for copilots</td><td>Cosmetic-edit noise</td><td>Acceptance, success</td></tr>
+<tr><td>Override rate</td><td>Fast</td><td>High for agents</td><td>Users not noticing errors</td><td>Harm reports</td></tr>
+<tr><td>Escalation rate</td><td>Fast</td><td>Ambiguous direction</td><td>Blocking human access</td><td>CSAT, success</td></tr>
+<tr><td>CSAT</td><td>Slow, sparse</td><td>Satisfaction trend</td><td>Self-selection</td><td>Behavioural metrics</td></tr>
+<tr><td>Business outcome</td><td>Slowest</td><td>Ultimate</td><td>Confounding</td><td>Holdouts, phased rollout</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Acceptance worship:</strong> high acceptance from automation bias while outcomes stagnate.</li>
+<li><strong>Undefined task success:</strong> measuring activity (messages sent) instead of goals achieved.</li>
+<li><strong>CSAT as target:</strong> sparse, self-selected, lagging; teams optimise survey timing instead of quality.</li>
+<li><strong>No segmentation:</strong> harm or failure concentrated in a language or segment, invisible in totals.</li>
+<li><strong>Guardrails unmonitored:</strong> success bought with cost, latency or safety until the bill arrives.</li>
+<li><strong>Attribution theatre:</strong> business lift claimed without holdout or phased comparison.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Which online metrics for a copilot?</strong></p>
+<p>A: Acceptance, edit distance, task success, time saved measured honestly, escalation, CSAT trend, and sampled output quality to check automation bias.</p>
+<p><strong>Q: Acceptance is 92%. Celebrate?</strong></p>
+<p>A: Investigate. Pair with edit distance, outcomes and quality sampling; near-total acceptance often means users stopped checking.</p>
+<p><strong>Q: How do you define task success?</strong></p>
+<p>A: Per product, as the user's goal verifiably achieved — resolved without reopen, payment completed, draft sent — with reversal windows where relevant.</p>
+<p><strong>Q: Escalation rate fell after launch. Good?</strong></p>
+<p>A: Only if success and CSAT held and human access remained easy. Otherwise you may have trapped users with the AI.</p>
+<p><strong>Q: Connecting AI metrics to business outcomes?</strong></p>
+<p>A: Phased rollouts or holdouts, pre-agreed outcome metrics, and patience for lag; report cost per successful outcome alongside quality.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Online metrics arbitrate; offline evals only approximate.</li>
+<li>Copilot trio: acceptance, edit distance, override — read together.</li>
+<li>Task success means goals achieved, not activity performed.</li>
+<li>Escalation and CSAT are ambiguous alone; pair with success.</li>
+<li>Segment by intent, language and segment; guardrails beside success.</li>
+<li>Business outcomes need holdouts or phased comparison.</li>
 </ul></article><nav class='pager'><a href='0175-shadow-mode-canary-phased-rollout-with-quality-gates.html'>&larr; shadow mode, canary, phased rollout with quality gates</a><a class='next' href='0177-observability-and-tracing-prompt-response-tool-traces-latency-cost-errors.html'>observability and tracing (prompt/response/tool traces, latency, cost, errors &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

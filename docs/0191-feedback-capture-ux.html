@@ -469,58 +469,54 @@
 </aside>
 <main><article><h1 id="feedback-capture-ux">feedback capture UX</h1>
 <blockquote>B8. AI UX and human–AI interaction [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>feedback capture UX is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>feedback capture UX — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state feedback capture UX in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break feedback capture UX into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Feedback capture UX is how a product collects user judgement on AI outputs — thumbs up/down, edits, regenerations, corrections, ratings, free text — and routes it into evaluation, training and product decisions. Done well, it is the cheapest labelled data you will ever get; done badly, it is a button nobody presses whose data nobody trusts.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Explicit feedback is sparse and biased; implicit feedback is plentiful and ambiguous. The design problem is capturing signal at the moment of judgement with near-zero effort, then interpreting it honestly. A thumbs-down tells you something failed but not what; an edit tells you exactly what the right answer was. The most valuable feedback is often a by-product of the workflow itself.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Output -&gt; lightweight feedback (thumbs, edit, regenerate, report)
+  -&gt; reason capture -&gt; labelled dataset -&gt; evals + fixes -&gt; close loop</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Layer the signals by cost and value. <strong>Implicit</strong>: acceptance without edit, edit distance between AI draft and sent version, regeneration count, abandonment, escalation to human, downstream outcome (ticket reopened, payment disputed). <strong>Explicit lightweight</strong>: thumbs, star rating, reason chips ("Wrong amount", "Wrong tone", "Missing info") shown after a thumbs-down. <strong>Explicit rich</strong>: correction field, "show me the right answer", free-text with optional contact. Design rules: ask at the point of use, not in a later survey; one tap maximum for the common case; always close the loop visibly ("Thanks — this helps improve extraction") and occasionally substantively (tell users when a reported issue is fixed). Route data with full context: prompt, output, model version, retrieved sources, user action — feedback without the artefact is unactionable. Correct for bias: dissatisfied users over-report; power users dominate; feedback on visible failures misses silent wrong answers. Triangulate with sampled human review of unflagged outputs. Privacy: feedback may contain PII; consent and retention rules apply, and users must know whether corrections train models.</p>
+<pre><code>signal value ≈ specificity × representativeness × actionability ÷ user effort
+edits &gt; reason chips &gt; thumbs &gt; star ratings &gt; surveys</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply feedback capture UX under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether feedback capture UX is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: an AI drafts support replies; agents send 30,000 monthly. Thumbs capture is 1.2% of drafts. Edit-distance tracking covers 100%: 62% sent unchanged, 28% lightly edited, 10% heavily rewritten. Clustering heavy edits shows 40% involve adding a policy exception the model missed. The team adds that policy to retrieval and a reason chip "Missing exception". Heavy-rewrite rate falls to 6% in a month (hypothetical), worth roughly 1,200 fewer rewrites × 3 minutes = 60 agent-hours monthly. The implicit signal found the problem; the chip confirmed the fix.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Signal</th><th>Coverage</th><th>Specificity</th><th>Bias risk</th></tr></thead><tbody>
+<tr><td>Accept/edit distance</td><td>~100%</td><td>High</td><td>Low effort ≠ correct</td></tr>
+<tr><td>Thumbs up/down</td><td>1–5% typical</td><td>Low</td><td>Negativity and power-user bias</td></tr>
+<tr><td>Reason chips</td><td>Subset of thumbs</td><td>Medium</td><td>Chip taxonomy shapes answers</td></tr>
+<tr><td>Corrections</td><td>Low</td><td>Highest</td><td>Only motivated users</td></tr>
+<tr><td>Outcome metrics</td><td>High, delayed</td><td>Medium</td><td>Confounded by other factors</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain feedback capture UX in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0190-error-recovery-and-graceful-degradation.html'>&larr; error recovery and graceful degradation</a><a class='next' href='0192-personalisation-controls-and-memory-transparency.html'>personalisation controls and memory transparency &rarr;</a></nav>
+<li><strong>Feedback into a void</strong>: collecting ratings nobody reviews; users learn it is pointless and stop. Publish internally what changed because of feedback.</li>
+<li><strong>Treating thumbs as ground truth</strong>: training or gating releases on biased sparse labels; use them for triage, validate with sampled review.</li>
+<li><strong>Asking too often</strong>: rating prompts after every response create fatigue and gaming; sample instead.</li>
+<li><strong>Missing context</strong>: a thumbs-down with no stored prompt/output/version cannot be reproduced or fixed.</li>
+<li><strong>Punishing honesty</strong>: if corrections are used to judge the employee giving them, feedback stops or turns dishonest.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Users barely use thumbs. What do you do?</strong> A: Lean on implicit signals — edits, regeneration, escalation — and add reason chips at failure moments. Sampled expert review covers silent errors.</p>
+<p><strong>Q: How does feedback become model improvement?</strong> A: Triage clusters → add cases to the golden eval set → fix prompt/retrieval/model → verify on evals before release. Feedback that skips the eval set causes whack-a-mole.</p>
+<p><strong>Q: How do you handle biased feedback?</strong> A: Weight by segment, compare against random-sample review, and report feedback metrics with coverage rates so nobody mistakes 1% of users for all users.</p>
+<p><strong>Q: Should users know feedback trains the model?</strong> A: Yes — state it plainly, offer opt-out where required, and separate service-improvement use from training use in consent.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Edits are the richest signal; thumbs are triage, not truth.</li>
+<li>One tap at point of use; reason chips after negative ratings.</li>
+<li>Store full artefact context with every feedback item.</li>
+<li>Correct for sparsity and negativity bias with sampled review.</li>
+<li>Close the loop: show users feedback changed something.</li>
+</ul>
+<h2 id="metrics-and-rollout">Metrics and rollout</h2>
+<p>Report feedback health with denominators: coverage rate per signal, distribution across user segments, time from feedback cluster to shipped fix, and the share of eval-set cases sourced from real feedback. Set a service level for triage — for instance, top clusters reviewed weekly with an owner and a disposition — so collection never outruns response. Roll out implicit signals first because they need no user behaviour change, then lightweight explicit capture at failure moments, then correction flows for expert users. Guard the dataset: deduplicate, strip PII, version the taxonomy of reason chips, and keep a held-out random sample for unbiased quality measurement that feedback selection cannot contaminate.</p>
+<h2 id="operating-the-feedback-loop">Operating the feedback loop</h2>
+<p>Assign an owner for the weekly triage: cluster new feedback, label severity, decide fix type (prompt, retrieval, data, model, UX copy), and record disposition so contributors can see outcomes. Publish a short internal changelog linking shipped fixes to the feedback that prompted them; this sustains participation better than any incentive scheme. Watch for feedback manipulation — coordinated ratings, competitors poisoning corrections, employees gaming quality scores — by weighting trusted sources and validating clusters against sampled review before acting. Finally, retire feedback prompts that no longer inform decisions; every ask spends user goodwill, and the budget should go to moments where the signal changes what the team does next.</p></article><nav class='pager'><a href='0190-error-recovery-and-graceful-degradation.html'>&larr; error recovery and graceful degradation</a><a class='next' href='0192-personalisation-controls-and-memory-transparency.html'>personalisation controls and memory transparency &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#metrics-and-rollout'>Metrics and rollout</a><a class='toc-2' href='#operating-the-feedback-loop'>Operating the feedback loop</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

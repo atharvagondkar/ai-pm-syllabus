@@ -467,60 +467,64 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="llm-as-judge-design-calibration-against-human-labels-biases">LLM-as-judge (design, calibration against human labels, biases</h1>
-<blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>LLM-as-judge (design, calibration against human labels, biases is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>LLM-as-judge (design, calibration against human labels, biases: position, verbosity, self-preference)</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>LLM-as-judge (design</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Calibration against human labels, biases</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Verbosity, self-preference)</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break LLM-as-judge (design, calibration against human labels, biases into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply LLM-as-judge (design, calibration against human labels, biases under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether LLM-as-judge (design, calibration against human labels, biases is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="llm-as-judge-design-calibration-against-human-labels-biases">LLM-as-judge (design, calibration against human labels, biases)</h1>
+<h2 id="definition">Definition</h2>
+<p>LLM-as-judge uses a language model to score or compare outputs against a rubric, replacing or augmenting human raters. Done well, it makes evaluation fast, cheap and continuous. Done carelessly, it manufactures precise-looking numbers encoding the judge's biases. The discipline is design (rubric, prompt, output format), calibration (measuring agreement with human labels), and bias control.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A judge model is a junior examiner: tireless, consistent in its own way, and possessed of strong unexamined preferences — for longer answers, confident tone, familiar phrasing, and its own family's style. You would not let a junior examiner grade finals unsupervised on day one; you would mark alongside them, compare, and keep auditing. Calibration is that supervision, made statistical.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Outputs -&gt; LLM judge (rubric) -&gt; scores;  sample -&gt; human labels
+Compare judge vs humans (kappa/correlation, per slice) -&gt; calibrate
+Judge trusted only where agreement is proven, esp. safety slices</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Design choices: pointwise rubric scoring versus pairwise comparison; rubric with anchored levels and examples; requiring the judge to cite evidence or reason before scoring (reasoning first generally improves consistency); structured output for parsing; temperature low for stability; judge model at least as capable as the system being judged, ideally from a different family to reduce self-preference.</p>
+<p>Calibration: label a representative sample with humans, run the judge on the same items, and measure agreement — correlation for scores, kappa for categories, per-slice breakdowns. Human-human agreement is the ceiling. Where judge and humans diverge systematically, fix the rubric wording first, then judge prompt, then consider a different judge. Re-calibrate whenever the system, rubric or judge model changes; calibration is a perishable good.</p>
+<p>Known biases to test explicitly: position bias in pairwise (preferring first/second), verbosity bias (longer wins), self-preference (own-family outputs), authority bias (confident tone, citations present regardless of correctness), and formatting bias. Mitigations: order swapping, length controls, blinding identity, evidence requirements, and adversarial calibration items designed to trigger each bias.</p>
+<pre><code>judge usefulness ~ agreement with humans x coverage x speed
+report: kappa/correlation overall AND per slice AND per category
+a judge at kappa 0.75 overall but 0.3 on safety items is not calibrated</code></pre>
+<p>Cost economics favour judges for volume: thousands of cases nightly, every prompt change regression-tested. Humans then concentrate on calibration samples, disagreements and novel failure discovery — the highest-judgement work.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a team adopts a judge for support-answer quality. Initial judge-human kappa: 0.52. Error review shows the judge rewards long, thorough-looking answers that humans mark down for burying the actual answer, and misses missing-disclosure failures entirely. Rubric revision: separate dimensions for directness and disclosure, disclosure as a pass/fail gate, evidence citation required. Kappa rises to 0.74 overall, 0.81 on disclosure. The judge now scores 2,000 cases nightly; humans label 150 a week for calibration and review judge-flagged failures. The rubric got better for humans too — a common side effect worth expecting.</p>
+<p>Judge prompts themselves need version control and change discipline equal to production prompts. A well-meaning tweak to judge instructions mid-quarter silently breaks trend comparability, and quality movements get attributed to the product when the ruler changed. Treat judge changes as measurement changes: version them, re-calibrate, dual-run old and new judges through a transition window, and annotate every chart. The judge is part of the instrument; instruments get calibrated, not casually adjusted.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Evaluator</th><th>Speed/cost</th><th>Consistency</th><th>Judgement</th><th>Role</th></tr></thead><tbody>
+<tr><td>Human raters</td><td>Slow, expensive</td><td>Varies; needs training</td><td>Best on nuance, stakes</td><td>Calibration, adjudication, discovery</td></tr>
+<tr><td>LLM judge</td><td>Fast, cheap</td><td>High self-consistency</td><td>Biased in known ways</td><td>Volume scoring, regression</td></tr>
+<tr><td>Programmatic checks</td><td>Instant</td><td>Perfect</td><td>Only listed properties</td><td>Format, policy, exact constraints</td></tr>
+<tr><td>User feedback</td><td>Real but sparse</td><td>Noisy, self-selected</td><td>Ground truth of satisfaction</td><td>Sampling signal, online signal</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain LLM-as-judge (design, calibration against human labels, biases in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Uncalibrated judge:</strong> scores trusted because they look precise.</li>
+<li><strong>Overall agreement hiding slice failure:</strong> calibrated on average, wrong on safety or a language.</li>
+<li><strong>Self-preference:</strong> judge from the same family as the system, unexamined.</li>
+<li><strong>Verbosity and position bias</strong> deciding pairwise comparisons.</li>
+<li><strong>Rubric the judge cannot apply:</strong> vague dimensions produce confident noise; if humans cannot agree, the judge cannot either.</li>
+<li><strong>Calibration decay:</strong> system or judge changed, calibration assumed eternal.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How do you trust an LLM judge?</strong></p>
+<p>A: Calibrate against human labels on representative samples, per slice and category, with human-human agreement as ceiling; re-calibrate on any change to system, rubric or judge.</p>
+<p><strong>Q: Judge-human kappa 0.55. Ship decisions on it?</strong></p>
+<p>A: Not for gating. Diagnose divergences, fix rubric first, use the judge for ranking and triage meanwhile, humans for decisions.</p>
+<p><strong>Q: Which biases do you test?</strong></p>
+<p>A: Position, verbosity, self-preference, authority/confidence, formatting — with adversarial calibration items and order swapping.</p>
+<p><strong>Q: Pointwise or pairwise judging?</strong></p>
+<p>A: Pairwise for relative choices, pointwise rubric for absolute thresholds and trends. Many programmes run both.</p>
+<p><strong>Q: Judge model choice?</strong></p>
+<p>A: At least as capable as the system judged, preferably different family, low temperature, structured output, evidence before score.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Judge = fast junior examiner with known biases; supervise statistically.</li>
+<li>Calibrate against human labels per slice; human agreement is the ceiling.</li>
+<li>Rubric fixes precede judge swaps; vague rubrics defeat any judge.</li>
+<li>Test position, verbosity, self-preference and authority biases explicitly.</li>
+<li>Humans for calibration and discovery; judge for volume and regression.</li>
+<li>Re-calibrate on every system, rubric or judge change.</li>
 </ul></article><nav class='pager'><a href='0170-offline-evals-exact-match-rubric-scoring-pairwise-comparison.html'>&larr; offline evals (exact match, rubric scoring, pairwise comparison)</a><a class='next' href='0172-human-evaluation-operations-annotation-workflows-quality-control-cost.html'>human evaluation operations (annotation workflows, quality control, cost) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
