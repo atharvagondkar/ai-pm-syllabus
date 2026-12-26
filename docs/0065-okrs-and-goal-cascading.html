@@ -469,58 +469,66 @@
 </aside>
 <main><article><h1 id="okrs-and-goal-cascading">OKRs and goal cascading</h1>
 <blockquote>A5. Strategy, business and growth [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>OKRs and goal cascading is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>OKRs and goal cascading — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state OKRs and goal cascading in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break OKRs and goal cascading into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply OKRs and goal cascading under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether OKRs and goal cascading is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>OKRs — Objectives and Key Results — are a goal-setting system popularised by Intel's Andy Grove and Google: an Objective states a qualitative, inspiring direction; Key Results are three to five measurable outcomes that prove the objective was achieved. Goal cascading aligns team and individual goals to company objectives, ideally through negotiation rather than pure top-down assignment, so alignment and local knowledge both survive.</p>
+<h2 id="intuition">Intuition</h2>
+<p>OKRs exist to solve focus and alignment at scale: everyone can state the few outcomes that matter this quarter and how their work connects. The system's power is subtraction — choosing three objectives means declining thirty other worthy things. When everything is an OKR, the system has failed at its only job.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Well-formed OKRs separate outcomes from outputs:</p>
+<pre><code>Objective: Merchants get paid faster with less effort (qualitative)
+KR1: Median settlement time 2 days -&gt; same day for 70% of volume
+KR2: Payout-related support tickets down 40%
+KR3: Instant-payout adoption 15% -&gt; 45% of active merchants
+Scoring: 0.0-1.0 per KR; 0.6-0.7 on stretch goals is healthy
+         (Google convention); committed goals should score ~1.0</code></pre>
+<p>Cascading styles: strict cascade (each level's KRs become the next level's objectives) risks distortion and sandbagging; aligned autonomy sets company objectives and lets teams propose their contributing KRs, reviewed for coverage and overlap. Cadence is typically quarterly for teams under annual company objectives, with mid-quarter check-ins scoring confidence, not just progress. OKRs are deliberately separated from performance reviews in the Google model to preserve stretch honesty; tying bonuses directly to KR scores teaches conservative targets. Initiatives and projects are listed as the means, never as key results — shipping a feature is an output, the metric movement is the result.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Company objective]
+  +-- [Key results (measurable)]
+  +-- [Team OKRs cascade]
+  +-- [Weekly check-ins + confidence]
+  +-- [Grade + learn, not punish]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a company objective is "become the default checkout for mid-market retailers". Product, engineering, and partnerships teams each propose KRs: product owns checkout conversion from 68% to 74% and payment-method coverage; engineering owns p95 latency under 300ms and uptime 99.95%; partnerships owns three platform integrations live with volume thresholds. Mid-quarter, conversion tracks at 71% with confidence falling; the team reallocates from a reporting feature to wallet support, the identified conversion lever. Quarter ends scoring 0.7 overall — a stretch miss that still moved the business materially, reviewed for learning rather than blame.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>System</th><th>Strength</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>OKRs</td><td>Focus, alignment, stretch</td><td>Ceremony, sandbagging if tied to pay</td></tr>
+<tr><td>KPIs/dashboards</td><td>Health monitoring</td><td>No prioritisation force</td></tr>
+<tr><td>Balanced scorecard</td><td>Multi-perspective completeness</td><td>Heavy, slow</td></tr>
+<tr><td>Annual targets/budgets</td><td>Financial planning fit</td><td>Too rigid for product learning</td></tr>
+<tr><td>North-star metric alone</td><td>Single focus</td><td>Neglects guardrails and inputs</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain OKRs and goal cascading in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Key results that are tasks ("launch X") rather than measurable outcomes.</li>
+<li>Twelve objectives, guaranteeing diluted effort and meaningless scoring.</li>
+<li>Cascading by dictation, so teams own numbers they never believed.</li>
+<li>OKRs tied directly to bonuses, converting stretch goals into negotiated sandbags.</li>
+<li>Setting quarterly and never checking confidence until the quarter ends.</li>
+<li>Vanity KRs chosen because they will move, not because they matter.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Write an OKR for improving onboarding.</strong> Objective qualitative; KRs on activation rate, time-to-value, and early churn — outcomes, not features shipped.</p>
+<p><strong>Q2. Team scores 0.4 repeatedly. Interpretation?</strong> Either goals are unrealistic, execution is blocked, or measurement is wrong; diagnose before judging people.</p>
+<p><strong>Q3. OKRs versus KPIs?</strong> KPIs monitor health continuously; OKRs choose improvement priorities for a period.</p>
+<p><strong>Q4. How do you cascade without dictating?</strong> Publish company objectives, teams propose contributing KRs, negotiate coverage and ambition.</p>
+<p><strong>Q5. Should OKRs affect performance reviews?</strong> Indirectly as context; direct formula linkage destroys stretch honesty.</p>
+<h2 id="signals-measurement">Signals &amp; measurement</h2>
+<p>Healthy OKR practice shows measurable signals: percentage of KRs that are true outcomes, mid-quarter confidence updates actually happening, score distribution clustering around 0.6–0.8 rather than all 1.0 (sandbagging) or all 0.2 (fantasy), and roadmap items traceable to objectives. Audit quarterly: which objectives changed decisions, which were decoration. Watch for KR gaming — metric definitions quietly shifting, baselines chosen flatteringly. The meta-metric is focus: can every team member name the quarter's top objective and their contribution without looking it up?</p>
+<h2 id="pm-practice-notes">PM practice notes</h2>
+<p>Draft OKRs with the team, not for them; commitment follows authorship. Limit to three objectives and negotiate what stops to make room, recording the declined work explicitly. Review confidence fortnightly in existing rituals rather than adding meetings. At quarter end, score honestly, write what was learned, and carry forward only objectives still worth their opportunity cost. As PM, guard the outcome-output distinction relentlessly — it is the difference between a goal system and a task list with percentages.</p>
+<h2 id="scenario-drill">Scenario drill</h2>
+<p>Mid-quarter, a key result is clearly unreachable because a dependency slipped. Renegotiate transparently: keep the objective, revise the key result with rationale recorded, or replace it with the best achievable outcome measure. Quietly lowering targets at scoring time teaches sandbagging; explicit mid-course correction, approved by the same forum that set the goal, teaches honest forecasting.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Objective qualitative; 3–5 key results measurable outcomes.</li>
+<li>Shipping is an output; metric movement is the result.</li>
+<li>Stretch scores of 0.6–0.7 are healthy; committed goals near 1.0.</li>
+<li>Aligned autonomy beats strict cascade dictation.</li>
+<li>Keep OKRs out of direct bonus formulas.</li>
 </ul></article><nav class='pager'><a href='0064-international-expansion-licensing-local-payment-methods-partnerships-localisatio.html'>&larr; international expansion (licensing, local payment methods, partnerships, localisation)</a><a class='next' href='0066-portfolio-management.html'>portfolio management &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#signals-measurement'>Signals &amp; measurement</a><a class='toc-2' href='#pm-practice-notes'>PM practice notes</a><a class='toc-2' href='#scenario-drill'>Scenario drill</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -469,58 +469,53 @@
 </aside>
 <main><article><h1 id="classification-regression-ranking-clustering-forecasting-recommendation-anomaly-detection">classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection</h1>
 <blockquote>B1. AI/ML foundations [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>These are the canonical ML task types. Classification assigns a discrete label (fraud/not, intent category). Regression predicts a continuous number (expected loss, delivery time). Ranking orders items by relevance or value (search results, review queues). Clustering groups similar unlabelled items. Forecasting predicts a future time-series value (transaction volume, cash demand). Recommendation selects items for a user from a large catalogue, usually retrieval plus ranking. Anomaly detection flags rare items that deviate from normal patterns (unusual transactions, system failures). Choosing the right task framing is often worth more than model tuning: the same business problem framed differently yields different data needs, metrics and failure modes.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Ask what decision the output drives. If the decision is yes/no with asymmetric costs, it is classification plus threshold tuning. If humans will work a queue top-down, ranking quality at the top matters more than overall accuracy. If you need a number to plan capacity, it is forecasting, and the cost of over- vs under-prediction decides which quantile to predict. If nobody knows the categories yet, clustering is exploration. Framing errors are expensive: teams build a classifier when they needed a ranking, then wonder why the operations queue is full of low-value alerts.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Classification metrics: precision, recall, F1, ROC-AUC, PR-AUC; output should usually be a calibrated probability, with the threshold chosen from costs. Regression metrics: MAE, RMSE (penalises large errors), MAPE; predict quantiles when costs are asymmetric. Ranking metrics: precision@k, recall@k, NDCG (discounts lower positions), MRR; training can be pointwise, pairwise or listwise. Clustering: k-means, hierarchical, DBSCAN; judged by downstream usefulness and stability, not silhouette score alone. Forecasting: trend/seasonality models (exponential smoothing, Prophet-style decompositions), gradient boosting with lag features, or deep models; always compare against a naive seasonal baseline and report prediction intervals. Recommendation: candidate generation (collaborative filtering, embeddings, rules) narrowing millions to hundreds, then a ranking model scoring for predicted engagement/value, then business rules (diversity, freshness, policy). Anomaly detection: statistical thresholds, isolation forests, autoencoder reconstruction error; the operating metric is alert precision at a review capacity the team can actually staff.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Task type chosen]
+  +-- [Classify / regress / rank]
+  +-- [Cluster / forecast]
+  +-- [Recommend / detect anomaly]
+  +-- [Metric fits task + cost]</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a payments ops team reviews flagged transactions; capacity 300 reviews/day, fraud base rate 0.1% of 2,000,000 daily transactions = 2,000 frauds/day. Framing A, classification at a fixed threshold: flags 5,000/day at 30% precision — the queue overflows and reviewers cherry-pick. Framing B, ranking by fraud probability × amount (expected loss): top 300 reviewed, hypothetical precision@300 = 68%, catching 204 frauds including the largest. Framing C, anomaly detection alone: flags weird-but-legitimate behaviour (a customer buying a flight) at 5% precision — alert fatigue. The PM's insight: the scarce resource is reviewer attention, so the product is a ranking with expected-loss ordering, classification probability as an input, and anomaly signals as features. Same data, three framings, wildly different value.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Task</th><th>Output</th><th>Headline metric</th><th>Classic product use</th></tr></thead><tbody>
+<tr><td>Classification</td><td>Label / probability</td><td>PR-AUC, precision/recall</td><td>Fraud, churn, intent</td></tr>
+<tr><td>Regression</td><td>Number</td><td>MAE / RMSE</td><td>Loss estimation, ETA</td></tr>
+<tr><td>Ranking</td><td>Ordered list</td><td>NDCG, precision@k</td><td>Search, queues, feeds</td></tr>
+<tr><td>Clustering</td><td>Groups</td><td>Downstream lift</td><td>Segmentation hypotheses</td></tr>
+<tr><td>Forecasting</td><td>Future values + interval</td><td>MAPE vs naive baseline</td><td>Capacity, cash, staffing</td></tr>
+<tr><td>Recommendation</td><td>Personalised shortlist</td><td>CTR, conversion, diversity</td><td>Commerce, content</td></tr>
+<tr><td>Anomaly detection</td><td>Rarity score</td><td>Precision at review capacity</td><td>Monitoring, AML alerts</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Optimising accuracy on imbalanced problems: predicting "not fraud" for everything is 99.9% accurate and useless.</li>
+<li>Forecasting without a naive baseline; fancy models often lose to "same as last week".</li>
+<li>Clustering on whatever data is handy, then naming clusters into existence ("power users") without behavioural validation.</li>
+<li>Recommendation systems optimising clicks into filter bubbles and clickbait; include diversity and long-term value metrics.</li>
+<li>Anomaly alerts with no capacity planning: 10,000 alerts/day for a 5-person team means the real system is random sampling.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How do you decide the framing for a new ML feature?</strong> A: Start from the decision and the scarce resource: binary action → classification with cost-based threshold; human queue → ranking by expected value; planning number → forecasting with intervals; unknown structure → clustering as exploration. Then check labels exist for that framing.</p>
+<p><strong>Q: Classification vs ranking for a fraud queue?</strong> A: Ranking, because reviewer capacity is fixed and value concentrates at the top. I still need calibrated probabilities to compute expected loss (probability × amount) for ordering and for auto-block thresholds.</p>
+<p><strong>Q: How do you evaluate a forecast?</strong> A: Backtest on rolling windows, compare MAPE/MAE against seasonal-naive, check interval coverage (do 80% intervals contain truth ~80% of the time?), and measure the business cost of over- vs under-forecasting separately.</p>
+<p><strong>Q: When is anomaly detection the wrong tool?</strong> A: When labelled examples of the bad thing exist — then supervised classification/ranking will beat generic weirdness — and when "anomalous" mostly means "valuable customer behaving unusually", generating insulting false alarms.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Frame by decision + scarce resource, not by fashionable algorithm.</li>
+<li>Imbalanced classification: PR-AUC and precision/recall, never raw accuracy.</li>
+<li>Queues need ranking by expected value; capacity sets k.</li>
+<li>Forecasts need naive baselines and prediction intervals.</li>
+<li>Recommendation = retrieval → ranking → business rules.</li>
 </ul></article><nav class='pager'><a href='0082-supervised-unsupervised-reinforcement-learning.html'>&larr; supervised/unsupervised/reinforcement learning</a><a class='next' href='0084-training-validation-test-overfitting-underfitting-bias-variance.html'>training/validation/test, overfitting/underfitting, bias–variance &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

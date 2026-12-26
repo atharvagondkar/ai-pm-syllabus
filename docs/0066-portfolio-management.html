@@ -469,58 +469,66 @@
 </aside>
 <main><article><h1 id="portfolio-management">portfolio management</h1>
 <blockquote>A5. Strategy, business and growth [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>portfolio management is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>portfolio management — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state portfolio management in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break portfolio management into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply portfolio management under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether portfolio management is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Portfolio management is allocating finite resources — engineering capacity, capital, leadership attention — across a set of products, initiatives, and bets at different stages and risk levels, to maximise total value rather than each project's local case. It spans new bets, growth products, mature cash generators, and declining assets needing harvest or exit. Frameworks include horizon models (McKinsey's three horizons), BCG growth-share matrix, and stage-gate funding.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Every individual project can argue its case; the portfolio question is comparative — is this the best use of the next team-quarter across all options, including doing more of what already works? Without portfolio discipline, resources spread by political weight and historical entitlement, starving both the core that funds the company and the bets that replace it.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Three horizons allocation, a common starting heuristic:</p>
+<pre><code>Horizon 1 (core, defend/extend):        ~70% of resources
+Horizon 2 (emerging, scaling):          ~20%
+Horizon 3 (options, experiments):       ~10%
+Adjust by industry clock speed and core health; review quarterly
+Stage-gate: fund bets in tranches against evidence milestones;
+            kill or pivot when milestones miss, recycle resources</code></pre>
+<p>Evaluation criteria per initiative: expected value (impact x probability), strategic fit, time to value, reversibility, resource contention on scarce skills, and correlation of risks across bets. BCG's matrix (market growth versus relative share: stars, cash cows, question marks, dogs) is crude but forces the harvest/exit conversation organisations avoid. Real-options thinking values small experiments that buy information before large commitments. Portfolio reviews compare forecast versus actual for past allocations, calibrating optimism. The scarcest resource is often not money but specific teams — platform, data, compliance — whose queues determine real sequencing.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Portfolio of bets]
+  +-- [Core / growth / explore mix]
+  +-- [Resource allocation by stage]
+  +-- [Kill / scale stage gates]
+  +-- [Rebalance quarterly]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a fintech with a mature payments core (H1), a growing lending product (H2), and experiments in embedded insurance (H3) finds engineering split 45/35/20 because lending and insurance argue loudest. Core reliability and conversion work is starved; churn ticks up. Portfolio review rebalances toward 65/25/10, gates insurance funding on a partner-signed pilot milestone, and explicitly harvests a legacy reporting product, freeing a team. Two quarters later core conversion recovers, lending still grows on focused scope, and insurance either earns its next tranche or releases resources — each decision comparative, none by entitlement.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Framework</th><th>Strength</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>Three horizons</td><td>Balances present and future</td><td>Percentages become ritual</td></tr>
+<tr><td>BCG matrix</td><td>Forces harvest/exit choices</td><td>Share/growth too crude</td></tr>
+<tr><td>Stage-gate funding</td><td>Evidence-based commitment</td><td>Bureaucracy if gates multiply</td></tr>
+<tr><td>Expected-value ranking</td><td>Comparable across bets</td><td>Probability estimates gamed</td></tr>
+<tr><td>Real options</td><td>Values learning cheaply</td><td>Hard to quantify for finance</td></tr>
+<tr><td>Annual budgeting</td><td>Predictability</td><td>Locks in stale assumptions</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain portfolio management in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Peanut-buttering resources thinly across everything, finishing nothing decisive.</li>
+<li>Zombie projects: too small to matter, too political to kill, consuming scarce specialists.</li>
+<li>Horizon 3 theatre — innovation labs disconnected from core distribution and customers.</li>
+<li>Evaluating bets in isolation without correlation: three bets all failing on the same regulatory outcome.</li>
+<li>Never harvesting mature products, whose maintenance quietly eats the future's budget.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. How do you allocate between core and new bets?</strong> Start from horizon heuristics, adjust by core health and market clock speed, review evidence quarterly.</p>
+<p><strong>Q2. When do you kill a product?</strong> When expected value of continued investment trails alternatives, milestones miss repeatedly, or strategic fit has gone.</p>
+<p><strong>Q3. Two teams want the same scarce specialists. Resolution?</strong> Portfolio comparison of value, timing, and reversibility, decided at the level owning both.</p>
+<p><strong>Q4. How do you prevent sandbagged business cases?</strong> Stage-gate tranches, forecast-versus-actual reviews, and reference-class estimates.</p>
+<p><strong>Q5. Portfolio view for a single product team?</strong> Same logic smaller: core quality, growth features, experiments, debt — explicit percentages, reviewed.</p>
+<h2 id="signals-measurement">Signals &amp; measurement</h2>
+<p>Portfolio health signals: resource split versus intended horizons, percentage of initiatives with current evidence milestones, kill/pivot rate (zero kills means gates are decorative), forecast accuracy of past business cases, and queue time for scarce specialist teams. Track value concentration — how much growth comes from the top two bets — and risk correlation across the portfolio. Review cadence quarterly with authority to move real resources; a portfolio review that cannot reallocate is a status meeting. Publish allocation decisions and rationale so teams understand comparative logic rather than suspecting politics.</p>
+<h2 id="pm-practice-notes">PM practice notes</h2>
+<p>Bring portfolio thinking to your own roadmap even without formal authority: label work by horizon, state percentages, and force comparative arguments. Prepare kill criteria when funding starts, while objectivity is cheap. Protect core health metrics in every allocation debate, since the core funds all horizons. Document decisions and revisit forecasts; calibration over time is the portfolio manager's real edge. Finally, communicate exits and harvests with respect for teams involved — how endings are handled determines whether people volunteer for the next uncertain bet.</p>
+<h2 id="scenario-drill">Scenario drill</h2>
+<p>A mature product requests a full team for maintenance features while a growth bet starves. Compare marginal returns explicitly: churn prevented and revenue protected in the core versus expected value of the bet, with confidence stated. Portfolio language makes the trade decidable instead of political.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Portfolio question is comparative: best use of the next team-quarter.</li>
+<li>Horizons heuristic: roughly 70/20/10 core/emerging/options.</li>
+<li>Stage-gate funding against evidence; kill and recycle.</li>
+<li>Watch scarce-skill queues and correlated risks.</li>
+<li>Zero kills means gates are decoration.</li>
 </ul></article><nav class='pager'><a href='0065-okrs-and-goal-cascading.html'>&larr; OKRs and goal cascading</a><a class='next' href='0067-stakeholder-mapping.html'>Stakeholder mapping &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#signals-measurement'>Signals &amp; measurement</a><a class='toc-2' href='#pm-practice-notes'>PM practice notes</a><a class='toc-2' href='#scenario-drill'>Scenario drill</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

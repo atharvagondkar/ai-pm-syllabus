@@ -469,58 +469,64 @@
 </aside>
 <main><article><h1 id="labels-and-label-delay-quality">labels and label delay/quality</h1>
 <blockquote>B1. AI/ML foundations [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>labels and label delay/quality is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>labels and label delay/quality — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state labels and label delay/quality in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break labels and label delay/quality into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>A label is the ground-truth outcome a supervised model learns to predict: fraud confirmed, loan defaulted within 12 months, ticket category assigned by an agent. Label delay is the time between the prediction event and knowing the outcome — chargebacks arrive 30–90 days after a transaction; credit defaults need months of seasoning. Label quality covers correctness, consistency, completeness and representativeness: noisy labels, inconsistent annotators, missing outcomes for rejected applicants, and labels that encode past policy rather than true risk. In production ML, label definition is a product decision with financial consequences, not a data detail.</p>
+<h2 id="intuition">Intuition</h2>
+<p>The model learns to predict exactly the label you defined, including its flaws. Define "fraud" as "charged back" and the model learns to predict chargeback behaviour, missing fraud absorbed by issuers or never disputed. Define "default" at 30 days past due vs 90 and you get different models, different approval rates, different loss curves. And because labels arrive late, the freshest training data is always the least mature: the model is perpetually trained on the past, evaluated on a partially-observed present.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Label design questions: what event, within what observation window, with what exclusions? A credit label might be "90+ days past due within 12 months of origination"; the performance window must fully elapse before a loan's label is final, so training data is at least 12 months old at the margin. Fraud labels combine chargebacks, confirmed reports and analyst verdicts, each with different delay and bias. Human labelling (content moderation, intent tagging) needs annotation guidelines, double-labelling samples, and inter-rater agreement measurement (Cohen's kappa; below ~0.6 usually means the guideline or task definition is unclear).</p>
+<p>Label delay handling: maturity filtering (train only on cohorts whose window has elapsed), censoring-aware methods (survival analysis for time-to-default), proxy labels for early signal (first-payment default as a leading indicator), and delayed-feedback corrections in online learning. Evaluation must use mature cohorts too, or recent performance looks artificially good because bad outcomes have not arrived yet — the "label delay mirage".</p>
+<p>Selection bias / reject inference: you only observe repayment for approved loans, so the model never sees outcomes for declined applicants; naive training reinforces past policy. Mitigations include reject inference techniques, exploration buckets (approving a small random sample near the cutoff), and using bureau outcomes where available. Feedback loops compound this: the model's decisions shape tomorrow's labels.</p>
+<p>Label quality operations: audit samples with expert review, track label rates by cohort and segment for sudden shifts (a labelling pipeline bug looks like a fraud spike), version label definitions, and keep a gold set of carefully adjudicated examples for evaluation even if training labels are noisy.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Event occurs]
+            |
+            v
+        [Label matures after delay]
+            |
+            v
+        [Label quality audited]
+            |
+            v
+        [Train on matured labels]
+            |
+            v
+        [Recent data weighted carefully]</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply labels and label delay/quality under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether labels and label delay/quality is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a fraud model's dashboard shows recall improving for the last three weeks. Investigation: chargeback labels lag ~45 days, so the "last three weeks" cohort has almost no confirmed fraud yet; measured recall is computed on the tiny, fast-arriving subset (mostly analyst-confirmed). On mature cohorts, recall is flat. The PM fixes reporting to cohort-matured metrics (evaluate week W only after W+8 weeks), adds a proxy early metric (issuer alerts within 7 days, capturing a hypothetical 55% of eventual fraud) for directional monitoring, and stops the team celebrating a mirage. Separately, a label audit finds 8% of "fraud" labels are actually first-party misuse disputes — a different phenomenon — and splitting the label improves both models.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Label source</th><th>Delay</th><th>Quality / bias</th></tr></thead><tbody>
+<tr><td>Chargebacks</td><td>30–90 days</td><td>Incomplete; dispute behaviour bias</td></tr>
+<tr><td>Analyst verdicts</td><td>Hours–days</td><td>Only reviewed subset; policy bias</td></tr>
+<tr><td>Bureau outcomes</td><td>Months</td><td>Broader coverage; coarse</td></tr>
+<tr><td>Human annotation</td><td>Days</td><td>Guideline-dependent; measure kappa</td></tr>
+<tr><td>User feedback (thumbs)</td><td>Immediate</td><td>Sparse, self-selected, gameable</td></tr>
+<tr><td>Proxy/early labels</td><td>Days</td><td>Faster but imperfectly correlated</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain labels and label delay/quality in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Evaluating on immature cohorts and reporting phantom improvements.</li>
+<li>Label definition drift: ops changes what counts as "confirmed fraud"; the model appears to degrade overnight.</li>
+<li>Training on approved-only outcomes and calling the model objective.</li>
+<li>Noisy annotation with no agreement measurement; model ceiling is set by label noise.</li>
+<li>Optimising the proxy label (clicks, disputes) long after it stops tracking the real outcome (satisfaction, fraud loss).</li>
+<li>Forgetting that label creation costs money and time; budget annotation and adjudication in the roadmap.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How do you handle label delay in a fraud product?</strong> A: Mature-cohort evaluation for truth, proxy labels for early directional signal, training windows that exclude immature data, and dashboards that show label maturity alongside metrics so nobody misreads recent cohorts.</p>
+<p><strong>Q: What is reject inference and why does it matter?</strong> A: Outcomes exist only for approved applicants, so training data is selected by past policy. Without correction — exploration samples, bureau data, statistical inference — the model learns to replicate past decisions, including their blind spots and bias.</p>
+<p><strong>Q: How do you measure label quality for human annotation?</strong> A: Double-label a sample, compute inter-rater agreement (Cohen's/Fleiss' kappa), adjudicate disagreements into guideline updates, and maintain a gold set. Low agreement usually means the task definition needs work, not that annotators need scolding.</p>
+<p><strong>Q: Who should define the label?</strong> A: The PM with risk/data partners, because the definition encodes business trade-offs — observation window, severity threshold, exclusions — that determine approval rates and losses. It should be versioned like an API.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Label = event + observation window + exclusions; version it.</li>
+<li>Delay: mature cohorts for truth, proxies for early signal, beware the mirage.</li>
+<li>Approved-only outcomes → selection bias; plan reject inference/exploration.</li>
+<li>Annotation quality: kappa, gold set, guideline iteration.</li>
+<li>Sudden label-rate shift = pipeline bug until proven otherwise.</li>
 </ul></article><nav class='pager'><a href='0085-features-feature-engineering-leakage.html'>&larr; features, feature engineering, leakage</a><a class='next' href='0087-precision-recall-f1-roc-pr-curves-auc-calibration-threshold-tuning.html'>precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

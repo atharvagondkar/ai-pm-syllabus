@@ -469,58 +469,53 @@
 </aside>
 <main><article><h1 id="supervised-unsupervised-reinforcement-learning">supervised/unsupervised/reinforcement learning</h1>
 <blockquote>B1. AI/ML foundations [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>supervised/unsupervised/reinforcement learning is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>supervised/unsupervised/reinforcement learning — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state supervised/unsupervised/reinforcement learning in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break supervised/unsupervised/reinforcement learning into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Supervised learning trains a model on labelled examples — inputs paired with correct outputs — to predict the label for new inputs: classification (discrete label) or regression (continuous value). Unsupervised learning finds structure in unlabelled data: clustering, dimensionality reduction, anomaly detection, association. Reinforcement learning (RL) trains an agent that takes actions in an environment and learns a policy maximising cumulative reward, from trial-and-error feedback rather than labelled correct answers. Two important hybrids: self-supervised learning (labels derived from the data itself, e.g. predicting masked words — how LLMs pre-train) and semi-supervised learning (small labelled set plus large unlabelled set).</p>
+<h2 id="intuition">Intuition</h2>
+<p>Supervised learning is learning with an answer key; unsupervised is being handed a pile of photos and asked to sort them into piles that make sense; RL is learning to play a game by score. The PM-relevant question is which feedback signal your product actually has. If you have historical outcomes (fraud confirmed, loan defaulted, ticket category), supervised is available. If you have data but no outcomes, unsupervised can explore but cannot directly optimise a business metric. If your system takes sequential actions with delayed consequences (pricing, recommendations, dialogue), RL is the natural frame — and the hardest to make safe.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Supervised: split labelled data into train/validation/test, choose a model class, minimise a loss (cross-entropy for classification, squared error for regression). Quality is bounded by label quality and by whether future data resembles past data. Most production ML in fintech — fraud scoring, credit risk, churn, document classification — is supervised.</p>
+<p>Unsupervised: k-means or Gaussian mixtures for clustering, PCA or autoencoders for dimensionality reduction, isolation forests for anomalies, embeddings plus nearest neighbours for similarity. There is no ground truth, so evaluation is indirect: do clusters differ on a downstream metric? Do flagged anomalies, when reviewed, turn out to be real problems at an acceptable rate? Unsupervised methods shine for exploration, segmentation hypotheses and cold-start problems where labels do not yet exist.</p>
+<p>RL: formalised as a Markov decision process — states, actions, transition dynamics, reward function, discount factor γ. The agent learns a policy π(a|s) maximising expected discounted return. Product uses: recommendation ranking, ad bidding, dynamic pricing, RLHF for aligning LLMs (reward model trained on human preferences, then policy optimised against it). RL's product risks are distinctive: reward hacking (optimising the proxy, not the intent), unsafe exploration on real users, and offline evaluation difficulty — you cannot know a new policy's value without either simulation or live traffic.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Learning paradigm]
+  +-- [Supervised: labelled pairs]
+  +-- [Unsupervised: structure]
+  +-- [Reinforcement: reward signal]
+  +-- [Match to data + feedback]</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply supervised/unsupervised/reinforcement learning under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether supervised/unsupervised/reinforcement learning is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a lending PM wants better collections. Supervised: train a model on 500,000 past loans labelled repaid/defaulted to score new applicants — direct, evaluable with AUC and approval-rate trade-offs. Unsupervised: cluster existing defaulters by behaviour (salary-day misses vs maxed-out revolving credit) to design different reminder strategies; clusters are hypotheses until an A/B test shows different response rates. RL framing: choose reminder timing/channel/message sequentially to maximise recovered amount minus contact cost, learning from outcomes. A pragmatic roadmap ships the supervised score first, uses clusters to design experiments, and only considers RL/bandits (its simpler cousin, multi-armed bandits, which learn which option is best without state transitions) once logging, guardrails and evaluation are mature. Hypothetical bandit result: exploring four reminder templates lifts recovery rate from 18% to 21% on the contacted segment.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Paradigm</th><th>Feedback signal</th><th>Evaluation</th><th>Product risk</th></tr></thead><tbody>
+<tr><td>Supervised</td><td>Labelled outcomes</td><td>Held-out accuracy/AUC</td><td>Label delay, drift, biased history</td></tr>
+<tr><td>Unsupervised</td><td>None; structure only</td><td>Downstream usefulness</td><td>Plausible-looking nonsense clusters</td></tr>
+<tr><td>Self-supervised</td><td>Data predicts itself</td><td>Downstream task transfer</td><td>Expensive pre-training; opaque</td></tr>
+<tr><td>Bandits</td><td>Reward per option</td><td>Live regret / uplift</td><td>Exploration cost on real users</td></tr>
+<tr><td>RL</td><td>Cumulative reward</td><td>Simulation + live A/B</td><td>Reward hacking, unsafe exploration</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain supervised/unsupervised/reinforcement learning in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Reaching for RL when a supervised model plus rules would do; RL multiplies evaluation and safety work.</li>
+<li>Treating clusters as customer segments with meaning before validating against behaviour or revenue.</li>
+<li>Supervised learning on biased historical labels: a model trained on past human approval decisions learns past policy, including its discrimination.</li>
+<li>Reward misspecification: optimising click-through teaches clickbait; optimising session length teaches addiction patterns. The reward function is a product decision.</li>
+<li>Forgetting label delay: fraud labels arrive weeks later, so "recent accuracy" is measured on immature data.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How do you choose between supervised and unsupervised for a new problem?</strong> A: Ask whether reliable outcome labels exist or can be created. If yes, supervised gives a directly optimisable, evaluable model. If not, unsupervised or self-supervised methods can bootstrap structure, but I would budget for creating labels, because evaluation needs ground truth eventually.</p>
+<p><strong>Q: Where does RL actually appear in products you would build?</strong> A: Ranking and recommendation policies, bidding, pricing, and LLM alignment via RLHF. In most PM contexts, contextual bandits capture much of the value with far less risk, so I would start there and justify full RL only when sequential state truly matters.</p>
+<p><strong>Q: What is self-supervised learning and why does it matter commercially?</strong> A: Labels are manufactured from the data — predict the next token, reconstruct the masked patch — so models train on internet-scale unlabelled data. That is why foundation models exist and why a PM can now buy language capability instead of labelling a corpus.</p>
+<p><strong>Q: Your clustering found five neat segments. Now what?</strong> A: Validate: do segments differ in behaviour, value or response to treatment? Run an experiment where segment-specific treatment must beat the generic one. Until then, segments are a story, not a strategy.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Supervised = answer key; unsupervised = structure; RL = reward over sequences.</li>
+<li>Self-supervised (next-token prediction) is the engine behind LLMs.</li>
+<li>Bandits are the pragmatic middle ground for learn-while-serving.</li>
+<li>Reward function design is product management, with hacking risk attached.</li>
+<li>No labels → no supervised model; budget for label creation and delay.</li>
 </ul></article><nav class='pager'><a href='0081-ai-vs-ml-vs-deep-learning-vs-genai.html'>&larr; AI vs ML vs deep learning vs GenAI</a><a class='next' href='0083-classification-regression-ranking-clustering-forecasting-recommendation-anomaly.html'>classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

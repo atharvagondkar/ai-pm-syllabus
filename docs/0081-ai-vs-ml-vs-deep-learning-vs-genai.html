@@ -469,58 +469,55 @@
 </aside>
 <main><article><h1 id="ai-vs-ml-vs-deep-learning-vs-genai">AI vs ML vs deep learning vs GenAI</h1>
 <blockquote>B1. AI/ML foundations [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>AI vs ML vs deep learning vs GenAI is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>AI vs ML vs deep learning vs GenAI — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state AI vs ML vs deep learning vs GenAI in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break AI vs ML vs deep learning vs GenAI into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Artificial intelligence (AI) is the broad field of systems that perform tasks associated with human intelligence: perception, language, reasoning, decision-making. Machine learning (ML) is the subset where behaviour is learned from data rather than hand-coded rules: a model fits parameters to examples to minimise a loss function. Deep learning (DL) is ML using multi-layer neural networks that learn hierarchical representations directly from raw inputs like pixels, audio or text. Generative AI (GenAI) is the subset — mostly deep learning — whose models produce new content (text, images, code, audio) by modelling the distribution of training data, exemplified by large language models (LLMs) and diffusion models. The nesting is: AI ⊃ ML ⊃ DL ⊃ (most of) GenAI, with exceptions at each boundary.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Think of it as decreasing hand-specification. A rules engine for fraud ("block if amount &gt; limit and country changes") is AI in the old symbolic sense but not ML: a human wrote every rule. A gradient-boosted model scoring fraud probability from labelled transactions is ML but not deep learning. A neural network reading cheque images is deep learning but not generative: it classifies, it does not create. An LLM drafting a dispute letter is generative. The practical PM question is never "is it AI?" but "what is learned, from what data, with what failure modes, and how do we evaluate it?"</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Classical ML (logistic regression, random forests, XGBoost) works on tabular features a human engineered, trains in minutes on CPUs, and produces a score or class. Deep learning replaces feature engineering with representation learning: given enough data and compute, stacked layers learn edges → shapes → objects, or tokens → syntax → semantics. Training uses backpropagation and gradient descent; inference cost scales with model size. Foundation models push this further: one large model pre-trained on broad data (trillions of tokens for LLMs) is adapted to many tasks via prompting or fine-tuning, shifting product work from training models to evaluating and constraining them.</p>
+<p>GenAI's defining property is open-ended output. A classifier's output space is fixed (fraud / not fraud), so accuracy, precision and recall fully describe quality. A generator's output space is effectively infinite, so quality is multi-dimensional — correctness, groundedness, tone, safety — and evaluation needs rubrics, human review and LLM-as-judge. Generators also hallucinate: they produce fluent output unanchored to fact, a failure mode classifiers do not have in the same way. Costs differ too: classical ML inference is fractions of a cent; LLM inference is priced per token and can dominate unit economics at scale.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+-----------------+
+| AI: broad field |
+  +-----------------------+
+  | ML: learned from data |
+    +----------------------------+
+    | Deep learning: neural nets |
+      +--------------------------+
+      | GenAI: generates content |
+      +--------------------------+</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply AI vs ML vs deep learning vs GenAI under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether AI vs ML vs deep learning vs GenAI is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a support-automation roadmap, four layers. (1) Rules: if the message contains an order ID and the word "refund", route to refunds queue — AI-era automation, brittle. (2) ML classifier: trained on 200,000 labelled tickets, predicts intent with 92% accuracy — measurable, cheap. (3) Deep learning: a transformer-based model reads ticket + account history to predict churn risk, learning language representations no one hand-engineered. (4) GenAI: an LLM drafts the reply using retrieved policy documents, a human agent approves; quality measured by edit rate and CSAT, cost hypothetical $0.01–0.03 per draft. A sane PM ships layer 2 first (bounded, evaluable), adds layer 4 where drafting time is the bottleneck, and keeps rules for hard constraints like "never promise a refund above policy limit".</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Layer</th><th>Learns from</th><th>Output</th><th>Evaluation</th><th>Typical cost/latency</th></tr></thead><tbody>
+<tr><td>Rules / symbolic AI</td><td>Human-written logic</td><td>Deterministic action</td><td>Unit tests, coverage</td><td>~Zero; brittle to change</td></tr>
+<tr><td>Classical ML</td><td>Labelled tabular data</td><td>Score / class</td><td>Accuracy, AUC, precision/recall</td><td>Tiny; milliseconds</td></tr>
+<tr><td>Deep learning</td><td>Large raw datasets</td><td>Class, embedding, score</td><td>Task metrics + slices</td><td>GPU training; cheap-ish inference</td></tr>
+<tr><td>GenAI / LLM</td><td>Pre-trained on broad corpora</td><td>Open-ended content</td><td>Rubrics, judges, human review</td><td>Per-token; 100ms–seconds</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain AI vs ML vs deep learning vs GenAI in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Buying GenAI for a classification problem: an LLM call to decide "spam or not" is slower, pricier and less accurate than a small classifier.</li>
+<li>Assuming deep learning beats XGBoost on tabular data; on structured business data, gradient boosting frequently wins with far less data.</li>
+<li>Treating LLM fluency as correctness; generators optimise plausibility, not truth.</li>
+<li>Ignoring data requirements: ML needs labelled examples of the thing you predict; no labels, no supervised model, whatever the vendor claims.</li>
+<li>Conflating a demo with a system: GenAI demos hide evaluation, guardrails, latency and cost work, which is most of the product.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: When would you use rules instead of ML?</strong> A: When the logic is known, stable and must be auditable — regulatory limits, eligibility gates, safety constraints — or when labelled data does not exist yet. Rules also make a good baseline and a guardrail layer around models.</p>
+<p><strong>Q: Why did deep learning win in vision and language but not everywhere?</strong> A: Because raw, high-dimensional inputs (pixels, text) reward learned representations and those domains had huge datasets plus GPU compute. Tabular business data has meaningful hand-built features and smaller datasets, so classical ML stays competitive.</p>
+<p><strong>Q: What changes for a PM when the model is generative?</strong> A: Evaluation becomes the core skill: defining quality rubrics, building golden datasets, measuring groundedness and edit/acceptance rates, and designing UX for wrong answers. Cost and latency per request also become product variables, not engineering details.</p>
+<p><strong>Q: Is an LLM "understanding" the user?</strong> A: It models statistical patterns of language extremely well, which produces behaviour that often looks like understanding, but it has no grounded world model or accountability. For product decisions I treat it as a powerful, fallible generator that needs retrieval, constraints and evaluation — the philosophy does not change the roadmap.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>AI ⊃ ML ⊃ deep learning; GenAI = models that generate content, mostly DL.</li>
+<li>Classifier: fixed output space, accuracy metrics. Generator: open output, rubric evaluation.</li>
+<li>Tabular data → try XGBoost before neural nets. Raw text/image/audio → DL.</li>
+<li>Hallucination is a GenAI-native failure mode; design for it.</li>
+<li>PM question: what is learned, from what data, evaluated how, at what unit cost?</li>
 </ul></article><nav class='pager'><a href='0080-hiring-and-mentoring-awareness.html'>&larr; hiring and mentoring awareness. ---</a><a class='next' href='0082-supervised-unsupervised-reinforcement-learning.html'>supervised/unsupervised/reinforcement learning &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

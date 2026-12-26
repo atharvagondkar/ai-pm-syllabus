@@ -469,58 +469,64 @@
 </aside>
 <main><article><h1 id="features-feature-engineering-leakage">features, feature engineering, leakage</h1>
 <blockquote>B1. AI/ML foundations [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>features, feature engineering, leakage is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>features, feature engineering, leakage — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state features, feature engineering, leakage in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break features, feature engineering, leakage into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>A feature is an input variable a model uses to predict: transaction amount, account age, device type, time since last login. Feature engineering is constructing informative features from raw data — ratios, aggregates over windows, categorical encodings, embeddings, interactions. Leakage is when a feature contains information that would not be available at prediction time in production, or that is derived from the target itself, producing offline performance that cannot be reproduced live. Leakage is the single most common cause of "great model, failed launch" in applied ML.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A model is only as good as the signals it can legitimately see at decision time. Predicting fraud at authorisation using "whether the transaction was later charged back" is perfect in training and useless in production, because the chargeback happens weeks after the decision. Every feature needs a timestamp and an availability story: when is this value known, in the serving system, with what latency and what missingness? Feature engineering is where domain knowledge enters ML; leakage is where wishful thinking enters.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Feature types and handling: numeric (scale for linear/neural models; trees are scale-invariant), categorical (one-hot for low cardinality, target/mean encoding or embeddings for high cardinality like merchant ID), temporal (hour, day-of-week, cyclical sin/cos encoding), text (TF-IDF historically, embeddings now), and aggregates (count/mean/max of user activity over trailing 1h/24h/30d windows — the workhorse of fraud and risk features). Velocity features ("5 transactions in 10 minutes from 3 countries") often beat raw fields.</p>
+<p>Leakage taxonomy. Target leakage: feature derived from the label (chargeback flag, collections outcome). Temporal leakage: aggregates computed over windows that include the future, or random splits on time data. Train-serving skew: feature computed differently offline vs online (different code, fresher data offline, joins that silently drop rows). Preprocessing leakage: scalers/imputers/feature selection fit on the full dataset including test. Duplicate leakage: same user/entity in train and test with near-identical rows.</p>
+<p>Defences: point-in-time correctness — every training row's features computed as of the prediction timestamp (feature stores exist largely to enforce this); time-based splits; fitting preprocessing inside cross-validation folds; a feature availability review with engineering before training; and sanity checks — a single feature with suspiciously high importance or an AUC jump from 0.85 to 0.99 after adding one field is leakage until proven otherwise.</p>
+<p>Feature selection and importance: permutation importance and SHAP values explain contributions; correlated features split importance, so interpret groups. More features is not better: each adds serving cost, missingness risk and drift surface. A PM should ask for the top-20 feature list with definitions, owners and freshness SLAs.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Raw data + target defined]
+            |
+            v
+        [Features engineered point-in-time]
+            |
+            v
+        [Leakage check: future info?]
+            |
+            v
+        [Train/serve parity]
+            |
+            v
+        [Monitor feature drift]</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply features, feature engineering, leakage under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether features, feature engineering, leakage is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a churn model reports validation AUC 0.98. Feature list includes "days since last support ticket resolution" and "account closure reason code". The second is target leakage — closure reason exists only after churn. The first is subtly temporal: computed at data-extraction date, not at prediction date, so churned users show stale values. Removing both, rebuilding aggregates point-in-time, and switching to a time-based split drops AUC to 0.81 — the honest number. The team then adds legitimate velocity features (login frequency trend over 28 days, failed payment count) and reaches 0.84. Launch expectations, staffing and the business case are set on 0.84, and live performance lands at 0.83 instead of collapsing from 0.98.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Feature approach</th><th>Strength</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Raw fields only</td><td>Simple, robust serving</td><td>Leaves signal on the table</td></tr>
+<tr><td>Windowed aggregates</td><td>Captures behaviour/velocity</td><td>Point-in-time complexity, leakage risk</td></tr>
+<tr><td>Target encoding</td><td>Handles high cardinality</td><td>Leaks if computed without fold discipline</td></tr>
+<tr><td>Embeddings (learned)</td><td>Rich similarity structure</td><td>Opacity, drift, serving cost</td></tr>
+<tr><td>Third-party data</td><td>Signal you cannot collect</td><td>Cost, consent, vendor dependency</td></tr>
+<tr><td>LLM-extracted features</td><td>Unstructured → structured</td><td>Extraction errors become feature noise</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain features, feature engineering, leakage in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Features unavailable at serving time, or available only with delay the product cannot tolerate.</li>
+<li>Training on data joined with future records; "as-of" joins done wrong.</li>
+<li>Identifiers as features (user ID memorisation) that inflate validation and fail on new users.</li>
+<li>Feature drift: a field's meaning changes after an app release; nobody owns monitoring it.</li>
+<li>Missingness handled differently offline (dropped) vs online (default value), creating skew.</li>
+<li>Over-engineering hundreds of features when ten well-chosen ones carry the signal and the rest add fragility.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How do you detect leakage?</strong> A: Suspiciously high performance or single-feature importance, features whose availability timestamp is after the decision, random-split scores far above time-split scores, and live performance collapsing at launch. I ask for each top feature: when is this known in production?</p>
+<p><strong>Q: What makes a good feature?</strong> A: Predictive, available at decision time with acceptable latency, stable in meaning, computable identically offline and online, and legally/ethically usable. A slightly weaker feature that is robust beats a stronger fragile one.</p>
+<p><strong>Q: Who owns features in a product team?</strong> A: Data science/ML engineering builds them; the PM owns the availability and business-logic review, the feature store contract (definition, freshness, owner), and ensuring serving parity is tested before launch.</p>
+<p><strong>Q: When do embeddings replace hand-engineered features?</strong> A: For high-cardinality categorical and unstructured data — merchants, products, text — where similarity structure matters. For tabular business logic (amounts, velocities, ratios), engineered features remain interpretable and strong, often alongside embeddings.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Every feature needs: definition, availability time, owner, freshness SLA.</li>
+<li>Leakage types: target, temporal, preprocessing, duplicate, train-serving skew.</li>
+<li>Point-in-time correctness + time-based splits are the main defences.</li>
+<li>AUC jump to ~0.99 = leakage until proven otherwise.</li>
+<li>Velocity/window aggregates are the workhorse of risk features.</li>
 </ul></article><nav class='pager'><a href='0084-training-validation-test-overfitting-underfitting-bias-variance.html'>&larr; training/validation/test, overfitting/underfitting, bias–variance</a><a class='next' href='0086-labels-and-label-delay-quality.html'>labels and label delay/quality &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

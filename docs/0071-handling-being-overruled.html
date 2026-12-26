@@ -469,58 +469,75 @@
 </aside>
 <main><article><h1 id="handling-being-overruled">handling being overruled</h1>
 <blockquote>A6. Stakeholders, leadership and communication [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>handling being overruled is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>handling being overruled — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state handling being overruled in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break handling being overruled into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply handling being overruled under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether handling being overruled is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Handling being overruled is responding professionally when a decision goes against your recommendation — by a manager, executive, or forum. It combines disagree-and-commit discipline, clear record-keeping of the decision and its rationale, full execution of the chosen path, and knowing the narrow conditions for legitimate re-escalation: new material evidence, ethical or legal concern, or a decision made without required information.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Being overruled is not a verdict on competence; it is the system working as designed, because decision rights sit where accountability for broader trade-offs sits. Executives see portfolio constraints, capital limits, and political realities invisible from one product. The PM who commits gracefully after arguing honestly becomes more influential, because leadership learns their dissent is principled and their execution is unconditional. The PM who sulks, slow-walks, or relitigates teaches leadership to exclude them earlier next time.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>A disciplined sequence:</p>
+<pre><code>Before: argue fully with evidence; state recommendation and risks clearly;
+        ensure the decider hears the strongest counter-argument from you
+At decision: confirm understanding - what was decided, by whom, rationale,
+        what success looks like, what would trigger review
+After: execute fully; communicate the decision to the team as ours,
+        with rationale, without distancing language
+Record: decision memo/log entry with assumptions and review trigger
+Reopen only if: material new evidence, assumption falsified, or
+        ethical/legal/safety concern - through the decider, not around them</code></pre>
+<p>Distinguish decision types: reversible decisions deserve fast commitment and learning; irreversible ones justify stronger pre-decision advocacy and explicit risk acceptance by the decider. If overruled on facts you believe are wrong, ask what evidence would change the decision and go get it — that converts defeat into an experiment. If overruled repeatedly on core judgement, that is career information: either your context is missing something leadership sees, your credibility needs rebuilding, or the fit is wrong. Diagnose honestly before concluding.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Decision goes against you]
+            |
+            v
+        [Disagree + commit?]
+            |
+            v
+        [Record concern + trigger]
+            |
+            v
+        &lt; Execute fully, measure &gt;
+            |
+            v
+        [Revisit on agreed evidence]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a PM recommends delaying a pricing change until a competitor's launch clarifies positioning; the VP overrules, citing quarter revenue commitments. The PM confirms the rationale, records assumptions (churn impact under 0.3 points, competitor pricing unchanged), and executes the rollout fully, briefing support and sales without caveats. Six weeks later churn rises 0.8 points in one segment — a falsified assumption. The PM returns with segment data and a targeted mitigation, not an I-told-you-so, and the VP approves a segment carve-out. Credibility rises on both sides: dissent was honest, execution was whole, and reopening was evidence-based.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Response</th><th>Short-term feeling</th><th>Long-term effect</th></tr></thead><tbody>
+<tr><td>Disagree-and-commit</td><td>Frustration absorbed</td><td>Influence and trust grow</td></tr>
+<tr><td>Slow-walking</td><td>Passive vindication</td><td>Credibility destroyed</td></tr>
+<tr><td>Relitigating in corridors</td><td>Sympathy from peers</td><td>Excluded from future decisions</td></tr>
+<tr><td>Escalating around decider</td><td>Possible reversal</td><td>Relationship damage, politics label</td></tr>
+<tr><td>Evidence-based reopening</td><td>Requires patience</td><td>Decisions improve, trust intact</td></tr>
+<tr><td>Malicious compliance</td><td>Literal obedience</td><td>Team and product harmed</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain handling being overruled in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Distancing language to the team — "leadership decided" — which undermines the decision and your standing.</li>
+<li>Withholding effort or information so the chosen path fails and you are proven right.</li>
+<li>Treating every overrule as existential; most decisions are reversible and low-stakes.</li>
+<li>Failing to record assumptions, so review triggers never fire and learning is lost.</li>
+<li>Reopening without new evidence, purely because the outcome still displeases you.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Tell me about being overruled.</strong> Show honest advocacy, full commitment, recorded assumptions, and what evidence later showed; end with what you learned.</p>
+<p><strong>Q2. You believe a decision is unethical. What changes?</strong> Escalate through proper channels regardless of hierarchy; ethical and legal concerns override commit discipline.</p>
+<p><strong>Q3. Repeatedly overruled by your manager. Diagnosis?</strong> Seek missing context, test your evidence quality, ask directly how decisions are being weighed; then judge fit.</p>
+<p><strong>Q4. Team is demoralised by an overrule. Your communication?</strong> Explain rationale honestly, own the decision as ours, connect execution to what the team controls.</p>
+<p><strong>Q5. When do you reopen a decision?</strong> Material new evidence or falsified assumptions, brought to the original decider with options.</p>
+<h2 id="signals-measurement">Signals &amp; measurement</h2>
+<p>Your handling quality shows in whether leaders seek your dissent earlier over time, whether your team executes overruled decisions at full quality, and whether decision logs show assumptions being reviewed rather than forgotten. Track your own calibration: when overruled, how often did events vindicate you, the decider, or neither? That record, reviewed honestly, is among the best professional-development data a PM can keep. A pattern of vindication suggests context or credibility gaps to fix; a pattern of decider correctness suggests judgement still developing — both useful, neither shameful.</p>
+<h2 id="pm-practice-notes">PM practice notes</h2>
+<p>Write your recommendation and reasoning before contentious decisions, so your position is clear and your later memory is honest. In the room, argue the case once, completely, then stop; repetition reads as insecurity. Afterward, be the most reliable executor in the building. Debrief privately with the decider when appropriate — asking what weighed most teaches you the broader trade-off surface. Over a career, the reputation for principled dissent plus unconditional commitment is rare and disproportionately rewarded with real autonomy.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Argue fully before, commit fully after.</li>
+<li>Record decision, rationale, assumptions, review trigger.</li>
+<li>Communicate to the team as ours, without distancing.</li>
+<li>Reopen only on new evidence, falsified assumptions, or ethics.</li>
+<li>Calibration record: track who events vindicated, learn from it.</li>
 </ul></article><nav class='pager'><a href='0070-negotiation-basics.html'>&larr; negotiation basics</a><a class='next' href='0072-executive-communication-bluf-pre-reads-decision-asks.html'>executive communication (BLUF, pre-reads, decision asks) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#signals-measurement'>Signals &amp; measurement</a><a class='toc-2' href='#pm-practice-notes'>PM practice notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
