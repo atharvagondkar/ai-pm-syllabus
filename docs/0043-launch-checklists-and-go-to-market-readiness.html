@@ -469,58 +469,74 @@
 </aside>
 <main><article><h1 id="launch-checklists-and-go-to-market-readiness">launch checklists and go-to-market readiness</h1>
 <blockquote>A4. Execution and delivery [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>launch checklists and go-to-market readiness is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>launch checklists and go-to-market readiness — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state launch checklists and go-to-market readiness in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break launch checklists and go-to-market readiness into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply launch checklists and go-to-market readiness under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether launch checklists and go-to-market readiness is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>A launch checklist is the verified set of conditions that must hold before a feature reaches customers: product readiness, engineering reliability, legal and compliance approval, support and operations preparation, marketing and sales enablement, analytics instrumentation, and rollback planning. Go-to-market readiness is the commercial half — who it is for, what problem it solves, pricing and packaging, announcement channels, and how success is measured in the first days and weeks.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Launches fail at seams, not centres. The feature works, but support has never seen it, the help centre describes the old flow, pricing is not loaded in billing, or the announcement links to a page legal never approved. A checklist turns tribal memory into inspectable state and forces sequencing: long-lead items such as regulatory filings, partner contracts, and app review must start weeks before code freeze, not after it.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Organise by workstream, each item with an owner, a due date relative to launch, and an evidence link; done means the artefact exists. A practical cadence:</p>
+<pre><code>T-6 to T-4 weeks: positioning, pricing decision, compliance review started,
+                  partner approvals, beta cohort recruited
+T-3 to T-2 weeks: support training and macros, help content, sales deck,
+                  incident rota, analytics events verified in staging
+T-1 week:         load test at 2x expected peak, rollback rehearsed,
+                  flag ramp plan, comms approved, change freeze
+T-0:              phased rollout, on-call bridge, dashboard watch
+T+1 to T+14 days: daily metrics vs forecast, ticket themes, ramp go/no-go,
+                  launch retrospective</code></pre>
+<p>Readiness scoring must respect blockers: compliance, rollback, and payment integrity are binary gates, so 92% ready with a gate missing is a no-go, not a near-pass. Tier the ceremony — silent release, beta, limited GA, full GA — because applying full-GA process to every flag flip teaches teams to bypass the list. Write success criteria before launch: activation target, guardrail metrics, support contact-rate ceiling, and the decision each outcome triggers.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Product ready + instrumented]
+            |
+            v
+        [Pricing / legal / support ready]
+            |
+            v
+        [Sales + ops enablement]
+            |
+            v
+        [Launch comms + rollout plan]
+            |
+            v
+        [Post-launch metrics review]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: launching instant refunds for merchants. At T-5 weeks compliance confirms refund-to-source rules per card scheme. At T-3 support macros and a merchant help article are drafted while finance reconciles refund ledger entries in staging. At T-1 a load test shows refund API p95 of 800ms at twice forecast peak, and rollback via flag is rehearsed in four minutes. Launch ramps to 5% of merchants; day-two data shows refund tickets down 18%, but one acquiring bank settles refunds a day late, so the help article is corrected before the 50% ramp. A permanent checklist item is born: settlement timing verified per acquiring bank.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Launch tier</th><th>Audience</th><th>Checklist depth</th><th>Main risk</th></tr></thead><tbody>
+<tr><td>Silent/dark</td><td>Not visible</td><td>Flags, metrics, rollback</td><td>Undetected load effects</td></tr>
+<tr><td>Beta</td><td>Opt-in cohort</td><td>Support loop, feedback channel</td><td>Unrepresentative users</td></tr>
+<tr><td>Limited GA</td><td>Segment or geography</td><td>Full ops for that segment</td><td>Segment edge cases</td></tr>
+<tr><td>Full GA</td><td>Everyone</td><td>All workstreams, PR, sales</td><td>Blast radius, reputation</td></tr>
+<tr><td>Relaunch</td><td>Existing users</td><td>Migration, grandfathering</td><td>Breaking learned behaviour</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain launch checklists and go-to-market readiness in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Checklist theatre: boxes ticked without evidence; the first real test happens in production.</li>
+<li>Marketing date fixed before compliance review starts, turning review into rubber stamp or public slip.</li>
+<li>No support readiness, so contact rate spikes and agents improvise answers that outlive the bug.</li>
+<li>Analytics events unverified, leaving the team unable to tell whether launch worked.</li>
+<li>Success criteria invented after results arrive, guaranteeing a favourable story.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Launch is Friday; compliance approval is pending. Call?</strong> No-go for the regulated scope. Offer silent release of unregulated parts, a beta under existing permissions, or a slip, with trades stated plainly.</p>
+<p><strong>Q2. How do you stop checklists bloating?</strong> Tier them, prune items that never catch anything, add items only from real retrospectives.</p>
+<p><strong>Q3. GTM essentials for a B2B feature?</strong> ICP segment, pricing and packaging, sales enablement and objection handling, migration path, success metrics.</p>
+<p><strong>Q4. Beta loved it, GA metrics disappoint. Why?</strong> Selection bias, concierge beta support, novelty effects; compare cohorts and contact rates before concluding.</p>
+<p><strong>Q5. Who owns go/no-go?</strong> One named launch owner, usually the PM, with blocker owners holding veto on their gate.</p>
+<h2 id="signals-measurement">Signals &amp; measurement</h2>
+<p>Score launches against pre-written criteria at fourteen and forty-five days: activation, guardrails, support contact rate, and ramp decisions taken. Feed every miss into the checklist; a checklist that never changes after launches is not learning.</p>
+<h2 id="pm-practice-notes">PM practice notes</h2>
+<p>Run a pre-mortem a week out: it is launch plus seven days and we rolled back — what happened? Answers become checklist items while they are still cheap. Keep a timestamped launch log of ramp steps, metric readings, and decisions; it anchors the retrospective and any later dispute about what was known when. Avoid stacking other teams' launches on the same surface in the same week, since attribution becomes impossible. Budget the fortnight after launch as part of the launch: hypercare staffing, daily reviews, and fast follow-up fixes are where early adopters decide whether the product deserves trust.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Workstreams: product, engineering, legal/compliance, support, GTM, analytics, rollback.</li>
+<li>Blockers are binary; percentage readiness never overrides a missing gate.</li>
+<li>Tier ceremony: silent, beta, limited GA, full GA.</li>
+<li>Verify analytics and rehearse rollback before T-0.</li>
+<li>Pre-write success criteria and the decision each outcome triggers.</li>
 </ul></article><nav class='pager'><a href='0042-release-management-feature-flags-phased-rollout-rollback.html'>&larr; release management, feature flags, phased rollout, rollback</a><a class='next' href='0044-incident-postmortem-participation.html'>incident/postmortem participation &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#signals-measurement'>Signals &amp; measurement</a><a class='toc-2' href='#pm-practice-notes'>PM practice notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

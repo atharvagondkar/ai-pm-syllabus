@@ -469,58 +469,73 @@
 </aside>
 <main><article><h1 id="price-elasticity-awareness">price elasticity awareness</h1>
 <blockquote>A5. Strategy, business and growth [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>price elasticity awareness is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>price elasticity awareness — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state price elasticity awareness in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break price elasticity awareness into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply price elasticity awareness under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether price elasticity awareness is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Price elasticity of demand measures how quantity demanded responds to price change: the percentage change in quantity divided by the percentage change in price. Elasticity near zero means demand is inelastic — customers barely react; around −1 is unit elastic; beyond −1 (say −2.5) demand is elastic and price rises lose more volume than they gain in revenue. Cross-price elasticity measures response to a competitor's price, and income elasticity to customer budget changes.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Elasticity is the difference between pricing power and pricing hope. Products embedded in critical workflows, with few substitutes and small budget share, tolerate rises; commoditised products with visible alternatives do not. The PM use is practical: before raising price 10%, estimate volume loss, revenue effect, and churn concentration — and know which segments will absorb it and which will leave.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Point and arc elasticity, and the revenue test:</p>
+<pre><code>E = (% change in quantity) / (% change in price)
+Price +10%, volume -4%  -&gt; E = -0.4 (inelastic, revenue rises ~+5.6%)
+Price +10%, volume -18% -&gt; E = -1.8 (elastic, revenue falls ~-9.8%)
+Revenue maximised where E = -1; profit maximised earlier when
+marginal cost is significant: (P - MC)/P = -1/E  (Lerner condition)</code></pre>
+<p>Elasticity varies by segment, time horizon (short-run inelastic, long-run elastic as substitutes are found), price level, and framing. Measurement methods: price experiments (A/B by cohort or geography), historical price-change analysis controlling for seasonality, conjoint studies, and win/loss evidence on price sensitivity. For subscriptions, elasticity shows up as conversion change at acquisition and churn change at renewal — different numbers, measured separately. Van Westendorp and Gabor-Granger methods estimate acceptable ranges where experiments are impossible.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Price change %]
+            |
+            v
+        [Quantity change %]
+            |
+            v
+        [Elasticity E = %Q / %P]
+            |
+            v
+        &lt; |E|&lt;1 inelastic, &gt;1 elastic &gt;
+            |
+            v
+        [Revenue + margin decision]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a SaaS product tests $50 versus $60 monthly on new signups. Conversion falls from 4.0% to 3.4% of trials — a 15% quantity drop for a 20% price rise, elasticity about −0.75. Revenue per 1,000 trials: $2,000 at $50 versus $2,040 at $60, roughly flat, but support and serving costs fall with fewer customers, so profit improves. Segment cut shows small businesses at elasticity −1.6 while mid-market sits at −0.3, arguing for tiered pricing: hold the entry tier, raise the mid tier. The experiment runs four weeks to cover weekday cycles, with churn tracked for two renewal cycles before full rollout.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Method</th><th>Strength</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>Price A/B experiment</td><td>Causal, segmentable</td><td>Needs traffic, fairness concerns</td></tr>
+<tr><td>Historical analysis</td><td>Uses real changes</td><td>Confounded by seasonality, mix</td></tr>
+<tr><td>Conjoint analysis</td><td>Feature-price trade-offs</td><td>Hypothetical bias</td></tr>
+<tr><td>Van Westendorp</td><td>Acceptable range, cheap</td><td>Stated, not revealed, preference</td></tr>
+<tr><td>Win/loss interviews</td><td>Context on sensitivity</td><td>Anecdotal, sales-filtered</td></tr>
+<tr><td>Competitor price moves</td><td>Cross-elasticity signal</td><td>Uncontrolled timing</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain price elasticity awareness in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>One elasticity for all segments, hiding the segment that will churn en masse.</li>
+<li>Short test windows that miss renewal churn, the delayed elasticity response.</li>
+<li>Confusing conversion elasticity with revenue elasticity when tiers and discounts shift mix.</li>
+<li>Raising price into a competitor's promotion and attributing all loss to your own change.</li>
+<li>Assuming elasticity is constant across price levels; it steepens past psychological thresholds.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Should we raise price 15%?</strong> Estimate elasticity by segment, model revenue and churn effects, test on new cohorts, and phase existing customers with communication.</p>
+<p><strong>Q2. Demand looks inelastic. Raise aggressively?</strong> Short-run inelasticity often becomes long-run elasticity as substitutes emerge; also consider trust and regulation.</p>
+<p><strong>Q3. How do you measure elasticity without experiments?</strong> Historical changes with controls, conjoint, Van Westendorp ranges, win/loss — triangulate and widen uncertainty.</p>
+<p><strong>Q4. Elasticity −0.5, margin thin. Pricing implication?</strong> Revenue rises with price; profit optimum may still favour raising until elasticity approaches the Lerner condition.</p>
+<p><strong>Q5. AI feature pricing elasticity?</strong> Tie to outcome value and inference cost; usage meters reveal elasticity quickly through consumption response.</p>
+<h2 id="signals-measurement">Signals &amp; measurement</h2>
+<p>Maintain elasticity estimates as living parameters with dates and methods attached, because they decay as substitutes, incomes, and competitor prices move. Re-estimate after major market events and at least annually for core products. Watch leading indicators between studies: discount depth required to close, win/loss mentions of price, downgrade rates at renewal, and usage response to metered pricing. Segment-level dashboards matter most — aggregate elasticity can look stable while one segment's sensitivity spikes, exactly the pattern that precedes surprise churn at the next price change.</p>
+<h2 id="pm-practice-notes">PM practice notes</h2>
+<p>Keep a pricing-evidence log: every price test, segment result, and renewal effect, so elasticity knowledge compounds instead of resetting with each PM. Design experiments with guardrails — grandfathering, caps, clear communication — because pricing tests touch trust. Segment results before deciding; average elasticity is a fiction that misprices everyone. Revisit after major competitor or substitute moves, since cross-elasticity shifts your own curve. Pair elasticity with willingness-to-pay research: one measures response to change, the other the value ceiling itself.</p>
+<h2 id="scenario-drill">Scenario drill</h2>
+<p>A price rise tests well on new signups but renewal churn is unknown. Stage the rollout: new cohorts first, existing customers at renewal with advance notice and grandfathering options, churn tracked by segment for two cycles before declaring success.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>E = %Δquantity / %Δprice; |E|&lt;1 inelastic, |E|&gt;1 elastic.</li>
+<li>Revenue peaks at E = −1; profit optimum via (P−MC)/P = −1/E.</li>
+<li>Measure by segment, and separately for conversion and churn.</li>
+<li>Short-run inelastic can become long-run elastic.</li>
+<li>Experiments beat stated preference; triangulate when impossible.</li>
 </ul></article><nav class='pager'><a href='0057-pricing-and-packaging-value-based-usage-seat-outcome-based.html'>&larr; pricing and packaging (value-based, usage, seat, outcome-based</a><a class='next' href='0059-willingness-to-pay-research.html'>willingness-to-pay research) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#signals-measurement'>Signals &amp; measurement</a><a class='toc-2' href='#pm-practice-notes'>PM practice notes</a><a class='toc-2' href='#scenario-drill'>Scenario drill</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

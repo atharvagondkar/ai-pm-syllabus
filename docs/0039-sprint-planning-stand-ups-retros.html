@@ -468,58 +468,68 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="sprint-planning-stand-ups-retros">sprint planning, stand-ups, retros</h1>
-<blockquote>A4. Execution and delivery [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>sprint planning, stand-ups, retros is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>sprint planning, stand-ups, retros — PM’s role in each</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Sprint planning</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Stand-ups, retros — PM’s role in each</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break sprint planning, stand-ups, retros into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply sprint planning, stand-ups, retros under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether sprint planning, stand-ups, retros is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Sprint planning, daily stand-ups, and retrospectives are Scrum's recurring inspection points. Planning (timebox roughly 8 hours for a one-month Sprint, pro-rata less) answers why this Sprint is valuable, what can be done, and how the work will be done. The Daily Scrum is a 15-minute developer-owned synchronisation toward the Sprint Goal. The retrospective (about 3 hours monthly pro-rata) inspects people, interactions, process, and tools, and produces at least one improvement action for the next Sprint. The Sprint Review, often confused with these, inspects the Increment with stakeholders.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Each ceremony protects a different decision: planning protects commitment quality, the stand-up protects the next 24 hours, and the retro protects the system that produces the work. When all three become status meetings, the team pays the time cost and gets none of the decisions. The PM's presence should change what information is available — customer evidence, priority rationale, dependency news — not add reporting pressure.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Planning works from capacity, not hope:</p>
+<pre><code>Available capacity = team-days - leave - on-call - support rotation - meetings
+Forecast = recent throughput/velocity (use a range, e.g. last 3 Sprints: 28-36 points)
+Commit to a Sprint Goal; forecast items are the current best plan, not a contract</code></pre>
+<p>A healthy plan leaves slack — many teams plan to 70–85% of demonstrated capacity — because unplanned work (incidents, reviews, dependency unblocking) reliably arrives. The stand-up's useful unit is the board walked right-to-left: closest-to-done items first, asking what blocks finishing, rather than each person reciting yesterday. Retrospectives need psychological safety and a memory: last retro's action is reviewed first, new actions get an owner and a date, and one or two actions beat a list of twelve. Formats (Start/Stop/Continue, 4Ls, sailboat) matter less than data: carry-over rate, blocked days, escaped defects, review wait time.</p>
+<p>PM role per event: in planning, present the goal and ordering rationale and negotiate scope; in stand-up, listen, unblock external dependencies, and take detailed discussion offline; in retro, participate as a team member, own PM-caused friction (late decisions, shifting priorities) explicitly.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Sprint planning: goal+capacity]
+            |
+            v
+        [Stand-ups: blockers + flow]
+            |
+            v
+        [Build / review / demo]
+            |
+            v
+        [Retro: one process change]
+            |
+            v
+        [Next sprint, adjusted]
+            ^
+            +---- repeat (with updated evidence/state)</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: six engineers, 10-day Sprint, gives 60 team-days. Leave and on-call remove 9, support rotation 5, leaving 46. Recent throughput is 14–17 items. The team forecasts 13 items around one goal — "merchants can refund without support help" — holding roughly 15% slack. On day 4 a payment-gateway sandbox outage blocks two items; the stand-up surfaces it, the PM escalates with the vendor and swaps in a reporting item of similar size. The retro notes sandbox outages caused 6 blocked days in three Sprints; action: contract-test stubs, owner named, due next Sprint.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Event</th><th>Decision protected</th><th>PM contributes</th><th>Anti-pattern</th></tr></thead><tbody>
+<tr><td>Planning</td><td>What goal, what forecast</td><td>Priority, evidence, trade-offs</td><td>Assigning tasks to individuals</td></tr>
+<tr><td>Stand-up</td><td>Next 24h toward goal</td><td>Unblocking, dependency news</td><td>Status report to managers</td></tr>
+<tr><td>Review</td><td>Is the Increment valuable?</td><td>Stakeholders, usage data</td><td>Demo of unfinished work</td></tr>
+<tr><td>Retro</td><td>How we work</td><td>Candour about own role</td><td>Venting with no owned actions</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain sprint planning, stand-ups, retros in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Planning to 100% capacity, guaranteeing carry-over and teaching stakeholders that forecasts are fiction.</li>
+<li>Stand-up attendance by managers who interrogate, which converts honesty about blockers into concealment.</li>
+<li>Retro actions with no owner or review, so the same complaint recurs quarterly and cynicism sets in.</li>
+<li>PM skipping planning preparation: no goal, unordered backlog, acceptance criteria invented live.</li>
+<li>Treating the forecast as a promise, then punishing the team for learning something mid-Sprint.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. The team keeps carrying over 40% of Sprint items. Diagnosis?</strong> Check item size, capacity accounting, blocked time, and whether the goal is one outcome or a shopping list; then cut forecast and split items before adding process.</p>
+<p><strong>Q2. Should the PM attend stand-ups?</strong> Yes if they unblock and listen; harmful if they direct work or collect status. Some mature teams invite the PM only when blocked.</p>
+<p><strong>Q3. A retro surfaces conflict with you. Response?</strong> Thank, clarify with a concrete example, commit to a visible change, and report back next retro.</p>
+<p><strong>Q4. How long should planning take for two weeks?</strong> Around 2–4 hours; longer usually signals unrefined backlog, which is fixed in refinement, not planning.</p>
+<p><strong>Q5. What makes a Sprint Goal good?</strong> One outcome, measurable or observable, achievable with scope flexibility — "cut refund support tickets" beats "finish tickets 41–58".</p>
+<h2 id="pm-practice-notes">PM practice notes</h2>
+<p>Ceremony health shows in artefacts, not vibes. Planning quality: percentage of forecast completed, goal attainment, and how often scope changes mid-Sprint with a recorded trade. Stand-up quality: average blocker age and whether the same dependency appears three days running. Retro quality: actions completed by next retro, ideally above 70%, and whether themes repeat. The PM can improve all three cheaply: circulate the goal and candidate items a day before planning, keep a visible dependency list with owners outside the team, and protect retro time even in crunch weeks — cancelling it under pressure removes the only forum that can fix the pressure's causes. Remote teams should write blockers asynchronously before the call so synchronous minutes go to decisions, not recitation.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Planning: why (goal), what (forecast), how (plan). Plan to 70–85% of capacity.</li>
+<li>Stand-up: 15 min, walk board right-to-left, blockers over biography.</li>
+<li>Retro: review last action first; 1–2 owned, dated improvements.</li>
+<li>Forecast is a range from recent throughput, never a contract.</li>
+<li>PM brings evidence and unblocks; does not assign tasks.</li>
 </ul></article><nav class='pager'><a href='0038-agile-scrum-kanban-as-actually-practised.html'>&larr; Agile/Scrum/Kanban as actually practised</a><a class='next' href='0040-estimation-with-engineering-t-shirt-story-points-ranges-cone-of-uncertainty.html'>estimation with engineering (t-shirt, story points, ranges, cone of uncertainty) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#pm-practice-notes'>PM practice notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

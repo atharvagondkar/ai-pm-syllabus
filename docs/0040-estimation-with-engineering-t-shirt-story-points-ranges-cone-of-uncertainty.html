@@ -468,59 +468,68 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="estimation-with-engineering-t-shirt-story-points-ranges-cone-of-uncertainty">estimation with engineering (t-shirt, story points, ranges, cone of uncertainty)</h1>
-<blockquote>A4. Execution and delivery [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>estimation with engineering (t-shirt, story points, ranges, cone of uncertainty) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>estimation with engineering (t-shirt, story points, ranges, cone of uncertainty) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state estimation with engineering (t-shirt, story points, ranges, cone of uncertainty) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break estimation with engineering (t-shirt, story points, ranges, cone of uncertainty) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply estimation with engineering (t-shirt, story points, ranges, cone of uncertainty) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether estimation with engineering (t-shirt, story points, ranges, cone of uncertainty) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Estimation with engineering is forecasting effort and duration under uncertainty. T-shirt sizes (XS–XL) give coarse relative buckets for roadmap horizons. Story points estimate relative complexity, effort, and risk against a reference story, using a non-linear scale such as Fibonacci (1, 2, 3, 5, 8, 13). Ranges express forecasts as intervals with confidence, for example "6–10 weeks, 80% confident". The cone of uncertainty (Boehm, later McConnell) shows estimate error shrinking as a project is defined: roughly 0.25x–4x at initial concept, narrowing toward 0.9x–1.1x near completion.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Early estimates are not imprecise because engineers are lazy; the work itself is undefined — integrations unknown, edge cases undiscovered, approvals unscoped. Demanding a single date early forces false precision, and the organisation then plans launches, contracts, and marketing around a number nobody believed. Honest ranges let stakeholders choose how much certainty to buy with discovery work.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Three-point (PERT) estimation combines optimistic (O), most likely (M), and pessimistic (P) values:</p>
+<pre><code>Expected = (O + 4M + P) / 6
+Std dev  ≈ (P - O) / 6
+Example: O=4, M=7, P=16 weeks -&gt; (4+28+16)/6 = 8 weeks, sd = 2 weeks</code></pre>
+<p>Reference-class forecasting (Kahneman) corrects optimism bias: instead of estimating this migration from its insides, ask how long the last five similar migrations actually took. Monte Carlo simulation over throughput history turns "when will 40 items finish?" into a probability distribution. Story points work only with stable team composition and consistent sizing; converting points to hours destroys the relativity that made them safe. Estimation techniques include planning poker (independent votes, discuss outliers), affinity grouping for large backlogs, and splitting any item larger than about a third of a Sprint, because big items dominate forecast variance.</p>
+<p>PM duties: supply the "why" and acceptance scope so engineers estimate the same thing, record assumptions beside the estimate, and re-estimate when scope or dependencies change rather than defending the first number.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Slice work smaller]
+            |
+            v
+        [T-shirt / points / ranges]
+            |
+            v
+        [PERT: O, M, P estimate]
+            |
+            v
+        [Cone narrows over time]
+            |
+            v
+        [Commit with buffer + scope flex]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a card-tokenisation migration is T-shirt L at roadmap stage. Reference class: three past migrations took 9, 13, and 17 weeks. Three-point estimate from engineers: O=8, M=12, P=20, giving (8+48+20)/6 ≈ 12.7 weeks, sd 2. The PM communicates "about 13 weeks, plausibly 11–17", and schedules the scheme certification slot with a fallback date. After a two-week spike proves the vault API, P drops to 15 and the range tightens — discovery bought certainty cheaper than padding would have.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Method</th><th>Horizon</th><th>Output</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>T-shirt</td><td>Quarters</td><td>Relative bucket</td><td>Too coarse for dates</td></tr>
+<tr><td>Story points</td><td>Sprints</td><td>Velocity forecast</td><td>Inflates under pressure</td></tr>
+<tr><td>Three-point/PERT</td><td>Project</td><td>Expected value + spread</td><td>Needs honest pessimistic case</td></tr>
+<tr><td>Reference class</td><td>Any</td><td>Outside-view distribution</td><td>Needs comparable history</td></tr>
+<tr><td>Monte Carlo throughput</td><td>Backlog</td><td>Probability by date</td><td>Assumes item mix stays similar</td></tr>
+<tr><td>Single date</td><td>—</td><td>False certainty</td><td>Hides all risk in one number</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain estimation with engineering (t-shirt, story points, ranges, cone of uncertainty) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Anchoring: a senior voice says "two weeks" first and every later estimate orbits it; poker exists to prevent this.</li>
+<li>Estimating only coding, forgetting review, QA, security sign-off, data migration, and app-store review.</li>
+<li>Hofstadter effects on integrations: third-party sandboxes, certificates, and compliance queues dominate elapsed time.</li>
+<li>Using estimates as performance targets, which teaches padding and destroys the signal.</li>
+<li>Never comparing estimate to actual, so calibration never improves.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. An executive demands one date for a six-month programme. What do you give?</strong> A date with its confidence and the scope-flex alternative: "80% confident by 1 November at full scope; 95% if reporting moves to phase two."</p>
+<p><strong>Q2. Why not estimate in hours?</strong> Hours invite individual comparison and ignore interruption; relative sizing plus throughput forecasts the team system.</p>
+<p><strong>Q3. Estimates keep doubling. Fix?</strong> Reference-class data, smaller items, explicit dependency and approval time, and calibration reviews after delivery.</p>
+<p><strong>Q4. When is a spike worth it?</strong> When uncertainty is reducible and the decision it informs is expensive — a one-week prototype to collapse a 4x cone.</p>
+<p><strong>Q5. How do you estimate AI features?</strong> Wider ranges: data quality, evaluation design, and model behaviour add variance; estimate the evaluation harness as its own item.</p>
+<h2 id="pm-practice-notes">PM practice notes</h2>
+<p>Keep an estimation log: item, estimate, assumptions, actual, and reason for variance. Within a quarter it reveals systematic patterns — approvals always add two weeks, data work is underestimated by half, vendor sandboxes are never ready — that no generic buffer captures. Communicate estimates in the unit the audience decides in: executives need dates with confidence, engineers need scope boundaries, finance needs cost ranges tied to team-months. When scope grows after an estimate, re-estimate visibly and show the delta as a scope decision, not an engineering miss. Finally, separate estimation from commitment in language: "the forecast is 11–15 weeks; we commit to the 1 November slot by cutting reporting" preserves both honesty and decisiveness.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Cone: 0.25x–4x early, narrows with definition; buy certainty with discovery.</li>
+<li>PERT: (O+4M+P)/6, sd ≈ (P−O)/6.</li>
+<li>Points are relative, team-local; never convert to hours or compare teams.</li>
+<li>Split items bigger than ~1/3 Sprint.</li>
+<li>Always state range, confidence, and assumptions together.</li>
 </ul></article><nav class='pager'><a href='0039-sprint-planning-stand-ups-retros.html'>&larr; sprint planning, stand-ups, retros</a><a class='next' href='0041-dependencies-and-critical-path.html'>dependencies and critical path &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#pm-practice-notes'>PM practice notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

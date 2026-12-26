@@ -469,58 +469,65 @@
 </aside>
 <main><article><h1 id="market-analysis-tam-sam-som-top-down-and-bottom-up">market analysis (TAM/SAM/SOM top-down and bottom-up)</h1>
 <blockquote>A5. Strategy, business and growth [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>market analysis (TAM/SAM/SOM top-down and bottom-up) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>market analysis (TAM/SAM/SOM top-down and bottom-up) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state market analysis (TAM/SAM/SOM top-down and bottom-up) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break market analysis (TAM/SAM/SOM top-down and bottom-up) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply market analysis (TAM/SAM/SOM top-down and bottom-up) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether market analysis (TAM/SAM/SOM top-down and bottom-up) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Market analysis estimates the revenue opportunity for a product using three nested quantities. TAM (total addressable market) is annual revenue if every plausible customer bought. SAM (serviceable addressable market) is the slice reachable given geography, segment, regulation, and product scope. SOM (serviceable obtainable market) is the share realistically capturable in a defined period given competition, channels, and capacity. Top-down sizing starts from published industry totals and applies filters; bottom-up builds from unit counts times price.</p>
+<h2 id="intuition">Intuition</h2>
+<p>The numbers matter less than the assumptions exposed. A TAM figure is an argument about who the customer is, what they pay, and how often — dressed as arithmetic. Investors and executives probe the filters, not the headline: why this segment, why this price, why this share in three years. Bottom-up estimates are harder to inflate because each multiplier can be checked against something observable.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Bottom-up template:</p>
+<pre><code>TAM = number of target customers x annual revenue per customer
+SAM = TAM x fraction in served geography/segment/regulatory scope
+SOM = SAM x realistic share (from channel capacity, win rates, sales cycle)
+Example: 400k merchants x $600/yr = $240M TAM
+         35% in launch countries -&gt; $84M SAM
+         4% share in 3 years    -&gt; $3.4M SOM (revenue, year 3)</code></pre>
+<p>Top-down cross-check: start from an industry report total, apply segment and geography percentages, and require the two methods to land within a defensible factor — if they differ by 10x, an assumption is wrong somewhere. Sanity checks include revenue per customer versus observed willingness to pay, implied market share versus the largest incumbent, and growth rate versus the underlying driver (merchant count, transaction volume). For transaction businesses, size on volume times take rate, and state gross merchandise value separately from revenue to avoid inflating by two orders of magnitude. Present ranges with named sensitivities rather than single-point false precision.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>    \----------------- TAM: all target customers ------------------/    
+                                   v                                    
+          \------------ SAM: served geo/segment -------------/          
+                                   v                                    
+                \------- SOM: obtainable share --------/                
+                                   v                                    
+                      \ Bottom-up channel check -/                      </code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: expense-management software for companies of 50–500 employees in Southeast Asia. Bottom-up: roughly 180,000 such companies; price $8 per employee monthly at average 120 employees gives about $11,500 per company yearly, but realistic seat penetration of 40% reduces this to $4,600. TAM ≈ $830M. SAM restricts to three launch countries and English-first product: 45%, about $370M. SOM assumes 2% share by year three given two funded competitors: roughly $7.4M annual revenue. Top-down check: regional SaaS spend reports imply a similar order of magnitude. The sensitivity that matters most is seat penetration; halving it halves everything, so the team validates it in pilot accounts first.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Method</th><th>Strength</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>Top-down</td><td>Fast, uses published data</td><td>Filter percentages easily gamed</td></tr>
+<tr><td>Bottom-up</td><td>Auditable assumptions</td><td>Needs unit data, slower</td></tr>
+<tr><td>Value-based</td><td>Ties price to customer value</td><td>Value estimates speculative</td></tr>
+<tr><td>Analogous market</td><td>Grounds share assumptions</td><td>Analogies may not transfer</td></tr>
+<tr><td>Volume x take rate</td><td>Natural for payments</td><td>GMV confused with revenue</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain market analysis (TAM/SAM/SOM top-down and bottom-up) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>TAM defined as an entire industry ("global payments is $2 trillion") with no path to the product's slice.</li>
+<li>SOM share asserted without channel capacity: 10% share with two salespeople and a nine-month cycle.</li>
+<li>Price assumed at list while discounts and seat penetration quietly halve realised revenue.</li>
+<li>Double counting customers across segments or geographies in the unit build.</li>
+<li>Static sizing for a market whose driver is growing or shrinking double digits yearly.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Size the market for X, live.</strong> Define customer, count units, price from value or comparables, apply geography and segment filters, then a share grounded in channels; narrate assumptions as you go.</p>
+<p><strong>Q2. Top-down and bottom-up disagree 5x. What now?</strong> Find the divergent assumption — usually unit count or price — and test it against an observable source.</p>
+<p><strong>Q3. Why do investors distrust TAM slides?</strong> Because filters are chosen to flatter; credibility comes from bottom-up builds and honest SOM.</p>
+<p><strong>Q4. How does pricing change sizing?</strong> Revenue TAM scales with price, but adoption falls; present price scenarios, not one point.</p>
+<p><strong>Q5. Sizing a brand-new category?</strong> Use value created per customer and analogous adoption curves; widen ranges and say why.</p>
+<h2 id="signals-measurement">Signals &amp; measurement</h2>
+<p>Refresh sizing assumptions as actuals arrive: realised price, penetration, win rates, and channel capacity replacing estimates. Track which assumption the answer is most sensitive to and direct research there. A sizing model that is never updated becomes a fundraising artefact rather than a planning tool; the quarterly refresh is what keeps expansion sequencing honest.</p>
+<h2 id="pm-practice-notes">PM practice notes</h2>
+<p>Keep the sizing model alive: revisit unit counts, realised price, and share quarterly as actuals replace assumptions, and track which assumption moved the answer most. Use SAM to sequence expansion — the next geography or segment is the one whose incremental SAM justifies localisation and compliance cost. In roadmap debates, SOM discipline prevents building enterprise features for a segment whose obtainable revenue cannot repay them. When presenting, show the build in one table; an audience that can see the multipliers argues about the right things.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>TAM all plausible customers, SAM reachable slice, SOM capturable share.</li>
+<li>Bottom-up: units x price x penetration; cross-check top-down.</li>
+<li>Payments: volume x take rate; never present GMV as revenue.</li>
+<li>SOM must respect channel capacity and sales-cycle length.</li>
+<li>Ranges with named sensitivities beat single-point precision.</li>
 </ul></article><nav class='pager'><a href='0050-company-and-product-strategy.html'>&larr; Company and product strategy</a><a class='next' href='0052-competitive-analysis-and-positioning.html'>competitive analysis and positioning &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#signals-measurement'>Signals &amp; measurement</a><a class='toc-2' href='#pm-practice-notes'>PM practice notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

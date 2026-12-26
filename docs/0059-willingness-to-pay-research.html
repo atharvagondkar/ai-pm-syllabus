@@ -469,58 +469,69 @@
 </aside>
 <main><article><h1 id="willingness-to-pay-research">willingness-to-pay research)</h1>
 <blockquote>A5. Strategy, business and growth [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>willingness-to-pay research) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>willingness-to-pay research) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state willingness-to-pay research) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break willingness-to-pay research) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply willingness-to-pay research) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether willingness-to-pay research) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Willingness-to-pay (WTP) research estimates the maximum price customers will accept for a product or feature, and how that ceiling varies by segment. Methods divide into stated-preference techniques — Van Westendorp price sensitivity meter, Gabor-Granger, conjoint analysis, direct surveys — and revealed-preference evidence from actual behaviour: price experiments, win/loss data, discount patterns, and purchase history. WTP is a distribution across customers, not a single number.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Customers cannot reliably tell you what they will pay; they can tell you what feels expensive, cheap, or suspiciously cheap, and they reveal truth when money moves. Research triangulates: stated methods map the acceptable range and segment differences cheaply, experiments validate at real prices. Pricing far below WTP leaves margin that funds competitors; pricing above it converts a good product into a churn statistic.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Van Westendorp asks four questions — at what price is it too cheap (quality doubt), a bargain, expensive but consider, too expensive — and plots cumulative curves; intersections estimate an acceptable range and an optimal price point. Gabor-Granger shows a price and asks purchase likelihood, stepping price up or down to trace a demand curve. Conjoint presents feature-price bundles and infers part-worth utilities:</p>
+<pre><code>Utility(bundle) = sum of attribute part-worths - price coefficient x price
+WTP for a feature = its part-worth / price coefficient
+e.g. part-worth 0.8, price coefficient 0.04 per $ -&gt; WTP = $20/month</code></pre>
+<p>Revealed methods dominate for final decisions: randomised price tests on new cohorts, geographic pricing pilots, and analysis of discount depth needed to close deals by segment. Segment WTP by company size, use case, current alternative spend, and value received; the spread between segments is usually where packaging earns its keep. Anchor effects matter — reference prices from incumbents, budgets, and procurement categories shape stated WTP as much as value does.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Van Westendorp / Gabor-Granger]
+            |
+            v
+        [Conjoint: attribute trade-offs]
+            |
+            v
+        [Part-worths estimated]
+            |
+            v
+        [WTP = part-worth / price coef]
+            |
+            v
+        [Price test in market]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a compliance-reporting add-on is researched with 240 finance managers. Van Westendorp suggests an acceptable range of $120–$260 monthly, optimal near $180. Conjoint shows automated audit trails carry $70 of WTP while custom dashboards carry $15, redirecting roadmap priority. A price test on new accounts at $149 versus $199 finds conversion 11% lower at $199 but revenue per account 22% higher, with no churn difference after two cycles. The team prices at $199 for mid-market, $129 for small businesses whose WTP distribution sits lower, and bundles audit trails into the higher tier.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Method</th><th>Output</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>Van Westendorp</td><td>Acceptable range, optimal point</td><td>Stated preference, no value context</td></tr>
+<tr><td>Gabor-Granger</td><td>Demand curve by price</td><td>Hypothetical purchase intent</td></tr>
+<tr><td>Conjoint</td><td>Feature-level WTP</td><td>Design complexity, respondent burden</td></tr>
+<tr><td>Price experiment</td><td>Real conversion/churn</td><td>Traffic needs, fairness optics</td></tr>
+<tr><td>Win/loss analysis</td><td>Sensitivity in real deals</td><td>Sales-filtered, lagging</td></tr>
+<tr><td>Discount analysis</td><td>Revealed price flexibility</td><td>Confounded by negotiation skill</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain willingness-to-pay research) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Asking "what would you pay?" directly and believing the answer; hypothetical bias understates or overstates wildly.</li>
+<li>Researching users when buyers hold the budget, especially in B2B where they differ.</li>
+<li>One WTP number for all segments, missing packaging opportunity and overpricing the sensitive segment.</li>
+<li>Testing price without measuring churn at renewal, where resistance actually appears.</li>
+<li>Ignoring the reference alternative: WTP is relative to current spend, including free manual process.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. How do you price a feature with no comparable?</strong> Quantify outcome value, run Van Westendorp or conjoint for range and feature value, validate with a cohort price test.</p>
+<p><strong>Q2. Stated WTP says $200, experiments say $140 converts. Trust?</strong> Experiments for the decision; stated data for segment and feature insight.</p>
+<p><strong>Q3. Who do you research in B2B?</strong> Economic buyers for ceiling, users for value drivers; both, separately.</p>
+<p><strong>Q4. WTP varies 5x across customers. Implication?</strong> Packaging and price metrics that self-select segments, rather than one compromised price.</p>
+<p><strong>Q5. How does free tier affect WTP research?</strong> Anchors reference price at zero; research the upgrade trigger value, not the whole product.</p>
+<h2 id="signals-measurement">Signals &amp; measurement</h2>
+<p>Keep WTP evidence versioned with sample, segment, method, and date, and compare predictions against realised conversion and churn after pricing changes; the gap calibrates how much to discount stated methods next time. Track discount depth by segment as revealed WTP in the field. When win rates at list price rise while churn holds, ceilings may have moved up with delivered value — a signal to re-research rather than assume. Pricing confidence should be an evidence inventory, not a personality trait.</p>
+<h2 id="pm-practice-notes">PM practice notes</h2>
+<p>Combine methods in sequence: qualitative value interviews, a stated-preference study for range and feature priorities, then a live price test for the decision. Refresh WTP evidence after major value additions or competitor moves; ceilings move. Share findings with sales as segment guidance — where discounting is unnecessary, where it is decisive — so research changes deal behaviour, not just list price. Record assumptions beside the chosen price so future PMs know what evidence would justify revisiting it. Pricing confidence, visibly grounded, also protects against reflexive discounting under quarter-end pressure.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>WTP is a segment distribution, not a single number.</li>
+<li>Van Westendorp: acceptable range; conjoint: feature-level WTP.</li>
+<li>Revealed behaviour beats stated preference for final price.</li>
+<li>Research buyers for ceiling, users for value drivers.</li>
+<li>Wide WTP spread argues for packaging, not one price.</li>
 </ul></article><nav class='pager'><a href='0058-price-elasticity-awareness.html'>&larr; price elasticity awareness</a><a class='next' href='0060-growth-loops-vs-funnels.html'>growth loops vs funnels &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#signals-measurement'>Signals &amp; measurement</a><a class='toc-2' href='#pm-practice-notes'>PM practice notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

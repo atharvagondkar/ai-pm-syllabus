@@ -469,58 +469,67 @@
 </aside>
 <main><article><h1 id="user-stories-epics-backlog-refinement">user stories, epics, backlog refinement</h1>
 <blockquote>A4. Execution and delivery [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>user stories, epics, backlog refinement is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>user stories, epics, backlog refinement — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state user stories, epics, backlog refinement in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break user stories, epics, backlog refinement into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply user stories, epics, backlog refinement under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether user stories, epics, backlog refinement is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>A user story is a small, valuable slice of functionality expressed from the user's perspective — conventionally "As a [role], I want [capability], so that [benefit]" — plus acceptance criteria that define done. Stories originate in Extreme Programming (Kent Beck) and Mike Cohn's <em>User Stories Applied</em>; Ron Jeffries's 3 Cs summarise them: Card (the written placeholder), Conversation (the discussion it prompts), Confirmation (acceptance criteria/tests). An epic is a large body of work spanning multiple stories, too big for one sprint, decomposed as understanding grows. Backlog refinement (grooming) is the ongoing activity of clarifying, sizing and ordering upcoming items so sprints start with ready work.</p>
+<p>Stories are not miniature requirements documents; they are promises to have a conversation, sized so value can be delivered and verified within days.</p>
+<h2 id="intuition">Intuition</h2>
+<p>An epic is "build the house"; stories are "lay the foundation", "frame the walls" — each inspectable when done. A story that says "build the house so that we can live in it" gives no checkpoint for months. Refinement is the weekly walk-through where the builder and owner look at the next rooms, check measurements and materials, and surface the missing door before the wall is up.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Good stories follow INVEST (Bill Wake): Independent, Negotiable, Valuable, Estimable, Small, Testable. Slice vertically through the stack (UI, logic, data) so each story delivers observable user value, rather than horizontally ("build the database", "build the API", "build the UI") which delivers nothing testable until the end. Slicing patterns: by workflow step, by user role, by business rule, by data variation, happy path first then edge cases.</p>
+<pre><code>Story: As a merchant, I want to retry a failed payout with one click,
+  so that I do not re-enter beneficiary details.
+Acceptance criteria:
+  Given a payout failed for a transient bank error
+  When I click Retry and confirm amount and beneficiary
+  Then a new payout is created with a new reference,
+       linked to the original, and status updates are shown.
+  Given the failure was account-closed, Then Retry is disabled
+       with the reason shown.</code></pre>
+<p>Refinement rhythm: one or two sessions per sprint, triad plus engineers who will build the work; look 2–3 sprints ahead; outcomes are clarified acceptance criteria, sizes (story points or T-shirt), dependencies flagged, and items split until sprint-sized. Definition of Ready (problem clear, criteria testable, design linked, dependencies known) and Definition of Done (tested, instrumented, documented, releasable) bookend the flow. Backlog health: top items small and clear, bottom items large and vague — a healthy cone, not uniform detail.</p>
+<p>Epics carry outcome, metric and scope boundaries; when an epic's stories are done, the outcome is reviewed, not merely the ticket count.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Epic: outcome-sized chunk]
+  +-- [Stories: user value slices]
+  +-- [Acceptance criteria each]
+  +-- [Refined, estimable backlog]
+  +-- [Sprint-ready top items]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: epic "Reduce payout failure recovery time" with target metric — median time from failure to successful retry under 1 hour. Stories sliced: (1) show plain-language failure reason on payout detail; (2) one-click retry for transient failures with confirmation; (3) disable retry with guidance for account-closed failures; (4) notify merchant on failure via WhatsApp/email with deep link; (5) bulk retry for up to 50 payouts. Refinement surfaces dependencies: reason codes from the banking partner are inconsistent (spike added), retry must be idempotent to prevent double payout (acceptance criteria and test cases), notifications need template approval (lead time flagged). Stories estimated 2–5 points each; the epic ships across three sprints, median recovery falls from 26 hours to 40 minutes, support tickets on failures drop 31% (hypothetical).</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Item</th><th>Size</th><th>Purpose</th><th>Done means</th></tr></thead><tbody>
+<tr><td>Epic</td><td>Weeks–quarter</td><td>Outcome-level body of work</td><td>Metric reviewed, stories complete</td></tr>
+<tr><td>Feature</td><td>1–4 sprints</td><td>Coherent capability</td><td>Released, measured</td></tr>
+<tr><td>User story</td><td>Days, within sprint</td><td>Valuable vertical slice</td><td>Acceptance criteria pass</td></tr>
+<tr><td>Task</td><td>Hours–days</td><td>Technical step</td><td>Completed, no user value alone</td></tr>
+<tr><td>Spike</td><td>Time-boxed</td><td>Answer a question</td><td>Decision/knowledge produced</td></tr>
+<tr><td>Bug</td><td>Varies</td><td>Restore expected behaviour</td><td>Fixed, regression-tested</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-off: slicing finer improves flow and feedback but adds coordination overhead; slice to the smallest unit that still delivers verifiable value.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain user stories, epics, backlog refinement in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Horizontal slicing: database story, API story, UI story — nothing usable or testable for weeks.</li>
+<li>Stories as disguised tasks with no user or benefit ("As a system, I want a table…").</li>
+<li>Acceptance criteria missing or untestable ("works well"), so done is negotiated at review.</li>
+<li>Refinement as PM monologue reading tickets aloud; engineers must interrogate and shape.</li>
+<li>Over-refining the whole backlog months ahead; detail decays as learning arrives.</li>
+<li>Epics that never die: scope grows, outcome never reviewed, ticket count celebrated.</li>
+<li>No Definition of Done, so instrumentation, docs and support readiness are perpetually "later".</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: What makes a good user story?</strong> A: INVEST — independent, negotiable, valuable, estimable, small, testable — sliced vertically, with Given/When/Then acceptance criteria including error paths.</p>
+<p><strong>Q2: Epic vs story vs task?</strong> A: Epic is an outcome-sized body of work over weeks; story is a sprint-sized valuable slice; task is a technical step. Spikes buy knowledge, time-boxed.</p>
+<p><strong>Q3: How do you run refinement?</strong> A: Triad plus builders, 2–3 sprints of lookahead, clarify criteria, split oversized items, flag dependencies, size roughly, and stop when items meet Definition of Ready.</p>
+<p><strong>Q4: A story keeps growing in sprint. Response?</strong> A: Split by workflow step or rule, ship the valuable core, re-refine the remainder; investigate why sizing missed — unknown dependency or unclear criteria — and fix the process.</p>
+<p><strong>Q5: How do stories connect to outcomes?</strong> A: Each epic carries a metric; stories trace to it; review checks metric movement, not just story completion. Orphan stories get questioned.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Story = role + capability + benefit + testable acceptance criteria; 3 Cs: Card, Conversation, Confirmation.</li>
+<li>INVEST and vertical slicing; happy path first, edge cases as own stories.</li>
+<li>Refinement looks 2–3 sprints ahead; Ready and Done definitions bookend flow.</li>
+<li>Epics carry outcomes and get metric reviews, not ticket-count celebrations.</li>
 </ul></article><nav class='pager'><a href='0036-prds-and-product-specs-problem-users-scope-non-scope-requirements-acceptance-cri.html'>&larr; PRDs and product specs (problem, users, scope/non-scope, requirements, acceptance criteria, metrics, risks, rollout)</a><a class='next' href='0038-agile-scrum-kanban-as-actually-practised.html'>Agile/Scrum/Kanban as actually practised &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
