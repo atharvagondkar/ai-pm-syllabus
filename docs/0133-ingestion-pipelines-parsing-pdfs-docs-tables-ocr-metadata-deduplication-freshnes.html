@@ -467,60 +467,68 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="ingestion-pipelines-parsing-pdfs-docs-tables-ocr-metadata-deduplication-freshness-updates-deletions">ingestion pipelines (parsing PDFs/docs/tables, OCR, metadata, deduplication, freshness/updates, deletions)</h1>
-<blockquote>B5. Search, RAG and knowledge systems [P0/L2, P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>ingestion pipelines (parsing PDFs/docs/tables, OCR, metadata, deduplication, freshness/updates, deletions) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>ingestion pipelines (parsing PDFs/docs/tables, OCR, metadata, deduplication, freshness/updates, deletions) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state ingestion pipelines (parsing PDFs/docs/tables, OCR, metadata, deduplication, freshness/updates, deletions) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break ingestion pipelines (parsing PDFs/docs/tables, OCR, metadata, deduplication, freshness/updates, deletions) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply ingestion pipelines (parsing PDFs/docs/tables, OCR, metadata, deduplication, freshness/updates, deletions) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether ingestion pipelines (parsing PDFs/docs/tables, OCR, metadata, deduplication, freshness/updates, deletions) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="ingestion-pipelines-parsing-ocr-metadata-deduplication-freshness-deletions">Ingestion pipelines: parsing, OCR, metadata, deduplication, freshness, deletions</h1>
+<h2 id="definition">Definition</h2>
+<p>An ingestion pipeline turns source content — PDFs, Word documents, wikis, tickets, web pages, scans — into indexed, retrievable chunks with metadata, and keeps that index correct as sources change. Stages include extraction/parsing, OCR for scanned or image content, cleaning, chunking, embedding, metadata enrichment (source, owner, dates, permissions), deduplication, and incremental updates including deletions. Ingestion quality is invisible when good and catastrophic when bad: most "the AI gave a wrong answer" incidents in enterprise RAG trace back to stale, duplicated, mis-parsed, or unauthorised content in the index.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A library that buys books but shelves them randomly, keeps superseded editions beside current ones, never removes withdrawn titles, and lets anyone read restricted archives will mislead every reader, however brilliant. Ingestion is librarianship: cataloguing, shelving by rules, weeding old editions, and enforcing who may borrow what. The model is just the reader.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Parsing is format-specific warfare. PDFs hide text in columns, headers, footers, tables, and scanned images; layout-aware parsers and OCR recover reading order and table structure, with quality varying wildly by document vintage. Office documents carry tracked changes and comments that must not leak into the index. HTML needs boilerplate stripping. Every parser needs a quality check: sample outputs, measure extraction completeness, and route low-confidence documents for better processing or exclusion.</p>
+<p>Metadata is extracted or inherited: title, author/owner, created/updated dates, version, source system, language, and access control list. Permissions must be captured at ingestion and kept in sync, because retrieval-time filtering depends on them. Deduplication uses content hashes for exact copies and similarity hashing for near-duplicates (the same policy PDF in five folders); without it, duplicates crowd retrieval results and outdated copies outvote current ones.</p>
+<p>Freshness requires change detection: webhooks or polling from source systems, incremental re-ingestion of changed documents, version supersession, and — hardest — deletions propagating to chunks, embeddings, caches, and backups per retention policy. A deleted or access-revoked document that remains retrievable is both a wrong-answer bug and a security incident.</p>
+<pre><code>pipeline: source -&gt; parse/OCR -&gt; clean -&gt; chunk -&gt; enrich metadata+ACL
+        -&gt; dedup -&gt; embed -&gt; index -&gt; verify (counts, spot checks, freshness SLA)
+monitor: ingestion lag, parse failure rate, stale-doc count, deletion propagation time</code></pre>
+<p>Idempotency matters: re-running ingestion must not duplicate chunks. Stable document and chunk IDs derived from source identity make updates and deletions surgical instead of full re-indexes.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Sources: PDFs/docs/tables]
+            |
+            v
+        [Parse + OCR + clean]
+            |
+            v
+        [Dedupe + metadata + ACLs]
+            |
+            v
+        [Embed + index]
+            |
+            v
+        [Freshness, updates, deletions]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a bank's assistant answers from a policy index refreshed monthly by full re-ingestion. Audit finds 12% of indexed policies superseded, the same lending policy present in four versions, and 300 documents from a decommissioned drive whose access was revoked but content remained. Moving to event-driven incremental ingestion with version supersession, near-duplicate detection, ACL sync, and deletion propagation cuts stale-content answers from 9% to under 1% on the eval set and closes the access hole. Ingestion lag SLA: changes reflected within 15 minutes, deletions within 1 hour, both monitored and alerted. Hypothetical numbers; the failure classes are standard.</p>
+<p>Ingestion also needs backfill and replay discipline. When a parser improves or chunking strategy changes, reprocessing the corpus must be planned like a migration: shadow index, quality comparison on the eval set, cutover, rollback path. Source-system owners are stakeholders, not just data providers — agreements on change notification, ACL semantics, and retention prevent silent breakage when a wiki reorganises or a drive changes sharing defaults. The pipeline's runbook should name, per source, the owner, sync method, freshness SLA, and escalation path when checks fail.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Strength</th><th>Weakness</th><th>Use when</th></tr></thead><tbody>
+<tr><td>Periodic full re-index</td><td>Simple, self-healing</td><td>Stale between runs, costly</td><td>Small, slow-changing corpora</td></tr>
+<tr><td>Incremental/event-driven</td><td>Fresh, efficient</td><td>Sync bugs, deletion complexity</td><td>Production enterprise RAG</td></tr>
+<tr><td>Layout-aware parsing + OCR</td><td>Tables/scans usable</td><td>Cost, latency, errors</td><td>PDFs, forms, archives</td></tr>
+<tr><td>Aggressive dedup</td><td>Cleaner retrieval</td><td>May merge distinct versions</td><td>Messy shared drives</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain ingestion pipelines (parsing PDFs/docs/tables, OCR, metadata, deduplication, freshness/updates, deletions) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Superseded versions indexed beside current ones; the model blends or picks the old policy.</li>
+<li>Deletions and permission revocations not propagating to the index.</li>
+<li>OCR errors in numbers and names indexed as truth.</li>
+<li>Headers, footers, and boilerplate polluting chunks and embeddings.</li>
+<li>Tracked changes/comments from documents leaking into searchable text.</li>
+<li>No ingestion monitoring, so a broken connector silently freezes the corpus.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Why does ingestion deserve PM attention?</strong> Answer quality, freshness, and access safety are determined there; model choice cannot fix a corrupt corpus.</p>
+<p><strong>Q2. How do you keep the index fresh?</strong> Event-driven incremental updates, version supersession, monitored lag SLAs, and deletion propagation with verification.</p>
+<p><strong>Q3. How do you handle duplicates?</strong> Exact and near-duplicate detection, canonical source selection, and supersession rules so one current version wins.</p>
+<p><strong>Q4. What metadata is non-negotiable?</strong> Source, owner, dates/version, language, and ACL — filtering, citation, and audit depend on them.</p>
+<p><strong>Q5. How do you validate parsing quality?</strong> Sampled extraction checks per format, parse-failure metrics, and retrieval evals sliced by document type.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Ingestion determines freshness, authority, and access safety.</li>
+<li>Parse layout-aware; OCR with quality checks; strip boilerplate.</li>
+<li>Metadata + ACL captured at ingestion, kept in sync.</li>
+<li>Dedup exact and near copies; supersede old versions.</li>
+<li>Deletions propagate everywhere; monitor lag and failures.</li>
 </ul></article><nav class='pager'><a href='0132-chunking-strategies-fixed-semantic-structure-aware-parent-child.html'>&larr; chunking strategies (fixed, semantic, structure-aware, parent–child)</a><a class='next' href='0134-query-rewriting-hyde-awareness-reranking-contextual-retrieval-compression.html'>query rewriting, HyDE awareness, reranking, contextual retrieval/compression &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

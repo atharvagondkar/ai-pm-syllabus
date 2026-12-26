@@ -467,60 +467,66 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="guardrail-classifier-models">guardrail/classifier models</h1>
-<blockquote>B3. LLM and foundation-model fluency [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>guardrail/classifier models is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>guardrail/classifier models — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state guardrail/classifier models in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break guardrail/classifier models into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply guardrail/classifier models under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether guardrail/classifier models is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="guardrail-classifier-models">Guardrail/classifier models</h1>
+<h2 id="definition">Definition</h2>
+<p>Guardrail models are smaller, specialised models that inspect inputs, outputs, or tool calls and classify them against policy: prompt injection, jailbreak attempts, PII leakage, toxicity, off-topic requests, or domain-specific violations such as unapproved financial advice. They output a label or score, and your system decides the action — allow, block, redact, rewrite, or escalate. They differ from the main model's built-in safety training because they are explicit, tunable, and auditable layers you control, with thresholds you set per use case.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A bank does not rely on tellers' good intentions alone; it has fraud screens on transactions, dual control on large transfers, and cameras. Guardrails are those screens for language: fast, narrow checks running alongside the main interaction. Like fraud screens, they trade false alarms against missed attacks, and the right balance depends on what a miss costs versus what an insulted customer costs.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Guardrails sit at several points: input classifiers screen user prompts and retrieved documents (indirect injection hides in documents, not just user text); output classifiers screen the model's reply before display; tool-call guardrails check arguments before execution. Implementation options include fine-tuned encoder classifiers, small LLMs prompted as judges, vendor moderation APIs, and deterministic checks (regex for card numbers, allowlists for URLs) — deterministic first where the pattern is exact.</p>
+<p>Each classifier needs a threshold, chosen from the cost asymmetry:</p>
+<pre><code>block if score &gt; t;  choose t to minimise  P(FP) x cost_false_block + P(FN) x cost_miss
+report: precision/recall at t, block rate, appeal/override rate, latency added</code></pre>
+<p>Latency stacks: an input check plus output check can add 100–500 ms, so streaming responses complicate output screening — you may stream then retract, buffer sentences, or screen only high-risk features. Guardrails also need their own eval sets: attack corpora, benign-but-edgy cases (a security researcher asking about injection, a clinician discussing self-harm professionally), and multilingual variants, because classifiers trained mostly on English degrade elsewhere. Finally, guardrails must fail in a chosen direction: fail-closed (block when the checker errors) for payments, fail-open with logging for low-risk drafting.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [User input screened]
+            |
+            v
+        [Rules + classifier guardrails]
+            |
+            v
+        [Model generates]
+            |
+            v
+        [Output guardrails check]
+            |
+            v
+        [Allow / block / escalate]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a customer-support assistant faces prompt-injection attempts in 0.3% of 1 million monthly chats (3,000 attacks). An input classifier with 95% recall catches 2,850; at its chosen threshold it also false-blocks 0.1% of legitimate chats (about 1,000 users). Tightening the threshold to halve false blocks drops recall to 88%, letting 360 attacks through to the main model, which itself resists most. The PM decision weighs the support cost of 1,000 annoyed users against residual attack risk after defence-in-depth, and adds a soft path — warn and continue in restricted mode — instead of a hard block for mid-range scores. Hypothetical numbers; the threshold conversation is the job.</p>
+<p>Guardrails also interact with product tone and trust. A hard block with no explanation teaches users to route around the system; a brief reason plus a legitimate alternative path ("I cannot share account details here, but I can verify you and continue in the app") preserves both safety and relationship. Appeal and override data should feed threshold reviews monthly: if human reviewers overturn a category of blocks at high rate, the classifier or policy definition is wrong, not the users. Finally, guardrail decisions belong in the same audit trail as model outputs, so an incident review can reconstruct what was screened, what scored what, and which threshold version was live.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Layer</th><th>Strength</th><th>Weakness</th><th>Best for</th></tr></thead><tbody>
+<tr><td>Main model safety training</td><td>Always on, contextual</td><td>Opaque, not tunable</td><td>Baseline behaviour</td></tr>
+<tr><td>Classifier guardrails</td><td>Tunable thresholds, auditable scores</td><td>False positives, extra latency, own drift</td><td>Injection, PII, policy topics</td></tr>
+<tr><td>Deterministic rules</td><td>Exact, fast, explainable</td><td>Brittle to paraphrase</td><td>Card numbers, banned URLs, formats</td></tr>
+<tr><td>Human review</td><td>Judgement</td><td>Slow, expensive</td><td>High-value or ambiguous cases</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain guardrail/classifier models in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>One global threshold for every feature, ignoring that blocking a payment instruction and blocking a poem have different costs.</li>
+<li>Screening user input but not retrieved documents or tool results, where indirect injection actually lives.</li>
+<li>Guardrail evals with only obvious attacks; real attackers paraphrase, encode, and switch languages.</li>
+<li>False-positive blindness: nobody measures legitimate users blocked, so the threshold only ever tightens after incidents.</li>
+<li>Streaming output before screening, then being unable to unsend a leaked secret.</li>
+<li>Treating the guardrail score as truth in logs and appeals, with no human override path.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Why not rely on the model's own safety?</strong> I need tunable, measurable, auditable policy per feature, with thresholds set by my error costs — built-in safety is a baseline, not a control surface.</p>
+<p><strong>Q2. How do you set a threshold?</strong> From labelled eval data and the FP/FN cost ratio, with a soft-action band between allow and block.</p>
+<p><strong>Q3. Where do guardrails sit?</strong> Input, retrieved content, tool calls, and output — each with its own policy and fail direction.</p>
+<p><strong>Q4. How do you handle latency?</strong> Small fast classifiers, parallel checks, sentence-level buffering for streaming, and screening depth matched to feature risk.</p>
+<p><strong>Q5. How do you know guardrails work?</strong> Attack recall, false-block rate on benign traffic, override/appeal outcomes, and red-team exercises — reviewed like any other model.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Guardrail = specialised classifier + your threshold + your action.</li>
+<li>Screen inputs, retrieved docs, tool calls, and outputs.</li>
+<li>Deterministic checks first for exact patterns (PII formats, allowlists).</li>
+<li>Threshold from error costs; add a soft-action middle band.</li>
+<li>Choose fail-open vs fail-closed per feature; measure false blocks.</li>
 </ul></article><nav class='pager'><a href='0117-function-tool-calling.html'>&larr; function/tool calling</a><a class='next' href='0119-model-cards-benchmarks-and-why-public-benchmarks-mislead.html'>model cards, benchmarks (and why public benchmarks mislead &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

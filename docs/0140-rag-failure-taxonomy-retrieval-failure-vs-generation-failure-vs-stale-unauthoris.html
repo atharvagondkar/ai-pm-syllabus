@@ -467,58 +467,68 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="rag-failure-taxonomy-retrieval-failure-vs-generation-failure-vs-stale-unauthorised-content">RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content</h1>
-<blockquote>B5. Search, RAG and knowledge systems [P0/L2, P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content) and debugging method</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content) and debugging method</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="rag-failure-taxonomy-and-debugging-method">RAG failure taxonomy and debugging method</h1>
+<h2 id="definition">Definition</h2>
+<p>A RAG failure taxonomy classifies wrong answers by where the pipeline broke: retrieval failures (the right passage was not found, ranked too low, or filtered out), context failures (right passage present but buried, truncated, or contradicted by stale or unauthorised content), generation failures (evidence present and clear, model still answers wrongly, blends sources, or ignores instructions), and data failures (the corpus itself is wrong, stale, duplicated, or missing the answer). The taxonomy matters because each class has a different owner and fix, and teams without one default to blaming — and swapping — the model.</p>
+<h2 id="intuition">Intuition</h2>
+<p>When a dish tastes wrong, a good chef checks ingredients, recipe, and technique separately instead of buying a new stove. RAG debugging is the same discipline: was the right ingredient in the pantry (corpus), did the cook fetch it (retrieval), was it on the counter in view (context), and did they still burn it (generation)? Most teams discover their stove was fine and their pantry was full of expired goods.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>The debugging method starts from logged traces: query, rewritten query, retrieved chunks with scores, assembled context, answer, citations. For a sample of failures, label the first broken stage:</p>
+<pre><code>1. Does the corpus contain the answer, current and authorised?  No -&gt; data/ingestion
+2. Was it retrieved in top-k?                                    No -&gt; retrieval
+3. Was it prominent in context, uncontradicted?                  No -&gt; context assembly
+4. Did the model use it correctly with citations?                No -&gt; generation</code></pre>
+<p>Retrieval failures subdivide: vocabulary mismatch (fix hybrid search, rewriting), chunking damage (answer split across chunks), embedding weakness on identifiers, over-aggressive filtering, reranker demotion. Context failures: too many passages diluting attention, lost-in-the-middle placement, stale versions contradicting current ones, truncation cutting the key passage. Generation failures: ignoring evidence for training memory, blending conflicting sources, arithmetic slips, citation decoration, refusing despite evidence, or answering despite absent evidence instead of abstaining. Data failures: missing documents, superseded policies, OCR corruption, permission errors in both directions.</p>
+<p>Quantify before fixing: label 100–200 failures, get the class distribution, and attack the largest class first. A typical finding is that retrieval plus data dominate — often 60–80% — while generation, the class everyone debates, is the minority. Each fix then gets a targeted eval slice so improvements are proven, not asserted, and regression suites accumulate labelled failures permanently.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Answer wrong: diagnose]
+            |
+            v
+        [Retrieval missed evidence?]
+            |
+            v
+        [Generation ignored evidence?]
+            |
+            v
+        &lt; Stale / unauthorised content? &gt;
+            |
+            v
+        [Fix layer, re-evaluate]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: an enterprise assistant's answer accuracy is 71%. Labelling 200 failures: 34% retrieval (right passage not in top-5, mostly identifier-heavy queries), 22% data (superseded policy versions indexed), 18% context (key passage buried among 12 retrieved), 16% generation (blending conflicting sources), 10% missing corpus content. Fixes in order: hybrid search tuning for identifiers, version supersession in ingestion, fewer passages with reranking and edge placement, conflict-flagging instructions. Accuracy rises to 86% over two iterations without changing the model. Hypothetical distribution; the method — label, count, fix largest class — is the transferable skill.</p>
+<p>Taxonomy labelling needs consistency to be useful: a short labelling guide with examples per class, two labellers on a sample to check agreement, and adjudication for ambiguous cases. Track class distribution over time as a product health metric — a rising data-failure share after a source migration, or generation failures creeping up after a model upgrade, are early warnings that averages conceal. Share the distribution with stakeholders in place of anecdote-driven debate; it converts "the AI is bad" into a ranked, owned list of engineering work with expected impact per fix.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Failure class</th><th>Signature in trace</th><th>Typical fix</th><th>Owner</th></tr></thead><tbody>
+<tr><td>Data</td><td>Answer absent/stale/unauthorised in corpus</td><td>Ingestion, supersession, ACL sync</td><td>Data/platform</td></tr>
+<tr><td>Retrieval</td><td>Right chunk missing from top-k</td><td>Hybrid, rewriting, chunking, rerank</td><td>Search</td></tr>
+<tr><td>Context</td><td>Right chunk buried/contradicted</td><td>Fewer passages, ordering, labels</td><td>Context engineering</td></tr>
+<tr><td>Generation</td><td>Evidence clear, answer wrong</td><td>Prompt, model, verification, abstention</td><td>AI product</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Swapping models to fix retrieval or data problems, repeatedly.</li>
+<li>Debugging from answer text alone without retrieval and context logs.</li>
+<li>Fixing the most interesting failure class instead of the largest.</li>
+<li>No labelled failure set, so every fix is argued from anecdotes.</li>
+<li>Treating abstention as failure when evidence was genuinely absent.</li>
+<li>Fixes without regression slices, so one class improves while another regresses silently.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. How do you debug a wrong RAG answer?</strong> Walk the trace: corpus contains it? retrieved? prominent in context? used correctly? First broken stage owns the fix.</p>
+<p><strong>Q2. Which failures dominate in practice?</strong> Usually retrieval and data — stale, duplicated, or missing content — ahead of generation.</p>
+<p><strong>Q3. How do you prioritise fixes?</strong> Label 100–200 failures, count classes, attack the largest, prove gains on targeted eval slices.</p>
+<p><strong>Q4. What logging do you require?</strong> Query, rewrite, retrieved chunks with scores, assembled context, answer, citations, user permission scope.</p>
+<p><strong>Q5. When is the model actually the problem?</strong> Evidence present, current, prominent — and the answer still blends, ignores, or invents. Then prompt, verification, or model changes apply.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Four classes: data, retrieval, context, generation. Label first broken stage.</li>
+<li>Log full traces or debugging is opinion.</li>
+<li>Count 100–200 failures; fix the largest class first.</li>
+<li>Retrieval + data usually dominate; model swaps rarely fix them.</li>
+<li>Every labelled failure joins the regression suite.</li>
 </ul></article><nav class='pager'><a href='0139-structured-data-llm-text-to-sql-semantic-layers-metrics-stores.html'>&larr; structured data + LLM (text-to-SQL, semantic layers, metrics stores)</a><a class='next' href='0141-when-rag-is-wrong-small-static-knowledge-context-stuffing.html'>when RAG is wrong (small static knowledge → context stuffing &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

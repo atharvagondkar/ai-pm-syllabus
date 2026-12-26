@@ -467,60 +467,68 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="chunking-strategies-fixed-semantic-structure-aware-parent-child">chunking strategies (fixed, semantic, structure-aware, parent–child)</h1>
-<blockquote>B5. Search, RAG and knowledge systems [P0/L2, P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>chunking strategies (fixed, semantic, structure-aware, parent–child) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>chunking strategies (fixed, semantic, structure-aware, parent–child) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state chunking strategies (fixed, semantic, structure-aware, parent–child) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break chunking strategies (fixed, semantic, structure-aware, parent–child) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply chunking strategies (fixed, semantic, structure-aware, parent–child) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether chunking strategies (fixed, semantic, structure-aware, parent–child) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="chunking-strategies-fixed-semantic-structure-aware-parent-child">Chunking strategies: fixed, semantic, structure-aware, parent–child</h1>
+<h2 id="definition">Definition</h2>
+<p>Chunking splits documents into passages for embedding, indexing, and retrieval. Fixed chunking cuts every N tokens with some overlap. Semantic chunking cuts where meaning shifts, detected by embedding dissimilarity between adjacent sentences. Structure-aware chunking respects document anatomy — headings, paragraphs, tables, code blocks, clauses. Parent–child chunking indexes small child chunks for precise matching but returns the larger parent section to the model for context. Chunking decides what retrieval can find and what the model can read; it is one of the highest-leverage, least glamorous choices in a RAG product.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Tearing a book into pages for a card catalogue: cut mid-sentence and cards are useless; one card per chapter and the catalogue matches everything vaguely. You want cards that each contain one complete idea, labelled with where they came from, and a way to fetch the surrounding chapter when a card looks right. That is chunking, plus metadata, plus parent–child retrieval.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Fixed-size chunking (for example 512 tokens, 10–20% overlap) is simple and predictable, but slices through tables, lists, and arguments. Overlap reduces boundary losses at the cost of duplicate content in the index and in retrieved context. Semantic chunking embeds sentences and cuts at similarity drops; it produces coherent passages but variable sizes, extra compute, and thresholds that need tuning per corpus. Structure-aware chunking parses headings, sections, tables, and lists, chunking within sections and attaching the heading path as metadata or prepended context — usually the best default for enterprise documents, which have structure worth respecting.</p>
+<p>Parent–child (small-to-big) resolves the precision/context tension: embed small chunks (128–256 tokens) so matching is sharp, but hand the model the parent section (1,000–2,000 tokens) so it sees definitions, caveats, and surrounding logic. Sentence-window retrieval is a variant: match one sentence, return its neighbours.</p>
+<pre><code>chunk size trade: smaller -&gt; sharper matching, less context per hit, more chunks
+                  larger  -&gt; richer context, diluted embeddings, more token cost
+overlap: 10-20% typical; metadata always: doc id, heading path, date, permissions
+evaluate: recall@k and answer accuracy per strategy on labelled queries</code></pre>
+<p>Tables and code need special handling: keep tables whole or convert rows to text with headers repeated; never split a table mid-row. Chunk metadata — source, section, effective date, access control list, language — is as important as chunk text, because filtering and citation depend on it. Contextual enrichment, prepending a short generated description of where the chunk sits in its document, measurably improves retrieval for chunks that are ambiguous alone ("the limit is 5,000" — limit of what?).</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Document parsed with structure]
+            |
+            v
+        [Chunk: fixed/semantic/parent]
+            |
+            v
+        [Metadata attached per chunk]
+            |
+            v
+        [Embed + index chunks]
+            |
+            v
+        [Retrieve child, return parent]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: policy manuals chunked fixed at 512 tokens give recall@5 of 74% and frequent answers missing the exception clause in the next chunk. Structure-aware chunking by section with heading paths, parent–child return of the full section, and tables kept intact lifts recall@5 to 88% and answer accuracy from 69% to 84% on 400 labelled questions, at similar token cost because fewer, better parents replace many overlapping fragments. Index size falls 30% when overlap is removed. Hypothetical numbers; respecting document structure is the reliable win.</p>
+<p>Chunking decisions should be revisited when content or questions change. A corpus that gains tables, code, or transcripts needs new parsers and strategies per type, routed by document classification at ingestion. Chunk size interacts with the embedding model too: models trained on short passages degrade on long chunks regardless of their stated context limit. Keep a chunking experiment harness — labelled questions, recall and answer metrics, index size, latency — so strategy changes are measured decisions. What wins on policy manuals may lose on support tickets; per-corpus tuning is normal, not inconsistency.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Strategy</th><th>Strength</th><th>Weakness</th><th>Best for</th></tr></thead><tbody>
+<tr><td>Fixed + overlap</td><td>Simple, uniform</td><td>Cuts meaning, duplicates</td><td>Quick baselines, plain text</td></tr>
+<tr><td>Semantic</td><td>Coherent passages</td><td>Tuning, variable size, compute</td><td>Unstructured prose</td></tr>
+<tr><td>Structure-aware</td><td>Respects headings/tables</td><td>Needs good parsers</td><td>Enterprise documents</td></tr>
+<tr><td>Parent–child</td><td>Precise match + rich context</td><td>More index complexity</td><td>Default for quality RAG</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain chunking strategies (fixed, semantic, structure-aware, parent–child) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Chunking before parsing properly, so headers, footers, and page numbers pollute every chunk.</li>
+<li>Splitting tables and lists mid-structure, destroying the information retrieval needs.</li>
+<li>No metadata on chunks, making permission filtering and citations impossible.</li>
+<li>Overlap so large the index and context fill with near-duplicates.</li>
+<li>One chunk size for every document type, from tweets to treaties.</li>
+<li>Tuning chunking by intuition instead of recall@k and answer accuracy.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. How do you choose chunk size?</strong> By experiment: recall@k and answer accuracy across sizes on labelled queries, weighing token cost; parent–child often beats any single size.</p>
+<p><strong>Q2. Why parent–child?</strong> Small chunks match precisely; parent sections give the model definitions and caveats. It separates retrieval granularity from reading granularity.</p>
+<p><strong>Q3. How do you handle tables?</strong> Keep them whole or serialise rows with headers; never split mid-row; test retrieval on table questions explicitly.</p>
+<p><strong>Q4. What metadata rides on chunks?</strong> Source, heading path, date/version, permissions, language — filtering and citations depend on it.</p>
+<p><strong>Q5. Semantic chunking worth it?</strong> For unstructured prose sometimes; for structured enterprise docs, structure-aware usually wins with less tuning.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Chunking caps retrieval quality; test it, do not guess it.</li>
+<li>Structure-aware + parent–child is the strong default.</li>
+<li>Overlap 10–20% if fixed; tables/code kept whole.</li>
+<li>Metadata per chunk: source, headings, date, permissions.</li>
+<li>Evaluate recall@k and answer accuracy per strategy.</li>
 </ul></article><nav class='pager'><a href='0131-embeddings-deep-dive-dimensions-similarity-metrics-matryoshka-awareness.html'>&larr; embeddings deep-dive (dimensions, similarity metrics, Matryoshka awareness)</a><a class='next' href='0133-ingestion-pipelines-parsing-pdfs-docs-tables-ocr-metadata-deduplication-freshnes.html'>ingestion pipelines (parsing PDFs/docs/tables, OCR, metadata, deduplication, freshness/updates, deletions) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

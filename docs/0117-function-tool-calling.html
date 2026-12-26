@@ -467,60 +467,69 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="function-tool-calling">function/tool calling</h1>
-<blockquote>B3. LLM and foundation-model fluency [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>function/tool calling is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>function/tool calling — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state function/tool calling in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break function/tool calling into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply function/tool calling under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether function/tool calling is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="function-tool-calling">Function/tool calling</h1>
+<h2 id="definition">Definition</h2>
+<p>Function or tool calling lets a model request that your code run a named function with structured arguments — <code>get_balance(account_id)</code>, <code>search_docs(query)</code>, <code>create_ticket(...)</code> — instead of answering from memory. The model emits a tool call; your runtime executes it, returns the result as a new message, and the model continues. The model never executes anything itself. For a PM, tool calling is the bridge from chatbot to product: it is how AI features read live data, take actions, and become accountable to systems of record.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A model without tools is a brilliant colleague locked in a room with no phone, answering from training. Tool calling gives them a phone and a directory: they can look up the actual balance, check the actual calendar, file the actual ticket. Your job as PM is writing the directory — which numbers exist, what each is for, what information a call requires — and deciding which calls need a supervisor's approval before dialling.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>You declare tools with a name, a natural-language description, and a JSON Schema for parameters. The model chooses among answering directly, calling one tool, or calling several in parallel. Your code validates arguments, enforces permissions, executes, and returns results or structured errors. The loop repeats until the model answers or a step budget runs out.</p>
+<pre><code>declare tools (name + description + JSON Schema)
+model -&gt; tool_call(name, args) -&gt; validate + authorise -&gt; execute
+      -&gt; tool_result -&gt; model -&gt; ... -&gt; final answer or step limit</code></pre>
+<p>Tool descriptions are prompts: vague descriptions cause wrong-tool selection, especially as the catalogue grows beyond roughly 10–20 tools, where retrieval over tools or grouping by domain becomes necessary. Parameter design matters equally: enums instead of free strings, explicit units and formats (ISO dates, currency codes), and required fields only when truly required. Errors must be returned in a form the model can act on — "account not found; check the ID format" beats a stack trace — with retryable versus fatal errors distinguished.</p>
+<p>Safety lives in your runtime, not the model: authenticate the user, authorise each call against that user's permissions, make write operations idempotent where possible, log every call, and require human confirmation for irreversible or high-value actions. Parallel calls speed things up but complicate partial failure: if three calls run and one fails, the model needs to know exactly which. Latency also compounds per hop, so tool design includes payload discipline: return the fields needed, not entire records.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Tools declared with schemas]
+            |
+            v
+        [Model emits tool call]
+            |
+            v
+        [Runtime validates + authorises]
+            |
+            v
+        [Execute, return result]
+            |
+            v
+        [Model answers or calls again]
+            ^
+            +---- repeat (with updated evidence/state)</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a banking assistant answers "Why was I charged twice?" Without tools it produces a generic explanation. With tools it calls <code>get_recent_transactions(account, days=14)</code>, sees two identical $49 charges, calls <code>get_merchant_details</code> to identify a subscription renewal plus a manual purchase, and answers with specifics and a dispute option. Hypothetical pilot metrics: resolution without a human agent rises from 18% to 46%, average handle time falls 35%, but 2.1% of conversations contain a wrong-account lookup attempt blocked by authorisation checks. That last number is why the PM, not the model, owns the permission layer.</p>
+<p>A practical rollout sequence reduces risk: start with read-only tools, prove selection and argument accuracy in shadow mode against human-handled cases, then add write tools behind confirmation, and only later consider autonomous writes within tight limits. Each stage needs its own eval slice because failure modes differ — a model that looks up flawlessly may still confirm poorly, summarise tool results inaccurately, or retry a timed-out write. Tool catalogues also need lifecycle management: versioned schemas, deprecation notices to prompt owners, and regression tests whenever a tool description changes, since a wording tweak in one description can shift selection behaviour across the whole catalogue.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Strength</th><th>Weakness</th><th>Use when</th></tr></thead><tbody>
+<tr><td>No tools (prompt only)</td><td>Simple, predictable</td><td>Stale, invented specifics</td><td>Drafting, summarising given text</td></tr>
+<tr><td>Tool calling</td><td>Live data, actions, audit trail</td><td>Wrong-tool/arg errors, latency per hop</td><td>Anything touching systems of record</td></tr>
+<tr><td>RAG retrieval</td><td>Grounds in documents</td><td>Cannot act or fetch live state</td><td>Knowledge questions</td></tr>
+<tr><td>Deterministic workflow</td><td>Fully controlled</td><td>Rigid, engineering per path</td><td>Fixed, regulated processes</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain function/tool calling in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Exposing a generic <code>run_sql</code> or <code>call_api</code> tool and hoping the model behaves; least privilege applies to tools.</li>
+<li>Tool descriptions written for engineers, not the model: no guidance on when <em>not</em> to use the tool.</li>
+<li>Trusting model-supplied IDs without authorisation checks — prompt injection becomes account takeover.</li>
+<li>No step or cost budget, so a confused model loops through tools burning money.</li>
+<li>Returning raw errors or huge payloads that flood context and confuse the next step.</li>
+<li>Write tools with no idempotency key, so a retry creates two payments or tickets.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. How does tool calling actually work?</strong> The model emits a structured request; my runtime validates, authorises, executes, and returns the result. The model proposes, the system disposes.</p>
+<p><strong>Q2. How do you stop the model calling the wrong tool?</strong> Sharp descriptions with negative examples, fewer tools per context, enums, evals on tool selection, and confirmation for consequential calls.</p>
+<p><strong>Q3. What do you log?</strong> Every call: user, tool, arguments, result status, latency, and the conversation trace, for audit and error analysis.</p>
+<p><strong>Q4. Parallel versus sequential calls?</strong> Parallel for independent lookups; sequential when later arguments depend on earlier results. Handle partial failure explicitly.</p>
+<p><strong>Q5. How do you evaluate a tool-using feature?</strong> Task success end-to-end, tool-selection accuracy, argument correctness, blocked-unauthorised rate, steps and cost per resolution.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Model proposes calls; your runtime validates, authorises, executes.</li>
+<li>Tool descriptions are prompts — write when to use and when not to.</li>
+<li>Enums, ISO formats, explicit units in parameter schemas.</li>
+<li>Idempotency keys on writes; confirmation on irreversible actions.</li>
+<li>Budget steps/cost; log every call; eval selection + arguments + outcome.</li>
 </ul></article><nav class='pager'><a href='0116-structured-outputs-and-json-mode.html'>&larr; structured outputs and JSON mode</a><a class='next' href='0118-guardrail-classifier-models.html'>guardrail/classifier models &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -467,60 +467,70 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="search-fundamentals">Search fundamentals</h1>
-<blockquote>B5. Search, RAG and knowledge systems [P0/L2, P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Search fundamentals is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Search fundamentals: keyword/BM25, semantic/vector search, hybrid search</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Search fundamentals</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Semantic/vector search</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Hybrid search</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Search fundamentals into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Search fundamentals under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Search fundamentals is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="search-fundamentals-keyword-bm25-semantic-vector-search-hybrid-search">Search fundamentals: keyword/BM25, semantic/vector search, hybrid search</h1>
+<h2 id="definition">Definition</h2>
+<p>Search fundamentals are the retrieval methods that find relevant items from a corpus for a query. Keyword search matches terms, scored classically by BM25, which weights term frequency, inverse document frequency, and document length. Semantic or vector search embeds query and documents into vectors and ranks by similarity, matching meaning rather than exact words. Hybrid search combines both rankings — commonly via reciprocal rank fusion or weighted score blending — because each method fails where the other succeeds. In RAG products, retrieval quality caps answer quality: the model cannot cite what search never found.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Keyword search is a librarian who finds books containing your exact words — unbeatable for names, codes, and quoted phrases, helpless when you describe the idea in different words. Semantic search is a librarian who understands topics — finds the book about "keeping staff happy" when you asked about "retention", but may miss the exact regulation number you needed. Hybrid hires both and merges their lists.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>BM25 scoring, per query term t in document d:</p>
+<pre><code>score = sum over t of IDF(t) x [ tf(t,d) x (k1+1) ] / [ tf(t,d) + k1 x (1 - b + b x |d|/avgdl) ]
+IDF(t) = log( (N - df(t) + 0.5) / (df(t) + 0.5) + 1 )
+typical k1 ~ 1.2-2.0 (term-frequency saturation), b ~ 0.75 (length normalisation)</code></pre>
+<p>Rare terms (a product code, a surname) get high IDF and dominate — exactly right for exact-match needs. Inverted indexes make this fast at scale. Weaknesses: synonyms, misspellings, morphology, and vocabulary mismatch between asker and author.</p>
+<p>Vector search embeds text with a model trained so related meanings sit near each other; ranking uses cosine similarity or dot product, served by approximate nearest-neighbour indexes (HNSW, IVF) trading a little recall for large speed gains. Strengths: paraphrase, concepts, cross-lingual matching. Weaknesses: exact identifiers, numbers, negation ("not eligible" vs "eligible" embed closely), and rare entities the embedding model never learned.</p>
+<p>Hybrid fusion merges ranked lists without needing comparable scores:</p>
+<pre><code>reciprocal rank fusion: score(d) = sum over lists of 1 / (k + rank_in_list(d)), k ~ 60</code></pre>
+<p>Then a reranker — often a cross-encoder reading query and passage together — reorders the top 20–100 candidates precisely but expensively. Metadata filters (date, source, permissions, language) apply before or during retrieval, not as an afterthought. Evaluation uses recall@k (is the needed passage in the top k?), MRR, and nDCG on labelled query sets, sliced by query type: exact-identifier queries behave nothing like conceptual ones.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Query understood]
+            |
+            v
+        [BM25 keyword ranking]
+            |
+            v
+        [Vector semantic ranking]
+            |
+            v
+        [RRF fusion + reranker]
+            |
+            v
+        [Top-k passages returned]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: an enterprise assistant over policy documents. Query: "What is the limit under clause 7.3.2?" Vector search returns semantically similar limit clauses, missing the exact one in 40% of such queries; BM25 nails the clause number. Query: "Can I expense a taxi after late shifts?" BM25 misses the policy titled "ground transport reimbursement"; vector search finds it. Hybrid with RRF plus reranking lifts recall@5 from 71% (vector only) and 68% (BM25 only) to 89% on a 500-query labelled set, and answer accuracy follows retrieval up. Hypothetical numbers, but the complementarity is structural, not incidental.</p>
+<p>Query understanding sits in front of both methods: spell correction, synonym expansion, entity recognition, and intent classification (navigational, informational, transactional) shape what gets searched and how results rank. Zero-result and low-click queries are a goldmine for product work, revealing vocabulary gaps between users and corpus, missing content, and broken filters. Search logs, handled with appropriate privacy care, should feed synonym dictionaries, content creation, and evaluation sets on a regular cadence rather than being inspected only after complaints arrive.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Method</th><th>Strength</th><th>Weakness</th><th>Best for</th></tr></thead><tbody>
+<tr><td>BM25 keyword</td><td>Exact terms, IDs, names; cheap, explainable</td><td>Synonyms, paraphrase</td><td>Codes, clauses, SKUs, names</td></tr>
+<tr><td>Vector semantic</td><td>Meaning, paraphrase, cross-lingual</td><td>IDs, numbers, negation</td><td>Conceptual questions</td></tr>
+<tr><td>Hybrid + rerank</td><td>Covers both failure classes</td><td>More infrastructure, latency</td><td>Production RAG default</td></tr>
+<tr><td>Metadata filtering</td><td>Precision, permissions, freshness</td><td>Needs clean metadata</td><td>Enterprise corpora</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Search fundamentals in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Vector-only retrieval in a corpus full of codes, clause numbers, and product names.</li>
+<li>Evaluating retrieval with only conceptual queries, hiding exact-match failures.</li>
+<li>No metadata filters, so stale or unauthorised documents rank into context.</li>
+<li>Reranking everything (slow, costly) or nothing (imprecise top-k).</li>
+<li>Embedding model changed without re-indexing, mixing incompatible vector spaces.</li>
+<li>Tuning fusion weights on a tiny query set and overfitting to it.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. BM25 versus vector search?</strong> BM25 matches exact terms with IDF weighting; vectors match meaning. Each fails where the other succeeds, so production systems hybridise.</p>
+<p><strong>Q2. How does hybrid fusion work?</strong> Reciprocal rank fusion merges ranked lists by position, avoiding score-scale mismatch, then a cross-encoder reranks the top candidates.</p>
+<p><strong>Q3. How do you evaluate retrieval?</strong> Recall@k, MRR, nDCG on labelled queries, sliced by exact versus conceptual query types.</p>
+<p><strong>Q4. Where do permissions and freshness fit?</strong> As metadata filters inside retrieval, so ineligible documents never reach the model.</p>
+<p><strong>Q5. When is keyword search alone enough?</strong> Small corpora, exact-terminology domains, or as a baseline that semantic layers must beat to justify cost.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>BM25: TF saturation + IDF + length normalisation; k1≈1.2–2, b≈0.75.</li>
+<li>Vectors: meaning match; weak on IDs, numbers, negation.</li>
+<li>Hybrid default: BM25 + vector, RRF (k≈60), rerank top candidates.</li>
+<li>Filter by metadata/permissions inside retrieval.</li>
+<li>Evaluate recall@k by query type, not just overall.</li>
 </ul></article><nav class='pager'><a href='0129-token-budgeting-and-token-economics-yield-per-token.html'>&larr; token budgeting and token economics (yield per token)</a><a class='next' href='0131-embeddings-deep-dive-dimensions-similarity-metrics-matryoshka-awareness.html'>embeddings deep-dive (dimensions, similarity metrics, Matryoshka awareness) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

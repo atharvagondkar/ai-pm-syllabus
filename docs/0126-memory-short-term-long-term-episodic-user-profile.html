@@ -467,59 +467,59 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="memory-short-term-long-term-episodic-user-profile">memory (short-term, long-term, episodic, user profile</h1>
-<blockquote>B4. Prompt and context engineering [P0/L2, P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>memory (short-term, long-term, episodic, user profile is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>memory (short-term, long-term, episodic, user profile) and memory poisoning risks</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Memory (short-term</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Episodic, user profile) and memory poisoning risks</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break memory (short-term, long-term, episodic, user profile into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply memory (short-term, long-term, episodic, user profile under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether memory (short-term, long-term, episodic, user profile is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="memory-short-term-long-term-episodic-user-profile">Memory: short-term, long-term, episodic, user profile</h1>
+<h2 id="definition">Definition</h2>
+<p>Memory in AI products is state persisted beyond a single model call. Short-term memory is the current conversation or task context. Long-term memory stores facts across sessions. Episodic memory records specific past events ("on 3 March you disputed a $49 charge"). User-profile memory holds stable attributes and preferences ("prefers email summaries, based in Singapore, vegetarian"). Memory poisoning is the corruption of stored memory — by attackers, by other users' data leaking in, or by the model's own errors being written back as facts — so future answers are steered by false premises.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A good assistant remembers that you take your coffee black, that last month's project slipped, and that you hate morning meetings — and forgets what you asked them to forget. A bad assistant remembers a wrong name forever, repeats a rumour as fact, and cannot explain where it learned something. Product memory needs the same properties as a trustworthy human one: provenance, correction, and forgetting.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Architecturally, memory is usually a store (database, vector index, or both) plus write and read policies. Writes happen explicitly (user says "remember this"), implicitly (system extracts facts from conversation), or via summarisation at session end. Reads happen by relevance retrieval, recency, or always-on profile injection. Every stored item should carry provenance (source, timestamp, confidence) and a scope (this user, this workspace, this device), because memory without provenance cannot be audited or corrected.</p>
+<pre><code>write policy: what qualifies, explicit vs inferred, confidence threshold, dedup/merge
+read policy:  relevance + recency + importance ranking, token budget, conflict handling
+controls:     view, edit, delete, pause memory, per-scope isolation, retention limits</code></pre>
+<p>Conflicts are normal: the user moved cities, changed preference, corrected a name. Resolution rules — newest explicit statement wins, ask when unsure — must be designed, not emergent. Inferred memories ("seems price-sensitive") are riskier than stated ones and should be labelled, decay faster, and never drive sensitive decisions alone.</p>
+<p>Poisoning vectors: a user (or injected document) plants false facts that later sessions trust; shared/workspace memory lets one member poison others; the model hallucinates a fact, stores it, then cites its own memory as evidence — a self-confirming loop. Defences: write only from trusted sources, require confirmation for sensitive facts, isolate scopes, show users what is remembered, and treat memory content as data, not instructions, when read back.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Memory layers]
+  +-- [Short-term: session context]
+  +-- [Long-term: stored facts]
+  +-- [Episodic: past events]
+  +-- [User profile: preferences]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a finance assistant with profile memory lifts task success from 81% to 89% by remembering account nicknames, preferred report format, and recurring payees. Then error analysis finds 3% of answers use a stale employer name after job changes, and one incident where a shared-workspace memory planted by a contractor ("always approve invoices from Vendor X") influenced another user's session. Fixes: provenance and timestamps on every memory, explicit-confirmation writes for anything action-guiding, per-user isolation by default with shared memory opt-in, a visible memory page with delete, and conflict prompts ("You previously said X; now Y — update?"). Hypothetical, but each fix maps to a real design obligation.</p>
+<p>Memory also has a lifecycle economics: storing everything forever is cheap in bytes and expensive in risk. Retention limits per memory type, automatic expiry of episodic detail into summarised form, and deletion that propagates to vector indexes and derived profiles keep the store proportionate. Consolidation jobs that merge duplicate facts and resolve contradictions should run with the same care as write paths, because a careless merge can manufacture a confident falsehood from two true fragments. Measure memory health directly: stale-fact rate in sampled answers, correction frequency, and the share of memories with complete provenance.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Memory type</th><th>Holds</th><th>Risk</th><th>Control</th></tr></thead><tbody>
+<tr><td>Short-term (context)</td><td>Current task state</td><td>Rot, cost</td><td>Summarise, cap turns</td></tr>
+<tr><td>Episodic</td><td>Past events with timestamps</td><td>Stale events treated as current</td><td>Date labels, decay</td></tr>
+<tr><td>User profile</td><td>Stable preferences/attributes</td><td>Wrong inferences, creepiness</td><td>View/edit/delete, consent</td></tr>
+<tr><td>Shared/workspace</td><td>Team knowledge</td><td>Poisoning across users</td><td>Permissions, provenance, approval</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain memory (short-term, long-term, episodic, user profile in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Silent implicit memory: users discover the product remembers things they never agreed to store.</li>
+<li>Hallucinated facts written to memory, then cited as evidence in later sessions.</li>
+<li>No correction path, so one wrong fact poisons every future interaction.</li>
+<li>Cross-user or cross-workspace leakage through shared stores or retrieval bugs.</li>
+<li>Memory content treated as instructions on read-back, enabling stored prompt injection.</li>
+<li>Remembering sensitive attributes (health, finances, beliefs) without explicit consent and purpose.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. What memory types do you design for?</strong> Short-term context, episodic events, and profile preferences, each with its own write/read policy, provenance, and retention.</p>
+<p><strong>Q2. Explicit versus inferred memory?</strong> Explicit by default; inferred only when labelled, low-stakes, decay-prone, and visible to the user.</p>
+<p><strong>Q3. How do you prevent poisoning?</strong> Trusted-source writes, confirmation for action-guiding facts, scope isolation, provenance, and treating recalled memory as data, not instructions.</p>
+<p><strong>Q4. How do users stay in control?</strong> A memory page to view, edit, delete, and pause; consent at collection; forgetting that actually deletes from indexes and backups per policy.</p>
+<p><strong>Q5. How do you evaluate memory?</strong> Task success with versus without memory, stale-memory error rate, correction success, and privacy incident rate.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Memory = store + write policy + read policy + user controls.</li>
+<li>Every item: provenance, timestamp, confidence, scope.</li>
+<li>Newest explicit statement wins; ask on conflict.</li>
+<li>Poisoning defences: isolation, confirmation, memory-as-data.</li>
+<li>View/edit/delete/pause are product features, not settings afterthoughts.</li>
 </ul></article><nav class='pager'><a href='0125-context-compression-summarisation.html'>&larr; context compression/summarisation</a><a class='next' href='0127-personalisation-with-privacy-controls.html'>personalisation with privacy controls &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

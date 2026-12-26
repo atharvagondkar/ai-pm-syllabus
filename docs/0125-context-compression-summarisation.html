@@ -467,60 +467,68 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="context-compression-summarisation">context compression/summarisation</h1>
-<blockquote>B4. Prompt and context engineering [P0/L2, P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>context compression/summarisation is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>context compression/summarisation — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state context compression/summarisation in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break context compression/summarisation into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply context compression/summarisation under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether context compression/summarisation is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="context-compression-summarisation">Context compression/summarisation</h1>
+<h2 id="definition">Definition</h2>
+<p>Context compression reduces the tokens needed to represent information for a model: summarising conversation history, condensing retrieved documents, extracting salient facts into structured state, or using smaller models to distil long inputs before a frontier model reasons over them. The goal is to preserve decision-relevant information while cutting cost, latency, and context rot. Compression is lossy by design, so the PM question is always what may safely be lost, for which task, and how you would notice if the wrong thing was dropped.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A good chief of staff does not forward you 400 emails; they send a one-page brief: decisions made, open questions, deadlines, and who owns what. The brief loses nuance, but you decide faster and better than drowning. Compression is that brief, produced automatically — and like a chief of staff, it needs instructions about what you always want preserved verbatim: numbers, names, commitments, and constraints.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Techniques form a ladder. Truncation drops oldest turns — simple, brutal, sometimes fine. Rolling summarisation periodically replaces history with a summary plus recent verbatim turns. Structured state extraction maintains explicit slots (user goal, constraints, decisions, entities, open items) updated each turn, which is more reliable than free-prose summaries because omissions are visible as empty slots. Retrieval-over-history stores everything externally and fetches relevant fragments on demand. Document compression extracts relevant sentences or passages per query (contextual compression in RAG) instead of feeding whole chunks.</p>
+<pre><code>compression ratio = original tokens / compressed tokens   (e.g. 20K -&gt; 2K = 10x)
+quality check: task accuracy with compressed vs full context on golden set
+preserve verbatim: numbers, IDs, dates, names, negations, commitments</code></pre>
+<p>What gets lost is predictable: exact wording, minority viewpoints, caveats, negations ("not approved" becomes "approved" in careless summaries), and rare details that later become crucial. Mitigations: instruct the compressor with a preservation list, keep source pointers so the main model can fetch originals, compress with a capable model (a weak summariser creates confident errors), and evaluate end-task quality rather than summary readability. Compression also interacts with caching: stable compressed prefixes cache well, compounding savings.</p>
+<p>Costs must net out: summarisation calls themselves consume tokens, so compress when context will be reused across turns or is very long, not for one-shot short inputs.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Long history/documents]
+            |
+            v
+        [Summarise / extract key facts]
+            |
+            v
+        [Keep IDs, amounts, decisions]
+            |
+            v
+        [Compressed context to model]
+            |
+            v
+        [Verify no critical loss]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a support agent conversation averages 30 turns and 18K tokens of history resent every turn. At a hypothetical $2.50 per million input tokens and 500K conversations/month with 10 model calls each, history tokens dominate cost. Rolling structured-state compression — summary slots plus last 4 verbatim turns, about 2.5K tokens — cuts input cost per call by roughly 85% on the history portion. Golden-set task success moves from 88.0% to 87.4%, within noise, but error analysis shows two failures where a customer's earlier constraint ("never call before 9am") was dropped; adding a dedicated <code>constraints</code> slot that is never summarised away fixes that class. Hypothetical numbers; slot-based preservation is the durable lesson.</p>
+<p>Compression choices should be visible in product behaviour where they affect trust. If an assistant summarises a long conversation, users benefit from knowing state was condensed and being able to inspect or correct the summary — the same memory page pattern that governs long-term memory. In regulated workflows, compressed state may need retention alongside originals for audit, which changes the cost calculation: you save model tokens, not storage. Design compression with the audit and correction story included, or the first disputed summary will force a redesign under incident pressure.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Technique</th><th>Strength</th><th>Weakness</th><th>Use when</th></tr></thead><tbody>
+<tr><td>Truncation</td><td>Free, simple</td><td>Loses early context silently</td><td>Short, low-stakes chats</td></tr>
+<tr><td>Rolling summary</td><td>Compact, fluent</td><td>Caveats/negations lost</td><td>Long conversations</td></tr>
+<tr><td>Structured state slots</td><td>Auditable, preserves key facts</td><td>Schema design effort</td><td>Agents, support, workflows</td></tr>
+<tr><td>Retrieve-over-history</td><td>Nothing truly lost</td><td>Retrieval can miss</td><td>Very long histories, audit needs</td></tr>
+<tr><td>Passage extraction</td><td>Query-focused</td><td>Needs good extractor</td><td>RAG over long documents</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain context compression/summarisation in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Summarising away negations, numbers, and commitments — the details that matter most.</li>
+<li>Compressing with the cheapest model and inheriting its errors as ground truth.</li>
+<li>No source pointers, so neither model nor human can verify the summary.</li>
+<li>Compressing one-shot short contexts where the summary call costs more than it saves.</li>
+<li>Summary drift over many rounds: each compression of a compression loses more, like photocopying photocopies.</li>
+<li>Evaluating summary quality by readability instead of downstream task success.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. When do you compress?</strong> Long or reused context where token cost, latency, or rot measurably hurt — proven by ablation on the golden set.</p>
+<p><strong>Q2. What must never be compressed away?</strong> Numbers, IDs, dates, names, negations, constraints, and commitments; I keep those verbatim in structured slots.</p>
+<p><strong>Q3. Summary versus structured state?</strong> Slots are auditable and omission-visible; prose summaries are flexible but lossy in hidden ways. Often both: slots plus short narrative.</p>
+<p><strong>Q4. How do you evaluate compression?</strong> End-task accuracy and cost per success with compressed versus full context, plus targeted tests for preserved-detail recall.</p>
+<p><strong>Q5. What about summary errors compounding?</strong> Keep originals retrievable, re-derive state from sources periodically, and cap compression generations.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Compression is lossy: decide what may be lost, preserve the rest verbatim.</li>
+<li>Structured slots (goal, constraints, decisions, open items) beat prose alone.</li>
+<li>Ratio and quality both measured; end-task accuracy is the metric.</li>
+<li>Keep source pointers; compress with a capable model.</li>
+<li>Compress reused/long context, not one-shot short inputs.</li>
 </ul></article><nav class='pager'><a href='0124-context-engineering-as-the-broader-discipline.html'>&larr; context engineering as the broader discipline</a><a class='next' href='0126-memory-short-term-long-term-episodic-user-profile.html'>memory (short-term, long-term, episodic, user profile &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

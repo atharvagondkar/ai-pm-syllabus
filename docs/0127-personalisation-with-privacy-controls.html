@@ -467,60 +467,68 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="personalisation-with-privacy-controls">personalisation with privacy controls</h1>
-<blockquote>B4. Prompt and context engineering [P0/L2, P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>personalisation with privacy controls is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>personalisation with privacy controls — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state personalisation with privacy controls in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break personalisation with privacy controls into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply personalisation with privacy controls under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether personalisation with privacy controls is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="personalisation-with-privacy-controls">Personalisation with privacy controls</h1>
+<h2 id="definition">Definition</h2>
+<p>Personalisation adapts an AI product's behaviour to an individual — tone, format, recommendations, defaults, remembered preferences — using data about that person. Privacy controls are the mechanisms that keep that adaptation legitimate: consent, purpose limitation, data minimisation, transparency about what is used and why, user controls to view, correct, export, and delete, and technical safeguards such as on-device processing, aggregation, and access control. The PM task is to capture personalisation value without crossing into surveillance that users would reject if they saw it clearly.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A barista who remembers your usual order is delightful. A barista who mentions your home address, your medical appointment overheard last week, and your companion's name is alarming — even if every fact is accurate. The difference is not accuracy; it is whether the knowledge was given for this purpose, whether you can see and correct it, and whether its use feels proportionate. Personalisation design is mostly drawing that line, feature by feature.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Personalisation signals form a sensitivity ladder: explicit preferences the user set; behaviour within the product (clicks, purchases, edits); inferred attributes (interests, price sensitivity, life stage); and cross-context data (location history, other apps, third-party brokers). Value and risk both rise up the ladder, and consent requirements tighten — regulations such as GDPR and Singapore's PDPA require lawful basis, purpose limitation, and rights to access and erasure, with stricter rules for sensitive categories.</p>
+<p>Design patterns that work: ask explicitly and explain the benefit ("Remember your report format?"); personalise from in-product behaviour by default, cross-context only with clear opt-in; show the basis ("Because you saved three vegetarian recipes") with a way to dismiss or correct; keep a profile page listing stored facts with delete controls; expire stale inferences; and prefer on-device or aggregated processing where feasible so raw data never centralises.</p>
+<pre><code>value test:  does this signal measurably improve the user's outcome?
+legitimacy:  given for this purpose? visible? correctable? deletable? proportionate?
+metrics:     task success / retention lift vs opt-out rate, correction rate, complaints</code></pre>
+<p>Evaluation must include the negative space: opt-out and deletion rates, "creepiness" complaints, correction frequency, and performance for users who decline personalisation — the non-personalised path must remain good, not a punishment. Cold start matters too: new users get sensible defaults and progressive profiling (ask one useful thing at the moment it helps) rather than an interrogation form.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Signals collected with consent]
+            |
+            v
+        [Personalise within controls]
+            |
+            v
+        [User views/edits/deletes]
+            |
+            v
+        [Sensitive inferences blocked]
+            |
+            v
+        [Trust + relevance measured]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a budgeting assistant personalises insights using transaction categories. Version 1 infers life events ("new baby") from purchases and congratulates users; engagement rises 2% but complaints spike and opt-outs triple — inferences about sensitive life events feel like surveillance even when right, and devastating when wrong. Version 2 restricts personalisation to explicit goals and in-product behaviour, labels every insight with its basis, adds a profile page with per-fact delete, and drops life-event inference entirely. Engagement lift holds at 1.6%, opt-outs return to baseline, and trust scores rise. Hypothetical numbers; the lesson — legitimacy is a product metric, not a legal afterthought — is general.</p>
+<p>Personalisation quality depends on feedback design. Every personalised element should offer a lightweight correction — dismiss, "show less like this", edit the underlying preference — and those corrections must actually change future behaviour visibly, or users learn that controls are theatre. Cold-start design matters equally: sensible defaults, progressive profiling at moments of clear benefit, and no penalty for declining. Teams should also audit personalisation outcomes across user groups, because models trained on majority behaviour can systematically serve minority languages, regions, or accessibility needs worse while average metrics improve.</p>
+<p>Trust is cumulative and fragile: one visibly wrong inference can undo months of helpful personalisation, which is why conservative defaults and fast correction paths outperform maximal data use.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Signal source</th><th>Value</th><th>Risk</th><th>Default stance</th></tr></thead><tbody>
+<tr><td>Explicit preferences</td><td>High, accurate</td><td>Low</td><td>Ask, store, show</td></tr>
+<tr><td>In-product behaviour</td><td>High</td><td>Medium (inference errors)</td><td>Use with transparency</td></tr>
+<tr><td>Inferred attributes</td><td>Medium</td><td>High (sensitive, wrong)</td><td>Label, expire, allow correction</td></tr>
+<tr><td>Cross-context/third-party</td><td>Medium</td><td>Very high</td><td>Explicit opt-in only, or never</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain personalisation with privacy controls in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Inferring sensitive attributes (health, pregnancy, beliefs, finances) and acting on them visibly.</li>
+<li>Personalisation users cannot see, correct, or switch off.</li>
+<li>Consent bundled into terms nobody reads, for purposes never explained.</li>
+<li>Deletion that removes the UI row but not embeddings, backups, or derived profiles.</li>
+<li>Degrading the non-personalised experience to coerce opt-in.</li>
+<li>Shared-device leakage: one household member's personalisation revealing another's activity.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. How do you decide what to personalise?</strong> Value test plus legitimacy test: measurable user benefit, given for this purpose, visible, correctable, deletable, proportionate.</p>
+<p><strong>Q2. Explicit versus inferred signals?</strong> Explicit first; in-product behaviour with transparency; sensitive inferences avoided or heavily controlled with expiry and correction.</p>
+<p><strong>Q3. What controls do users get?</strong> Profile page with view/edit/delete/export, pause personalisation, per-purpose consent, and explanations with dismiss options.</p>
+<p><strong>Q4. How do you measure success?</strong> Outcome lift alongside opt-out, correction, and complaint rates, plus quality of the non-personalised path.</p>
+<p><strong>Q5. How do regulations shape design?</strong> Lawful basis, purpose limitation, minimisation, retention limits, and erasure that reaches derived data — designed in, not bolted on.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Sensitivity ladder: explicit &gt; in-product &gt; inferred &gt; cross-context.</li>
+<li>Every personalised output: basis shown, correctable, dismissible.</li>
+<li>Profile page: view, edit, delete, export, pause.</li>
+<li>Measure opt-outs/corrections/complaints beside engagement lift.</li>
+<li>Non-personalised path stays genuinely good.</li>
 </ul></article><nav class='pager'><a href='0126-memory-short-term-long-term-episodic-user-profile.html'>&larr; memory (short-term, long-term, episodic, user profile</a><a class='next' href='0128-prompt-context-failure-modes-lost-in-the-middle-distraction-instruction-hierarch.html'>prompt/context failure modes (lost-in-the-middle, distraction, instruction hierarchy conflicts) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -467,60 +467,68 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="output-formatting-and-schema-enforcement">output formatting and schema enforcement</h1>
-<blockquote>B4. Prompt and context engineering [P0/L2, P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>output formatting and schema enforcement is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>output formatting and schema enforcement — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state output formatting and schema enforcement in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break output formatting and schema enforcement into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply output formatting and schema enforcement under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether output formatting and schema enforcement is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="output-formatting-and-schema-enforcement">Output formatting and schema enforcement</h1>
+<h2 id="definition">Definition</h2>
+<p>Output formatting is specifying the exact shape of a model's reply — JSON fields, markdown structure, length limits, tone, citation style — and schema enforcement is the machinery that guarantees and verifies that shape: constrained decoding, parsers, validators, repair retries, and fallbacks. Formatting without enforcement is a request; enforcement without good format design is a straitjacket that degrades quality. The PM owns both: what shape downstream consumers (code, UI, humans) need, and what happens when the model inevitably deviates.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A newsroom style guide says headlines under 60 characters, dates in a fixed format, numbers spelled out under ten. Sub-editors enforce it. Your format spec is the style guide; validators are the sub-editors. Without sub-editors, every writer improvises and the printing press — your downstream code — jams at 2 a.m.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Start from the consumer. Code needs strict schemas with enums and types. Humans need scannable structure: headings, bullets, tables, length discipline. Hybrid products need both: structured fields for the system plus a human-readable summary field, generated in the same call so they stay consistent, or rendered deterministically from the structured fields so they cannot diverge.</p>
+<p>Enforcement layers, weakest to strongest: prompt instructions; few-shot examples of exact format; JSON mode; schema-constrained decoding; post-validation with repair. Repair strategies include re-prompting with the validation error ("field <code>due_date</code> must be ISO format, you returned 03/04/2026"), deterministic fixing (strip markdown fences, coerce types), and fallback to a simpler format or human queue. Cap retries and count them as a quality metric, because retry rate is format-failure rate in disguise.</p>
+<p>Length and style are formats too. "Maximum 120 words, no bullet points, British spelling" needs checking: word counts and banned-phrase lists are deterministic validators; tone needs a classifier or judge. Streaming complicates enforcement — you cannot validate a half-arrived JSON object, so either buffer, stream a human field while holding structured fields, or design incremental parsing.</p>
+<pre><code>spec -&gt; generate (constrained where possible) -&gt; parse -&gt; validate schema
+     -&gt; validate business/style rules -&gt; accept | repair (&lt;=2) | fallback
+metrics: format-valid rate, repair rate, field accuracy, latency added by retries</code></pre>
+<p>Format choices affect quality, not just tidiness. Forcing JSON on a reasoning task can hurt accuracy versus reason-then-format; asking for the answer field first prevents reasoning from informing it; field order should mirror the thinking order — evidence before verdict, verdict before explanation.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Format/schema specified]
+            |
+            v
+        [Generate (JSON mode)]
+            |
+            v
+        [Validate structure + rules]
+            |
+            v
+        [Repair max N times]
+            |
+            v
+        [Accept or fallback safely]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a meeting-notes feature must return JSON with <code>decisions[]</code>, <code>action_items[]</code> (owner, task, due date), and <code>summary</code>. Version 1 prompt-only: 88% valid, owners often missing, dates in five formats. Adding schema-constrained decoding: 99.8% valid. Reordering fields so <code>evidence_quotes</code> precede <code>decisions</code> cuts invented decisions from 6% to 2% on the golden set, because the model grounds before concluding. A deterministic validator rejects due dates in the past and owners not in the attendee list, triggering one repair retry in 3% of cases. Hypothetical end state: format failures near zero, and remaining errors are semantic — which is where review effort belongs.</p>
+<p>Format decisions also carry accessibility and localisation consequences. Tables that render beautifully on desktop may collapse on mobile; date and number formats inside structured fields should stay machine-canonical (ISO dates, decimal points) while display formatting happens in the UI layer per locale. Reading level, sentence length, and heading structure are format choices that determine whether answers work for screen readers and non-native speakers. Treat these as specifications with validators where possible — maximum sentence length, required heading order — rather than hoping the model remembers style guidance buried in a long system prompt.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Consumer</th><th>Format</th><th>Enforcement</th><th>Main risk</th></tr></thead><tbody>
+<tr><td>Code/API</td><td>Strict JSON schema, enums</td><td>Constrained decoding + validation</td><td>Semantic errors in valid shape</td></tr>
+<tr><td>Human reader</td><td>Markdown, length/tone rules</td><td>Style validators, judge sampling</td><td>Verbosity, tone drift</td></tr>
+<tr><td>Hybrid UI</td><td>Structured fields + rendered summary</td><td>Schema + deterministic rendering</td><td>Summary diverging from fields</td></tr>
+<tr><td>Streaming chat</td><td>Prose with light structure</td><td>Buffering, post-checks</td><td>Unscreened partial output</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain output formatting and schema enforcement in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Specifying format in prose the model must interpret ("respond nicely structured") instead of showing an example or schema.</li>
+<li>Answer field first, reasoning after — the model commits before thinking.</li>
+<li>Validating syntax but not business rules, so impossible dates and unknown owners sail through.</li>
+<li>Repair loops with no cap, turning one bad input into five paid calls.</li>
+<li>Format so rigid it forbids caveats, forcing false certainty into a <code>confidence: high</code> field.</li>
+<li>Changing the schema without versioning, breaking downstream parsers silently.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. How do you guarantee format?</strong> Layered: examples, constrained decoding where available, then parse-and-validate in my code with capped repair and a defined fallback. No single layer is trusted.</p>
+<p><strong>Q2. Does format affect accuracy?</strong> Yes — field order, reasoning space, and rigidity all move quality, so format changes go through the same golden-set eval as prompt changes.</p>
+<p><strong>Q3. How do you handle streaming plus structure?</strong> Stream the human-facing text, hold structured fields until complete, or render UI from validated fields after generation.</p>
+<p><strong>Q4. What metrics prove enforcement works?</strong> Format-valid rate, repair/retry rate, field-level accuracy, and downstream error rate — not anecdotes.</p>
+<p><strong>Q5. When is free text the right format?</strong> When a human is the only consumer and nuance matters more than parseability, with length and tone still specified and sampled for quality.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Design format from the consumer: code, human, or hybrid.</li>
+<li>Enforce in layers; validate semantics, not just syntax.</li>
+<li>Field order = thinking order: evidence, then verdict.</li>
+<li>Cap repair retries; track retry rate as a failure metric.</li>
+<li>Version schemas like APIs.</li>
 </ul></article><nav class='pager'><a href='0121-prompt-design.html'>&larr; Prompt design</a><a class='next' href='0123-prompt-versioning-and-regression-testing.html'>prompt versioning and regression testing &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

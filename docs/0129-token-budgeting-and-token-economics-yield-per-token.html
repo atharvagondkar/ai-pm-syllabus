@@ -467,60 +467,70 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="token-budgeting-and-token-economics-yield-per-token">token budgeting and token economics (yield per token)</h1>
-<blockquote>B4. Prompt and context engineering [P0/L2, P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>token budgeting and token economics (yield per token) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>token budgeting and token economics (yield per token) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state token budgeting and token economics (yield per token) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break token budgeting and token economics (yield per token) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply token budgeting and token economics (yield per token) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether token budgeting and token economics (yield per token) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<main><article><h1 id="token-budgeting-and-token-economics-yield-per-token">Token budgeting and token economics (yield per token)</h1>
+<h2 id="definition">Definition</h2>
+<p>Token budgeting is allocating a finite token allowance across system instructions, examples, retrieved context, history, tool results, and output, per request and per product. Token economics evaluates whether those tokens earn their keep: yield per token is the useful outcome — successful tasks, resolved tickets, correct extractions — produced per thousand tokens consumed, counting input, output, retries, and reasoning tokens. Because providers price input and output differently and output is usually several times dearer, token decisions are margin decisions, and a PM who cannot model them cannot price an AI feature.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Tokens are the raw material your factory burns. Input tokens are ingredients delivered to the line; output tokens are finished goods that cost more to produce. A recipe using twice the ingredients for a 2% better product may be culinary genius and commercial folly. Yield per token asks the factory question: how many good units per tonne of input — and which ingredient is actually contributing?</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Build the unit model first. For each request type, measure average and p95 input/output tokens, cache hit rate (cached input often discounted heavily), retry rate, and success rate. Then:</p>
+<pre><code>cost per request       = in_tokens x p_in x (1 - cache_discount x hit_rate)
+                       + out_tokens x p_out
+cost per success       = cost per request / success_rate
+yield per 1K tokens    = successes / (total tokens / 1000)
+gross margin per user  = revenue per user - requests x cost per request - review cost</code></pre>
+<p>Budget allocation follows marginal value. Ablate context components on the golden set: remove few-shot examples, halve retrieved passages, summarise history, shorten output spec — and keep each component only if its quality gain per token beats alternatives. Output discipline is usually the richest vein: verbose answers, exposed reasoning, and repeated caveats burn the expensive token type. Structured short outputs, length caps, and "answer, then optional detail on request" patterns cut cost and often improve user experience simultaneously.</p>
+<p>Model routing is token economics at the portfolio level: small models for classification and extraction, frontier models for hard reasoning, reasoning budgets matched to difficulty. Batch APIs (asynchronous, often ~50% cheaper) suit offline workloads; prompt caching suits stable system prompts and document prefixes; both change the optimal design if planned for rather than discovered later.</p>
+<p>Forecasting matters as much as optimisation: usage grows with engagement, power users cost disproportionately, and a viral feature can turn a rounding-error line item into the largest cost in the P&amp;L. Set per-user and per-feature budgets, alerts on cost per success drift, and graceful degradation (smaller model, shorter context) when budgets bind.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Tokens in/out measured]
+            |
+            v
+        [Cache hit rate + retries]
+            |
+            v
+        [Cost per request]
+            |
+            v
+        [Cost per success]
+            |
+            v
+        [Yield per 1K tokens optimised]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: an assistant costs $0.045 per request at 82% success, so $0.055 per success, on 4 million requests/month = $180,000. Ablation finds: few-shot examples (800 input tokens) add 3 points of success — keep. Retrieved passages beyond the top 4 (2,400 tokens) add 0.3 points — cut to top 4. Output verbosity averages 650 tokens; a tighter format spec brings 380 with equal satisfaction — cut. History summarisation halves history tokens at equal quality. New cost: $0.026 per request at 81.6% success = $0.032 per success, saving roughly $92,000/month, which funds human review for the hardest slice. Hypothetical numbers; ablation-driven budgeting is the method.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Lever</th><th>Saves</th><th>Risks</th><th>Measure</th></tr></thead><tbody>
+<tr><td>Fewer retrieved passages</td><td>Input tokens, latency</td><td>Missed evidence</td><td>Success vs passage count</td></tr>
+<tr><td>Shorter outputs</td><td>Expensive output tokens</td><td>Missing nuance</td><td>Satisfaction, follow-up rate</td></tr>
+<tr><td>Smaller/routed models</td><td>Both token types' price</td><td>Quality on hard tail</td><td>Success by difficulty slice</td></tr>
+<tr><td>Prompt caching</td><td>Input cost on stable prefixes</td><td>Stale prefix design</td><td>Cache hit rate</td></tr>
+<tr><td>Batch API</td><td>~Half price, async</td><td>Latency</td><td>SLA fit per workload</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain token budgeting and token economics (yield per token) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Optimising cost per request while success rate falls faster — cost per success is the metric.</li>
+<li>Counting only model tokens, ignoring retries, guardrails, embeddings, and human review.</li>
+<li>Letting output verbosity grow because demos look impressive.</li>
+<li>No per-user budgets, so a few power users or an abuse loop set your cloud bill.</li>
+<li>Caching unstable prefixes and wondering why hit rates are near zero.</li>
+<li>Pricing the product before modelling token costs at realistic engagement.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. How do you budget tokens?</strong> Measure tokens and success by request type, ablate each context component for marginal yield, and allocate where quality per token is highest.</p>
+<p><strong>Q2. Input versus output token strategy?</strong> Output is pricier; I enforce length and format discipline, and use caching plus retrieval precision on the input side.</p>
+<p><strong>Q3. How does routing fit token economics?</strong> Match model price to task difficulty; blended cost per success beats any single-model choice when difficulty varies.</p>
+<p><strong>Q4. What alerts do you set?</strong> Cost per success, tokens per request, cache hit rate, and per-user spend anomalies, with degradation paths defined in advance.</p>
+<p><strong>Q5. How do you price an AI feature?</strong> From cost per success at forecast engagement, plus review and infrastructure, with margin headroom for usage growth and model price changes.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Cost per success = cost per request ÷ success rate. Optimise that.</li>
+<li>Yield per token: ablate every context component; keep what earns.</li>
+<li>Output tokens cost most; format and length discipline pays.</li>
+<li>Routing, caching, batch pricing change the optimum — design for them.</li>
+<li>Per-user/feature budgets with graceful degradation.</li>
 </ul></article><nav class='pager'><a href='0128-prompt-context-failure-modes-lost-in-the-middle-distraction-instruction-hierarch.html'>&larr; prompt/context failure modes (lost-in-the-middle, distraction, instruction hierarchy conflicts)</a><a class='next' href='0130-search-fundamentals.html'>Search fundamentals &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
