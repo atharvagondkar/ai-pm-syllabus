@@ -468,62 +468,58 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="raptor-hierarchical-retrieval-summarisation-trees-for-long-documents">RAPTOR &amp; hierarchical retrieval: summarisation trees for long documents</h1>
-<blockquote>L8. RAG family &amp; knowledge architectures (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>RAPTOR &amp; hierarchical retrieval: summarisation trees for long documents is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P2] RAPTOR recursively clusters and summarises chunks into a tree for multi-level retrieval. PM fit: long reports/books, thematic questions; cost of tree rebuilds on updates. Compare with parent–child chunking and GraphRAG. Interview: choose and defend this knowledge architecture for a stated corpus, freshness and permission profile. Learn focus: how it works, where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P2] RAPTOR recursively clusters and summarises chunks into a tree for multi-level retrieval. PM fit</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Long reports/books, thematic questions</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Cost of tree rebuilds on updates. Compare with parent–child chunking and GraphRAG. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Choose and defend this knowledge architecture for a stated corpus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Freshness and permission profile. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break RAPTOR &amp; hierarchical retrieval: summarisation trees for long documents into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply RAPTOR &amp; hierarchical retrieval: summarisation trees for long documents under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether RAPTOR &amp; hierarchical retrieval: summarisation trees for long documents is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>RAPTOR (Recursive Abstractive Processing for Tree-Organized Retrieval) builds a hierarchical tree over a document collection: chunks are embedded, clustered, and summarised; summaries are embedded, clustered and summarised again, recursively, until a root summary remains. Retrieval can then draw from any level — leaf chunks for specific details, mid-level summaries for section themes, high-level summaries for whole-corpus questions — giving one index that serves both detail and overview questions over long documents.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A long report needs both an index and a table of contents with chapter summaries. Flat chunk retrieval is only the index: it finds the page mentioning "churn" but cannot answer "what is this report's overall argument about churn?" RAPTOR builds the missing layers — summaries of clusters of passages, then summaries of summaries — so a thematic question retrieves the chapter-level digest while a specific question still lands on the exact paragraph. The tree is the product idea: match retrieval altitude to question altitude.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>chunks --&gt; cluster + summarise --&gt; summarise summaries (tree)
+query --&gt; retrieve at right tree level (detail or theme) --&gt; answer</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Construction: chunk and embed; cluster chunks (soft clustering allows a chunk in multiple clusters, reflecting multiple themes); summarise each cluster with an LLM; embed summaries; repeat until few nodes remain. Retrieval options: tree traversal (descend from root choosing relevant branches) or collapsed-tree search (flatten all levels into one index, retrieve top-k across levels). Collapsed search is simpler and usually stronger; traversal is cheaper on huge trees. Update cost is the weakness: changing documents can invalidate clusters and summaries up the tree, forcing partial or full rebuilds.</p>
+<pre><code>indexing cost approx chunks x embedding
+  + sum over levels (clusters x summarisation calls)
+retrieval quality by question altitude:
+  detail questions -&gt; leaf chunks; thematic -&gt; upper summaries
+rebuild cost on update grows with tree height and cluster churn
+summary faithfulness: upper levels compound lower-level errors</code></pre>
+<p>Compare against neighbours: parent–child chunking (retrieve small chunk, return larger parent context) solves context completeness, not thematic questions. GraphRAG builds entity/community structure for relational sensemaking at higher indexing cost. RAPTOR occupies a middle rung: thematic retrieval over long documents without entity extraction. Evaluation must slice detail versus thematic questions, and audit summary faithfulness — a fluent summary that subtly inverts a finding poisons every answer retrieved from that level.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a research assistant over 300 long industry reports (average 80 pages). Flat hybrid RAG: detail questions 85% correct, thematic questions ("how is the sector's stance on X evolving?") 47%. RAPTOR index with three levels: detail 84% (unchanged), thematic 69%, because mid/high summaries capture cross-report themes. Indexing cost a hypothetical $1,900 in summarisation calls; monthly report additions trigger partial rebuilds costing $220 and a 6-hour freshness lag. The team accepts this for a research product where thematic questions are 40% of usage, and keeps flat retrieval for a separate policy-lookup tool where they are 3%.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Thematic Qs</th><th>Detail Qs</th><th>Indexing cost</th><th>Update pain</th></tr></thead><tbody>
+<tr><td>Flat chunk RAG</td><td>Weak</td><td>Strong</td><td>Low</td><td>Minimal</td></tr>
+<tr><td>Parent–child chunking</td><td>Weak–medium</td><td>Strong, fuller context</td><td>Low</td><td>Minimal</td></tr>
+<tr><td>RAPTOR</td><td>Strong</td><td>Strong</td><td>Medium–high</td><td>Tree rebuilds</td></tr>
+<tr><td>GraphRAG</td><td>Strong, relational</td><td>Medium–strong</td><td>High</td><td>Graph + summaries</td></tr>
+<tr><td>Precomputed topic summaries</td><td>Medium</td><td>Weak</td><td>Medium</td><td>Regeneration</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain RAPTOR &amp; hierarchical retrieval: summarisation trees for long documents in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Summary compounding:</strong> errors at lower levels baked into every summary above them.</li>
+<li><strong>Stale tree:</strong> documents updated, summaries asserting superseded findings.</li>
+<li><strong>Altitude mismatch:</strong> thematic summary retrieved for a detail question, vague answer with confident tone.</li>
+<li><strong>Cluster incoherence:</strong> unrelated chunks clustered by superficial similarity, summary becomes mush.</li>
+<li><strong>Rebuild economics ignored:</strong> update frequency makes tree maintenance costlier than the quality gain.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: RAPTOR versus GraphRAG?</strong> A: RAPTOR summarises clustered text hierarchically for thematic questions; GraphRAG extracts entities/relations for relational sensemaking. RAPTOR is cheaper to build, GraphRAG stronger on entity-network questions.</p>
+<p><strong>Q: RAPTOR versus parent–child chunking?</strong> A: Parent–child returns bigger context around a matched chunk; RAPTOR adds summary levels that answer questions no single chunk contains.</p>
+<p><strong>Q: How do you handle updates?</strong> A: Incremental re-clustering/re-summarisation where feasible, scheduled partial rebuilds, freshness labelling — and honest assessment of whether update rate kills the approach.</p>
+<p><strong>Q: How do you evaluate summary faithfulness?</strong> A: Sample summaries against source chunks for unsupported/inverted claims; slice answer quality by retrieval level.</p>
+<p><strong>Q: Tree traversal or collapsed search?</strong> A: Collapsed usually wins on quality and simplicity; traversal for very large trees where search cost matters.</p>
+<h2 id="operating-notes">Operating notes</h2>
+<p>Schedule tree maintenance as an operational cost line: rebuild cadence, summarisation spend, freshness lag communicated to users where it matters. Audit summary faithfulness per level with sampled comparisons against source chunks, and track answer quality by retrieval level to catch altitude mismatch. Log which level served each answer; a drift toward upper-level summaries for detail questions signals index or routing problems. Reassess RAPTOR against parent–child chunking and GraphRAG as corpora and question mixes evolve, because the right rung changes with usage.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>RAPTOR = recursive cluster-and-summarise tree over chunks; retrieve at any altitude.</li>
+<li>Detail questions use leaves; thematic questions use upper summaries.</li>
+<li>Indexing and rebuild costs are the price; update rate decides viability.</li>
+<li>Audit summary faithfulness — errors compound upward.</li>
+<li>Middle rung between flat RAG and GraphRAG for long-document themes.</li>
 </ul></article><nav class='pager'><a href='0364-adaptive-rag-query-routing-no-retrieval-vs-single-step-vs-multi-step-by-difficul.html'>&larr; Adaptive RAG &amp; query routing: no-retrieval vs single-step vs multi-step by difficulty</a><a class='next' href='0366-vectorless-grep-style-agentic-search-exact-search-file-navigation-code-search.html'>Vectorless / grep-style agentic search: exact search, file navigation, code search &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#operating-notes'>Operating notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

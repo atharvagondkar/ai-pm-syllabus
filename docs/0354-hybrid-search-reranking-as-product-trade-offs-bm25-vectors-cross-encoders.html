@@ -468,64 +468,59 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="hybrid-search-reranking-as-product-trade-offs-bm25-vectors-cross-encoders">Hybrid search &amp; reranking as product trade-offs: BM25 + vectors + cross-encoders</h1>
-<blockquote>L8. RAG family &amp; knowledge architectures (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Hybrid search &amp; reranking as product trade-offs: BM25 + vectors + cross-encoders is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Keyword catches exact terms/IDs, vectors catch meaning, rerankers reorder for relevance at latency/cost. PM maths: quality lift per millisecond/cent; when to rerank. Metrics: nDCG/recall, answer acceptance, p95 latency. Interview: choose and defend this knowledge architecture for a stated corpus, freshness and permission profile. Learn focus: how it works, where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Keyword catches exact terms/IDs</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Vectors catch meaning, rerankers reorder for relevance at latency/cost. PM maths</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Quality lift per millisecond/cent</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>When to rerank. Metrics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Answer acceptance, p95 latency. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Choose and defend this knowledge architecture for a stated corpus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Freshness and permission profile. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Hybrid search &amp; reranking as product trade-offs: BM25 + vectors + cross-encoders into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Hybrid search &amp; reranking as product trade-offs: BM25 + vectors + cross-encoders under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Hybrid search &amp; reranking as product trade-offs: BM25 + vectors + cross-encoders is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Hybrid search combines lexical retrieval (BM25 keyword matching) with semantic retrieval (vector embeddings), typically fused and then reordered by a cross-encoder reranker. Each component covers the others' blindness: BM25 excels at exact terms, identifiers, names and rare words; vectors capture meaning across paraphrase; cross-encoders, which read query and document together, judge relevance far more precisely than either first-stage method — at a per-pair compute cost that restricts them to reordering a shortlist.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Keyword search is a bloodhound for exact scent: give it a part number and it finds that part number. Vector search is a colleague who understands you mean "refund policy" when you ask "how do I get my money back". The reranker is the careful editor who reads the twenty candidate passages against your actual question and puts the genuinely answering one first. Products fail when one sense is asked to do all three jobs: pure vectors miss the error code, pure keywords miss the paraphrase, and no reranker leaves the best passage buried at position nine where the generator ignores it.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>query --&gt; BM25 (exact terms) --+
+      --&gt; vectors (meaning) ---+--&gt; merge --&gt; cross-encoder rerank
+                                                    |
+                                              top-k to model</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>First stage retrieves candidates from both indexes in parallel — say top 50 lexical and top 50 vector — and fuses rankings, commonly by reciprocal rank fusion, which rewards documents ranked highly by either method without needing comparable scores. The reranker then scores each candidate pair (query, passage) with a cross-encoder and returns the top k for generation. Tuning knobs: candidate pool size, fusion weights, rerank depth, and score thresholds for "no good match".</p>
+<pre><code>RRF score(doc) = sum over rankers 1 / (60 + rank_in_ranker)
+nDCG@k   measures ranking quality with position discount
+recall@k measures whether relevant docs survive to the shortlist
+rerank cost approx candidates x cross-encoder cost per pair
+latency budget: retrieval (parallel) + rerank + generation &lt;= p95 target</code></pre>
+<p>PM trade-offs are quantitative: reranking 50 candidates might add 150–400ms and a fraction of a cent, lifting answer correctness by several points; reranking 200 adds more of both for diminishing returns. Domain matters — code, legal citations, product SKUs and error codes are lexical-heavy; conversational support questions are semantic-heavy — so fusion weights should be tuned per corpus on labelled queries, not copied from a blog. Measure end-to-end answer quality, not just retrieval metrics, because the generator's use of context is part of the system.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a technical-support assistant over manuals and tickets. Vector-only: recall@10 78%, answers correct 71%, and exact error-code queries fail embarrassingly (the code "E-4471" embeds near other codes). BM25-only: recall@10 74%, paraphrased questions fail. Hybrid with RRF: recall@10 89%, correctness 79%. Adding a cross-encoder reranking top 50 to top 5: correctness 86%, p95 latency rises from 1.9s to 2.3s, cost per answer up $0.004. The team ships hybrid+rerank for support, but keeps a cheaper vector-only path for a low-stakes in-app tips feature where 71% correctness and 1.2s latency beat 86% at higher cost — same components, different product maths.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Method</th><th>Strength</th><th>Weakness</th><th>Cost/latency</th><th>Role</th></tr></thead><tbody>
+<tr><td>BM25</td><td>Exact terms, IDs, rare words</td><td>No paraphrase understanding</td><td>Very low</td><td>First-stage recall</td></tr>
+<tr><td>Vector search</td><td>Semantic similarity</td><td>Misses exact strings, numbers</td><td>Low</td><td>First-stage recall</td></tr>
+<tr><td>Hybrid + RRF</td><td>Both recalls combined</td><td>Fusion tuning needed</td><td>Low</td><td>Default first stage</td></tr>
+<tr><td>Cross-encoder rerank</td><td>Precise relevance judgement</td><td>Per-pair compute</td><td>Medium</td><td>Shortlist ordering</td></tr>
+<tr><td>LLM rerank</td><td>Reasoning about relevance</td><td>Slow, expensive, variable</td><td>High</td><td>Small shortlists, high value</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Hybrid search &amp; reranking as product trade-offs: BM25 + vectors + cross-encoders in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Vector-only for identifiers:</strong> part numbers, error codes and names retrieved approximately — wrongly.</li>
+<li><strong>Reranking a bad shortlist:</strong> if recall@50 misses the document, no reranker can resurrect it.</li>
+<li><strong>Untuned fusion weights:</strong> lexical/semantic balance copied from another domain.</li>
+<li><strong>Latency blindness:</strong> rerank depth chosen for quality demos, p95 budget blown in production.</li>
+<li><strong>Retrieval metrics only:</strong> nDCG improves while answer correctness stagnates because generation ignores context.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Why hybrid rather than vectors alone?</strong> A: Exact-term, identifier and rare-word queries are where vectors fail; BM25 covers them cheaply, and fusion keeps semantic recall too.</p>
+<p><strong>Q: What does the reranker buy, at what price?</strong> A: Precise query–passage relevance on a shortlist, lifting correctness several points, for added latency and per-pair compute — size the shortlist to the budget.</p>
+<p><strong>Q: How do you tune fusion?</strong> A: Labelled query set from real usage, grid-search weights and pool sizes against recall and end-to-end answer quality, per corpus.</p>
+<p><strong>Q: When skip reranking?</strong> A: Latency-critical or low-stakes surfaces, tiny corpora, or when evals show first-stage ranking already places answers where the generator uses them.</p>
+<p><strong>Q: BM25 still relevant in the embedding era?</strong> A: Yes — exactness, interpretability, cost and no index-embedding drift; hybrid is the production default for a reason.</p>
+<h2 id="operating-notes">Operating notes</h2>
+<p>Maintain a labelled query set drawn from real usage, refreshed as products and vocabulary change, and re-tune fusion weights and rerank depth against it after corpus or model changes. Slice metrics by query type — identifier lookups, paraphrased questions, comparisons — because blended nDCG hides the exact failures hybrid search exists to fix. Monitor reranker score distributions in production; a shift signals corpus or query drift before answer quality visibly falls. Budget latency explicitly across retrieval, rerank and generation, and degrade rerank depth gracefully under load rather than timing out whole answers.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>BM25 = exact terms/IDs; vectors = meaning; cross-encoder = precise relevance on shortlist.</li>
+<li>Fuse with reciprocal rank fusion; tune weights per corpus on labelled queries.</li>
+<li>Recall first: rerankers cannot fix a shortlist that missed the document.</li>
+<li>Price rerank depth in milliseconds and cents against correctness lift.</li>
+<li>Judge end-to-end answer quality, not retrieval metrics alone.</li>
 </ul></article><nav class='pager'><a href='0353-naive-vs-advanced-vs-modular-rag-architecture-ladder-and-when-to-climb-it.html'>&larr; Naive vs advanced vs modular RAG: architecture ladder and when to climb it</a><a class='next' href='0355-graphrag-deep-dive-entity-graphs-community-summaries-global-vs-local-search.html'>GraphRAG deep dive: entity graphs, community summaries, global vs local search &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#operating-notes'>Operating notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

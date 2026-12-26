@@ -468,62 +468,61 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="writing-the-eval-spec-quality-definition-failure-taxonomy-acceptance-thresholds">Writing the eval spec: quality definition, failure taxonomy, acceptance thresholds</h1>
-<blockquote>L9. Evals as product specification (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Writing the eval spec: quality definition, failure taxonomy, acceptance thresholds is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Evals start as a PM spec: what good means per user/task, failure classes by severity, launch thresholds. Deliverable: eval PRD section with golden-set plan and go/no-go rules. Interview: define quality for an agent feature in 10 minutes. Learn focus: eval design, calibration, thresholds, and operating the quality loop in production.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Evals start as a PM spec</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>What good means per user/task</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Failure classes by severity, launch thresholds. Deliverable</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Eval PRD section with golden-set plan and go/no-go rules. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Define quality for an agent feature in 10 minutes. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Thresholds, and operating the quality loop in production</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Writing the eval spec: quality definition, failure taxonomy, acceptance thresholds into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Writing the eval spec: quality definition, failure taxonomy, acceptance thresholds under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Writing the eval spec: quality definition, failure taxonomy, acceptance thresholds is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>An eval spec is the product document that defines quality for an AI feature before it is measured: what "good" means per user and task, the failure taxonomy with severity levels, the datasets and methods that will detect each failure, and the acceptance thresholds that govern launch, iteration and rollback decisions. It is the eval equivalent of a PRD — written by the PM with engineering and domain experts — and it prevents the common failure of building a demo, then shopping for a metric it happens to pass.</p>
+<h2 id="intuition">Intuition</h2>
+<p>"You'll know quality when you see it" works for art, not for systems answering a million questions. Without a spec, every stakeholder carries a private definition of good, eval results become Rorschach tests, and launch decisions collapse into whoever argues loudest with the freshest anecdote. The spec forces the argument to happen early, on paper, where it is cheap: which failures are unforgivable, which are tolerable, what evidence would change our minds.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>quality definition --&gt; failure taxonomy (severity)
+        |                       |
+        v                       v
+datasets + methods per failure --&gt; acceptance thresholds
+        (launch / iterate / rollback decided in advance)</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Components: <strong>quality definition</strong> per task slice (correctness, groundedness, tone, latency, cost — weighted by user impact); <strong>failure taxonomy</strong> (classes such as hallucinated fact, stale data, policy violation, tone failure, tool misuse, each with severity and examples); <strong>measurement plan</strong> (golden datasets, human review, LLM judges, production sampling, adversarial sets — matched to failure classes); <strong>acceptance thresholds</strong> (launch gates, guardrail limits, rollback triggers, per slice not just aggregate); <strong>operating cadence</strong> (who reviews results, how often, how failures feed dataset refresh).</p>
+<pre><code>launch gate example:
+  correctness &gt;= 90% overall AND &gt;= 85% per critical slice
+  severe failures (policy/safety) = 0 in eval, &lt; 0.1% in production
+  p95 latency &lt;= 3s; cost per task &lt;= budget
+  no slice regresses &gt; 2 points vs current production version
+severity-weighted score = sum over failures (count x severity weight)</code></pre>
+<p>Thresholds must be set before seeing results, or they will be negotiated around whatever the system achieved. Slices matter: aggregate 92% can hide 60% on the enterprise segment that pays. Severity weighting stops teams optimising many trivial wins while a rare catastrophic failure persists. The spec also defines what evals cannot decide — brand risk, regulatory posture — and who owns those judgements, so metric success does not auto-launch a product nobody should ship.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a PM writes the eval spec for an agent that drafts customer emails. Quality: factual accuracy about account state, policy compliance, tone, no invented commitments. Taxonomy: invented commitment (severe), wrong account fact (major), policy breach (severe), tone miss (minor), formatting (trivial). Measurement: 800-case golden set sliced by intent, LLM judge calibrated against human labels for tone, deterministic checks for account facts, weekly production sampling. Gates: zero severe failures in golden set, major-failure rate under 1%, tone pass 90%, latency p95 under 8s. First eval run: overall pass 91% but invented commitments in 1.8% of refund-intent cases — slice gate blocks launch, team adds a commitment-checking verifier, re-eval passes. The spec converted a launch argument into an engineering task.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Quality definition</th><th>Launch decision</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>Demo-driven</td><td>Implicit, shifting</td><td>Anecdote and enthusiasm</td><td>Unmeasurable, unrepeatable</td></tr>
+<tr><td>Single aggregate metric</td><td>One number</td><td>Threshold on average</td><td>Hides slice catastrophes</td></tr>
+<tr><td>Eval spec with taxonomy/slices</td><td>Explicit per task/severity</td><td>Pre-set gates per slice</td><td>Upfront PM/expert time</td></tr>
+<tr><td>Pure human review</td><td>Expert judgement</td><td>Sampling-based</td><td>Slow, costly, inconsistent</td></tr>
+<tr><td>Production A/B only</td><td>Business metrics</td><td>Experiment results</td><td>Users absorb failures first</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Writing the eval spec: quality definition, failure taxonomy, acceptance thresholds in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Thresholds after results:</strong> gates negotiated to fit whatever the system scored.</li>
+<li><strong>Aggregate-only gates:</strong> critical slice failure hidden inside a healthy average.</li>
+<li><strong>Taxonomy without severity:</strong> trivial and catastrophic failures counted alike, effort misallocated.</li>
+<li><strong>Unmeasurable quality claims:</strong> "delightful, trustworthy" with no operational definition or method.</li>
+<li><strong>Spec written once:</strong> failure classes from production never enter taxonomy or datasets.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Define quality for an agent feature in 10 minutes.</strong> A: Name users/tasks, quality dimensions weighted by impact, failure taxonomy with severities, measurement per class, launch gates per slice, operating cadence.</p>
+<p><strong>Q: Who owns the eval spec?</strong> A: PM owns quality definition and thresholds; engineering owns measurement infrastructure; domain experts own failure taxonomy and labels.</p>
+<p><strong>Q: How do you set thresholds without baseline data?</strong> A: Risk-based absolutes for severe failures, competitor/current-process baselines for quality, and explicit review points to tighten as data arrives.</p>
+<p><strong>Q: Aggregate passes, one slice fails — launch?</strong> A: Only if the slice is explicitly deprioritised in the spec with stakeholder sign-off; otherwise the gate exists precisely to block this.</p>
+<p><strong>Q: How does the spec evolve?</strong> A: Production failures enter taxonomy and golden sets; thresholds tighten as capability grows; spec versioned with the product.</p>
+<h2 id="operating-notes">Operating notes</h2>
+<p>Keep the eval spec beside the PRD and version them together, so scope changes visibly move quality gates. Review thresholds after launch with production data: tighten where capability allows, and investigate any gate that never binds or always binds, since both signal miscalibration. Publish eval results internally with slice breakdowns and failure examples, not only pass/fail, so teams learn the failure taxonomy by osmosis. Assign an owner for spec maintenance; an unowned spec freezes while the product moves, and frozen gates eventually certify the wrong thing.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Eval spec = quality definition + failure taxonomy/severity + measurement plan + thresholds + cadence.</li>
+<li>Set gates before seeing results; gate per critical slice, not just aggregate.</li>
+<li>Severity-weight failures; zero tolerance classes named explicitly.</li>
+<li>Match measurement method to failure class: deterministic, judge, human, adversarial.</li>
+<li>Production failures continuously refresh taxonomy and datasets.</li>
 </ul></article><nav class='pager'><a href='0368-enterprise-knowledge-freshness-acls-deletions-permission-aware-retrieval.html'>&larr; Enterprise knowledge: freshness, ACLs, deletions &amp; permission-aware retrieval</a><a class='next' href='0370-golden-dataset-design-refresh-representativeness-edge-adversarial-slices-contami.html'>Golden dataset design &amp; refresh: representativeness, edge/adversarial slices, contamination &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#operating-notes'>Operating notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -468,63 +468,59 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="citation-trust-ux-for-knowledge-products-groundedness-users-can-verify">Citation &amp; trust UX for knowledge products: groundedness users can verify</h1>
-<blockquote>L8. RAG family &amp; knowledge architectures (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Citation &amp; trust UX for knowledge products: groundedness users can verify is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Inline citations, source freshness/authority labels, conflict surfacing, 'not in sources' honesty. PM metrics: citation click-through, unsupported-claim rate, trust/CSAT, escalation when ungrounded. Interview: design trust for a banking knowledge assistant. Learn focus: how it works, where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Inline citations</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Source freshness/authority labels</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Conflict surfacing, 'not in sources' honesty. PM metrics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Citation click-through</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Unsupported-claim rate, trust/CSAT, escalation when ungrounded. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Design trust for a banking knowledge assistant. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Citation &amp; trust UX for knowledge products: groundedness users can verify into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Citation &amp; trust UX for knowledge products: groundedness users can verify under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Citation &amp; trust UX for knowledge products: groundedness users can verify is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Citation and trust UX is the product layer that lets users verify a knowledge assistant's answers: inline citations tied to specific claims, source identity/freshness/authority labels, highlighting of the exact supporting passage, surfacing of conflicting sources, and honest "not in the sources" behaviour when evidence is absent. Groundedness — claims actually supported by cited evidence — is the underlying quality property; citation UX is how that property becomes visible, checkable and therefore trusted.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A bank adviser who says "trust me, the fee is 1.2%" and one who shows the tariff sheet with the row highlighted produce different customers, even if both are right. Citations convert an assertion into evidence the user can audit in seconds. But decorative citations — links that do not support the sentence they adorn — are worse than none: they borrow credibility under false pretences, and users who catch one stop trusting all. Trust UX is thus an accuracy discipline wearing interface clothes.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>answer claim --&gt; citation --&gt; source passage user can open
+        |  unsupported claim? flag / remove / abstain
+        v
+   trust = verifiability, not confident tone</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Generation is constrained to cite as it writes: each factual claim carries source references to retrieved chunks with stable IDs. Post-generation verification checks claim–citation support (entailment judging, sampled human audit) and can strip, flag or regenerate unsupported claims. Interface elements: inline markers opening the source at the highlighted passage, freshness dates ("policy updated March 2026"), authority tiers (official policy vs community forum), conflict notices ("two sources disagree: ..."), and calibrated uncertainty language tied to evidence strength, not model vibes.</p>
+<pre><code>citation precision = citations supporting their claim / total citations
+citation recall    = claims needing citation that have one / such claims
+unsupported-claim rate = factual claims without support / factual claims
+verification rate  = answers where user opens a citation / total answers
+trust calibration  = user confidence vs actual correctness, by segment</code></pre>
+<p>Design choices with product consequences: citation density (every claim versus paragraph-level), default visibility (inline versus on-demand), handling of synthesis claims that combine sources, and escalation paths when ungrounded ("I cannot find this in approved sources — connect to a specialist?"). Metrics pair quality (unsupported rate, citation precision) with behaviour (click-through, escalation, CSAT, repeat usage). In regulated domains, citation requirements may be compliance artefacts: which source version supported which answer, retained for audit.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a banking knowledge assistant for frontline staff. V1 answers fluently with a generic "sources" list at the end. Audit finds 12% unsupported claims; staff trust is low, verification happens in other systems, handling time unchanged. V2: claim-level inline citations with passage highlighting, source freshness/authority labels, conflict surfacing between product pages and policy PDFs, and explicit not-in-sources responses with escalation. Hypothetical results: unsupported claims 3% (verification layer blocks/regenerates), citation click-through 28% initially, falling to 15% as trust calibrates — staff check novel claims, accept routine ones — handling time down 18%, CSAT up. The click-through decline is read correctly as calibrated trust, not disengagement.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Design</th><th>Verifiability</th><th>Reading friction</th><th>Failure mode</th><th>Fits</th></tr></thead><tbody>
+<tr><td>No citations</td><td>None</td><td>Lowest</td><td>Blind trust or none</td><td>Low-stakes chat</td></tr>
+<tr><td>Source list at end</td><td>Weak</td><td>Low</td><td>Decorative credibility</td><td>Consumer summaries</td></tr>
+<tr><td>Claim-level inline + highlights</td><td>Strong</td><td>Medium</td><td>Clutter if over-dense</td><td>Professional/regulated</td></tr>
+<tr><td>Verified citations (entailment-checked)</td><td>Strongest</td><td>Medium</td><td>Judge errors</td><td>High-stakes knowledge</td></tr>
+<tr><td>Confidence scores only</td><td>Weak</td><td>Low</td><td>Miscalibrated numbers</td><td>Triage signals</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Citation &amp; trust UX for knowledge products: groundedness users can verify in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Decorative citations:</strong> references that do not support their claims; one caught instance poisons all trust.</li>
+<li><strong>Stale-source silence:</strong> citing superseded policy without freshness labels.</li>
+<li><strong>Conflict hiding:</strong> sources disagree; assistant picks one silently.</li>
+<li><strong>Citation clutter:</strong> every clause tagged, answer unreadable, users stop checking entirely.</li>
+<li><strong>Confident ungroundedness:</strong> no evidence found, answer generated anyway in the same tone.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Design trust for a banking knowledge assistant.</strong> A: Claim-level citations with highlighted passages, freshness/authority labels, conflict surfacing, verified support before display, honest not-in-sources with escalation, audit retention.</p>
+<p><strong>Q: How do you measure citation quality?</strong> A: Citation precision/recall and unsupported-claim rate via entailment judging plus human audit sampling; behaviour metrics for calibration.</p>
+<p><strong>Q: Citation click-through falling — good or bad?</strong> A: Ambiguous alone; pair with correctness and CSAT. Falling clicks with stable quality suggests calibrated trust; with falling quality, disengagement.</p>
+<p><strong>Q: How dense should citations be?</strong> A: Every material factual claim in professional contexts; paragraph-level for consumer summaries; tune against readability testing.</p>
+<p><strong>Q: What when sources conflict?</strong> A: Surface the conflict with both sources and dates, prefer higher-authority/fresher by stated rule, escalate when stakes are high.</p>
+<h2 id="operating-notes">Operating notes</h2>
+<p>Audit citations continuously, not only at launch: sampled claim–citation support checks, freshness-label accuracy, and conflict-surfacing rates belong on the quality dashboard. Track verification behaviour by user segment to distinguish calibrated trust from disengagement. Test citation rendering under real reading conditions — mobile, dense answers, screen readers — because unusable citations are functionally absent. When sources are updated or retracted, propagate flags to answers that cited them where retention allows. In regulated deployments, retain source versions with answers so historical responses remain auditable against what was true at the time.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Claim-level citations with highlighted evidence; decorative citations destroy trust.</li>
+<li>Freshness and authority labels on every source.</li>
+<li>Surface conflicts; admit not-in-sources; escalate gracefully.</li>
+<li>Verify claim–citation support before display in high-stakes products.</li>
+<li>Metrics: unsupported rate, citation precision, verification behaviour, CSAT.</li>
 </ul></article><nav class='pager'><a href='0366-vectorless-grep-style-agentic-search-exact-search-file-navigation-code-search.html'>&larr; Vectorless / grep-style agentic search: exact search, file navigation, code search</a><a class='next' href='0368-enterprise-knowledge-freshness-acls-deletions-permission-aware-retrieval.html'>Enterprise knowledge: freshness, ACLs, deletions &amp; permission-aware retrieval &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#operating-notes'>Operating notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

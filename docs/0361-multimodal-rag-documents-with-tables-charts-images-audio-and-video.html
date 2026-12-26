@@ -468,65 +468,58 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="multimodal-rag-documents-with-tables-charts-images-audio-and-video">Multimodal RAG: documents with tables, charts, images, audio and video</h1>
-<blockquote>L8. RAG family &amp; knowledge architectures (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Multimodal RAG: documents with tables, charts, images, audio and video is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Retrieval over mixed-media corpora: layout-aware parsing, image/table embeddings, timestamped video segments. PM angle: citation UX for non-text evidence, ingestion cost, eval design per modality. Metrics: groundedness by modality. Interview: choose and defend this knowledge architecture for a stated corpus, freshness and permission profile. Learn focus: how it works, where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Retrieval over mixed-media corpora</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Layout-aware parsing</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Image/table embeddings, timestamped video segments. PM angle</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Citation UX for non-text evidence</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Ingestion cost, eval design per modality. Metrics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Groundedness by modality. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Choose and defend this knowledge architecture for a stated corpus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Freshness and permission profile. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Multimodal RAG: documents with tables, charts, images, audio and video into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Multimodal RAG: documents with tables, charts, images, audio and video under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Multimodal RAG: documents with tables, charts, images, audio and video is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Multimodal RAG retrieves evidence across media types — text, tables, charts, images, scanned documents, audio and video — and grounds generated answers in the relevant pieces, with citations appropriate to each modality. Ingestion must parse layout (which caption belongs to which figure, which table cell sits under which header), embed or transcribe non-text content, and preserve pointers back to pages, timestamps and regions so users can verify claims that came from a chart or a video segment, not just a paragraph.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Real enterprise knowledge is not clean paragraphs. The decisive fact sits in a table footnote, a chart's inflection, a diagram label, a recorded call at minute 14, or a scanned signature page. Text-only RAG over such corpora answers from the surrounding prose and misses — or invents — the actual evidence. Multimodal retrieval treats every artefact as potentially decisive evidence, and the product challenge is proving it: a citation to "the chart on page 12" that highlights the right bars is trust; a paragraph citation for a number that came from a chart is theatre.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>PDF/tables/charts/images/audio --&gt; parse + embed per modality
+        |
+        v
+multimodal index --&gt; retrieve chunks+figures --&gt; answer with sources</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Ingestion pipelines per modality: layout-aware PDF parsing extracting text blocks, tables (structure preserved as markdown/HTML or cell graphs), figures with captions; OCR for scans; image embeddings or vision-model descriptions for diagrams/photos; speech-to-text with speaker diarisation and timestamps for audio; scene/segment indexing for video. Retrieval may be unified (shared embedding space) or federated (per-modality indexes, fused rankings). Generation receives mixed evidence — text chunks, table structures, image inputs for vision-capable models, transcript segments — and must cite each claim to its source artefact and location.</p>
+<pre><code>groundedness by modality = supported claims / claims, sliced per modality
+ingestion cost per doc = parsing + OCR/ASR + embedding + storage
+citation precision = citations pointing at actual evidence / total citations
+retrieval recall sliced by modality (table questions, chart questions...)</code></pre>
+<p>PM decisions: which modalities justify ingestion cost (transcribing 10,000 hours of calls versus indexing their summaries), fidelity choices (table as image to a vision model versus parsed structure), eval design per modality (question sets whose answers live only in charts/tables/timestamps), and citation UX per type — page highlights, table cell highlighting, audio/video timestamp deep-links. Permissions and freshness apply per artefact, complicated when one document contains mixed-sensitivity figures.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: an engineering-standards assistant over 40,000 PDFs dense with tables and diagrams. Text-only RAG: 63% correct overall, but only 38% on table-lookup questions and 44% on diagram questions. Multimodal pipeline: layout parsing with table structure extraction, figure captioning plus image embeddings, page-region citations. Hypothetical result: 81% overall, table questions 78%, diagram questions 71%, ingestion cost $0.11/page one-time, query latency +400ms. Citation click-through rises because highlights land on the exact table rows. The remaining gap is scanned legacy drawings, where OCR quality caps everything — flagged as a corpus-digitisation decision, not a model problem.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Tables/charts</th><th>Images/video</th><th>Cost</th><th>Citation quality</th></tr></thead><tbody>
+<tr><td>Text extraction only</td><td>Structure lost</td><td>Ignored</td><td>Lowest</td><td>Paragraph-level</td></tr>
+<tr><td>OCR + text RAG</td><td>Flattened text</td><td>Captions only</td><td>Low</td><td>Page-level</td></tr>
+<tr><td>Layout-aware + table parsing</td><td>Structure preserved</td><td>Figure indexing</td><td>Medium</td><td>Cell/region-level</td></tr>
+<tr><td>Vision-model over page images</td><td>Read visually</td><td>Native</td><td>High per query</td><td>Region if grounded</td></tr>
+<tr><td>Full multimodal indexes</td><td>All modalities</td><td>Audio/video segments</td><td>Highest ingestion</td><td>Timestamp/region deep-links</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Multimodal RAG: documents with tables, charts, images, audio and video in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Flattened tables:</strong> cells concatenated into word salad; numeric answers become guesswork.</li>
+<li><strong>Caption detachment:</strong> figure retrieved without its caption or axis labels, misread confidently.</li>
+<li><strong>Citation mismatch:</strong> number sourced from a chart, citation points at nearby prose.</li>
+<li><strong>Ingestion-cost blowout:</strong> transcribing/embedding everything before proving users ask those questions.</li>
+<li><strong>Modality-blind evals:</strong> aggregate score hides catastrophic chart/table performance.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How do you prioritise modalities?</strong> A: Analyse where answers actually live in the corpus and what users ask; ingest expensive modalities only where question demand and evidence density justify cost.</p>
+<p><strong>Q: Table as parsed structure or page image to a vision model?</strong> A: Parsed structure for precise lookup/computation and cheap retrieval; vision for layout-heavy or scanned tables; often both, cross-checked.</p>
+<p><strong>Q: How do citations work for video/audio?</strong> A: Timestamped segments with deep-links to the moment, transcript excerpt shown, speaker identified where diarisation allows.</p>
+<p><strong>Q: How do you evaluate multimodal RAG?</strong> A: Question sets sliced by evidence modality, groundedness and citation precision per slice, against text-only baseline.</p>
+<p><strong>Q: Biggest ingestion trap?</strong> A: Losing layout relationships — captions, headers, footnotes — during parsing; retrieval cannot recover structure ingestion destroyed.</p>
+<h2 id="operating-notes">Operating notes</h2>
+<p>Budget ingestion by modality with usage evidence: track which artefact types actually get retrieved and cited, and stop paying to transcribe or embed collections nobody queries. Sample parsing quality per document class — table structure accuracy, caption attachment, OCR error rate — because ingestion defects masquerade as retrieval failures downstream. Keep original artefacts addressable so citations can highlight regions and timestamps, and test those deep-links in evals. When new modalities are added, require modality-sliced question sets before launch claims are made about coverage.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Evidence lives in tables, charts, images, audio, video — ingest structure, not just text.</li>
+<li>Layout-aware parsing; preserve captions, headers, timestamps, regions.</li>
+<li>Citations must point at the actual artefact: cell, region, timestamp.</li>
+<li>Slice evals and groundedness by modality; aggregates lie.</li>
+<li>Spend ingestion budget where questions and evidence density justify it.</li>
 </ul></article><nav class='pager'><a href='0360-api-tool-augmented-retrieval-live-data-instead-of-indexed-snapshots.html'>&larr; API/tool-augmented retrieval: live data instead of indexed snapshots</a><a class='next' href='0362-agentic-rag-agents-that-plan-retrieval-iterate-and-verify-before-answering.html'>Agentic RAG: agents that plan retrieval, iterate, and verify before answering &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#operating-notes'>Operating notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -469,63 +469,55 @@
 </aside>
 <main><article><h1 id="trajectory-tool-call-evals-deep-dive-plan-quality-step-efficiency-side-effects">Trajectory &amp; tool-call evals deep dive: plan quality, step efficiency, side effects</h1>
 <blockquote>L9. Evals as product specification (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Trajectory &amp; tool-call evals deep dive: plan quality, step efficiency, side effects is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Evaluate the whole agent trajectory: right tools, right arguments, no harmful side effects, efficient steps. PM metrics: task success, tool-call precision/recall, cost/latency per success, pass^k consistency across repeated runs. Interview: present an eval plan with thresholds, slices and a launch go/no-go rule. Learn focus: eval design, calibration, thresholds, and operating the quality loop in production.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Evaluate the whole agent trajectory</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Right arguments</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>No harmful side effects, efficient steps. PM metrics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Tool-call precision/recall</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Cost/latency per success, pass^k consistency across repeated runs. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Present an eval plan with thresholds</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Slices and a launch go/no-go rule. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Thresholds, and operating the quality loop in production</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Trajectory &amp; tool-call evals deep dive: plan quality, step efficiency, side effects into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Trajectory &amp; tool-call evals deep dive: plan quality, step efficiency, side effects under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Trajectory &amp; tool-call evals deep dive: plan quality, step efficiency, side effects is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Trajectory evals grade an agent's whole path to an outcome — the plan it formed, the tools it called, the arguments it passed, the order and number of steps, and the side effects it caused — rather than only the final answer. Tool-call evals are the step-level component: was the right tool chosen, with valid and correct arguments, at the right time, and was its result used correctly? A trajectory can end in a correct answer via a dangerous route (deleting then recreating a record) or fail despite sound reasoning because one API returned an error. Final-answer scoring alone cannot distinguish luck, recklessness, and competence.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Grading only the final answer is marking a maths exam by the last line. Trajectory evals read the working: elegant short solutions, brute-force thrashing, and copied answers all look different even when the number matches. For agents that spend money, send messages, or mutate databases, the working is where the risk lives.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>plan -&gt; tool choice -&gt; arguments -&gt; order -&gt; side effects -&gt; result
+  |        |             |           |           |            |
+  +--------+---- grade every step, not just the ending ------+</code></pre>
+<p>Primary source: Yao et al., tau-bench, https://arxiv.org/html/2406.12045</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Instrument every run as a trace of steps, then score at three levels. Outcome: task success against a verifiable end state (database row correct, ticket resolved), not against the agent's self-report. Process: plan quality (did the plan cover required subgoals?), tool-call precision and recall against a reference set of acceptable calls, argument accuracy, redundant-step rate, and recovery behaviour after tool errors. Cost: steps, tokens, wall-clock, and dollars per successful task. Because agents are stochastic, single runs mislead; the pass^k family captures consistency:</p>
+<pre><code>pass@k  = P(at least one success in k tries)     # capability ceiling
+pass^k  = P(all k tries succeed) = p^k if independent  # reliability floor
+tool precision = correct calls / all calls made
+tool recall    = required calls made / required calls</code></pre>
+<p>At per-run success p = 0.9, pass^5 ≈ 0.59: a demo that works once fails two times in five across a work week. Production agents should be gated on pass^k for k = 3–5 on critical tasks. Reference trajectories must allow multiple valid paths — score against state assertions and constraints (no call to the refund tool above the authorised amount; confirmation step before any irreversible action) rather than exact sequence matching, which punishes legitimate variation. Side-effect checks deserve their own assertions: no emails sent to unintended recipients, no writes outside the sandbox scope, idempotency keys present on retried mutations. Slice results by task type, tool, and failure stage (planning, argument formation, execution, synthesis) so fixes target the stage that actually breaks.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a refunds agent is evaluated on 120 tasks, 5 runs each. Outcome success is 88% per run, so pass^5 ≈ 0.53 — far below the 90% consistency bar for autonomous refunds. Tool precision is 0.94 but recall is 0.81: the agent often skips the policy-lookup call and refunds from memory of the prompt. Median steps on successes is 6 versus a reference 4; 9% of runs call the payment tool twice without an idempotency key, a side-effect failure even when the customer is refunded correctly. Fixes: force policy lookup via a harness precondition, add idempotency keys, and cap steps at 12 with escalation. Per-run success rises to 95%, pass^5 to ~0.77, duplicate-payment calls to zero. Still short of autonomous bar, so launch is human-approved refunds with the trajectory shown to the approver.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Eval level</th><th>Catches</th><th>Misses</th><th>Cost</th></tr></thead><tbody>
+<tr><td>Final answer only</td><td>Wrong outcomes</td><td>Lucky/reckless paths, side effects</td><td>Cheapest</td></tr>
+<tr><td>Tool-call precision/recall</td><td>Wrong tool, bad arguments, skipped steps</td><td>Plan coherence, synthesis quality</td><td>Needs reference calls</td></tr>
+<tr><td>State-assertion checks</td><td>Real-world correctness, forbidden effects</td><td>Inefficiency, near-misses</td><td>Needs sandboxed environment</td></tr>
+<tr><td>Full trajectory rubric (judge/human)</td><td>Plan quality, recovery, reasoning</td><td>Scale; judge bias</td><td>Most expensive per run</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Trajectory &amp; tool-call evals deep dive: plan quality, step efficiency, side effects in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Exact-match brittleness:</strong> scoring against one golden sequence fails valid alternative paths and teaches the team to overfit the eval.</li>
+<li><strong>Success by side effect:</strong> task completes but also emails the wrong customer or mutates extra records; without side-effect assertions this ships.</li>
+<li><strong>Retry masking:</strong> pass@k reported to leadership while users experience pass^1; quote the metric matching the deployment.</li>
+<li><strong>Unbounded loops:</strong> agents that retry forever inflate cost and latency; step, token, and dollar budgets are eval criteria, not afterthoughts.</li>
+<li><strong>Clean-room tools:</strong> eval tools that never error hide missing recovery logic; inject timeouts, malformed responses, and empty results.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Design an eval plan for a booking agent.</strong> A: Verifiable end-state checks in a sandbox, tool precision/recall, forbidden-action assertions (no charge before confirmation), pass^5 on 100+ stratified tasks, cost per successful booking, slices by failure stage, go/no-go thresholds set before seeing results.</p>
+<p><strong>Q: Success is 92% but users complain. Why?</strong> A: Check pass^k consistency, tail latency, side effects, and whether success was self-reported rather than state-verified; also slice by task type — averages hide a broken segment.</p>
+<p><strong>Q: How do you handle multiple valid paths?</strong> A: Assert end state plus constraints and forbidden actions; use reference calls for precision/recall diagnostics, not as a rigid sequence gate.</p>
+<p><strong>Q: Agent takes 14 steps where 5 suffice. Ship?</strong> A: Only if cost, latency, and error-compounding stay within budget: each extra step multiplies failure probability and spend, so set an efficiency threshold alongside success.</p>
+<p><strong>Q: What threshold gates launch?</strong> A: Pre-registered, risk-tiered: e.g. pass^5 ≥90% and zero forbidden side effects for autonomous money movement; lower with human approval in the loop.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Score outcome, process, and cost — never the final answer alone.</li>
+<li>pass^k (all k succeed) measures reliability; p=0.9 → pass^5≈0.59.</li>
+<li>Tool precision = correct/all calls; recall = made/required calls.</li>
+<li>Assert end state + forbidden side effects; allow multiple valid paths.</li>
+<li>Inject tool errors; budget steps, tokens, and dollars per success.</li>
 </ul></article><nav class='pager'><a href='0371-llm-as-judge-calibration-agreement-with-humans-biases-judge-model-selection.html'>&larr; LLM-as-judge calibration: agreement with humans, biases, judge model selection</a><a class='next' href='0373-simulation-synthetic-users-simulated-environments-for-agent-evals.html'>Simulation &amp; synthetic users: simulated environments for agent evals &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

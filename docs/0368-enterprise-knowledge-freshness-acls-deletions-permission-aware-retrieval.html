@@ -468,63 +468,58 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="enterprise-knowledge-freshness-acls-deletions-permission-aware-retrieval">Enterprise knowledge: freshness, ACLs, deletions &amp; permission-aware retrieval</h1>
-<blockquote>L8. RAG family &amp; knowledge architectures (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Enterprise knowledge: freshness, ACLs, deletions &amp; permission-aware retrieval is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Retrieval must respect who may see what, reflect updates/deletions quickly, and prove it. PM design: ACL sync, deletion SLAs, audit of what was retrieved for whom. Metrics: stale-answer rate, permission-leak incidents (target zero), index lag. Interview: choose and defend this knowledge architecture for a stated corpus, freshness and permission profile. Learn focus: how it works, where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Retrieval must respect who may see what</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Reflect updates/deletions quickly, and prove it. PM design</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>ACL sync, deletion SLAs, audit of what was retrieved for whom. Metrics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Stale-answer rate, permission-leak incidents (target zero), index lag. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Choose and defend this knowledge architecture for a stated corpus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Freshness and permission profile. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Enterprise knowledge: freshness, ACLs, deletions &amp; permission-aware retrieval into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Enterprise knowledge: freshness, ACLs, deletions &amp; permission-aware retrieval under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Enterprise knowledge: freshness, ACLs, deletions &amp; permission-aware retrieval is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Enterprise knowledge retrieval must satisfy three constraints consumer RAG can ignore: <strong>permission-awareness</strong> (retrieval respects who may see what, at chunk level, mirroring source-system ACLs), <strong>freshness</strong> (updates and deletions reflected within stated SLAs), and <strong>provability</strong> (audit records of what was retrieved for whom, supporting compliance and incident investigation). The retrieval index becomes a security boundary: anything indexed is potentially answerable, so access control cannot be an afterthought filter on generated text.</p>
+<h2 id="intuition">Intuition</h2>
+<p>An enterprise corpus contains salary bands, unreleased earnings, legal advice and customer data, separated by permissions that exist for legal reasons. A knowledge assistant that indexes everything into one vector store and filters answers by politeness has built a very fluent data leak. The correct mental model: the index is a copy of the company's filing cabinets, and retrieval is an employee pulling files — they may only pull files their badge opens, deletions must actually shred copies, and security must be able to reconstruct who saw what.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>source changes/deletes --&gt; re-index + purge embeddings
+user ACLs ----------------&gt; filter retrieval per requester
+        stale or unauthorised chunk must never reach the model</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>ACL synchronisation: connectors ingest documents with their source permissions (users, groups, sharing links), map identities between systems, and keep ACLs updated as sharing changes — often harder than content sync. Retrieval-time enforcement: queries filter by the asker's permission set before ranking/generation, ideally inside the index (pre-filtering) so restricted chunks never enter context. Deletion handling: source deletions propagate to index, caches and derived summaries within SLA; legal holds override deletion where required. Freshness pipelines: change-data-capture or polling with lag monitoring per source.</p>
+<pre><code>index lag = time from source change to searchable update (p95 per source)
+stale-answer rate = answers citing superseded/deleted content / total
+permission-leak incidents = answers exposing restricted content (target: 0)
+ACL sync coverage = documents with current ACLs / total documents
+deletion SLA compliance = deletions propagated within SLA / total deletions</code></pre>
+<p>Chunk-level granularity matters: one document may mix public and restricted sections; document-level ACLs either over-restrict or leak. Derived artefacts — summaries, graphs, caches — inherit the strictest permissions of their inputs, which complicates precomputation. Testing is adversarial: permission-matrix test suites querying as users with known access, verifying restricted content never surfaces directly, paraphrased, or via summary. Audit logs record user, query, retrieved chunk IDs and answer, retained per compliance policy.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a 20,000-employee company deploys an internal knowledge assistant over Drive, Confluence and ticketing systems. V1 indexes content with nightly ACL sync and post-generation filtering. Red-team finds two leak classes: documents unshared in the morning remain retrievable until night sync, and paraphrased restricted content passes text filters. V2: ACL-aware pre-filtering in the index, near-real-time ACL change propagation (p95 lag 4 minutes), chunk-level permissions for mixed documents, deletion SLA of 1 hour with compliance dashboard, adversarial permission tests in CI. Hypothetical results: zero leaks in quarterly red-team, stale-answer rate 0.6%, index lag p95 9 minutes for content. The cost is connector engineering exceeding the RAG pipeline itself — the normal enterprise ratio.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Enforcement point</th><th>Leak risk</th><th>Performance</th><th>Complexity</th><th>Verdict</th></tr></thead><tbody>
+<tr><td>Prompt instruction</td><td>Very high</td><td>Fast</td><td>None</td><td>Never sufficient</td></tr>
+<tr><td>Post-generation filter</td><td>High, paraphrase leaks</td><td>Fast</td><td>Low</td><td>Defence in depth only</td></tr>
+<tr><td>Retrieval pre-filter by ACL</td><td>Low</td><td>Index design needed</td><td>Medium–high</td><td>Production standard</td></tr>
+<tr><td>Per-user/tenant indexes</td><td>Lowest</td><td>Storage heavy</td><td>High</td><td>Strict isolation cases</td></tr>
+<tr><td>Source-system search APIs</td><td>Low, native ACLs</td><td>Variable latency</td><td>Connector dependent</td><td>Where APIs allow</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Enterprise knowledge: freshness, ACLs, deletions &amp; permission-aware retrieval in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>ACL sync lag:</strong> unshared documents remain answerable for hours or days.</li>
+<li><strong>Paraphrase leakage:</strong> restricted facts reworded past text-matching filters.</li>
+<li><strong>Summary/graph inheritance:</strong> derived artefacts blending restricted content into shared summaries.</li>
+<li><strong>Deletion theatre:</strong> source deleted, index/cache/summary copies persist indefinitely.</li>
+<li><strong>Identity mapping errors:</strong> group membership mismatches granting or denying access wrongly at scale.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Where must permissions be enforced?</strong> A: At retrieval, pre-filtering by asker ACLs inside the index, so restricted chunks never enter context; post-filters are backup, not the boundary.</p>
+<p><strong>Q: How do you handle deletions?</strong> A: Propagation pipeline with SLA to index, caches and derived artefacts, compliance dashboard, legal-hold exceptions, verification sampling.</p>
+<p><strong>Q: What freshness do you promise?</strong> A: Per-source lag SLAs measured at p95, displayed where stakes warrant, with stale-answer rate as the outcome metric.</p>
+<p><strong>Q: How do you test for leaks?</strong> A: Adversarial permission-matrix suites, red-teaming paraphrase and summary paths, continuous tests in CI on connector changes.</p>
+<p><strong>Q: Audit requirements?</strong> A: Log user, query, retrieved chunks, answer and timestamp; retention per compliance; reconstructable for incident investigation.</p>
+<h2 id="operating-notes">Operating notes</h2>
+<p>Run permission and freshness as service-level objectives with named owners per connector: ACL sync lag, content lag, deletion propagation and leak-test results reported beside product metrics. Include permission-matrix tests in connector CI and red-team paraphrase and summary leakage quarterly. Inventory derived artefacts — summaries, graphs, caches, exports — and verify each inherits source permissions and deletion behaviour. Prepare an incident playbook for suspected leaks: revoke, purge, identify affected answers from audit logs, notify per policy. Enterprise buyers will ask for this evidence; having it ready is a competitive asset.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Index is a security boundary: ACL pre-filtering at retrieval, chunk-level where mixed.</li>
+<li>ACL sync and deletion propagation are first-class pipelines with SLAs.</li>
+<li>Derived summaries/graphs/caches inherit strictest input permissions.</li>
+<li>Leak target is zero; test adversarially, including paraphrase paths.</li>
+<li>Metrics: index lag p95, stale-answer rate, deletion SLA compliance, leaks.</li>
 </ul></article><nav class='pager'><a href='0367-citation-trust-ux-for-knowledge-products-groundedness-users-can-verify.html'>&larr; Citation &amp; trust UX for knowledge products: groundedness users can verify</a><a class='next' href='0369-writing-the-eval-spec-quality-definition-failure-taxonomy-acceptance-thresholds.html'>Writing the eval spec: quality definition, failure taxonomy, acceptance thresholds &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#operating-notes'>Operating notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

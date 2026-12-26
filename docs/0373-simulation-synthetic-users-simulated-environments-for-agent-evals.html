@@ -469,63 +469,52 @@
 </aside>
 <main><article><h1 id="simulation-synthetic-users-simulated-environments-for-agent-evals">Simulation &amp; synthetic users: simulated environments for agent evals</h1>
 <blockquote>L9. Evals as product specification (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Simulation &amp; synthetic users: simulated environments for agent evals is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Simulated users/tools/environments let agents be tested at scale before real users. PM risks: simulator–reality gap, synthetic data bias. Design: scenario libraries, persona coverage, validation against real traces. Metrics: sim-to-real outcome correlation. Interview: present an eval plan with thresholds, slices and a launch go/no-go rule. Learn focus: eval design, calibration, thresholds, and operating the quality loop in production.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Simulated users/tools/environments let agents be tested at scale before real users. PM risks</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Simulator–reality gap, synthetic data bias. Design</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Scenario libraries</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Persona coverage, validation against real traces. Metrics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Sim-to-real outcome correlation. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Present an eval plan with thresholds</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Slices and a launch go/no-go rule. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Thresholds, and operating the quality loop in production</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Simulation &amp; synthetic users: simulated environments for agent evals into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Simulation &amp; synthetic users: simulated environments for agent evals under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Simulation &amp; synthetic users: simulated environments for agent evals is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Simulation-based eval runs an agent against simulated users, tools, and environments — LLM-driven personas with goals and hidden state, mock APIs with realistic data, and scenario scripts — so thousands of multi-turn episodes can be tested before real users are exposed. A synthetic user might be an impatient customer who changes their mind mid-refund; a simulated environment returns plausible flight inventory, payment failures, and policy documents. The output is a distribution of episode outcomes (resolved, escalated, abandoned, policy violated) under controlled, repeatable conditions.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Flight simulators let pilots practise engine failure without crashing planes. Agent simulation does the same for rare, expensive, or dangerous conversations: the abusive user, the double-booking race, the customer who pastes a password. You accept that the simulator is not reality in exchange for volume, safety, and the ability to rerun the exact scenario after every fix.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>agent &lt;--&gt; simulated user (persona, hidden goal)
+       &lt;--&gt; mock tools / environment (state, failures)
+        |
+   thousands of episodes --&gt; failure clusters before real users</code></pre>
+<p>Primary source: Yao et al., tau-bench (simulated user + tool environment), https://arxiv.org/html/2406.12045</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Three components need design. The user simulator: a model prompted with a persona, a goal, private facts it reveals only when asked, and behaviour rules (patience budget, likelihood of going off-script). The environment: stateful mock tools whose responses depend on prior calls — a booking exists only after creation, inventory depletes — because stateless mocks teach agents that actions have no consequences. The scenario library: a coverage matrix over intents × difficulty × persona traits × edge conditions, weighted toward production frequency but deliberately over-sampling high-severity rarities. Validate the simulator itself: compare simulated episode outcomes against real traces on matched scenarios and track sim-to-real correlation of success rates by slice. If simulation says slice A beats slice B and reality reverses it, the simulator is misleading for that slice. Watch for simulator artefacts: LLM users are typically more articulate, patient, and cooperative than real users, rarely typo, and may leak their instructions or accept nonsense. Mitigations include persona prompts grounded in real transcripts (with consent and redaction), injecting noise (typos, interruptions, topic switches), capping simulator cooperativeness, and calibrating difficulty so simulated success rates sit slightly below real ones — a conservative simulator is a useful one. Cost maths favour simulation: a simulated episode costs model tokens only, often cents, versus recruited human testers at tens of dollars per session.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a telecom support agent is tested on 2,000 simulated episodes across 40 scenarios before launch. Overall simulated resolution is 81%. Slices reveal weakness: users who switch topic mid-task resolve at 54%, and a persona instructed to be terse and typo-prone resolves at 61%, versus 88% for cooperative verbose users. Two fixes follow — explicit topic-switch acknowledgement and confirmation summaries for terse users. Simulated resolution rises to 87%. In a 5% production canary, real resolution is 79% and the slice ranking matches simulation (topic-switchers worst), giving sim-to-real rank correlation the team trusts for regression testing, while treating absolute simulated numbers as optimistic by roughly 8 points.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Method</th><th>Scale</th><th>Realism</th><th>Best for</th></tr></thead><tbody>
+<tr><td>Simulated users/tools</td><td>Thousands of episodes, repeatable</td><td>Artefacts: too cooperative, clean language</td><td>Regression, rare/dangerous cases, pre-launch</td></tr>
+<tr><td>Human testers (recruited)</td><td>Tens of sessions</td><td>High, but recruited behaviour differs</td><td>Usability, tone, trust calibration</td></tr>
+<tr><td>Production canary</td><td>Real traffic slice</td><td>Perfect realism, real risk</td><td>Final validation, drift detection</td></tr>
+<tr><td>Static golden dataset</td><td>Fixed cases, cheap</td><td>No multi-turn dynamics</td><td>Unit-level regression</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Simulation &amp; synthetic users: simulated environments for agent evals in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Simulator–reality gap:</strong> optimising for polite LLM users while real users are terse, emotional, and ambiguous; ground personas in real transcripts and inject noise.</li>
+<li><strong>Cooperation leak:</strong> the simulated user hints at the answer or accepts wrong resolutions; score outcomes against environment state, not user satisfaction alone.</li>
+<li><strong>State-free mocks:</strong> tools that always succeed hide missing error handling; mocks must fail, time out, and contradict.</li>
+<li><strong>Coverage theatre:</strong> 2,000 episodes of five easy scenarios; report coverage across the scenario matrix, not raw episode count.</li>
+<li><strong>Self-grading loop:</strong> same model family as agent, simulator, and judge compounds shared blind spots; diversify at least the judge.</li>
+</ul>
+<p>Scenario libraries need the same curation as golden datasets: versioned, owned, and pruned when scenarios stop representing production. Promote real incidents into scenarios within days while details are fresh, and retire scenarios whose failure modes have been structurally eliminated. Simulator model upgrades are version changes requiring re-validation of sim-to-real correlation, since a smarter simulated user may quietly become a less realistic one. Track scenario coverage against production intent mix quarterly so the library drifts with the product, not away from it.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: When is simulation worth building?</strong> A: Multi-turn, stateful, or risky workflows where real-user testing is slow or dangerous, and where regression volume matters; not for single-turn Q&amp;A a golden set covers.</p>
+<p><strong>Q: How do you know the simulator is trustworthy?</strong> A: Validate against real traces: slice-level rank correlation and a stable optimism offset; re-validate after major product or population changes.</p>
+<p><strong>Q: Simulated success is 90%, production is 70%. Response?</strong> A: Diff the populations: persona traits, language noise, tool failure rates; recalibrate difficulty and treat simulation as relative, not absolute, until the gap closes.</p>
+<p><strong>Q: What scenarios go in the library?</strong> A: Production-frequency-weighted intents plus over-sampled high-severity rarities: abuse, PII disclosure, payment failure, topic switches, contradictory instructions.</p>
+<p><strong>Q: Who owns scenario upkeep?</strong> A: The PM owns the coverage matrix and severity weighting; engineering owns mock fidelity; both review failures weekly and promote real incidents into scenarios.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Simulator = persona + goal + hidden facts + patience rules; environment must be stateful.</li>
+<li>Score end state, not simulated-user politeness.</li>
+<li>Validate sim-to-real by slice ranking; expect simulated numbers to run optimistic.</li>
+<li>Inject typos, interruptions, tool failures; over-sample rare high-severity cases.</li>
+<li>Report coverage across the scenario matrix, not episode count alone.</li>
 </ul></article><nav class='pager'><a href='0372-trajectory-tool-call-evals-deep-dive-plan-quality-step-efficiency-side-effects.html'>&larr; Trajectory &amp; tool-call evals deep dive: plan quality, step efficiency, side effects</a><a class='next' href='0374-red-teaming-as-an-eval-discipline-attack-libraries-severity-regression-on-fixes.html'>Red-teaming as an eval discipline: attack libraries, severity, regression on fixes &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

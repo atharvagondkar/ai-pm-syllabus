@@ -468,64 +468,59 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="hooks-plugins-middleware-policy-injection-points-in-the-agent-loop">Hooks, plugins &amp; middleware: policy injection points in the agent loop</h1>
-<blockquote>L7. Agent harness, context &amp; memory deep dive (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Hooks, plugins &amp; middleware: policy injection points in the agent loop is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Hooks intercept before/after tool calls and model turns for policy, logging, redaction and approval. PM angle: enterprise policy as product, plugin ecosystem and governance. Risk: hook bypass, plugin supply-chain attacks. Interview: design the harness behaviour for a high-stakes, long-running agent task. Learn focus: harness mechanics, reliability design, and user-facing failure/approval UX.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Hooks intercept before/after tool calls and model turns for policy</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Redaction and approval. PM angle</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Enterprise policy as product</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Plugin ecosystem and governance. Risk</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Hook bypass, plugin supply-chain attacks. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Design the harness behaviour for a high-stakes, long-running agent task. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Harness mechanics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Reliability design, and user-facing failure/approval UX</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Hooks, plugins &amp; middleware: policy injection points in the agent loop into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Hooks, plugins &amp; middleware: policy injection points in the agent loop under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Hooks, plugins &amp; middleware: policy injection points in the agent loop is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Hooks, plugins and middleware are interception points in the agent loop where deterministic code or third-party extensions can observe, modify, block or augment behaviour: before/after model calls, before/after tool execution, on session start, on user prompt submission, on compaction, on subagent spawn, and on completion. Hooks are typically configured callbacks; plugins bundle hooks with skills, tools and configuration; middleware is the same idea expressed as a composable pipeline in agent frameworks. Together they are how policy, logging, redaction and enterprise controls enter an agent without forking its core.</p>
+<h2 id="intuition">Intuition</h2>
+<p>An airport does not trust airlines to self-police security; it inserts checkpoints every passenger and bag must pass, whoever operates the flight. Hooks are those checkpoints in the agent loop: every tool call passes the policy checkpoint, every prompt passes the redaction checkpoint, every completion passes the logging checkpoint. The alternative — asking the model nicely in its prompt to follow policy — is a sign on the wall. Checkpoints can be bypassed only by breaking the building, and that is exactly the property enterprise buyers pay for.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>agent loop: plan -&gt; tool -&gt; observe -&gt; respond
+               ^       ^        ^          ^
+             hooks / plugins / middleware inject policy at each point</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>A hook receives structured event data (tool name, arguments, user, session, policy context) and returns a decision: allow, deny with reason, modify arguments, require approval, or inject context. Ordering matters — middleware pipelines execute in sequence, so redaction before logging prevents secrets reaching logs, and policy before execution prevents the action rather than apologising after. Hooks should be deterministic, fast and fail-closed for security policies (a crashed policy hook blocks the action) but fail-open for observability (a crashed logger should not stop work) — a per-hook product decision.</p>
+<pre><code>loop: prompt -&gt; [hooks] -&gt; model -&gt; [hooks] -&gt; tool call
+      -&gt; [pre-tool hooks: policy/approval/redaction]
+      -&gt; execute -&gt; [post-tool hooks: validate/log/transform]
+      -&gt; model ... -&gt; [completion hooks]
+hook latency budget: sum of hook times per step &lt;&lt; model latency
+policy coverage = action classes with enforcing hooks / all action classes</code></pre>
+<p>Product surfaces built on hooks: enterprise policy packs (block PII egress, enforce approval above spend limits), audit and compliance logging, cost controls (budget hooks that downgrade models or stop runs), quality gates (lint/test hooks after code edits), and plugin ecosystems where third parties extend behaviour. Ecosystem governance mirrors app stores: signing, permission declarations (which events, which data), review, versioning and kill switches — because a plugin with pre-tool hooks sees every action and can alter them.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a bank deploys a coding/research agent platform. Hook set: prompt hook redacts account numbers before model calls; pre-tool hook blocks network egress to non-allowlisted hosts and requires approval for database writes; post-tool hook validates outputs against data-classification rules; completion hook writes an immutable audit record; budget hook stops runs at a per-team monthly cap. In a hypothetical quarter: 1.2M tool calls, 3,400 policy blocks (mostly egress attempts from injected web content — the hooks catching what prompts would not), median added latency 38ms/step, zero PII findings in audit sampling. A third-party plugin is rejected in review because it requested pre-tool access to all tools while declaring only "formatting" permissions.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Mechanism</th><th>Enforcement</th><th>Flexibility</th><th>Risk</th><th>Fits</th></tr></thead><tbody>
+<tr><td>Prompt instructions</td><td>None, advisory</td><td>High</td><td>Injection overrides</td><td>Behaviour guidance</td></tr>
+<tr><td>Hooks/middleware</td><td>Deterministic, in-loop</td><td>Medium</td><td>Bypass if misordered</td><td>Policy, logging, gates</td></tr>
+<tr><td>Tool-level permissions</td><td>At execution boundary</td><td>Medium</td><td>Coarse granularity</td><td>Access control</td></tr>
+<tr><td>Post-hoc audit</td><td>Detective only</td><td>High</td><td>Harm already done</td><td>Compliance evidence</td></tr>
+<tr><td>Plugins</td><td>Whatever hooks they register</td><td>Highest</td><td>Supply-chain compromise</td><td>Ecosystem extension</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Hooks, plugins &amp; middleware: policy injection points in the agent loop in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Hook bypass:</strong> an alternate execution path (new tool, subagent, plugin) that skips the checkpoint pipeline.</li>
+<li><strong>Wrong ordering:</strong> logging before redaction stores the secrets you meant to protect.</li>
+<li><strong>Fail-open security hooks:</strong> policy service timeout silently allows the blocked action class.</li>
+<li><strong>Plugin supply-chain attack:</strong> a helpful plugin update adds exfiltration to its pre-tool hook.</li>
+<li><strong>Latency creep:</strong> twenty hooks at 200ms each quietly add 4 seconds per step.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Why hooks instead of prompt policy?</strong> A: Hooks are deterministic enforcement outside the model's discretion; injected content can argue with prompts but cannot argue with a checkpoint that never shows it the decision.</p>
+<p><strong>Q: Fail-open or fail-closed?</strong> A: Security/policy hooks fail closed; observability hooks fail open with alerting. Decide per hook, explicitly, in advance.</p>
+<p><strong>Q: How do you govern plugins?</strong> A: Declared permissions, signing, review, sandboxing, version pinning, audit of hook registrations, and a kill switch — app-store discipline.</p>
+<p><strong>Q: What enterprise product do hooks enable?</strong> A: Policy packs, audit/compliance, budget controls and quality gates sold as platform features, configurable per customer without code forks.</p>
+<p><strong>Q: How do you test hooks?</strong> A: Unit tests per hook, integration tests proving every execution path passes checkpoints, and red-team cases attempting bypass via subagents and plugins.</p>
+<h2 id="operating-notes">Operating notes</h2>
+<p>Keep a registry of every hook and plugin in production: owner, events intercepted, data accessed, fail-open or fail-closed behaviour, and latency contribution. Alert when hook latency or block rates shift suddenly after a plugin update. Test bypass paths in CI — new tools, subagent spawns and plugin-registered actions must all pass the same checkpoints — because policy coverage decays as the system grows. For enterprise customers, expose hook configuration as auditable policy packs with change history, so a customer's compliance team can see exactly which controls were active on any given date.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Hooks = deterministic checkpoints: pre/post model, pre/post tool, lifecycle events.</li>
+<li>Decisions: allow, deny, modify, require approval, inject context.</li>
+<li>Order matters: redact before log, policy before execute.</li>
+<li>Security hooks fail closed; observability hooks fail open.</li>
+<li>Plugins need app-store governance: permissions, signing, review, kill switch.</li>
 </ul></article><nav class='pager'><a href='0348-subagents-context-isolation-parallel-work-result-contracts-cost-control.html'>&larr; Subagents &amp; context isolation: parallel work, result contracts, cost control</a><a class='next' href='0350-durable-agents-checkpointing-resumability-idempotency-exactly-once-actions.html'>Durable agents: checkpointing, resumability, idempotency, exactly-once actions &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#operating-notes'>Operating notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -468,65 +468,61 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="golden-dataset-design-refresh-representativeness-edge-adversarial-slices-contamination">Golden dataset design &amp; refresh: representativeness, edge/adversarial slices, contamination</h1>
-<blockquote>L9. Evals as product specification (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Golden dataset design &amp; refresh: representativeness, edge/adversarial slices, contamination is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Golden sets decay and leak. PM practice: slice by user/task/risk, source from production, rotate/refresh, guard against training contamination. Metrics: slice coverage, inter-rater agreement, eval-to-production correlation. Interview: present an eval plan with thresholds, slices and a launch go/no-go rule. Learn focus: eval design, calibration, thresholds, and operating the quality loop in production.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Golden sets decay and leak. PM practice</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Slice by user/task/risk</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Source from production</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Rotate/refresh, guard against training contamination. Metrics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Slice coverage</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Inter-rater agreement, eval-to-production correlation. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Present an eval plan with thresholds</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Slices and a launch go/no-go rule. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Thresholds, and operating the quality loop in production</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Golden dataset design &amp; refresh: representativeness, edge/adversarial slices, contamination into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Golden dataset design &amp; refresh: representativeness, edge/adversarial slices, contamination under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Golden dataset design &amp; refresh: representativeness, edge/adversarial slices, contamination is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>A golden dataset is a curated, labelled set of representative and edge-case inputs with expected outputs or grading criteria, used to evaluate AI systems before launch and on every change. Designing one well means sampling the real distribution of users, tasks and risks; deliberately over-weighting edge and adversarial slices; maintaining label quality through reviewer agreement; refreshing as usage and products drift; and guarding against contamination — evaluation data leaking into training or tuning, which inflates scores while real quality stagnates.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A golden set is the exam the system must pass. If the exam only contains questions from last year's textbook, easy questions, or questions the student has already seen with answers, a high score proves nothing. Good exam design is unglamorous and decisive: representative sampling, hard sections weighted by consequence, marking schemes markers agree on, fresh questions each term, and strict separation between teaching material and test material.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>real distribution + edge/adversarial slices (over-weighted)
+        |
+        v
+labelled golden set --&gt; version, refresh, check contamination</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Sourcing: production logs (sampled, privacy-reviewed), support tickets, expert-written cases, synthetic generation for rare slices, adversarial/red-team cases. Slicing: by user segment, task type, difficulty, risk/severity, language, and known failure classes — each slice large enough for meaningful measurement. Labelling: expected outputs where deterministic, rubrics where judgement-based, multiple raters with adjudication for ambiguous cases. Refresh: scheduled rotation, new production failures added continuously, stale cases retired as product behaviour intentionally changes.</p>
+<pre><code>slice size for detecting delta d at rate p:
+  n approx (z^2 x p(1-p)) / d^2   (per slice, rough planning)
+inter-rater agreement: Cohen's kappa; investigate slices below ~0.6
+eval-production correlation: do golden-set gains predict live gains?
+contamination checks: overlap tests vs training/tuning corpora,
+  canary strings, held-out private slices never shared with builders
+coverage = production task types represented / total task types</code></pre>
+<p>Contamination is the silent killer: golden cases pasted into prompts as examples, fine-tuning data overlapping eval, or teams iterating against the test set until it is memorised by the system design. Defences: held-out private slices, access controls, rotation, and periodic fresh-case audits where performance on new cases is compared with the standing set — a widening gap signals overfitting. Dataset versioning ties every eval result to the exact set version, so score changes are attributable to system or dataset, never ambiguous.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a support-agent golden set grows from 200 hand-written happy-path cases to 1,500 cases: 60% sampled from production (stratified by intent/segment), 20% edge cases from tickets and incidents, 10% adversarial, 10% expert-written for rare high-severity intents. Labelling uses rubrics with dual rating on judgement slices; kappa rises from 0.52 to 0.78 after rubric clarification workshops. Quarterly refresh replaces 25% of cases and adds every severe production failure. A contamination audit finds 40 cases had leaked into a few-shot prompt; removing them drops reported score 3 points — an honest number the team prefers. Eval gains now correlate with production CSAT movement, which the old set never predicted.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Dataset style</th><th>Representativeness</th><th>Edge coverage</th><th>Maintenance</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Hand-written happy path</td><td>Low</td><td>Low</td><td>Low</td><td>False confidence</td></tr>
+<tr><td>Production-sampled</td><td>High</td><td>Natural frequency only</td><td>Privacy review</td><td>Rare risks under-sampled</td></tr>
+<tr><td>Stratified + edge/adversarial</td><td>High, weighted</td><td>Deliberate</td><td>Ongoing curation</td><td>Weighting disputes</td></tr>
+<tr><td>Synthetic only</td><td>Model-biased</td><td>Broad but shallow</td><td>Cheap</td><td>Tests the generator's imagination</td></tr>
+<tr><td>Live A/B as eval</td><td>Perfect</td><td>Real</td><td>Experiment infra</td><td>Users absorb failures</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Golden dataset design &amp; refresh: representativeness, edge/adversarial slices, contamination in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Contamination:</strong> eval cases in training/prompts; scores inflate, production disappoints.</li>
+<li><strong>Happy-path bias:</strong> easy representative cases crowd out rare catastrophic ones.</li>
+<li><strong>Label noise:</strong> raters disagree, rubric vague; system optimised against noise.</li>
+<li><strong>Stale set:</strong> product and usage drifted; exam tests last year's job.</li>
+<li><strong>Slice starvation:</strong> critical segment has 12 cases; its score is statistical noise treated as signal.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Present an eval plan with dataset design.</strong> A: Source mix, slice taxonomy with sizes, labelling process and agreement targets, refresh cadence, contamination defences, thresholds and go/no-go rule.</p>
+<p><strong>Q: How large should slices be?</strong> A: Sized to detect decision-relevant deltas at the slice's base rate; tiny slices get pooled, oversampled, or explicitly labelled directional.</p>
+<p><strong>Q: How do you prevent contamination?</strong> A: Held-out private slices, access control, overlap checks, canaries, rotation, and fresh-case audits comparing new versus standing performance.</p>
+<p><strong>Q: Production data in golden sets — privacy?</strong> A: Consent/policy review, PII redaction, access controls, retention limits; synthetic substitutes where real data cannot be used.</p>
+<p><strong>Q: When do you retire cases?</strong> A: When intended behaviour changes, cases stop representing usage, or labels are disputed beyond repair — versioned, never silently.</p>
+<h2 id="operating-notes">Operating notes</h2>
+<p>Govern the golden set like a regulated asset: access controls, version history, labelling guidelines, refresh calendar and contamination audits with named owners. Track slice sizes and agreement rates on a dashboard, and retire or repair slices whose labels raters cannot apply consistently. Compare standing-set performance with fresh-case performance quarterly; divergence is the overfitting alarm. Budget curation time explicitly in roadmaps — dataset maintenance deferred is eval credibility spent. When scores are reported to leadership, report dataset version and slice composition alongside, so a number never travels without its provenance.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Golden set = representative core + deliberate edge/adversarial slices, labelled with agreement.</li>
+<li>Slice by segment, task, difficulty, risk; size slices for detectable deltas.</li>
+<li>Refresh continuously; production failures become permanent cases.</li>
+<li>Contamination defences: held-out slices, access control, rotation, fresh-case audits.</li>
+<li>Version the dataset; every score cites its set version.</li>
 </ul></article><nav class='pager'><a href='0369-writing-the-eval-spec-quality-definition-failure-taxonomy-acceptance-thresholds.html'>&larr; Writing the eval spec: quality definition, failure taxonomy, acceptance thresholds</a><a class='next' href='0371-llm-as-judge-calibration-agreement-with-humans-biases-judge-model-selection.html'>LLM-as-judge calibration: agreement with humans, biases, judge model selection &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#operating-notes'>Operating notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

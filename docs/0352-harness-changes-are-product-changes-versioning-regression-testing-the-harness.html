@@ -468,63 +468,59 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="harness-changes-are-product-changes-versioning-regression-testing-the-harness">Harness changes are product changes: versioning &amp; regression-testing the harness</h1>
-<blockquote>L7. Agent harness, context &amp; memory deep dive (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Harness changes are product changes: versioning &amp; regression-testing the harness is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Prompt, tool, loop or compaction changes shift quality like model changes. PM practice: harness versioning, eval gates per harness release, canary by cohort. Metrics: regression catch rate, quality delta per harness version. Interview: design the harness behaviour for a high-stakes, long-running agent task. Learn focus: harness mechanics, reliability design, and user-facing failure/approval UX.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Tool, loop or compaction changes shift quality like model changes. PM practice</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Harness versioning</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Eval gates per harness release, canary by cohort. Metrics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Regression catch rate, quality delta per harness version. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Design the harness behaviour for a high-stakes, long-running agent task. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Harness mechanics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Reliability design, and user-facing failure/approval UX</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Harness changes are product changes: versioning &amp; regression-testing the harness into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Harness changes are product changes: versioning &amp; regression-testing the harness under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Harness changes are product changes: versioning &amp; regression-testing the harness is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Harness changes are product changes is the operating principle that any modification to an agent's surrounding system — prompts, tool definitions, loop limits, compaction policy, verification checks, routing, model version, even tool error messages — can shift quality, cost and safety as much as a model swap, and therefore requires the same discipline: versioning, evaluation gates, staged rollout and rollback. The harness is not scaffolding around the product; for users, it is the product they experience.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A restaurant that changes its chef, menu, suppliers and kitchen layout in one week cannot explain why reviews fell. Agent teams do the equivalent constantly: tweak a prompt on Tuesday, add three tools on Wednesday, raise the step limit on Thursday, then wonder why success rates moved. Because model behaviour is probabilistic and interactions are non-linear — a new tool changes selection among old tools; a compaction change alters what the planner remembers — small harness edits have system-wide, hard-to-predict effects. Versioning plus evals converts superstition into engineering.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>harness change (prompt/tools/loop) = product change
+        |
+        v
+version it --&gt; regression evals --&gt; staged rollout --&gt; monitor</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Define a harness version as the complete configuration bundle: model identifier, system/developer prompts, tool schemas and descriptions, loop/budget parameters, memory/compaction settings, verification and policy rules, routing logic. Every run logs its harness version; every change increments it. Release process mirrors software: eval suite (golden tasks, regression cases from past incidents, adversarial slices) must pass thresholds; canary rollout to a cohort with live metrics compared against control; automatic rollback on guardrail breach.</p>
+<pre><code>quality delta = success(harness v+1) - success(harness v) on same eval set
+regression catch rate = regressions caught pre-release / total regressions
+canary decision: ship if primary metric non-inferior AND
+  guardrails (cost, latency, incidents, escapes) within bounds
+attribution: one meaningful change per version, or factorial design</code></pre>
+<p>Regression suites should grow from production failures: every incident becomes a permanent test case, so the harness cannot re-break the same way silently. Slice metrics by task type and customer segment — aggregate success can hide a catastrophic regression in a small, important slice. Cost and latency are release criteria alongside quality; a prompt change that adds 30% tokens for 0.5 points of success is a pricing decision, not an improvement. Configuration as code, reviewed like code, with changelogs users and support can read.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a support agent team ships harness v42 adding five new tools and a rewritten system prompt simultaneously, without eval gating. Aggregate resolution holds, but billing-task success falls 11 points — new tools with overlapping descriptions confuse selection on billing queries — discovered three weeks later via complaints. The team adopts versioning discipline: v43 reverts tool descriptions only, eval suite (600 golden tasks including 80 billing) catches the regression pre-release, canary at 5% confirms recovery, full rollout follows. Hypothetical steady state a quarter later: regression catch rate 85%, mean time to detect quality shifts down from weeks to hours, and prompt edits from product, support and engineering finally stop overwriting each other because configuration is versioned and reviewed.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Practice</th><th>Change safety</th><th>Speed</th><th>Attribution</th><th>Fits</th></tr></thead><tbody>
+<tr><td>Edit prompts live</td><td>Low</td><td>Fastest</td><td>None</td><td>Prototypes only</td></tr>
+<tr><td>Version + eval gate</td><td>High</td><td>Medium</td><td>Per version</td><td>Production agents</td></tr>
+<tr><td>Canary by cohort</td><td>High, live evidence</td><td>Medium</td><td>Cohort comparison</td><td>Risky changes</td></tr>
+<tr><td>Feature flags per component</td><td>High</td><td>Medium</td><td>Component-level</td><td>Large platforms</td></tr>
+<tr><td>Full A/B test</td><td>Highest</td><td>Slowest</td><td>Causal</td><td>Major changes, high volume</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Harness changes are product changes: versioning &amp; regression-testing the harness in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Bundled changes:</strong> model + prompt + tools in one release; quality moves, nobody knows why.</li>
+<li><strong>Eval-free tweaks:</strong> "just a wording change" that reroutes tool selection across the product.</li>
+<li><strong>Aggregate-only metrics:</strong> overall success flat while a critical slice collapses.</li>
+<li><strong>Stale eval suites:</strong> golden tasks from launch day, unrepresentative of current usage and failures.</li>
+<li><strong>No rollback path:</strong> harness config not versioned, so reverting means archaeology.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Why treat prompt edits as releases?</strong> A: They shift behaviour system-wide and interact with tools/routing; without versioning and evals, quality drift is undetectable and unattributable.</p>
+<p><strong>Q: What is in a harness version?</strong> A: Model, prompts, tool schemas/descriptions, loop/budget parameters, memory/compaction, verification/policy rules, routing — logged on every run.</p>
+<p><strong>Q: How do you roll out safely?</strong> A: Eval gate, canary cohort with guardrail metrics, staged expansion, automatic rollback on breach.</p>
+<p><strong>Q: How do eval suites stay relevant?</strong> A: Grow them from production incidents and sampled live tasks; refresh slices as usage shifts; retire cases that no longer represent real work.</p>
+<p><strong>Q: Quality up, cost up 30% — ship?</strong> A: That is a unit-economics decision: compare cost per successful task and willingness to pay per segment; possibly tier by customer or task value.</p>
+<h2 id="operating-notes">Operating notes</h2>
+<p>Make harness versioning visible in every artefact the team already reads: traces, eval reports, incident reviews and customer-facing changelogs where behaviour changes materially. Require eval evidence in the pull request for any harness change, the way tests are required for code. Track regression catch rate and canary rollback frequency as team health metrics; a rising rollback rate signals eval suites are losing contact with production. Periodically prune golden cases that no longer represent usage, and add fresh production samples, so gates measure the product users actually have rather than the one launched last year.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Harness version = model + prompts + tools + loop + memory + verification + routing.</li>
+<li>Log version on every run; one meaningful change per version.</li>
+<li>Eval gate, canary, guardrails, rollback — software release discipline.</li>
+<li>Slice metrics; aggregates hide critical regressions.</li>
+<li>Every production incident becomes a permanent regression case.</li>
 </ul></article><nav class='pager'><a href='0351-failure-recovery-ux-retries-rollback-escalation-graceful-degradation.html'>&larr; Failure recovery UX: retries, rollback, escalation, graceful degradation</a><a class='next' href='0353-naive-vs-advanced-vs-modular-rag-architecture-ladder-and-when-to-climb-it.html'>Naive vs advanced vs modular RAG: architecture ladder and when to climb it &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#operating-notes'>Operating notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

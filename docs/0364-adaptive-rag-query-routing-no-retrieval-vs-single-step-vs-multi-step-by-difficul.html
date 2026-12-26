@@ -468,63 +468,61 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="adaptive-rag-query-routing-no-retrieval-vs-single-step-vs-multi-step-by-difficulty">Adaptive RAG &amp; query routing: no-retrieval vs single-step vs multi-step by difficulty</h1>
-<blockquote>L8. RAG family &amp; knowledge architectures (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Adaptive RAG &amp; query routing: no-retrieval vs single-step vs multi-step by difficulty is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Route easy questions to direct answers, medium to standard RAG, hard to agentic/multi-hop. PM maths: classifier accuracy vs cost saved; misrouting harm. Metrics: quality/cost by route, route distribution drift. Interview: choose and defend this knowledge architecture for a stated corpus, freshness and permission profile. Learn focus: how it works, where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Route easy questions to direct answers, medium to standard RAG, hard to agentic/multi-hop. PM maths</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Classifier accuracy vs cost saved</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Misrouting harm. Metrics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Quality/cost by route, route distribution drift. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Choose and defend this knowledge architecture for a stated corpus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Freshness and permission profile. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Adaptive RAG &amp; query routing: no-retrieval vs single-step vs multi-step by difficulty into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Adaptive RAG &amp; query routing: no-retrieval vs single-step vs multi-step by difficulty under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Adaptive RAG &amp; query routing: no-retrieval vs single-step vs multi-step by difficulty is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Adaptive RAG routes each query to the cheapest retrieval strategy capable of answering it well: no retrieval for questions the model can answer directly or that need no grounding, single-step retrieval for straightforward fact lookup, and multi-step/agentic retrieval for complex, multi-hop questions. A query classifier — rules, a small model, or the LLM itself — estimates difficulty and type, and the routing policy balances quality, latency and cost across the workload instead of applying one pipeline to every question.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A hospital triage nurse does not send every patient for an MRI, nor treat chest pain with a leaflet. Most questions in most products are easy: greetings, definitions, single-fact lookups. Running full agentic retrieval on all of them burns money and latency; running naive retrieval on the hard tail produces the errors users remember. Adaptive routing is triage for questions — its quality depends entirely on sorting accuracy, and its economics come from the shape of the workload: a large easy majority subsidising careful treatment of the hard minority.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>query --&gt; router by difficulty
+            |-- simple factual --&gt; no retrieval / direct answer
+            |-- single-hop -----&gt; one retrieval step
+            +-- complex --------&gt; multi-step agentic retrieval</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Classifier features: question length and structure, entity count, comparison/aggregation language, domain sensitivity, predicted retrieval confidence. Routes typically: direct answer (no retrieval), single-step hybrid RAG, multi-step/agentic RAG, sometimes tool/API or human escalation. Policies can be static thresholds or learned from outcome data — which route actually succeeded for similar queries. Fallback escalation matters: if single-step retrieval confidence is low, escalate to multi-step rather than answering weakly; routing is a first guess, not a prison.</p>
+<pre><code>expected cost = sum over routes P(route) x cost(route)
+expected quality = sum over routes P(route) x quality(route | difficulty)
+misrouting harm: hard-&gt;easy loses quality; easy-&gt;hard wastes cost/latency
+classifier value = quality/cost of routed system
+                   - best single-strategy system
+route distribution drift: monitor P(route) over time; shifts signal
+  user behaviour change or classifier decay</code></pre>
+<p>Evaluation is two-level: classifier accuracy against labelled difficulty, and end-to-end quality/cost of the routed system versus each single strategy. The second is what matters commercially. Guardrails: sensitive domains may mandate retrieval-with-citations regardless of classifier confidence — a "simple" medical or legal question still needs grounding. Latency budgets per route set user expectations; a question routed to multi-step should show research progress, not a frozen spinner.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: an enterprise knowledge assistant, 100k queries/month. Workload analysis: 35% direct-answerable (definitions, how-to basics), 50% single-step, 15% multi-hop. Single strategy (hybrid RAG for all): correctness 84%, cost $0.045/query, p95 2.6s. Adaptive routing with 91% classifier accuracy and low-confidence escalation: correctness 88% (multi-hop slice improves via agentic route), blended cost $0.031/query, p95 2.2s for the majority with research-tier UX for the hard route. Misrouting analysis shows hard-to-easy errors cost most quality, so thresholds bias toward escalating borderline queries — spending a little cost to protect the error tail.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Strategy</th><th>Quality on hard Qs</th><th>Cost/latency</th><th>Complexity</th><th>Fits</th></tr></thead><tbody>
+<tr><td>No retrieval</td><td>Low, ungrounded</td><td>Lowest</td><td>Minimal</td><td>General knowledge chat</td></tr>
+<tr><td>Single pipeline for all</td><td>Medium</td><td>Medium, uniform</td><td>Low</td><td>Homogeneous workloads</td></tr>
+<tr><td>Adaptive routing</td><td>High where needed</td><td>Blended, optimised</td><td>Classifier + policies</td><td>Mixed real workloads</td></tr>
+<tr><td>Agentic for all</td><td>High</td><td>Highest, variable</td><td>Medium</td><td>Research products</td></tr>
+<tr><td>Human triage</td><td>Highest</td><td>Staffing</td><td>High</td><td>Regulated, low volume</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Adaptive RAG &amp; query routing: no-retrieval vs single-step vs multi-step by difficulty in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Confident misrouting:</strong> hard question classified easy, answered ungrounded with full confidence.</li>
+<li><strong>Classifier decay:</strong> user behaviour or corpus shifts; route distribution drifts unmonitored.</li>
+<li><strong>Grounding bypass:</strong> sensitive questions routed to no-retrieval for cost, citations and compliance lost.</li>
+<li><strong>No escalation path:</strong> low-confidence single-step results answered anyway instead of escalating.</li>
+<li><strong>Optimising cost only:</strong> routing thresholds tuned to savings while quality tail quietly worsens.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How do you build the difficulty classifier?</strong> A: Labelled queries by required strategy from outcome data, features from question structure/entities/domain, small model or rules first, calibrated thresholds biased against hard-to-easy errors.</p>
+<p><strong>Q: How do you prove routing pays?</strong> A: End-to-end quality and cost versus best single strategy on representative workload, sliced by difficulty.</p>
+<p><strong>Q: What about questions that must always be grounded?</strong> A: Policy overrides classifier: regulated/sensitive domains force retrieval with citations regardless of predicted ease.</p>
+<p><strong>Q: Escalation after routing?</strong> A: Low retrieval confidence or verifier failure escalates to a stronger route; routing is a prior, evidence updates it.</p>
+<p><strong>Q: What do you monitor in production?</strong> A: Route distribution, per-route quality/cost/latency, misrouting-attributed failures, drift alarms.</p>
+<h2 id="operating-notes">Operating notes</h2>
+<p>Treat the router as a production classifier: versioned, monitored for drift, retrained on fresh outcome labels, and evaluated on misrouting harm rather than raw accuracy alone. Log route decisions with confidence so borderline bands can be audited and thresholds adjusted deliberately. Keep policy overrides — mandatory grounding domains, latency ceilings, cost caps — outside the classifier so they cannot be learned away. Report quality and cost per route in business reviews; adaptive routing only earns its complexity while the blended numbers beat the best single strategy, and that comparison should be re-run quarterly.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Triage questions: direct, single-step, multi-step — cheapest capable route.</li>
+<li>Classifier accuracy, especially hard-to-easy errors, decides value.</li>
+<li>Policy overrides force grounding in sensitive domains.</li>
+<li>Escalate on low confidence; routing is a prior, not a verdict.</li>
+<li>Monitor route distribution drift and per-route quality/cost.</li>
 </ul></article><nav class='pager'><a href='0363-self-rag-crag-corrective-rag-self-critique-and-retrieval-correction-loops.html'>&larr; Self-RAG &amp; CRAG (Corrective RAG): self-critique and retrieval correction loops</a><a class='next' href='0365-raptor-hierarchical-retrieval-summarisation-trees-for-long-documents.html'>RAPTOR &amp; hierarchical retrieval: summarisation trees for long documents &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#operating-notes'>Operating notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

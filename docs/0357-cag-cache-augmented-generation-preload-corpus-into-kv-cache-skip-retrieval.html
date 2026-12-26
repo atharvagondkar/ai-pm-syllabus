@@ -468,66 +468,59 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="cag-cache-augmented-generation-preload-corpus-into-kv-cache-skip-retrieval">CAG (Cache Augmented Generation): preload corpus into KV cache, skip retrieval</h1>
-<blockquote>L8. RAG family &amp; knowledge architectures (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>CAG (Cache Augmented Generation): preload corpus into KV cache, skip retrieval is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] CAG preloads a bounded corpus into long context and caches its KV state, answering without per-query retrieval. PM fit: small, stable, shared corpora; breaks on size, freshness and per-user permissions. Maths: cache build/memory vs retrieval cost. Source: Chan et al., "Don't Do RAG: When Cache-Augmented Generation is All You Need" (arXiv Dec 2024, WWW 2025) https://arxiv.org/abs/2412.15605?context=cs Interview: choose and defend this knowledge architecture for a stated corpus, freshness and permission profile. Learn focus: how it works, where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] CAG preloads a bounded corpus into long context and caches its KV state, answering without per-query retrieval. PM fit</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Stable, shared corpora</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Breaks on size</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Freshness and per-user permissions. Maths</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Cache build/memory vs retrieval cost. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Chan et al., "Don't Do RAG</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>When Cache-Augmented Generation is All You Need" (arXiv Dec 2024, WWW 2025) https://arxiv.org/abs/2412.15605?context=cs Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Choose and defend this knowledge architecture for a stated corpus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Freshness and permission profile. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break CAG (Cache Augmented Generation): preload corpus into KV cache, skip retrieval into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply CAG (Cache Augmented Generation): preload corpus into KV cache, skip retrieval under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether CAG (Cache Augmented Generation): preload corpus into KV cache, skip retrieval is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>CAG (Cache Augmented Generation) preloads a bounded corpus into a long-context model's context and caches the resulting key–value (KV) state, then answers questions against that cached state without per-query retrieval. Instead of chunking, embedding and searching for each question, the model has already "read" the whole corpus; queries reuse the precomputed KV cache, so the expensive corpus-processing happens once and each answer is a comparatively cheap continuation. It inverts RAG's trade-off: pay memory and preload cost, skip retrieval errors.</p>
+<h2 id="intuition">Intuition</h2>
+<p>RAG is an open-book exam where you must find the right page under time pressure — sometimes you open the wrong page. CAG is memorising the textbook before the exam: if the book is small enough and does not change, recall is instant and nothing is missed. The constraints are obvious once stated: the textbook must fit in memory, everyone taking the exam shares the same book, and reprinting it for every correction is expensive. CAG is excellent exactly where those constraints hold — small, stable, shared corpora — and poor where they do not.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>corpus (stable, fits) --&gt; preload into KV cache (CAG)
+query ------------------&gt; attend over cached corpus, no retrieval
+  trade: cache memory + staleness vs retrieval latency/misses</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Offline: concatenate the corpus (with structure markers), run it through the model, persist the KV cache. Online: append the question, generate using cached state. No retriever, no chunking artefacts, no recall@k failures; the model's attention ranges over the full corpus, which helps cross-document and global questions within the corpus size. Limits: context window bounds corpus size (with quality degradation as it fills), KV cache memory grows with corpus tokens and model size, per-user or per-permission corpora multiply caches, and any corpus update invalidates the cache, requiring re-preload.</p>
+<pre><code>cache memory approx corpus_tokens x layers x KV dimension x bytes
+preload cost = one full forward pass over corpus tokens
+per-query saving vs RAG = retrieval cost + retrieved-context processing
+break-even queries = preload cost / per-query saving
+viable iff: corpus fits window with headroom
+  AND update rate low AND permission variants few
+  AND query volume high enough to amortise preload</code></pre>
+<p>Freshness and permissions are the usual killers in enterprise settings: a corpus updated hourly, or filtered differently per user, forces constant re-preloading or a cache per ACL variant. Hybrid designs exist — CAG for the stable core (policies, manuals), RAG/API retrieval for volatile or personal data — and routing between them is a product decision. Citation behaviour also needs design: with no retrieved chunks, grounding evidence must come from the model's references to corpus sections, which requires structured corpus markup and verification.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a product-support assistant over a 180-page manual set, roughly 140k tokens, updated monthly, same for all users, 60,000 queries/month. RAG baseline: 83% correct, retrieval misses the dominant error. CAG: corpus preloaded into KV cache, hypothetical correctness 91%, latency p95 down from 2.4s to 1.1s, no embedding/index infrastructure. Preload cost is trivial monthly; cache memory is the main infrastructure line. The same approach is rejected for the company's HR corpus: 2M tokens, daily updates, per-country and per-role permissions — cache variants and invalidation would erase every advantage. One company, two corpora, opposite answers, decided by size × stability × sharing.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Corpus size</th><th>Freshness</th><th>Permissions</th><th>Per-query cost</th><th>Retrieval errors</th></tr></thead><tbody>
+<tr><td>CAG</td><td>Fits context window</td><td>Re-preload on change</td><td>Cache per variant</td><td>Low after preload</td><td>None</td></tr>
+<tr><td>Vector RAG</td><td>Very large</td><td>Incremental indexing</td><td>Filter at retrieval</td><td>Retrieval + context</td><td>Recall/ranking misses</td></tr>
+<tr><td>Long-context per query</td><td>Fits window</td><td>Always current</td><td>Per-query assembly</td><td>High, full corpus each time</td><td>None</td></tr>
+<tr><td>Hybrid CAG+RAG</td><td>Core cached, rest retrieved</td><td>Mixed</td><td>Mixed</td><td>Medium</td><td>Reduced</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain CAG (Cache Augmented Generation): preload corpus into KV cache, skip retrieval in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Corpus creep:</strong> corpus grows past effective window; quality degrades quietly at the margins.</li>
+<li><strong>Stale cache:</strong> document updated, cache not invalidated; answers cite superseded policy.</li>
+<li><strong>Permission variants:</strong> per-user filtering multiplies caches until memory costs explode.</li>
+<li><strong>Citation weakness:</strong> fluent answers with section references the model invented.</li>
+<li><strong>Low query volume:</strong> preload never amortises; RAG would have been cheaper.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: When does CAG beat RAG?</strong> A: Small, stable, shared corpus with high query volume — no retrieval misses, lower latency, simpler stack.</p>
+<p><strong>Q: What breaks CAG in enterprise settings?</strong> A: Corpus size beyond window, frequent updates forcing re-preload, and per-user permissions multiplying caches.</p>
+<p><strong>Q: How do citations work without retrieval?</strong> A: Structured corpus markup plus model references to sections, verified by sampling; weaker than chunk-level citation, so design for it explicitly.</p>
+<p><strong>Q: CAG versus long-context per query?</strong> A: Same corpus-in-context idea; CAG caches KV state to avoid reprocessing the corpus every query, trading memory for compute and latency.</p>
+<p><strong>Q: Hybrid design?</strong> A: Cache the stable shared core, retrieve volatile/personal data per query, route by question type.</p>
+<h2 id="operating-notes">Operating notes</h2>
+<p>Operate the cache like a published edition: corpus version, preload timestamp, invalidation triggers and rollback to the previous edition when a bad corpus ships. Monitor answer quality against corpus age to detect staleness before users report it, and alert when corpus size approaches the effective window limit so growth is a planned migration, not a silent degradation. Track cache memory cost per query served to confirm amortisation assumptions still hold as volume changes. For hybrid designs, log which questions were answered from cache versus retrieval, and audit boundary cases where the wrong source was chosen.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>CAG = preload corpus into KV cache, answer without per-query retrieval.</li>
+<li>Viable iff corpus fits, updates are rare, permissions are shared, volume amortises preload.</li>
+<li>Eliminates recall/ranking errors; introduces staleness and memory costs.</li>
+<li>Cache invalidation on corpus change is mandatory, not optional.</li>
+<li>Hybrid: cached stable core + retrieved volatile/personal layer.</li>
 </ul></article><nav class='pager'><a href='0356-kag-knowledge-augmented-generation-schema-constrained-graph-logical-reasoning.html'>&larr; KAG (Knowledge Augmented Generation): schema-constrained graph + logical reasoning</a><a class='next' href='0358-mag-memory-augmented-generation-personal-memory-retrieval-products.html'>MAG (Memory Augmented Generation) &amp; personal-memory retrieval products &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#operating-notes'>Operating notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

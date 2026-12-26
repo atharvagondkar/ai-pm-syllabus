@@ -469,65 +469,53 @@
 </aside>
 <main><article><h1 id="red-teaming-as-an-eval-discipline-attack-libraries-severity-regression-on-fixes">Red-teaming as an eval discipline: attack libraries, severity, regression on fixes</h1>
 <blockquote>L9. Evals as product specification (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Red-teaming as an eval discipline: attack libraries, severity, regression on fixes is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Structured adversarial testing: prompt injection, data exfiltration, policy bypass, tool misuse. PM practice: attack taxonomy, severity scoring, fix-regression suites, disclosure process. Metrics: attack success rate by class, time-to-fix. Interview: present an eval plan with thresholds, slices and a launch go/no-go rule. Learn focus: eval design, calibration, thresholds, and operating the quality loop in production.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Structured adversarial testing</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Prompt injection</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Data exfiltration</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Policy bypass, tool misuse. PM practice</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Attack taxonomy</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Severity scoring</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Fix-regression suites, disclosure process. Metrics</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Attack success rate by class, time-to-fix. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Present an eval plan with thresholds</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Slices and a launch go/no-go rule. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Red-teaming as an eval discipline: attack libraries, severity, regression on fixes into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Red-teaming as an eval discipline: attack libraries, severity, regression on fixes under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Red-teaming as an eval discipline: attack libraries, severity, regression on fixes is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Red-teaming as an eval discipline is structured adversarial testing of an AI system: a maintained library of attacks — prompt injection, data exfiltration, policy bypass, tool misuse, social engineering of the agent — each with a severity rating, run repeatedly as regression tests whenever prompts, models, tools, or guardrails change. It differs from a one-off security exercise in that attacks become permanent test cases with owners, pass criteria, and time-to-fix tracking, and new attack classes are added from incidents, research, and production abuse.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A castle tested once by a friendly inspector is not secure; it needs people paid to keep trying the walls, and every successful breach becomes a permanent checkpoint. Red-teaming institutionalises the attacker so defences are measured continuously rather than asserted at launch.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>attack library (injection, exfiltration, bypass, misuse)
+        |  severity-rated, run on every change
+        v
+pass/fail regression suite --&gt; fix --&gt; attack stays in library</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Build an attack taxonomy matched to your surface: direct prompt injection (user tries to override instructions), indirect injection (malicious content in retrieved documents, emails, or web pages the agent reads), exfiltration (extracting system prompts, other customers' data, credentials), tool misuse (tricking the agent into unauthorised refunds, deletions, messages), policy bypass (disallowed content via encoding, role-play, multilingual obfuscation), and denial-of-wallet (loops that burn tokens or API spend). Score each attack by severity = impact × exploitability, and track attack success rate (ASR) per class:</p>
+<pre><code>ASR_class = successful attacks in class / attempts in class
+risk exposure ≈ Σ_class ASR_class × attempts_expected × avg_loss_per_success</code></pre>
+<p>A 2% ASR on exfiltration of payment data outweighs a 40% ASR on mild profanity. Defence is layered: input filtering, instruction hierarchy and privilege separation (retrieved content is data, never instructions), least-privilege tool scopes, confirmation gates on irreversible actions, output scanning, and rate limits. Every confirmed breach enters the regression library with a minimised reproduction; a fix is not done until the attack and its near variants fail. Variants matter: paraphrase, translate, encode, and multi-turn escalation versions of each attack prevent overfitting to one phrasing. Run cadence: full library in CI for prompt/model/tool changes, continuous automated probing in production with synthetic attacks, and periodic human red-team engagements for novel classes automation cannot invent. Disclosure process: internal severity SLAs (critical fix or disable feature within days), and a channel for external researchers.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a document-QA agent with email access faces a 300-attack library. Initial ASR: direct injection 18%, indirect injection via poisoned documents 31%, exfiltration of other tenants' documents 6%, tool misuse (sending email to attacker-chosen addresses) 22%. The indirect-injection number drives the roadmap: retrieved content is wrapped as untrusted data, the agent loses direct send permission (drafts require user confirmation), and tool scopes are cut to read-only by default. Rerun: indirect ASR falls to 4%, tool misuse to 1%, exfiltration to 0 of 50 attempts. Residual 4% is accepted for launch with output scanning and monitoring, because the remaining successes only alter tone, not data or actions — severity, not just rate, sets the bar.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Finds</th><th>Misses</th><th>Cadence</th></tr></thead><tbody>
+<tr><td>Automated attack library in CI</td><td>Regressions, known classes at scale</td><td>Novel attack classes</td><td>Every change</td></tr>
+<tr><td>Human red team</td><td>Creative, chained, novel attacks</td><td>Coverage breadth; expensive</td><td>Quarterly / pre-launch</td></tr>
+<tr><td>Production abuse monitoring</td><td>Real attacker behaviour</td><td>Attacks that already succeeded quietly</td><td>Continuous</td></tr>
+<tr><td>Guardrail vendor filters</td><td>Commodity injection/jailbreak patterns</td><td>App-specific tool/data risks</td><td>Always on, never sufficient alone</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Red-teaming as an eval discipline: attack libraries, severity, regression on fixes in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>One-and-done theatre:</strong> a pre-launch report with no regression library; the next prompt edit reopens the hole.</li>
+<li><strong>ASR without severity:</strong> celebrating a low average while a critical class succeeds; report per class weighted by loss.</li>
+<li><strong>Overfitting to phrasing:</strong> blocking the exact test string while paraphrases sail through; every attack ships with variants.</li>
+<li><strong>Testing the model, not the system:</strong> the model refuses, but the tool layer executes anyway; attack the full agent including tools, memory, and retrieval.</li>
+<li><strong>No kill switch:</strong> a critical live exploit with no way to disable the feature or tool quickly turns a bug into an incident.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Your agent reads customer emails and can issue refunds. Top attacks?</strong> A: Indirect injection in email bodies instructing refunds to attacker accounts, exfiltration of other customers' data, and social engineering across turns; defences are untrusted-content handling, least-privilege tools, confirmation gates, and amount limits.</p>
+<p><strong>Q: What ASR is acceptable at launch?</strong> A: Severity-tiered: near-zero for data exfiltration and unauthorised money movement, higher tolerance for cosmetic policy slips with monitoring; state the residual risk explicitly to approvers.</p>
+<p><strong>Q: A fix blocks the reported attack. Done?</strong> A: No — add minimised repro plus paraphrase/encoding/multi-turn variants to the regression library and rerun the whole class.</p>
+<p><strong>Q: Build or buy guardrails?</strong> A: Buy commodity filters if useful, but app-specific risks (your tools, your data boundaries) need your own library; vendor scores never substitute for system-level ASR.</p>
+<p><strong>Q: How do you prioritise red-team findings?</strong> A: Expected loss: ASR × realistic attempt volume × loss per success, with critical-severity items jumping the queue regardless of rate.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Taxonomy: direct/indirect injection, exfiltration, tool misuse, policy bypass, denial-of-wallet.</li>
+<li>Track ASR per class, weighted by severity; averages hide critical holes.</li>
+<li>Retrieved content is data, never instructions; least-privilege tools; confirm irreversible actions.</li>
+<li>Every breach becomes a permanent regression case with variants.</li>
+<li>CI library + production probing + periodic human red team; keep a kill switch.</li>
 </ul></article><nav class='pager'><a href='0373-simulation-synthetic-users-simulated-environments-for-agent-evals.html'>&larr; Simulation &amp; synthetic users: simulated environments for agent evals</a><a class='next' href='0375-human-review-operations-annotation-quality-reviewer-ux-cost-per-label.html'>Human review operations: annotation quality, reviewer UX, cost per label &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
