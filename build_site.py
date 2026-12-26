@@ -16,6 +16,7 @@ def inline(s):
     s = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", s)
     s = re.sub(r"(?<!\*)\*([^*]+)\*(?!\*)", r"<em>\1</em>", s)
     s = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', s)
+    s = re.sub(r"\$([^$]+)\$", lambda m: "\\(" + m.group(1) + "\\\)", s)
     return s
 
 def slugify(s):
@@ -29,6 +30,18 @@ def md_to_html(md):
         if in_list: out.append(f"</{in_list}>"); in_list = None
     while i < len(lines):
         line = lines[i]
+        if line.strip().startswith("<svg") or line.strip().startswith("<figure") or line.strip().startswith("<div class=\"diagram"):
+            close_list(); buf=[line]
+            while i+1 < len(lines) and "</svg>" not in lines[i] and "</figure>" not in lines[i]:
+                i+=1; buf.append(lines[i])
+            out.append("\n".join(buf)); i+=1; continue
+        if line.strip()=="$$":
+            close_list(); buf=[]; i+=1
+            while i < len(lines) and lines[i].strip()!="$$":
+                buf.append(lines[i]); i+=1
+            out.append('<div class="math-display">\\['+esc("\n".join(buf))+'\\]</div>'); i+=1; continue
+        if line.strip().startswith("$$") and line.strip().endswith("$$") and len(line.strip())>4:
+            close_list(); out.append('<div class="math-display">\\['+esc(line.strip()[2:-2])+'\\]</div>'); i+=1; continue
         if line.strip().startswith("```"):
             if in_code:
                 out.append("<pre><code>" + esc("\n".join(code_buf)) + "</code></pre>")
@@ -94,7 +107,7 @@ def collect():
             url = rel[:-3] + ".html"
             pages.append({"meta": meta, "body": body, "url": url,
                           "group": meta.get("group", "Pages"),
-                          "order": int(meta.get("order", "9999")),
+                          "order": float(meta.get("order", "9999")),
                           "title": meta.get("title", f[:-3])})
     pages.sort(key=lambda p: (p["group"], p["order"], p["title"]))
     return pages
@@ -130,6 +143,9 @@ def render(page, pages):
 <title>{esc(page['title'])} · {esc(META['title'])}</title>
 <meta name="description" content="{esc(META.get('description',''))}">
 <link rel="stylesheet" href="{prefix}assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{{delimiters:[{{left:'\\\\[',right:'\\\\]',display:true}},{{left:'\\\\(',right:'\\\\)',display:false}}],throwOnError:false}})"></script>
 <script>try{{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}}catch(e){{}}</script>
 </head><body data-prefix="{prefix}">
 <header class="topbar">
@@ -142,7 +158,7 @@ def render(page, pages):
 <aside id="sidebar"><nav>{sidebar(pages, page['url'], prefix)}</nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article>{body_html}</article>{pager}
+<main><div id="progress"></div><nav class="crumbs"><a href="{prefix}index.html">Home</a> &rsaquo; {esc(page['group'])} &rsaquo; <span>{esc(page['title'])}</span></nav><article>{body_html}</article>{pager}
 <footer>{esc(META.get('footer',''))}</footer></main>
 <aside id="toc"><div class="toc-title">On this page</div>{toc_html}</aside>
 </div>

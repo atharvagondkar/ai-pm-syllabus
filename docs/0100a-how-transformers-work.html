@@ -1,0 +1,792 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How Transformers Work — Complete Deep Dive · AI PM Syllabus</title>
+<meta name="description" content="AI Product Manager syllabus: product sense, ML/LLM fluency, evals, agents, strategy and forward-deployed PM — topic-by-topic lessons.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
+</head><body data-prefix="">
+<header class="topbar">
+<button id="menuBtn" aria-label="Menu">&#9776;</button>
+<a class="brand" href="index.html">AI PM Syllabus</a>
+<button id="searchBtn">Search <kbd>Ctrl K</kbd></button>
+<button id="themeBtn" aria-label="Toggle theme">&#9789;</button>
+</header>
+<div class="layout">
+<aside id="sidebar"><nav><details class='nav-group'><summary>Latest — Dec 2026 update<span class='count'>149</span></summary><ul>
+<li><a href='0289-agent-harness-as-product-surface.html'>Agent harness as product surface</a></li>
+<li><a href='0290-mcp-for-pms.html'>MCP for PMs</a></li>
+<li><a href='0291-a2a-and-agent-to-agent-delegation.html'>A2A and agent-to-agent delegation</a></li>
+<li><a href='0292-ag-ui-agent-user-interaction-protocols.html'>AG-UI / agent-user interaction protocols</a></li>
+<li><a href='0293-agent-skills-skill-md.html'>Agent Skills (SKILL.md)</a></li>
+<li><a href='0294-autonomy-levels-and-autonomy-envelope.html'>Autonomy levels and autonomy envelope</a></li>
+<li><a href='0295-long-running-and-background-agents.html'>Long-running and background agents</a></li>
+<li><a href='0296-multi-agent-product-patterns.html'>Multi-agent product patterns</a></li>
+<li><a href='0297-coding-agents-changing-pm-work.html'>Coding agents changing PM work</a></li>
+<li><a href='0298-computer-use-and-browser-agents.html'>Computer-use and browser agents</a></li>
+<li><a href='0299-voice-and-multimodal-agents-as-products.html'>Voice and multimodal agents as products</a></li>
+<li><a href='0300-proactive-agents-and-ambient-ai.html'>Proactive agents and ambient AI</a></li>
+<li><a href='0301-context-engineering-for-pms.html'>Context engineering for PMs</a></li>
+<li><a href='0302-agent-memory-product-design.html'>Agent memory product design</a></li>
+<li><a href='0303-enterprise-knowledge-products.html'>Enterprise knowledge products</a></li>
+<li><a href='0304-data-flywheel-design.html'>Data flywheel design</a></li>
+<li><a href='0305-synthetic-data-products-and-risks.html'>Synthetic data products and risks</a></li>
+<li><a href='0306-personalisation-vs-privacy.html'>Personalisation vs privacy</a></li>
+<li><a href='0307-trajectory-evaluation.html'>Trajectory evaluation</a></li>
+<li><a href='0308-pass-k-vs-pass-k-reliability-thinking.html'>Pass@k vs Pass^k reliability thinking</a></li>
+<li><a href='0309-golden-sets-rubrics-human-eval-ops-inter-rater-agreement-llm-as-judge-calibratio.html'>Golden sets, rubrics, human eval ops, inter-rater agreement, LLM-as-judge calibration and biases</a></li>
+<li><a href='0310-eval-gated-launches.html'>Eval-gated launches</a></li>
+<li><a href='0311-observability-for-pms.html'>Observability for PMs</a></li>
+<li><a href='0312-online-ai-metrics.html'>Online AI metrics</a></li>
+<li><a href='0313-benchmark-literacy.html'>Benchmark literacy</a></li>
+<li><a href='0314-inference-economics-2.html'>Inference economics</a></li>
+<li><a href='0315-ai-pricing.html'>AI pricing</a></li>
+<li><a href='0316-model-selection-and-bake-offs.html'>Model selection and bake-offs</a></li>
+<li><a href='0317-build-buy-partner-and-platform-strategy.html'>Build/buy/partner and platform strategy</a></li>
+<li><a href='0318-ai-moats-after-model-commoditisation.html'>AI moats after model commoditisation</a></li>
+<li><a href='0319-responsible-ai-and-governance.html'>Responsible AI and governance</a></li>
+<li><a href='0320-ai-security-for-pms.html'>AI security for PMs</a></li>
+<li><a href='0321-ai-transformation.html'>AI transformation</a></li>
+<li><a href='0322-ai-prd-writing.html'>AI PRD writing</a></li>
+<li><a href='0323-ai-pm-interviews-2026.html'>AI PM interviews 2026</a></li>
+<li><a href='0324-mcp-architecture-deep-dive-hosts-clients-servers-tools-resources-prompts.html'>MCP architecture deep dive: hosts, clients, servers, tools/resources/prompts</a></li>
+<li><a href='0325-mcp-2026-07-28-stateless-core-no-handshake-sessions-server-discover-mrtr-cache-h.html'>MCP 2026-07-28 stateless core: no handshake/sessions, server/discover, MRTR, cache hints</a></li>
+<li><a href='0326-mcp-authorisation-enterprise-identity-oauth-cimd-vs-deprecated-dcr-scopes-consen.html'>MCP authorisation &amp; enterprise identity: OAuth, CIMD vs deprecated DCR, scopes, consent UX</a></li>
+<li><a href='0327-mcp-registry-discovery-server-trust-scoring-as-a-product.html'>MCP registry, discovery &amp; server trust scoring as a product</a></li>
+<li><a href='0328-mcp-gateway-as-product-surface-routing-policy-metering-audit.html'>MCP gateway as product surface: routing, policy, metering, audit</a></li>
+<li><a href='0329-mcp-security-tool-poisoning-rug-pulls-indirect-injection-via-tool-results.html'>MCP security: tool poisoning, rug pulls, indirect injection via tool results</a></li>
+<li><a href='0330-a2a-deep-dive-agent-cards-skills-opaque-agents-discovery.html'>A2A deep dive: Agent Cards, skills, opaque agents, discovery</a></li>
+<li><a href='0331-a2a-task-lifecycle-streaming-push-notifications-cancellation-artifacts-input-req.html'>A2A task lifecycle: streaming, push notifications, cancellation, artifacts, input-required</a></li>
+<li><a href='0332-mcp-inside-a2a-an-a2a-agent-using-mcp-tools-internally-composition-pattern.html'>MCP inside A2A: an A2A agent using MCP tools internally (composition pattern)</a></li>
+<li><a href='0333-a2a-agent-as-an-mcp-tool-wrapping-a-remote-agent-for-a-host-application.html'>A2A agent as an MCP tool: wrapping a remote agent for a host application</a></li>
+<li><a href='0334-protocol-stack-decision-mcp-vs-a2a-vs-ag-ui-vs-plain-apis.html'>Protocol stack decision: MCP vs A2A vs AG-UI vs plain APIs</a></li>
+<li><a href='0335-ag-ui-deep-dive-event-streams-shared-state-interrupts-generative-ui.html'>AG-UI deep dive: event streams, shared state, interrupts, generative UI</a></li>
+<li><a href='0336-agent-skills-deep-dive-skill-md-progressive-disclosure-allowed-tools-governance.html'>Agent Skills deep dive: SKILL.md, progressive disclosure, allowed-tools, governance</a></li>
+<li><a href='0337-agent-identity-delegation-chains-accountability-across-vendors.html'>Agent identity, delegation chains &amp; accountability across vendors</a></li>
+<li><a href='0338-supervisor-orchestrator-worker-pattern-routing-budgets-failure-isolation.html'>Supervisor / orchestrator–worker pattern: routing, budgets, failure isolation</a></li>
+<li><a href='0339-swarm-handoff-patterns-peer-agents-context-transfer-loop-prevention.html'>Swarm &amp; handoff patterns: peer agents, context transfer, loop prevention</a></li>
+<li><a href='0340-planner-executor-verifier-pattern-and-plan-quality-as-a-product-metric.html'>Planner–executor–verifier pattern and plan quality as a product metric</a></li>
+<li><a href='0341-critic-reviewer-debate-patterns-quality-gains-vs-cost-latency-multiplication.html'>Critic, reviewer &amp; debate patterns: quality gains vs cost/latency multiplication</a></li>
+<li><a href='0342-agents-as-tools-vs-handoffs-vs-subagents-choosing-the-delegation-primitive.html'>Agents-as-tools vs handoffs vs subagents: choosing the delegation primitive</a></li>
+<li><a href='0343-shared-state-blackboard-memory-conflicts-in-multi-agent-systems.html'>Shared state, blackboard &amp; memory conflicts in multi-agent systems</a></li>
+<li><a href='0344-multi-agent-cost-latency-reliability-maths-when-a-single-agent-wins.html'>Multi-agent cost, latency &amp; reliability maths: when a single agent wins</a></li>
+<li><a href='0345-harness-components-as-product-decisions-loop-tools-state-verification-recovery.html'>Harness components as product decisions: loop, tools, state, verification, recovery</a></li>
+<li><a href='0346-sandboxing-permissions-ux-filesystem-network-credentials-approval-scopes.html'>Sandboxing &amp; permissions UX: filesystem, network, credentials, approval scopes</a></li>
+<li><a href='0347-context-compaction-summarisation-context-rot-management.html'>Context compaction, summarisation &amp; context-rot management</a></li>
+<li><a href='0348-subagents-context-isolation-parallel-work-result-contracts-cost-control.html'>Subagents &amp; context isolation: parallel work, result contracts, cost control</a></li>
+<li><a href='0349-hooks-plugins-middleware-policy-injection-points-in-the-agent-loop.html'>Hooks, plugins &amp; middleware: policy injection points in the agent loop</a></li>
+<li><a href='0350-durable-agents-checkpointing-resumability-idempotency-exactly-once-actions.html'>Durable agents: checkpointing, resumability, idempotency, exactly-once actions</a></li>
+<li><a href='0351-failure-recovery-ux-retries-rollback-escalation-graceful-degradation.html'>Failure recovery UX: retries, rollback, escalation, graceful degradation</a></li>
+<li><a href='0352-harness-changes-are-product-changes-versioning-regression-testing-the-harness.html'>Harness changes are product changes: versioning &amp; regression-testing the harness</a></li>
+<li><a href='0353-naive-vs-advanced-vs-modular-rag-architecture-ladder-and-when-to-climb-it.html'>Naive vs advanced vs modular RAG: architecture ladder and when to climb it</a></li>
+<li><a href='0354-hybrid-search-reranking-as-product-trade-offs-bm25-vectors-cross-encoders.html'>Hybrid search &amp; reranking as product trade-offs: BM25 + vectors + cross-encoders</a></li>
+<li><a href='0355-graphrag-deep-dive-entity-graphs-community-summaries-global-vs-local-search.html'>GraphRAG deep dive: entity graphs, community summaries, global vs local search</a></li>
+<li><a href='0356-kag-knowledge-augmented-generation-schema-constrained-graph-logical-reasoning.html'>KAG (Knowledge Augmented Generation): schema-constrained graph + logical reasoning</a></li>
+<li><a href='0357-cag-cache-augmented-generation-preload-corpus-into-kv-cache-skip-retrieval.html'>CAG (Cache Augmented Generation): preload corpus into KV cache, skip retrieval</a></li>
+<li><a href='0358-mag-memory-augmented-generation-personal-memory-retrieval-products.html'>MAG (Memory Augmented Generation) &amp; personal-memory retrieval products</a></li>
+<li><a href='0359-tag-table-augmented-text-to-sql-structured-data-questions-done-safely.html'>TAG / table-augmented &amp; text-to-SQL: structured data questions done safely</a></li>
+<li><a href='0360-api-tool-augmented-retrieval-live-data-instead-of-indexed-snapshots.html'>API/tool-augmented retrieval: live data instead of indexed snapshots</a></li>
+<li><a href='0361-multimodal-rag-documents-with-tables-charts-images-audio-and-video.html'>Multimodal RAG: documents with tables, charts, images, audio and video</a></li>
+<li><a href='0362-agentic-rag-agents-that-plan-retrieval-iterate-and-verify-before-answering.html'>Agentic RAG: agents that plan retrieval, iterate, and verify before answering</a></li>
+<li><a href='0363-self-rag-crag-corrective-rag-self-critique-and-retrieval-correction-loops.html'>Self-RAG &amp; CRAG (Corrective RAG): self-critique and retrieval correction loops</a></li>
+<li><a href='0364-adaptive-rag-query-routing-no-retrieval-vs-single-step-vs-multi-step-by-difficul.html'>Adaptive RAG &amp; query routing: no-retrieval vs single-step vs multi-step by difficulty</a></li>
+<li><a href='0365-raptor-hierarchical-retrieval-summarisation-trees-for-long-documents.html'>RAPTOR &amp; hierarchical retrieval: summarisation trees for long documents</a></li>
+<li><a href='0366-vectorless-grep-style-agentic-search-exact-search-file-navigation-code-search.html'>Vectorless / grep-style agentic search: exact search, file navigation, code search</a></li>
+<li><a href='0367-citation-trust-ux-for-knowledge-products-groundedness-users-can-verify.html'>Citation &amp; trust UX for knowledge products: groundedness users can verify</a></li>
+<li><a href='0368-enterprise-knowledge-freshness-acls-deletions-permission-aware-retrieval.html'>Enterprise knowledge: freshness, ACLs, deletions &amp; permission-aware retrieval</a></li>
+<li><a href='0369-writing-the-eval-spec-quality-definition-failure-taxonomy-acceptance-thresholds.html'>Writing the eval spec: quality definition, failure taxonomy, acceptance thresholds</a></li>
+<li><a href='0370-golden-dataset-design-refresh-representativeness-edge-adversarial-slices-contami.html'>Golden dataset design &amp; refresh: representativeness, edge/adversarial slices, contamination</a></li>
+<li><a href='0371-llm-as-judge-calibration-agreement-with-humans-biases-judge-model-selection.html'>LLM-as-judge calibration: agreement with humans, biases, judge model selection</a></li>
+<li><a href='0372-trajectory-tool-call-evals-deep-dive-plan-quality-step-efficiency-side-effects.html'>Trajectory &amp; tool-call evals deep dive: plan quality, step efficiency, side effects</a></li>
+<li><a href='0373-simulation-synthetic-users-simulated-environments-for-agent-evals.html'>Simulation &amp; synthetic users: simulated environments for agent evals</a></li>
+<li><a href='0374-red-teaming-as-an-eval-discipline-attack-libraries-severity-regression-on-fixes.html'>Red-teaming as an eval discipline: attack libraries, severity, regression on fixes</a></li>
+<li><a href='0375-human-review-operations-annotation-quality-reviewer-ux-cost-per-label.html'>Human review operations: annotation quality, reviewer UX, cost per label</a></li>
+<li><a href='0376-eval-gated-launches-regression-ci-for-prompts-models-tools-and-harness.html'>Eval-gated launches &amp; regression CI for prompts, models, tools and harness</a></li>
+<li><a href='0377-online-evals-drift-quality-dashboards-from-launch-gate-to-continuous-quality.html'>Online evals, drift &amp; quality dashboards: from launch gate to continuous quality</a></li>
+<li><a href='0378-eval-metrics-vs-business-metrics-proving-ai-quality-moves-revenue-retention-cost.html'>Eval metrics vs business metrics: proving AI quality moves revenue/retention/cost</a></li>
+<li><a href='0379-trace-trees-for-agents-spans-for-model-calls-tools-retrieval-subagents.html'>Trace trees for agents: spans for model calls, tools, retrieval, subagents</a></li>
+<li><a href='0380-token-cost-latency-telemetry-attribution-by-user-feature-task-and-customer.html'>Token, cost &amp; latency telemetry: attribution by user, feature, task and customer</a></li>
+<li><a href='0381-version-attribution-prompt-model-tool-skill-and-harness-versions-on-every-trace.html'>Version attribution: prompt, model, tool, skill and harness versions on every trace</a></li>
+<li><a href='0382-feedback-loop-instrumentation-acceptance-edits-overrides-escalations-as-signals.html'>Feedback-loop instrumentation: acceptance, edits, overrides, escalations as signals</a></li>
+<li><a href='0383-quality-cost-slos-alerting-and-incident-response-for-ai-features.html'>Quality &amp; cost SLOs, alerting and incident response for AI features</a></li>
+<li><a href='0384-telemetry-privacy-pii-redaction-content-capture-policies-sampling-retention.html'>Telemetry privacy: PII redaction, content capture policies, sampling, retention</a></li>
+<li><a href='0385-opentelemetry-genai-conventions-observability-build-vs-buy-langfuse-langsmith-ph.html'>OpenTelemetry GenAI conventions &amp; observability build-vs-buy (Langfuse/LangSmith/Phoenix class)</a></li>
+<li><a href='0386-vllm-at-pm-depth-what-it-is-openai-compatible-serving-why-teams-self-host.html'>vLLM at PM depth: what it is, OpenAI-compatible serving, why teams self-host</a></li>
+<li><a href='0387-pagedattention-in-plain-terms-kv-cache-paging-and-memory-waste.html'>PagedAttention in plain terms: KV-cache paging and memory waste</a></li>
+<li><a href='0388-continuous-batching-iteration-level-scheduling-and-the-latency-throughput-dial.html'>Continuous batching: iteration-level scheduling and the latency/throughput dial</a></li>
+<li><a href='0389-prefix-caching-automatic-prefix-caching-prompt-design-for-cache-hits.html'>Prefix caching (automatic prefix caching) &amp; prompt design for cache hits</a></li>
+<li><a href='0390-chunked-prefill-mixing-long-prompts-with-decoding-to-protect-latency.html'>Chunked prefill: mixing long prompts with decoding to protect latency</a></li>
+<li><a href='0391-speculative-decoding-draft-models-acceptance-rates-when-it-stops-helping.html'>Speculative decoding: draft models, acceptance rates, when it stops helping</a></li>
+<li><a href='0392-quantisation-fp8-int8-int4-kv-cache-compression-quality-vs-capacity.html'>Quantisation (FP8/INT8/INT4) &amp; KV-cache compression: quality vs capacity</a></li>
+<li><a href='0393-kv-cache-tiering-offloading-gpu-cpu-disk-cache-hierarchies.html'>KV-cache tiering &amp; offloading: GPU/CPU/disk cache hierarchies</a></li>
+<li><a href='0394-disaggregated-prefill-decode-separate-pools-for-prompt-vs-generation.html'>Disaggregated prefill/decode: separate pools for prompt vs generation</a></li>
+<li><a href='0395-ttft-tpot-cost-per-task-maths-every-ai-pm-should-do-live.html'>TTFT, TPOT &amp; cost-per-task maths every AI PM should do live</a></li>
+<li><a href='0396-gpu-capacity-planning-ai-cogs-utilisation-autoscaling-cold-starts-peak-pricing.html'>GPU capacity planning &amp; AI COGS: utilisation, autoscaling, cold starts, peak pricing</a></li>
+<li><a href='0397-serving-stack-landscape-awareness-sglang-tensorrt-llm-dynamo-llama-cpp-vs-vllm.html'>Serving-stack landscape awareness: SGLang, TensorRT-LLM, Dynamo, llama.cpp vs vLLM</a></li>
+<li><a href='0398-edge-on-device-inference-as-product-strategy-privacy-latency-cost-shifting.html'>Edge &amp; on-device inference as product strategy: privacy, latency, cost shifting</a></li>
+<li><a href='0399-reasoning-models-test-time-compute-budgets-as-a-product-dial.html'>Reasoning models &amp; test-time compute budgets as a product dial</a></li>
+<li><a href='0400-moe-mixture-of-experts-model-routing-tiering-in-product-architecture.html'>MoE (mixture-of-experts) &amp; model routing/tiering in product architecture</a></li>
+<li><a href='0401-long-context-vs-rag-vs-cag-the-knowledge-architecture-decision.html'>Long context vs RAG vs CAG: the knowledge-architecture decision</a></li>
+<li><a href='0402-multimodal-omni-realtime-voice-models-product-implications.html'>Multimodal/omni &amp; realtime voice models: product implications</a></li>
+<li><a href='0403-post-training-levers-for-pms-rlhf-dpo-grpo-distillation-synthetic-data.html'>Post-training levers for PMs: RLHF, DPO, GRPO, distillation &amp; synthetic data</a></li>
+<li><a href='0404-agent-pricing-per-task-per-outcome-per-resolution-and-metering-by-protocol.html'>Agent pricing: per task, per outcome, per resolution — and metering by protocol</a></li>
+<li><a href='0405-agent-commerce-payments-awareness-agents-that-buy-book-and-pay.html'>Agent commerce &amp; payments awareness: agents that buy, book and pay</a></li>
+<li><a href='0406-hyperscaler-ai-platforms-compared-bedrock-agentcore-vs-gemini-enterprise-agent-p.html'>Hyperscaler AI platforms compared: Bedrock/AgentCore vs Gemini Enterprise Agent Platform vs Microsoft Foundry</a></li>
+<li><a href='0407-aws-for-ai-pms-amazon-bedrock-bedrock-agentcore-runtime-identity-memory-gateway.html'>AWS for AI PMs: Amazon Bedrock + Bedrock AgentCore (Runtime, Identity, Memory, Gateway)</a></li>
+<li><a href='0408-google-cloud-for-ai-pms-gemini-enterprise-agent-platform-vertex-ai-evolution-adk.html'>Google Cloud for AI PMs: Gemini Enterprise Agent Platform (Vertex AI evolution), ADK, Agent Runtime</a></li>
+<li><a href='0409-azure-for-ai-pms-microsoft-foundry-formerly-azure-ai-foundry-azure-openai-in-fou.html'>Azure for AI PMs: Microsoft Foundry (formerly Azure AI Foundry) + Azure OpenAI in Foundry Models</a></li>
+<li><a href='0410-model-catalogue-data-gravity-lock-in-negotiation-across-clouds.html'>Model catalogue, data gravity &amp; lock-in negotiation across clouds</a></li>
+<li><a href='0411-cloud-ai-pricing-on-demand-vs-provisioned-throughput-committed-use-discounts-mar.html'>Cloud AI pricing: on-demand vs provisioned throughput, committed-use discounts, marketplaces &amp; co-sell</a></li>
+<li><a href='0412-deployment-models-compared-saas-customer-vpc-single-tenant-on-prem-air-gapped-hy.html'>Deployment models compared: SaaS, customer VPC, single-tenant, on-prem/air-gapped, hybrid, edge</a></li>
+<li><a href='0413-enterprise-identity-governance-sso-scim-rbac-audit-logs-admin-controls.html'>Enterprise identity &amp; governance: SSO/SCIM, RBAC, audit logs, admin controls</a></li>
+<li><a href='0414-data-residency-sovereignty-retention-training-data-terms.html'>Data residency, sovereignty, retention &amp; training-data terms</a></li>
+<li><a href='0415-security-review-procurement-soc-2-hipaa-gdpr-dpdp-questionnaires-trust-centres.html'>Security review &amp; procurement: SOC 2, HIPAA, GDPR/DPDP, questionnaires, trust centres</a></li>
+<li><a href='0416-migration-multi-cloud-strategy-exit-portability-planning.html'>Migration, multi-cloud strategy &amp; exit/portability planning</a></li>
+<li><a href='0417-cogs-pricing-by-deployment-model-gpu-capacity-constraints-as-product-risk.html'>COGS &amp; pricing by deployment model; GPU capacity constraints as product risk</a></li>
+<li><a href='0418-enterprise-launch-rollout-pilot-shadow-mode-phased-rollout-change-management-sla.html'>Enterprise launch &amp; rollout: pilot, shadow mode, phased rollout, change management, SLA/support tiers</a></li>
+<li><a href='0419-build-vs-buy-vs-partner-per-cloud-capability.html'>Build vs buy vs partner per cloud capability</a></li>
+<li><a href='0420-fdpm-role-definition-vs-core-pm-fde-solutions-engineering-customer-success-profe.html'>FDPM role definition: vs core PM, FDE, solutions engineering, customer success, professional services</a></li>
+<li><a href='0421-embedded-discovery-learning-inside-customer-workflows-data-and-politics.html'>Embedded discovery: learning inside customer workflows, data and politics</a></li>
+<li><a href='0422-use-case-portfolio-selection-roi-business-case-building-with-customers.html'>Use-case portfolio selection &amp; ROI/business-case building with customers</a></li>
+<li><a href='0423-scoping-pilots-success-metrics-launch-criteria-eval-gates.html'>Scoping pilots: success metrics, launch criteria &amp; eval gates</a></li>
+<li><a href='0424-proving-value-in-production-from-demo-to-tangible-business-outcome.html'>Proving value in production: from demo to tangible business outcome</a></li>
+<li><a href='0425-designing-agent-solutions-with-engineering-pods-architecture-trade-offs-for-pms.html'>Designing agent solutions with engineering pods: architecture trade-offs for PMs</a></li>
+<li><a href='0426-when-ai-is-not-the-answer-rules-workflow-redesign-or-no-build-recommendations.html'>When AI is not the answer: rules, workflow redesign, or no-build recommendations</a></li>
+<li><a href='0427-adoption-change-management-champions-training-workflow-redesign.html'>Adoption &amp; change management: champions, training, workflow redesign</a></li>
+<li><a href='0428-expansion-motions-from-first-use-case-to-account-growth.html'>Expansion motions: from first use case to account growth</a></li>
+<li><a href='0429-bespoke-vs-generalisable-turning-field-evidence-into-roadmap-platform-feedback.html'>Bespoke vs generalisable: turning field evidence into roadmap &amp; platform feedback</a></li>
+<li><a href='0430-reusable-playbooks-eval-templates-deployment-assets.html'>Reusable playbooks, eval templates &amp; deployment assets</a></li>
+<li><a href='0431-partnering-sales-success-partner-engineering-shaping-scope-pre-signature.html'>Partnering sales, success &amp; partner engineering; shaping scope pre-signature</a></li>
+<li><a href='0432-handoff-to-steady-state-operations-support-ownership-transfer.html'>Handoff to steady state: operations, support, ownership transfer</a></li>
+<li><a href='0433-running-2-3-engagements-in-parallel-prioritisation-across-customers.html'>Running 2–3 engagements in parallel: prioritisation across customers</a></li>
+<li><a href='0434-executive-communication-difficult-trade-offs-saying-no-to-paying-customers.html'>Executive communication &amp; difficult trade-offs: saying no to paying customers</a></li>
+<li><a href='0435-pricing-packaging-forward-deployed-services-outcome-based-pricing.html'>Pricing &amp; packaging forward-deployed services; outcome-based pricing</a></li>
+<li><a href='0436-fdpm-interview-prep-customer-case-product-sense-under-deployment-constraints.html'>FDPM interview prep: customer case &amp; product sense under deployment constraints</a></li>
+<li><a href='0437-fdpm-interview-prep-metrics-evals-stakeholder-scenarios-with-follow-ups.html'>FDPM interview prep: metrics/evals &amp; stakeholder scenarios with follow-ups</a></li>
+</ul></details>
+<details class='nav-group'><summary>Start here<span class='count'>1</span></summary><ul>
+<li><a href='index.html'>Home</a></li>
+</ul></details>
+<details class='nav-group'><summary>TRACK A — Product Management Core (fundamentals, no gaps)<span class='count'>80</span></summary><ul>
+<li><a href='0001-what-product-management-is-isn-t.html'>What product management is/isn’t</a></li>
+<li><a href='0002-pm-vs-product-owner-vs-project-programme-manager.html'>PM vs product owner vs project/programme manager</a></li>
+<li><a href='0003-empowered-product-teams.html'>empowered product teams</a></li>
+<li><a href='0004-product-market-fit-definition-signals-false-signals.html'>product-market fit (definition, signals, false signals)</a></li>
+<li><a href='0005-problem-vs-solution-space.html'>problem vs solution space</a></li>
+<li><a href='0006-customer-user-buyer-distinctions-critical-in-b2b-fintech.html'>customer/user/buyer distinctions (critical in B2B fintech)</a></li>
+<li><a href='0007-personas-and-segmentation.html'>personas and segmentation</a></li>
+<li><a href='0008-user-interviews-recruiting-question-design-bias-synthesis.html'>user interviews (recruiting, question design, bias, synthesis)</a></li>
+<li><a href='0009-surveys-and-their-limits.html'>surveys and their limits</a></li>
+<li><a href='0010-opportunity-solution-trees.html'>opportunity solution trees</a></li>
+<li><a href='0011-assumption-mapping-and-riskiest-assumption-tests.html'>assumption mapping and riskiest-assumption tests</a></li>
+<li><a href='0012-discovery-vs-delivery-dual-track.html'>discovery vs delivery (dual track)</a></li>
+<li><a href='0013-prototyping-fidelity-ladder.html'>prototyping fidelity ladder</a></li>
+<li><a href='0014-mvp-vs-mlp-vs-pilot.html'>MVP vs MLP vs pilot</a></li>
+<li><a href='0015-concierge-wizard-of-oz-tests.html'>concierge/Wizard-of-Oz tests</a></li>
+<li><a href='0016-build-measure-learn.html'>build-measure-learn</a></li>
+<li><a href='0017-pivots-and-persevere-decisions.html'>pivots and persevere decisions</a></li>
+<li><a href='0018-product-lifecycle-stages.html'>product lifecycle stages</a></li>
+<li><a href='0019-platform-vs-feature-vs-product-thinking.html'>platform vs feature vs product thinking</a></li>
+<li><a href='0020-api-products-and-developer-experience-basics.html'>API products and developer experience basics</a></li>
+<li><a href='0021-information-architecture.html'>information architecture</a></li>
+<li><a href='0022-user-journeys-and-service-blueprints.html'>user journeys and service blueprints</a></li>
+<li><a href='0023-wireframes-and-figma-literacy-read-comment-prototype.html'>wireframes and Figma literacy (read, comment, prototype</a></li>
+<li><a href='0024-heuristic-evaluation.html'>heuristic evaluation</a></li>
+<li><a href='0025-accessibility-wcag-basics.html'>accessibility (WCAG basics)</a></li>
+<li><a href='0026-localisation-internationalisation-language-currency-date-rtl-awareness.html'>localisation/internationalisation (language, currency, date, RTL awareness)</a></li>
+<li><a href='0027-mobile-vs-web-vs-embedded-api-experiences.html'>mobile vs web vs embedded/API experiences</a></li>
+<li><a href='0028-empty-error-loading-states.html'>empty/error/loading states</a></li>
+<li><a href='0029-trust-design-in-finance-confirmations-receipts-reversibility.html'>trust design in finance (confirmations, receipts, reversibility)</a></li>
+<li><a href='0030-dark-patterns-and-ethical-design.html'>dark patterns and ethical design</a></li>
+<li><a href='0031-design-systems-awareness.html'>design systems awareness</a></li>
+<li><a href='0032-working-with-designers-critique-trade-offs-feasibility.html'>working with designers (critique, trade-offs, feasibility)</a></li>
+<li><a href='0033-full-syllabus.html'>Full syllabus</a></li>
+<li><a href='0034-prioritisation-rice-impact-effort-confidence-kano-moscow.html'>Prioritisation (RICE, impact/effort/confidence, Kano, MoSCoW</a></li>
+<li><a href='0035-roadmapping-outcome-based-now-next-later-theme-based-communicating-uncertainty.html'>roadmapping (outcome-based, Now/Next/Later, theme-based, communicating uncertainty)</a></li>
+<li><a href='0036-prds-and-product-specs-problem-users-scope-non-scope-requirements-acceptance-cri.html'>PRDs and product specs (problem, users, scope/non-scope, requirements, acceptance criteria, metrics, risks, rollout)</a></li>
+<li><a href='0037-user-stories-epics-backlog-refinement.html'>user stories, epics, backlog refinement</a></li>
+<li><a href='0038-agile-scrum-kanban-as-actually-practised.html'>Agile/Scrum/Kanban as actually practised</a></li>
+<li><a href='0039-sprint-planning-stand-ups-retros.html'>sprint planning, stand-ups, retros</a></li>
+<li><a href='0040-estimation-with-engineering-t-shirt-story-points-ranges-cone-of-uncertainty.html'>estimation with engineering (t-shirt, story points, ranges, cone of uncertainty)</a></li>
+<li><a href='0041-dependencies-and-critical-path.html'>dependencies and critical path</a></li>
+<li><a href='0042-release-management-feature-flags-phased-rollout-rollback.html'>release management, feature flags, phased rollout, rollback</a></li>
+<li><a href='0043-launch-checklists-and-go-to-market-readiness.html'>launch checklists and go-to-market readiness</a></li>
+<li><a href='0044-incident-postmortem-participation.html'>incident/postmortem participation</a></li>
+<li><a href='0045-technical-debt-conversations.html'>technical debt conversations</a></li>
+<li><a href='0046-scope-date-quality-risk-trade-offs.html'>scope/date/quality/risk trade-offs</a></li>
+<li><a href='0047-managing-up-and-exec-updates.html'>managing up and exec updates</a></li>
+<li><a href='0048-decision-memos-and-one-pagers.html'>decision memos and one-pagers</a></li>
+<li><a href='0049-meeting-and-writing-discipline.html'>meeting and writing discipline</a></li>
+<li><a href='0050-company-and-product-strategy.html'>Company and product strategy</a></li>
+<li><a href='0051-market-analysis-tam-sam-som-top-down-and-bottom-up.html'>market analysis (TAM/SAM/SOM top-down and bottom-up)</a></li>
+<li><a href='0052-competitive-analysis-and-positioning.html'>competitive analysis and positioning</a></li>
+<li><a href='0053-porter-s-five-forces-and-swot-at-usable-depth.html'>Porter’s five forces and SWOT at usable depth</a></li>
+<li><a href='0054-moats-network-effects-data-distribution-switching-costs-brand-trust-regulatory-c.html'>moats (network effects, data, distribution, switching costs, brand/trust, regulatory, cost)</a></li>
+<li><a href='0055-business-models-saas-transaction-take-rate-interchange-lending-spread-marketplac.html'>business models (SaaS, transaction/take-rate, interchange, lending spread, marketplace, platform/API monetisation)</a></li>
+<li><a href='0056-unit-economics-cac-ltv-payback-gross-contribution-margin.html'>unit economics (CAC, LTV, payback, gross/contribution margin)</a></li>
+<li><a href='0057-pricing-and-packaging-value-based-usage-seat-outcome-based.html'>pricing and packaging (value-based, usage, seat, outcome-based</a></li>
+<li><a href='0058-price-elasticity-awareness.html'>price elasticity awareness</a></li>
+<li><a href='0059-willingness-to-pay-research.html'>willingness-to-pay research)</a></li>
+<li><a href='0060-growth-loops-vs-funnels.html'>growth loops vs funnels</a></li>
+<li><a href='0061-acquisition-channels.html'>acquisition channels</a></li>
+<li><a href='0062-retention-as-growth.html'>retention as growth</a></li>
+<li><a href='0063-partnerships-and-ecosystem-strategy-schemes-issuers-processors-platforms.html'>partnerships and ecosystem strategy (schemes, issuers, processors, platforms)</a></li>
+<li><a href='0064-international-expansion-licensing-local-payment-methods-partnerships-localisatio.html'>international expansion (licensing, local payment methods, partnerships, localisation)</a></li>
+<li><a href='0065-okrs-and-goal-cascading.html'>OKRs and goal cascading</a></li>
+<li><a href='0066-portfolio-management.html'>portfolio management</a></li>
+<li><a href='0067-stakeholder-mapping.html'>Stakeholder mapping</a></li>
+<li><a href='0068-influencing-without-authority.html'>influencing without authority</a></li>
+<li><a href='0069-conflict-resolution.html'>conflict resolution</a></li>
+<li><a href='0070-negotiation-basics.html'>negotiation basics</a></li>
+<li><a href='0071-handling-being-overruled.html'>handling being overruled</a></li>
+<li><a href='0072-executive-communication-bluf-pre-reads-decision-asks.html'>executive communication (BLUF, pre-reads, decision asks)</a></li>
+<li><a href='0073-storytelling-with-data.html'>storytelling with data</a></li>
+<li><a href='0074-presenting-product-reviews.html'>presenting product reviews</a></li>
+<li><a href='0075-sales-support-ops-enablement.html'>sales/support/ops enablement</a></li>
+<li><a href='0076-working-with-risk-compliance-legal-finance.html'>working with risk, compliance, legal, finance</a></li>
+<li><a href='0077-cross-cultural-communication-for-singapore-apac-europe-australia-workplaces.html'>cross-cultural communication for Singapore/APAC, Europe, Australia workplaces</a></li>
+<li><a href='0078-remote-async-collaboration.html'>remote/async collaboration</a></li>
+<li><a href='0079-giving-and-receiving-feedback.html'>giving and receiving feedback</a></li>
+<li><a href='0080-hiring-and-mentoring-awareness.html'>hiring and mentoring awareness. ---</a></li>
+</ul></details>
+<details class='nav-group' open><summary>TRACK B — AI Product Management (core to frontier)<span class='count'>151</span></summary><ul>
+<li><a href='0081-ai-vs-ml-vs-deep-learning-vs-genai.html'>AI vs ML vs deep learning vs GenAI</a></li>
+<li><a href='0082-supervised-unsupervised-reinforcement-learning.html'>supervised/unsupervised/reinforcement learning</a></li>
+<li><a href='0083-classification-regression-ranking-clustering-forecasting-recommendation-anomaly.html'>classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection</a></li>
+<li><a href='0084-training-validation-test-overfitting-underfitting-bias-variance.html'>training/validation/test, overfitting/underfitting, bias–variance</a></li>
+<li><a href='0085-features-feature-engineering-leakage.html'>features, feature engineering, leakage</a></li>
+<li><a href='0086-labels-and-label-delay-quality.html'>labels and label delay/quality</a></li>
+<li><a href='0087-precision-recall-f1-roc-pr-curves-auc-calibration-threshold-tuning.html'>precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning</a></li>
+<li><a href='0088-confusion-matrices-in-fraud-credit-terms.html'>confusion matrices in fraud/credit terms</a></li>
+<li><a href='0089-linear-logistic-regression-decision-trees-random-forests-gradient-boosting-xgboo.html'>Classical ML Algorithms — Overview &amp; Map</a></li>
+<li><a href='0089a-linear-regression.html'>Linear Regression — Complete Deep Dive</a></li>
+<li><a href='0089b-logistic-regression.html'>Logistic Regression — Complete Deep Dive</a></li>
+<li><a href='0089c-decision-trees.html'>Decision Trees — Complete Deep Dive</a></li>
+<li><a href='0089d-random-forests.html'>Random Forests — Complete Deep Dive</a></li>
+<li><a href='0089e-gradient-boosting.html'>Gradient Boosting — Complete Deep Dive</a></li>
+<li><a href='0089f-xgboost.html'>XGBoost — Complete Deep Dive</a></li>
+<li><a href='0089g-lightgbm.html'>LightGBM — Complete Deep Dive</a></li>
+<li><a href='0090-embeddings-concept.html'>embeddings concept</a></li>
+<li><a href='0091-neural-networks-concept-layers-weights-training-loss-gradient-descent-intuition.html'>neural networks concept (layers, weights, training, loss, gradient descent intuition)</a></li>
+<li><a href='0092-data-pipelines-feature-stores-training-vs-serving-batch-vs-real-time-inference.html'>data pipelines, feature stores, training vs serving, batch vs real-time inference</a></li>
+<li><a href='0093-drift-data-concept-monitoring-retraining.html'>drift (data/concept), monitoring, retraining</a></li>
+<li><a href='0094-champion-challenger.html'>champion–challenger</a></li>
+<li><a href='0095-offline-vs-online-performance-gaps.html'>offline vs online performance gaps</a></li>
+<li><a href='0096-working-with-data-scientists-ml-engineers-framing-target-variables-feasibility-t.html'>working with data scientists/ML engineers (framing target variables, feasibility, timelines)</a></li>
+<li><a href='0097-ml-project-lifecycle-and-failure-modes.html'>ML project lifecycle and failure modes</a></li>
+<li><a href='0098-tokenisation-bpe-word-embeddings-to-contextual-embeddings.html'>Tokenisation (BPE), word embeddings to contextual embeddings</a></li>
+<li><a href='0099-rnn-lstm-to-transformers-why-attention-won.html'>RNN/LSTM to Transformers (why attention won)</a></li>
+<li><a href='0100-attention-and-self-attention-intuition.html'>attention and self-attention intuition</a></li>
+<li><a class='active' href='0100a-how-transformers-work.html'>How Transformers Work — Complete Deep Dive</a></li>
+<li><a href='0101-encoder-vs-decoder-vs-encoder-decoder-models.html'>encoder vs decoder vs encoder–decoder models</a></li>
+<li><a href='0102-transfer-learning-and-pre-training-fine-tuning-paradigm.html'>transfer learning and pre-training/fine-tuning paradigm</a></li>
+<li><a href='0103-nlp-tasks-classification-ner-extraction-summarisation-translation-sentiment.html'>NLP tasks (classification, NER, extraction, summarisation, translation, sentiment)</a></li>
+<li><a href='0104-computer-vision-tasks-classification-detection-ocr-document-ai-face-liveness-for.html'>computer vision tasks (classification, detection, OCR/document AI, face/liveness for KYC</a></li>
+<li><a href='0105-speech-asr-tts-speaker-diarisation-wake-word.html'>speech (ASR, TTS, speaker diarisation, wake word)</a></li>
+<li><a href='0106-diffusion-models-for-image-generation-at-concept-level.html'>diffusion models for image generation at concept level</a></li>
+<li><a href='0107-recommender-systems-collaborative-content-based-ranking-cold-start.html'>recommender systems (collaborative/content-based, ranking, cold start)</a></li>
+<li><a href='0108-how-llms-work.html'>How LLMs work</a></li>
+<li><a href='0109-pre-training-instruction-tuning-rlhf-rlaif-constitutional-ai-at-concept-level.html'>pre-training, instruction tuning, RLHF/RLAIF, constitutional AI at concept level</a></li>
+<li><a href='0110-reasoning-models-and-test-time-compute-thinking-budgets-when-reasoning-helps-hur.html'>reasoning models and test-time compute (thinking budgets, when reasoning helps/hurts cost/latency)</a></li>
+<li><a href='0111-model-families-and-selection-criteria-capability-context-latency-cost-modality-d.html'>model families and selection criteria (capability, context, latency, cost, modality, data residency, licence)</a></li>
+<li><a href='0112-closed-vs-open-weight-models.html'>closed vs open-weight models</a></li>
+<li><a href='0113-small-language-models-and-specialised-decision-models.html'>small language models and specialised/decision models</a></li>
+<li><a href='0114-mixture-of-experts-awareness.html'>mixture-of-experts awareness</a></li>
+<li><a href='0115-long-context-models-and-context-rot.html'>long-context models and context rot</a></li>
+<li><a href='0116-structured-outputs-and-json-mode.html'>structured outputs and JSON mode</a></li>
+<li><a href='0117-function-tool-calling.html'>function/tool calling</a></li>
+<li><a href='0118-guardrail-classifier-models.html'>guardrail/classifier models</a></li>
+<li><a href='0119-model-cards-benchmarks-and-why-public-benchmarks-mislead.html'>model cards, benchmarks (and why public benchmarks mislead</a></li>
+<li><a href='0120-vendor-evaluation-and-bake-offs.html'>vendor evaluation and bake-offs</a></li>
+<li><a href='0121-prompt-design.html'>Prompt design</a></li>
+<li><a href='0122-output-formatting-and-schema-enforcement.html'>output formatting and schema enforcement</a></li>
+<li><a href='0123-prompt-versioning-and-regression-testing.html'>prompt versioning and regression testing</a></li>
+<li><a href='0124-context-engineering-as-the-broader-discipline.html'>context engineering as the broader discipline</a></li>
+<li><a href='0125-context-compression-summarisation.html'>context compression/summarisation</a></li>
+<li><a href='0126-memory-short-term-long-term-episodic-user-profile.html'>memory (short-term, long-term, episodic, user profile</a></li>
+<li><a href='0127-personalisation-with-privacy-controls.html'>personalisation with privacy controls</a></li>
+<li><a href='0128-prompt-context-failure-modes-lost-in-the-middle-distraction-instruction-hierarch.html'>prompt/context failure modes (lost-in-the-middle, distraction, instruction hierarchy conflicts)</a></li>
+<li><a href='0129-token-budgeting-and-token-economics-yield-per-token.html'>token budgeting and token economics (yield per token)</a></li>
+<li><a href='0130-search-fundamentals.html'>Search fundamentals</a></li>
+<li><a href='0131-embeddings-deep-dive-dimensions-similarity-metrics-matryoshka-awareness.html'>embeddings deep-dive (dimensions, similarity metrics, Matryoshka awareness)</a></li>
+<li><a href='0132-chunking-strategies-fixed-semantic-structure-aware-parent-child.html'>chunking strategies (fixed, semantic, structure-aware, parent–child)</a></li>
+<li><a href='0133-ingestion-pipelines-parsing-pdfs-docs-tables-ocr-metadata-deduplication-freshnes.html'>ingestion pipelines (parsing PDFs/docs/tables, OCR, metadata, deduplication, freshness/updates, deletions)</a></li>
+<li><a href='0134-query-rewriting-hyde-awareness-reranking-contextual-retrieval-compression.html'>query rewriting, HyDE awareness, reranking, contextual retrieval/compression</a></li>
+<li><a href='0135-citations-and-groundedness.html'>citations and groundedness</a></li>
+<li><a href='0136-access-control-in-retrieval-permission-aware-search.html'>access control in retrieval (permission-aware search</a></li>
+<li><a href='0137-multi-source-enterprise-search.html'>multi-source/enterprise search</a></li>
+<li><a href='0138-knowledge-graphs-and-graphrag.html'>knowledge graphs and GraphRAG</a></li>
+<li><a href='0139-structured-data-llm-text-to-sql-semantic-layers-metrics-stores.html'>structured data + LLM (text-to-SQL, semantic layers, metrics stores)</a></li>
+<li><a href='0140-rag-failure-taxonomy-retrieval-failure-vs-generation-failure-vs-stale-unauthoris.html'>RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content</a></li>
+<li><a href='0141-when-rag-is-wrong-small-static-knowledge-context-stuffing.html'>when RAG is wrong (small static knowledge → context stuffing</a></li>
+<li><a href='0142-behaviour-change-fine-tuning.html'>behaviour change → fine-tuning</a></li>
+<li><a href='0143-live-data-tools-apis.html'>live data → tools/APIs)</a></li>
+<li><a href='0144-rag-evaluation-recall-k-faithfulness-answer-relevance.html'>RAG evaluation (recall@k, faithfulness, answer relevance</a></li>
+<li><a href='0145-workflow-vs-agent-deterministic-steps-vs-model-directed-loops.html'>Workflow vs agent (deterministic steps vs model-directed loops</a></li>
+<li><a href='0146-agent-loop-anatomy-perceive-plan-act-observe.html'>agent loop anatomy (perceive–plan–act–observe)</a></li>
+<li><a href='0147-planning-and-task-decomposition.html'>planning and task decomposition</a></li>
+<li><a href='0148-tool-design-contracts-schemas-idempotency-error-handling-least-privilege.html'>tool design (contracts, schemas, idempotency, error handling, least privilege)</a></li>
+<li><a href='0149-function-calling-in-depth.html'>function calling in depth</a></li>
+<li><a href='0150-mcp-model-context-protocol.html'>MCP (Model Context Protocol)</a></li>
+<li><a href='0151-a2a-and-agent-to-agent-protocols-awareness.html'>A2A and agent-to-agent protocols awareness</a></li>
+<li><a href='0152-multi-agent-patterns-orchestrator-worker-subagents-critic-reflection-debate.html'>multi-agent patterns (orchestrator–worker, subagents, critic/reflection, debate</a></li>
+<li><a href='0153-agent-memory-and-state-checkpointing-resumability.html'>agent memory and state, checkpointing, resumability</a></li>
+<li><a href='0154-human-in-the-loop-and-approval-gates.html'>human-in-the-loop and approval gates</a></li>
+<li><a href='0155-autonomy-envelope-permissions-budgets-approval-thresholds-escalation.html'>autonomy envelope (permissions, budgets, approval thresholds, escalation)</a></li>
+<li><a href='0156-agent-harness-engineering-runtime-state-tool-execution-checks-recovery.html'>agent harness engineering (runtime, state, tool execution, checks, recovery)</a></li>
+<li><a href='0157-computer-browser-use-agents.html'>computer/browser use agents</a></li>
+<li><a href='0158-coding-agents-and-what-they-change-for-pms-spec-quality-review-prototyping-veloc.html'>coding agents and what they change for PMs (spec quality, review, prototyping velocity)</a></li>
+<li><a href='0159-voice-agents-and-real-time-agents.html'>voice agents and real-time agents</a></li>
+<li><a href='0160-proactive-background-agents.html'>proactive/background agents</a></li>
+<li><a href='0161-agent-failure-modes-loops-tool-misuse-compounding-errors-runaway-cost.html'>agent failure modes (loops, tool misuse, compounding errors, runaway cost</a></li>
+<li><a href='0162-agent-supervision-design-and-trust-architecture.html'>agent supervision design and trust architecture</a></li>
+<li><a href='0163-agent-evaluation-trajectory-evaluation-task-completion-tool-call-correctness-cos.html'>agent evaluation (trajectory evaluation, task completion, tool-call correctness, cost/time per task)</a></li>
+<li><a href='0164-why-evals-are-now-a-core-pm-skill.html'>Why evals are now a core PM skill</a></li>
+<li><a href='0165-defining-quality-and-failure-taxonomies.html'>defining quality and failure taxonomies</a></li>
+<li><a href='0166-golden-datasets-representative-edge-adversarial.html'>golden datasets (representative, edge, adversarial</a></li>
+<li><a href='0167-sourcing-from-production.html'>sourcing from production</a></li>
+<li><a href='0168-inter-rater-agreement.html'>inter-rater agreement</a></li>
+<li><a href='0169-refresh-discipline.html'>refresh discipline)</a></li>
+<li><a href='0170-offline-evals-exact-match-rubric-scoring-pairwise-comparison.html'>offline evals (exact match, rubric scoring, pairwise comparison)</a></li>
+<li><a href='0171-llm-as-judge-design-calibration-against-human-labels-biases.html'>LLM-as-judge (design, calibration against human labels, biases</a></li>
+<li><a href='0172-human-evaluation-operations-annotation-workflows-quality-control-cost.html'>human evaluation operations (annotation workflows, quality control, cost)</a></li>
+<li><a href='0173-rag-evals-agent-trajectory-evals-multimodal-evals.html'>RAG evals, agent/trajectory evals, multimodal evals</a></li>
+<li><a href='0174-regression-suites-and-ci-quality-gates.html'>regression suites and CI quality gates</a></li>
+<li><a href='0175-shadow-mode-canary-phased-rollout-with-quality-gates.html'>shadow mode, canary, phased rollout with quality gates</a></li>
+<li><a href='0176-online-metrics-task-success-acceptance-edit-override-rates-escalation-csat-busin.html'>online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome)</a></li>
+<li><a href='0177-observability-and-tracing-prompt-response-tool-traces-latency-cost-errors.html'>observability and tracing (prompt/response/tool traces, latency, cost, errors</a></li>
+<li><a href='0178-drift-and-quality-monitoring.html'>drift and quality monitoring</a></li>
+<li><a href='0179-feedback-loops-explicit-implicit.html'>feedback loops (explicit/implicit</a></li>
+<li><a href='0180-error-analysis-method-sample-failures-cluster-fix-biggest-cluster-re-eval.html'>error analysis method (sample failures, cluster, fix biggest cluster, re-eval)</a></li>
+<li><a href='0181-launch-go-no-go-thresholds-and-rollback-triggers.html'>launch go/no-go thresholds and rollback triggers</a></li>
+<li><a href='0182-continuous-calibration-development-loop.html'>continuous calibration/development loop</a></li>
+<li><a href='0183-eval-cost-management.html'>eval cost management</a></li>
+<li><a href='0184-copilot-vs-autopilot-vs-agent-ux.html'>Copilot vs autopilot vs agent UX</a></li>
+<li><a href='0185-confidence-communication.html'>confidence communication</a></li>
+<li><a href='0186-undo-and-reversibility.html'>undo and reversibility</a></li>
+<li><a href='0187-progressive-disclosure-of-ai-reasoning-actions.html'>progressive disclosure of AI reasoning/actions</a></li>
+<li><a href='0188-approval-and-intervention-ux.html'>approval and intervention UX</a></li>
+<li><a href='0189-expectation-setting-and-capability-communication.html'>expectation setting and capability communication</a></li>
+<li><a href='0190-error-recovery-and-graceful-degradation.html'>error recovery and graceful degradation</a></li>
+<li><a href='0191-feedback-capture-ux.html'>feedback capture UX</a></li>
+<li><a href='0192-personalisation-controls-and-memory-transparency.html'>personalisation controls and memory transparency</a></li>
+<li><a href='0193-voice-ux-turn-taking-interruption-latency.html'>voice UX (turn-taking, interruption, latency)</a></li>
+<li><a href='0194-multimodal-input-ux-image-document-upload.html'>multimodal input UX (image/document upload)</a></li>
+<li><a href='0195-accessibility-of-ai-features.html'>accessibility of AI features</a></li>
+<li><a href='0196-trust-calibration-avoiding-both-distrust-and-automation-bias-over-reliance.html'>trust calibration (avoiding both distrust and automation bias/over-reliance)</a></li>
+<li><a href='0197-ai-feature-onboarding.html'>AI feature onboarding</a></li>
+<li><a href='0198-designing-for-the-wrong-answer-case-in-finance.html'>designing for the wrong-answer case in finance</a></li>
+<li><a href='0199-ai-product-strategy.html'>AI product strategy</a></li>
+<li><a href='0200-ai-moats-when-models-are-commodities-proprietary-data-feedback-loops-workflow-em.html'>AI moats when models are commodities (proprietary data/feedback loops, workflow embedding, distribution, trust/regulator</a></li>
+<li><a href='0201-build-buy-partner-for-models-and-platforms.html'>build/buy/partner for models and platforms</a></li>
+<li><a href='0202-model-orchestration-and-routing-frontier-vs-small-vs-specialised-cascades.html'>model orchestration and routing (frontier vs small vs specialised, cascades)</a></li>
+<li><a href='0203-inference-economics.html'>inference economics</a></li>
+<li><a href='0204-ai-pricing-models-seat-usage-outcome-resolution-based.html'>AI pricing models (seat, usage, outcome/resolution-based)</a></li>
+<li><a href='0205-ai-gateways-as-product-strategy.html'>AI gateways as product strategy</a></li>
+<li><a href='0206-platform-vs-point-solutions.html'>platform vs point solutions</a></li>
+<li><a href='0207-ai-roadmap-under-model-uncertainty-capability-overhang-planning-for-next-model-g.html'>AI roadmap under model uncertainty (capability overhang, planning for next model generation)</a></li>
+<li><a href='0208-make-vs-wait-decisions.html'>make-vs-wait decisions</a></li>
+<li><a href='0209-organisational-ai-transformation-workflow-redesign-vs-feature-sprinkling-change.html'>organisational AI transformation (workflow redesign vs feature sprinkling, change management, AI literacy, new roles)</a></li>
+<li><a href='0210-vendor-risk-lock-in-exit-plans.html'>vendor risk, lock-in, exit plans</a></li>
+<li><a href='0211-measuring-ai-roi-honestly-attribution-counterfactuals.html'>measuring AI ROI honestly (attribution, counterfactuals)</a></li>
+<li><a href='0212-ai-harms-taxonomy-bias-fairness-hallucination-harm-privacy-security-misinformati.html'>AI harms taxonomy (bias/fairness, hallucination harm, privacy, security, misinformation, over-reliance, exclusion)</a></li>
+<li><a href='0213-fairness-in-credit-fraud-disparate-impact-explainability-adverse-action-reasons.html'>fairness in credit/fraud (disparate impact, explainability, adverse-action reasons, appeal paths)</a></li>
+<li><a href='0214-human-oversight-design.html'>human oversight design</a></li>
+<li><a href='0215-audit-trails-and-record-keeping.html'>audit trails and record-keeping</a></li>
+<li><a href='0216-model-risk-management-validation-documentation-monitoring-governance-committees.html'>model risk management (validation, documentation, monitoring, governance committees)</a></li>
+<li><a href='0217-privacy-pii-data-minimisation-consent-retention-data-residency-pdpa-gdpr-basics.html'>privacy (PII, data minimisation, consent, retention, data residency, PDPA/GDPR basics, training-data use by vendors)</a></li>
+<li><a href='0218-ai-security-at-pm-level-prompt-injection-direct-indirect-jailbreaks-data-exfiltr.html'>AI security at PM level (prompt injection direct/indirect, jailbreaks, data exfiltration via tools, excessive agency, OW</a></li>
+<li><a href='0219-content-and-advice-boundaries-financial-advice-limits.html'>content and advice boundaries (financial advice limits)</a></li>
+<li><a href='0220-regulation-awareness.html'>regulation awareness</a></li>
+<li><a href='0221-ai-governance-operating-models-policies-risk-tiers-approval-workflows-model-inve.html'>AI governance operating models (policies, risk tiers, approval workflows, model inventory)</a></li>
+<li><a href='0222-incident-response-for-ai-failures.html'>incident response for AI failures</a></li>
+<li><a href='0223-environmental-cost-awareness.html'>environmental/cost awareness. --</a></li>
+</ul></details>
+<details class='nav-group'><summary>TRACK C — AI Engineering (builder track: your technical stand-out)<span class='count'>3</span></summary><ul>
+<li><a href='0224-1-structured-extraction-service.html'>1. Structured extraction service</a></li>
+<li><a href='0225-eval-set-cost-latency-log-c1-c4-b7-2-production-rag-assistant.html'>eval set + cost/latency log. [C1, C4, B7] 2. Production RAG assistant</a></li>
+<li><a href='0226-benchmark-quality-cost-latency-vs-frontier-api-c7-c8-5-multimodal-voice-build.html'>benchmark quality/cost/latency vs frontier API. [C7, C8] 5. Multimodal/voice build</a></li>
+</ul></details>
+<details class='nav-group'><summary>TRACK D — Fintech Domain and Regional Depth<span class='count'>31</span></summary><ul>
+<li><a href='0227-value-chain-issuer-acquirer-scheme-processor-gateway-psp.html'>Value chain (issuer, acquirer, scheme, processor, gateway, PSP)</a></li>
+<li><a href='0228-authorisation-clearing-settlement.html'>authorisation/clearing/settlement</a></li>
+<li><a href='0229-interchange-scheme-fees-processing-costs.html'>interchange, scheme fees, processing costs</a></li>
+<li><a href='0230-cards-credit-debit-prepaid-tokenisation-3-d-secure-wallets-account-to-account-an.html'>cards (credit/debit/prepaid), tokenisation, 3-D Secure, wallets, account-to-account and real-time payments (PayNow/FAST,</a></li>
+<li><a href='0231-cross-border-payments-correspondent-banking-fx-corridors-swift-gpi-awareness-loc.html'>cross-border payments (correspondent banking, FX, corridors, SWIFT/gpi awareness, local payout rails)</a></li>
+<li><a href='0232-merchant-acquiring-and-onboarding.html'>merchant acquiring and onboarding</a></li>
+<li><a href='0233-disputes-chargebacks-lifecycle-and-evidence.html'>disputes/chargebacks lifecycle and evidence</a></li>
+<li><a href='0234-refunds-partial-captures-recurring-subscriptions.html'>refunds, partial captures, recurring/subscriptions</a></li>
+<li><a href='0235-treasury-liquidity-basics.html'>treasury/liquidity basics</a></li>
+<li><a href='0236-embedded-finance-baas.html'>embedded finance/BaaS</a></li>
+<li><a href='0237-stablecoins-tokenised-deposits-cbdc-awareness-and-regulatory-status-by-region.html'>stablecoins/tokenised deposits/CBDC awareness and regulatory status by region</a></li>
+<li><a href='0238-fraud-typologies-card-not-present-account-takeover-synthetic-identity-first-part.html'>Fraud typologies (card-not-present, account takeover, synthetic identity, first-party misuse, scams/social engineering,</a></li>
+<li><a href='0239-fraud-detection-stack-rules-ml-models-device-behavioural-signals-consortium-data.html'>fraud detection stack (rules, ML models, device/behavioural signals, consortium data)</a></li>
+<li><a href='0240-authentication-vs-fraud-prevention.html'>authentication vs fraud prevention</a></li>
+<li><a href='0241-credit-lifecycle-origination-underwriting-bureau-data-pricing-for-risk-portfolio.html'>credit lifecycle (origination, underwriting, bureau data, pricing for risk, portfolio monitoring, collections)</a></li>
+<li><a href='0242-aml-kyc-cdd-edd-sanctions-pep-screening-transaction-monitoring-sar-str-concepts.html'>AML/KYC (CDD/EDD, sanctions/PEP screening, transaction monitoring, SAR/STR concepts)</a></li>
+<li><a href='0243-regulatory-reporting-awareness.html'>regulatory reporting awareness</a></li>
+<li><a href='0244-model-risk-governance-in-banks.html'>model risk governance in banks</a></li>
+<li><a href='0245-consumer-protection-and-complaints-handling.html'>consumer protection and complaints handling</a></li>
+<li><a href='0246-financial-crime-ops-and-analyst-workflows-where-ai-copilots-agents-fit.html'>financial crime ops and analyst workflows (where AI copilots/agents fit)</a></li>
+<li><a href='0247-digital-banking-neobanks.html'>Digital banking/neobanks</a></li>
+<li><a href='0248-lending-bnpl-sme.html'>lending (BNPL, SME)</a></li>
+<li><a href='0249-wealth-robo-advice-boundaries.html'>wealth/robo-advice boundaries</a></li>
+<li><a href='0250-sme-finance-invoicing-reconciliation-accounting-integrations.html'>SME finance (invoicing, reconciliation, accounting integrations)</a></li>
+<li><a href='0251-b2b-payments-and-erp-integration.html'>B2B payments and ERP integration</a></li>
+<li><a href='0252-loyalty-offers-card-linked.html'>loyalty/offers (card-linked)</a></li>
+<li><a href='0253-financial-inclusion-in-southeast-asia.html'>financial inclusion in Southeast Asia</a></li>
+<li><a href='0254-singapore.html'>Singapore</a></li>
+<li><a href='0255-southeast-asia.html'>Southeast Asia</a></li>
+<li><a href='0256-europe.html'>Europe</a></li>
+<li><a href='0257-australia.html'>Australia</a></li>
+</ul></details>
+<details class='nav-group'><summary>TRACK E — Interview and Career Execution<span class='count'>31</span></summary><ul>
+<li><a href='0258-explaining-career-transitions-and-role-changes.html'>Explaining career transitions and role changes</a></li>
+<li><a href='0259-six-plus-star-stories-with-real-numbers.html'>six-plus STAR stories with real numbers</a></li>
+<li><a href='0260-leadership-principles-mapping-per-firm-type-bank-vs-fintech-vs-big-tech.html'>leadership principles mapping per firm type (bank vs fintech vs big tech)</a></li>
+<li><a href='0261-failure-and-conflict-stories.html'>failure and conflict stories</a></li>
+<li><a href='0262-why-ai-pm-why-fintech-why-this-firm-variants.html'>“why AI PM, why fintech, why this firm” variants</a></li>
+<li><a href='0263-questions-to-ask-interviewers.html'>questions to ask interviewers</a></li>
+<li><a href='0264-reference-readiness.html'>reference readiness</a></li>
+<li><a href='0265-product-sense-cases.html'>Product sense cases</a></li>
+<li><a href='0266-execution-prioritisation.html'>execution/prioritisation</a></li>
+<li><a href='0267-take-home-structure-and-presentation.html'>take-home structure and presentation</a></li>
+<li><a href='0268-whiteboard-virtual-collaboration.html'>whiteboard/virtual collaboration</a></li>
+<li><a href='0269-time-management-per-round.html'>time management per round</a></li>
+<li><a href='0270-handling-hints-and-pushback.html'>handling hints and pushback</a></li>
+<li><a href='0271-mock-loops-with-scoring-rubric-and-weak-area-re-drills.html'>mock loops with scoring rubric and weak-area re-drills</a></li>
+<li><a href='0272-linkedin-as-primary-surface-headline-about-experience-bullets-aligned-to-narrati.html'>LinkedIn as primary surface (headline, about, experience bullets aligned to narrative, featured artefacts)</a></li>
+<li><a href='0273-portfolio-page-case-study-teardown-builder-projects-with-eval-results.html'>portfolio page (case study, teardown, builder projects with eval results)</a></li>
+<li><a href='0274-writing-cadence-one-substantive-post-week-from-current-study-build.html'>writing cadence (one substantive post/week from current study/build)</a></li>
+<li><a href='0275-github-for-builder-projects-clean-readmes-with-architecture-evals-costs.html'>GitHub for builder projects (clean READMEs with architecture, evals, costs)</a></li>
+<li><a href='0276-community-presence-fintech-ai-pm-communities-in-singapore-apac.html'>community presence (fintech/AI PM communities in Singapore/APAC</a></li>
+<li><a href='0277-consistency-and-credibility-over-volume.html'>consistency and credibility over volume</a></li>
+<li><a href='0278-no-fabricated-metrics-ever.html'>no fabricated metrics, ever</a></li>
+<li><a href='0279-target-company-research-firm-region-role-family-licence-scope-referral-path.html'>Target company research (firm, region, role family, licence/scope, referral path)</a></li>
+<li><a href='0280-role-family-cv-variants-ai-platform-risk-fraud-payments-ai-automation-copilots.html'>role-family CV variants (AI platform, risk/fraud, payments, AI automation/copilots)</a></li>
+<li><a href='0281-application-funnel-metrics-and-weekly-review.html'>application funnel metrics and weekly review</a></li>
+<li><a href='0282-recruiter-outreach-and-referral-asks.html'>recruiter outreach and referral asks</a></li>
+<li><a href='0283-interview-pipeline-management.html'>interview pipeline management</a></li>
+<li><a href='0284-offer-evaluation-compensation-scope-team-growth-total-package.html'>Offer evaluation (compensation, scope, team, growth, total package)</a></li>
+<li><a href='0285-negotiation-basics-2.html'>negotiation basics</a></li>
+<li><a href='0286-joining-logistics-and-handover-planning.html'>Joining logistics and handover planning</a></li>
+<li><a href='0287-background-check-readiness-accurate-dates-titles-documents.html'>background-check readiness (accurate dates/titles/documents). ---</a></li>
+<li><a href='0288-training-foundation-models-research-level-maths-proofs-cuda-kernel-optimisation.html'>Training foundation models, research-level maths/proofs, CUDA/kernel optimisation, novel architecture research, long cer</a></li>
+</ul></details></nav>
+<div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
+</aside>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>How Transformers Work — Complete Deep Dive</span></nav><article><h1 id="how-transformers-work-complete-deep-dive">How Transformers Work — Complete Deep Dive</h1>
+<blockquote>B2. Deep learning, NLP, vision, speech foundations [P1/L2–L3] — the complete mechanics behind every modern LLM: tokens, attention, positional encoding, feed-forward networks, residuals, training, inference, and what all of it costs.</blockquote>
+<h2 id="why-this-page-exists">Why this page exists</h2>
+<p>Almost every product decision in modern AI — context-window pricing, latency budgets, why retrieval usually beats stuffing a whole document into a prompt, why output tokens cost more than input tokens, why a model "forgets" the middle of a long contract — traces back to one architecture: the <strong>Transformer</strong>, introduced in Vaswani et al., <em>Attention Is All You Need</em> (2017). This page goes from first principles to the equations, a fully worked numerical example, working PyTorch code, and the product implications. If you can derive attention on a whiteboard and explain the KV cache to an engineer, you will hold your own in any AI PM interview loop.</p>
+<p><strong>Notation used throughout.</strong> \(n\\) = sequence length in tokens. \(d_{model}\\) (often just \(d\\)) = width of the residual stream, the vector size each token carries through the network. \(h\\) = number of attention heads. \(d_k\\) = dimension of each head's queries and keys; typically \(d_k = d_{model}/h\\). \(d_v\\) = dimension of values, usually equal to \(d_k\\). \(X \in \mathbb{R}^{n \times d_{model}}\\) = the matrix of token representations entering a layer, one row per token. \(L\\) = number of layers (blocks). A typical mid-size LLM might have \(d_{model} = 4096\\), \(h = 32\\), \(d_k = 128\\), \(L = 32\\).</p>
+<h2 id="1-tokens-and-embeddings-text-becomes-vectors">1. Tokens and embeddings: text becomes vectors</h2>
+<h3 id="1-1-tokenisation">1.1 Tokenisation</h3>
+<p>A Transformer never sees characters or words. It sees <strong>tokens</strong>: integer IDs from a fixed vocabulary, produced by a subword tokeniser such as byte-pair encoding (BPE), WordPiece, or SentencePiece. Common words are single tokens; rare words split into pieces. "Tokenisation" might become <code>token</code> + <code>isation</code>; a long account number might split digit by digit or into arbitrary chunks, which is one reason LLMs are unreliable at arithmetic on raw digit strings and at tasks like counting letters.</p>
+<p>Three product consequences follow immediately. First, <strong>you pay per token, not per word</strong> — roughly 0.75 English words per token as a rule of thumb, but code, JSON, tables, and non-English scripts tokenise far less efficiently, sometimes 2–4× more tokens for the same meaning. Second, the context window is a token budget shared by system prompt, history, retrieved documents, tool outputs, and the answer itself. Third, tokenisation artefacts are real failure modes: a model may treat <code>12345</code> and <code>123 45</code> as unrelated, and spelling or character-level tasks fight the representation.</p>
+<h3 id="1-2-token-embeddings">1.2 Token embeddings</h3>
+<p>Each token ID indexes a row of a learned <strong>embedding matrix</strong> \(E \in \mathbb{R}^{V \times d_{model}}\\), where \(V\\) is vocabulary size (often 32k–256k). The token's initial representation is that row: a dense vector of \(d_{model}\\) numbers. During training, gradient descent moves these vectors so that tokens used in similar contexts end up with similar vectors — geometry encodes meaning. The embedding matrix alone can be a large share of a small model's parameters: \(V = 128{,}000\\) and \(d_{model} = 4096\\) gives about 524 million parameters before a single layer is counted.</p>
+<p>Many models <strong>tie weights</strong>: the same matrix \(E\\) is reused (transposed) at the output to convert the final hidden state back into vocabulary logits. This saves parameters and often helps quality, because "tokens that mean similar things" and "tokens predicted in similar situations" are related facts.</p>
+<p>Crucially, the embedding of a token is <strong>context-free</strong> at input: the vector for "bank" is identical in "river bank" and "bank account". Everything interesting in a Transformer is about making these vectors contextual, layer by layer, through attention. The output of the final layer for each position is a contextual representation; for a decoder, it is turned into a probability distribution over the next token.</p>
+<h3 id="1-3-the-residual-stream">1.3 The residual stream</h3>
+<p>It helps to picture the network as a <strong>residual stream</strong>: each token position owns a \(d_{model}\\)-dimensional vector that flows from input to output, and each sub-layer (attention, then feed-forward) <em>reads</em> from the stream and <em>adds</em> an update back into it. Nothing is overwritten; information accumulates. This single design choice — additive updates plus normalisation — is what makes networks with 32, 64, or 100+ layers trainable at all, and it is why interpretability researchers talk about features "written into" and "read from" the stream.</p>
+<h2 id="2-positional-information-attention-is-order-blind">2. Positional information: attention is order-blind</h2>
+<p>Self-attention, as defined below, is <strong>permutation-equivariant</strong>: shuffle the input tokens and the outputs shuffle identically. "Dog bites man" and "man bites dog" would produce the same set of vectors. Word order must therefore be injected explicitly. There are three main schemes.</p>
+<h3 id="2-1-sinusoidal-positional-encoding-original">2.1 Sinusoidal positional encoding (original)</h3>
+<p>The 2017 paper adds a fixed vector \(PE(pos)\\) to each token embedding, where each dimension pair oscillates at a different frequency:</p>
+<div class="math-display">\[PE(pos, 2i) = \sin\left(\frac{pos}{10000^{2i/d_{model}}}\right), \qquad PE(pos, 2i+1) = \cos\left(\frac{pos}{10000^{2i/d_{model}}}\right)\]</div>
+<p>Low dimensions oscillate fast (changing every token), high dimensions slowly (changing over thousands of positions), so each position gets a unique "fingerprint" and the model can in principle compute relative offsets, because \(\sin(a+b)\\) is a linear function of \(\sin a\\) and \(\cos a\\). Worked mini-example with \(d_{model} = 4\\) at position 1: the denominators are \(10000^{0} = 1\\) and \(10000^{2/4} = 100\\), so \(PE(1) = [\sin 1, \cos 1, \sin 0.01, \cos 0.01] \approx [0.8415,\ 0.5403,\ 0.0100,\ 1.0000]\\).</p>
+<h3 id="2-2-learned-absolute-embeddings">2.2 Learned absolute embeddings</h3>
+<p>BERT and GPT-2 instead learned a positional embedding table, one vector per position up to a maximum length, added to the token embedding. Simple and effective within the trained length, but the model has literally no representation for position 1025 if it trained with 1024 — a hard context ceiling.</p>
+<h3 id="2-3-rope-rotary-position-embeddings-modern-standard">2.3 RoPE: rotary position embeddings (modern standard)</h3>
+<p>Most current LLMs (Llama, Mistral, Qwen, and many others) use <strong>RoPE</strong> (Su et al., 2021). Instead of adding position to the embedding, RoPE <em>rotates</em> each query and key vector by an angle proportional to its position, treating pairs of dimensions as 2D planes. For a pair \((x_1, x_2)\\) at position \(m\\) with frequency \(\theta\\):</p>
+<div class="math-display">\[\begin{pmatrix} x_1' \\ x_2' \end{pmatrix} = \begin{pmatrix} \cos m\theta &amp; -\sin m\theta \\ \sin m\theta &amp; \cos m\theta \end{pmatrix} \begin{pmatrix} x_1 \\ x_2 \end{pmatrix}\]</div>
+<p>The elegant property: the dot product between a query at position \(m\\) and a key at position \(n\\) then depends only on the <strong>relative</strong> offset \(m - n\\), not on absolute positions. Relative position is what language mostly cares about ("the previous noun", "three tokens back"), so RoPE generalises better and, with frequency-scaling tricks (NTK-aware scaling, YaRN), can be stretched to contexts far beyond training length — the mechanism behind many "now with 128k context" model updates. A related scheme, ALiBi, adds a distance penalty directly to attention scores. For a PM, the takeaway is that context extension is partly a positional-encoding engineering problem, and a model stretched beyond its trained length may degrade gracefully rather than fail loudly — which must be tested, not assumed.</p>
+<h2 id="3-queries-keys-values-deriving-q-k-v">3. Queries, keys, values: deriving Q, K, V</h2>
+<h3 id="3-1-the-retrieval-intuition">3.1 The retrieval intuition</h3>
+<p>Attention is differentiable information retrieval. Each token plays three roles simultaneously:</p>
+<ul>
+<li><strong>Query</strong> \(q\\): "what am I looking for?" — a verb might query for its subject; a pronoun for its antecedent; a closing bracket for its opener.</li>
+<li><strong>Key</strong> \(k\\): "what do I offer / advertise?" — the label other tokens match against.</li>
+<li><strong>Value</strong> \(v\\): "what content do I contribute if selected?" — the payload that actually gets mixed into other tokens.</li>
+</ul>
+<p>The database analogy is exact: queries match against keys to produce weights; weights combine values. Unlike a hard database lookup, the match is soft — every token contributes a little, weighted by relevance — which is what makes the whole thing differentiable and trainable end to end.</p>
+<h3 id="3-2-the-derivation">3.2 The derivation</h3>
+<p>Given input \(X \in \mathbb{R}^{n \times d_{model}}\\), three learned projection matrices produce Q, K, V:</p>
+<div class="math-display">\[Q = X W_Q, \qquad K = X W_K, \qquad V = X W_V\]</div>
+<p>where \(W_Q, W_K \in \mathbb{R}^{d_{model} \times d_k}\\) and \(W_V \in \mathbb{R}^{d_{model} \times d_v}\\) per head. These matrices are the learned parameters: training discovers what each head should look for, advertise, and pass along. Because Q, K, V all come from the same sequence \(X\\), this is <strong>self-attention</strong>. In <strong>cross-attention</strong> (Section 9), queries come from one sequence and keys/values from another.</p>
+<p>Why three separate projections rather than using \(X\\) directly? Because the three roles need different geometry. A token's key (how it is found) and its value (what it contributes) are different things: the word "it" wants to <em>find</em> a noun (query), be <em>found</em> as a pronoun (key), and <em>contribute</em> the referent's content once resolved (value). Separate projections let one \(d_{model}\\) vector serve all three roles in different subspaces, and let each head specialise in a different relationship type.</p>
+<h2 id="4-scaled-dot-product-attention">4. Scaled dot-product attention</h2>
+<h3 id="4-1-the-equation">4.1 The equation</h3>
+<div class="math-display">\[\mathrm{Attention}(Q, K, V) = \mathrm{softmax}\left(\frac{Q K^{\top}}{\sqrt{d_k}} + M\right) V\]</div>
+<p>Step by step: \(Q K^{\top}\\) is an \(n \times n\\) matrix of match scores — entry \((i, j)\\) is the dot product of token \(i\\)'s query with token \(j\\)'s key. Divide by \(\sqrt{d_k}\\) (explained next). Add a mask \(M\\) (zeros where attention is allowed, \(-\infty\\) where forbidden — future tokens in a decoder, padding tokens everywhere). Apply softmax <strong>row-wise</strong>, so each row becomes a probability distribution: how token \(i\\) distributes its attention over all tokens \(j\\). Multiply by \(V\\): each output row is a weighted average of value vectors. Output shape: \(n \times d_v\\) — same number of tokens, now context-enriched.</p>
+<h3 id="4-2-why-divide-by-sqrt-d-k">4.2 Why divide by \(\sqrt{d_k}\\)?</h3>
+<p>This is the most-asked derivation in interviews, and it is simple statistics. Suppose the components of \(q\\) and \(k\\) are independent random variables with mean 0 and variance 1 (a reasonable picture at initialisation). The dot product \(q \cdot k = \sum_{i=1}^{d_k} q_i k_i\\) is a sum of \(d_k\\) independent terms, each with variance 1, so the sum has variance \(d_k\\) and standard deviation \(\sqrt{d_k}\\). With \(d_k = 128\\), raw scores would typically have magnitude around \(\sqrt{128} \approx 11.3\\), and the largest of thousands of scores would be far bigger. Feed numbers like 30 or 50 into softmax and it saturates: one weight becomes ≈1, the rest ≈0, and — critically — the gradient of softmax in that saturated regime is ≈0. The model could barely learn which tokens to attend to; attention would be born as a hard, frozen argmax.</p>
+<p>Dividing by \(\sqrt{d_k}\\) restores the scores to roughly unit variance regardless of head dimension, keeping softmax in its responsive regime where gradients flow. That is the entire reason: <strong>variance control so softmax gradients survive</strong>. (Modern variants sometimes use learned temperature or QK-normalisation for the same purpose at very large scale, where attention logits can still grow during training — a real source of training instability in giant models.)</p>
+<h3 id="4-3-softmax-temperature-intuition">4.3 Softmax temperature intuition</h3>
+<p>Softmax converts scores to weights exponentially: a score advantage of 1 multiplies relative weight by \(e \approx 2.72\\); an advantage of 5 multiplies it by about 148. Attention is therefore naturally "spiky" — a few tokens dominate each row — but never fully hard, which preserves gradient flow to the losers. Note also that attention weights are <strong>not explanations</strong>: a high weight shows where information <em>could</em> flow, but the value vector's magnitude and downstream layers decide actual influence. Never promise a regulator that an attention map explains a decision.</p>
+<h2 id="5-worked-numerical-example-every-matrix-computed">5. Worked numerical example (every matrix computed)</h2>
+<p>Three tokens — call them A, B, C — with a toy \(d_{model} = 2\\) and one head with \(d_k = d_v = 2\\). We use a causal mask, as a decoder would.</p>
+<p>Input embeddings and projection matrices:</p>
+<div class="math-display">\[X = \begin{pmatrix} 1 &amp; 0 \\ 0 &amp; 1 \\ 1 &amp; 1 \end{pmatrix}, \quad W_Q = \begin{pmatrix} 1 &amp; 0 \\ 0 &amp; 2 \end{pmatrix}, \quad W_K = \begin{pmatrix} 1 &amp; 1 \\ 0 &amp; 1 \end{pmatrix}, \quad W_V = \begin{pmatrix} 2 &amp; 0 \\ 0 &amp; 1 \end{pmatrix}\]</div>
+<p><strong>Step 1 — project.</strong> \(Q = XW_Q\\), \(K = XW_K\\), \(V = XW_V\\):</p>
+<div class="math-display">\[Q = \begin{pmatrix} 1 &amp; 0 \\ 0 &amp; 2 \\ 1 &amp; 2 \end{pmatrix}, \quad K = \begin{pmatrix} 1 &amp; 1 \\ 0 &amp; 1 \\ 1 &amp; 2 \end{pmatrix}, \quad V = \begin{pmatrix} 2 &amp; 0 \\ 0 &amp; 1 \\ 2 &amp; 1 \end{pmatrix}\]</div>
+<p>Check row 3 of \(Q\\): \([1,1] \cdot W_Q = [1 \times 1 + 1 \times 0,\ 1 \times 0 + 1 \times 2] = [1, 2]\\). ✓</p>
+<p><strong>Step 2 — scores.</strong> \(QK^{\top}\\), then divide by \(\sqrt{d_k} = \sqrt{2} \approx 1.414\\):</p>
+<div class="math-display">\[QK^{\top} = \begin{pmatrix} 1 &amp; 0 &amp; 1 \\ 2 &amp; 2 &amp; 4 \\ 3 &amp; 2 &amp; 5 \end{pmatrix}, \qquad \frac{QK^{\top}}{\sqrt{2}} \approx \begin{pmatrix} 0.707 &amp; 0 &amp; 0.707 \\ 1.414 &amp; 1.414 &amp; 2.828 \\ 2.121 &amp; 1.414 &amp; 3.536 \end{pmatrix}\]</div>
+<p>Check entry \((3,1)\\): \(q_3 \cdot k_1 = [1,2] \cdot [1,1] = 1 + 2 = 3\\), and \(3/\sqrt{2} \approx 2.121\\). ✓</p>
+<p><strong>Step 3 — causal mask.</strong> Token \(i\\) may not attend to tokens after \(i\\), so entries above the diagonal become \(-\infty\\):</p>
+<div class="math-display">\[\begin{pmatrix} 0.707 &amp; -\infty &amp; -\infty \\ 1.414 &amp; 1.414 &amp; -\infty \\ 2.121 &amp; 1.414 &amp; 3.536 \end{pmatrix}\]</div>
+<p><strong>Step 4 — row-wise softmax.</strong> Row 1 has one legal entry, so its weight is 1. Row 2 has two equal scores, so weights are \(0.5, 0.5\\). Row 3: exponentiate (subtracting the max, 3.536, for numerical stability — softmax is shift-invariant): \(e^{2.121-3.536} = e^{-1.414} \approx 0.243\\), \(e^{1.414-3.536} = e^{-2.121} \approx 0.120\\), \(e^{0} = 1\\); sum \(\approx 1.363\\); dividing gives approximately \([0.178, 0.088, 0.734]\\).</p>
+<div class="math-display">\[A = \mathrm{softmax}(\cdot) \approx \begin{pmatrix} 1.000 &amp; 0 &amp; 0 \\ 0.500 &amp; 0.500 &amp; 0 \\ 0.178 &amp; 0.088 &amp; 0.734 \end{pmatrix}\]</div>
+<p>Each row sums to 1. Token C attends mostly to itself (0.734), somewhat to A (0.178), least to B (0.088) — exactly the soft retrieval behaviour we wanted.</p>
+<p><strong>Step 5 — mix values.</strong> Output \(= A V\\):</p>
+<div class="math-display">\[AV \approx \begin{pmatrix} 1.000 &amp; 0 &amp; 0 \\ 0.500 &amp; 0.500 &amp; 0 \\ 0.178 &amp; 0.088 &amp; 0.734 \end{pmatrix} \begin{pmatrix} 2 &amp; 0 \\ 0 &amp; 1 \\ 2 &amp; 1 \end{pmatrix} = \begin{pmatrix} 2.000 &amp; 0.000 \\ 1.000 &amp; 0.500 \\ 1.824 &amp; 0.822 \end{pmatrix}\]</div>
+<p>Check output row 3: \(0.178 \times [2,0] + 0.088 \times [0,1] + 0.734 \times [2,1] = [0.356 + 1.468,\ 0.088 + 0.734] = [1.824, 0.822]\\). ✓ Token C's new representation is mostly its own value, blended with A's — context has flowed. In a real model this output passes through an output projection, is added back into the residual stream, and the whole block repeats dozens of times, each layer building more abstract features: syntax early, semantics and task structure later (roughly speaking).</p>
+<svg viewBox="0 0 900 380" role="img" aria-label="Attention diagram: tokens project to queries keys values, scores are scaled masked and softmaxed, then values are mixed" style="width:100%;height:auto;display:block;max-width:900px;margin:1rem auto">
+<defs><marker id="arr1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-family="sans-serif" font-size="16" fill="currentColor">
+<rect x="20" y="150" width="130" height="80" rx="10" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="85" y="185" text-anchor="middle">Tokens X</text><text x="85" y="208" text-anchor="middle" font-size="13">n × d_model</text>
+<rect x="220" y="30" width="130" height="56" rx="10" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="285" y="55" text-anchor="middle">Q = X·W_Q</text><text x="285" y="75" text-anchor="middle" font-size="13">what I seek</text>
+<rect x="220" y="162" width="130" height="56" rx="10" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="285" y="187" text-anchor="middle">K = X·W_K</text><text x="285" y="207" text-anchor="middle" font-size="13">what I offer</text>
+<rect x="220" y="294" width="130" height="56" rx="10" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="285" y="319" text-anchor="middle">V = X·W_V</text><text x="285" y="339" text-anchor="middle" font-size="13">what I give</text>
+<rect x="440" y="90" width="190" height="80" rx="10" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="535" y="122" text-anchor="middle">Scores Q·Kᵀ / √d_k</text><text x="535" y="146" text-anchor="middle" font-size="13">+ mask, then softmax</text>
+<rect x="440" y="270" width="190" height="64" rx="10" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="535" y="298" text-anchor="middle">Weighted sum</text><text x="535" y="320" text-anchor="middle" font-size="13">weights × V</text>
+<rect x="720" y="150" width="150" height="80" rx="10" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="795" y="185" text-anchor="middle">Output</text><text x="795" y="208" text-anchor="middle" font-size="13">contextual tokens</text>
+<path d="M150 175 L215 70" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#arr1)"/>
+<path d="M150 190 L215 190" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#arr1)"/>
+<path d="M150 205 L215 315" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#arr1)"/>
+<path d="M350 58 L435 115" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#arr1)"/>
+<path d="M350 190 L435 145" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#arr1)"/>
+<path d="M535 170 L535 265" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#arr1)"/>
+<path d="M350 322 L435 305" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#arr1)"/>
+<path d="M630 295 L715 205" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#arr1)"/>
+</g></svg>
+<h2 id="6-multi-head-attention">6. Multi-head attention</h2>
+<p>One attention head computes one weighted average — one type of relationship. Language needs many simultaneously: subject–verb agreement, pronoun resolution, matching brackets, copying a name mentioned earlier, attending to the previous token, attending to the instruction. <strong>Multi-head attention</strong> runs \(h\\) heads in parallel, each with its own \(W_Q, W_K, W_V\\) projections into a smaller subspace (\(d_k = d_{model}/h\\)), then concatenates the head outputs and mixes them with an output projection \(W_O\\):</p>
+<div class="math-display">\[\mathrm{MultiHead}(X) = \mathrm{Concat}(\mathrm{head}_1, \dots, \mathrm{head}_h)\, W_O, \qquad \mathrm{head}_i = \mathrm{Attention}(XW_Q^{(i)}, XW_K^{(i)}, XW_V^{(i)})\]</div>
+<p>With \(d_{model} = 4096\\) and \(h = 32\\), each head works in \(d_k = 128\\) dimensions; concatenated heads return to 4096. Total attention parameters per layer are about \(4 d_{model}^2\\) (Q, K, V, O projections) — for \(d_{model} = 4096\\), roughly 67 million per layer. Heads are not assigned roles; specialisation emerges from training. Interpretability work has found recognisable head types: previous-token heads, induction heads (which implement "find the last time this token appeared and copy what followed" — a core mechanism behind in-context learning), and name-mover heads. Pruning studies also show many heads are redundant at inference, yet the redundancy helps training.</p>
+<p>Two efficiency variants matter commercially. <strong>Multi-query attention (MQA)</strong> shares one K and one V head across all query heads; <strong>grouped-query attention (GQA)</strong> shares each K/V head across a group of query heads (e.g. 32 query heads, 8 KV heads). Because inference must cache K and V for every past token (Section 11), shrinking KV heads shrinks memory and bandwidth proportionally with modest quality cost. When a vendor quotes a model's KV-head count, they are quoting your serving cost.</p>
+<h2 id="7-the-feed-forward-network-where-knowledge-lives">7. The feed-forward network: where knowledge lives</h2>
+<p>After attention mixes information <em>between</em> tokens, a <strong>feed-forward network (FFN)</strong> processes each token <em>independently</em> — the same small MLP applied position-wise:</p>
+<div class="math-display">\[\mathrm{FFN}(x) = W_2\, \sigma(W_1 x + b_1) + b_2\]</div>
+<p>Classically \(W_1\\) expands \(d_{model}\\) to \(d_{ff} \approx 4 d_{model}\\) (4096 → 16384), a nonlinearity \(\sigma\\) is applied, and \(W_2\\) projects back. Modern models use gated variants. <strong>GELU</strong> (Gaussian error linear unit), \(\mathrm{GELU}(x) = x\,\Phi(x)\\) where \(\Phi\\) is the standard normal CDF, is a smooth ReLU used in BERT/GPT-style models. <strong>SwiGLU</strong> (used in Llama and most current open models) splits the expansion into two branches — a gate passed through the SiLU/Swish function \(\mathrm{SiLU}(x) = x\,\sigma(x)\\), multiplied element-wise with a value branch:</p>
+<div class="math-display">\[\mathrm{SwiGLU}(x) = W_{down}\big(\mathrm{SiLU}(W_{gate} x) \odot (W_{up} x)\big)\]</div>
+<p>SwiGLU has three matrices instead of two, so \(d_{ff}\\) is reduced to keep parameters comparable: with \(d_{model} = 4096\\) and \(d_{ff} = 11008\\), SwiGLU has \(3 \times 4096 \times 11008 \approx 135\\) million parameters per layer, versus \(2 \times 4096 \times 16384 \approx 134\\) million for classic GELU FFN. Either way, the FFN holds roughly <strong>two-thirds of a layer's parameters</strong> (attention \(\approx 4d^2\\), FFN \(\approx 8d^2\\)). Research on model editing (ROME and successors) localises much factual recall — "Paris is the capital of France" — in FFN weights, which is why the slogan goes: <strong>attention moves information; the FFN stores and transforms it</strong>. It is also why mixture-of-experts models sparsify the FFN: keep many expert FFNs, activate a few per token, and total knowledge capacity grows faster than per-token compute.</p>
+<h2 id="8-residual-connections-and-layernorm">8. Residual connections and LayerNorm</h2>
+<h3 id="8-1-residuals">8.1 Residuals</h3>
+<p>Each sub-layer's output is <strong>added</strong> to its input: \(x \leftarrow x + \mathrm{SubLayer}(x)\\). This gives gradients a direct highway back through dozens of layers (the gradient of the identity path is 1, so signals neither vanish nor explode as easily), and lets each layer learn a <em>refinement</em> rather than a full replacement representation. A layer that learns nothing useful can approach the identity function — depth becomes safe to add.</p>
+<h3 id="8-2-layernorm-and-rmsnorm">8.2 LayerNorm and RMSNorm</h3>
+<p><strong>Layer normalisation</strong> rescales each token vector to zero mean and unit variance across its \(d_{model}\\) features, then applies learned scale and shift (\(\gamma, \beta\\)):</p>
+<div class="math-display">\[\mathrm{LayerNorm}(x) = \gamma \odot \frac{x - \mu}{\sqrt{\sigma^2 + \epsilon}} + \beta\]</div>
+<p><strong>RMSNorm</strong>, now standard in LLMs, drops the mean-centring and the shift, normalising only by root-mean-square: \(x / \sqrt{\mathrm{mean}(x^2) + \epsilon}\\), times a learned scale. Cheaper, equally effective in practice.</p>
+<h3 id="8-3-pre-norm-vs-post-norm">8.3 Pre-norm vs post-norm</h3>
+<p>The original Transformer used <strong>post-norm</strong>: \(x \leftarrow \mathrm{Norm}(x + \mathrm{SubLayer}(x))\\). Modern LLMs use <strong>pre-norm</strong>: \(x \leftarrow x + \mathrm{SubLayer}(\mathrm{Norm}(x))\\), with a final norm before the output head. Pre-norm keeps the residual stream itself unnormalised, giving cleaner gradient flow and much more stable training of deep stacks without delicate learning-rate warmup. If an interviewer asks "what changed between the 2017 paper and Llama?", pre-norm RMSNorm, RoPE, SwiGLU, and GQA are the headline answers — the skeleton is identical, the fittings are better.</p>
+<svg viewBox="0 0 900 460" role="img" aria-label="Pre-norm transformer block: input flows through norm, multi-head attention, residual add, norm, SwiGLU feed-forward, residual add, to output" style="width:100%;height:auto;display:block;max-width:900px;margin:1rem auto">
+<defs><marker id="arr2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
+<g font-family="sans-serif" font-size="16" fill="currentColor">
+<rect x="330" y="395" width="240" height="48" rx="10" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="450" y="425" text-anchor="middle">Input tokens + position</text>
+<rect x="360" y="330" width="180" height="42" rx="10" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="450" y="357" text-anchor="middle">RMSNorm</text>
+<rect x="300" y="258" width="300" height="52" rx="10" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="450" y="281" text-anchor="middle">Multi-head self-attention</text>
+<text x="450" y="301" text-anchor="middle" font-size="13">causal mask in a decoder</text>
+<circle cx="450" cy="228" r="17" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="450" y="234" text-anchor="middle" font-size="19">+</text>
+<rect x="360" y="158" width="180" height="42" rx="10" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="450" y="185" text-anchor="middle">RMSNorm</text>
+<rect x="300" y="88" width="300" height="52" rx="10" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="450" y="111" text-anchor="middle">Feed-forward (SwiGLU)</text>
+<text x="450" y="131" text-anchor="middle" font-size="13">per token, ~2/3 of parameters</text>
+<circle cx="450" cy="60" r="17" fill="none" stroke="currentColor" stroke-width="2"/>
+<text x="450" y="66" text-anchor="middle" font-size="19">+</text>
+<text x="450" y="28" text-anchor="middle">To next block × L layers</text>
+<path d="M450 395 L450 376" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#arr2)"/>
+<path d="M450 330 L450 314" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#arr2)"/>
+<path d="M450 258 L450 249" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#arr2)"/>
+<path d="M450 211 L450 204" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#arr2)"/>
+<path d="M450 158 L450 144" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#arr2)"/>
+<path d="M450 88 L450 81" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#arr2)"/>
+<path d="M450 43 L450 34" stroke="currentColor" stroke-width="2" fill="none" marker-end="url(#arr2)"/>
+<path d="M360 419 L190 419 L190 228 L429 228" stroke="currentColor" stroke-width="2" fill="none" stroke-dasharray="6 5" marker-end="url(#arr2)"/>
+<text x="178" y="330" text-anchor="middle" font-size="13" transform="rotate(-90 178 330)">residual stream</text>
+<path d="M540 179 L710 179 L710 60 L471 60" stroke="currentColor" stroke-width="2" fill="none" stroke-dasharray="6 5" marker-end="url(#arr2)"/>
+<text x="722" y="125" text-anchor="middle" font-size="13" transform="rotate(-90 722 125)">residual stream</text>
+</g></svg>
+<h2 id="9-encoder-decoder-encoder-decoder-and-masks">9. Encoder, decoder, encoder–decoder, and masks</h2>
+<p>The same block assembles into three families:</p>
+<div class='table-wrap'><table><thead><tr><th>Family</th><th>Attention</th><th>Sees future?</th><th>Trained to</th><th>Examples</th><th>Product use</th></tr></thead><tbody>
+<tr><td>Encoder-only</td><td>Bidirectional self-attention</td><td>Yes</td><td>Masked-token prediction</td><td>BERT, embedding models</td><td>Classification, search embeddings, reranking</td></tr>
+<tr><td>Decoder-only</td><td>Causal (masked) self-attention</td><td>No</td><td>Next-token prediction</td><td>GPT, Llama, Claude-class LLMs</td><td>Generation, chat, code, agents</td></tr>
+<tr><td>Encoder–decoder</td><td>Encoder bidirectional; decoder causal + cross-attention</td><td>Encoder yes, decoder no</td><td>Generate output given input</td><td>Original Transformer, T5, Whisper</td><td>Translation, speech-to-text, summarisation</td></tr>
+</tbody></table></div>
+<p><strong>Masked (causal) attention</strong> is what makes a decoder honest: position \(i\\) cannot attend to positions after \(i\\), enforced by adding \(-\infty\\) above the diagonal before softmax (Step 3 of the worked example). Without it, training to predict the next token would be trivial copying. <strong>Padding masks</strong> hide pad tokens in batched sequences of unequal length. <strong>Cross-attention</strong> lets a decoder query an encoder's output: \(Q\\) from decoder states, \(K\\) and \(V\\) from encoder states — how a translation model reads the French sentence while writing English, and how multimodal models let text tokens read image patches. Decoder-only models won the general-purpose race largely because one objective (next-token prediction) on one stack scales cleanly and handles every task as text completion; encoders remain the right tool for embeddings and classification, where seeing the whole input at once is an advantage and generation is not needed.</p>
+<h2 id="10-training-next-token-prediction-and-cross-entropy">10. Training: next-token prediction and cross-entropy</h2>
+<h3 id="10-1-the-objective">10.1 The objective</h3>
+<p>A decoder LLM is trained on one task: given tokens \(x_1 \dots x_t\\), predict \(x_{t+1}\\). The final hidden state at each position passes through the output head (often the tied embedding matrix) to produce <strong>logits</strong> \(z\\) over the vocabulary; softmax turns logits into probabilities \(p\\); the loss is <strong>cross-entropy</strong> against the true next token:</p>
+<div class="math-display">\[\mathcal{L} = -\frac{1}{T} \sum_{t=1}^{T} \log p_\theta(x_{t+1} \mid x_1 \dots x_t)\]</div>
+<p>Mini-example: logits \([2, 1, 0]\\) over a 3-token vocabulary give probabilities \(e^2, e^1, e^0\\) normalised: \([0.665, 0.245, 0.090]\\). If the true next token is the first, loss \(= -\log 0.665 \approx 0.408\\) nats. A perfect confident prediction has loss 0; uniform guessing over \(V\\) tokens has loss \(\log V\\). <strong>Perplexity</strong> is \(e^{\mathcal{L}}\\) — loosely, the effective number of equally-likely choices the model is torn between at each step.</p>
+<h3 id="10-2-teacher-forcing-and-parallelism">10.2 Teacher forcing and parallelism</h3>
+<p>Training uses <strong>teacher forcing</strong>: the model is fed the true prefix, not its own guesses, and thanks to the causal mask, <em>every</em> position's prediction is computed in a single parallel forward pass — a sequence of length \(n\\) yields \(n\\) training signals at once. This parallelism, impossible in recurrent models, is the core reason Transformers scaled: GPUs are fed dense matrix multiplications over whole sequences. Gradients flow backward through softmax, attention, FFNs, and embeddings; AdamW updates all parameters; trillions of tokens later, grammar, facts, reasoning patterns, and style have been compressed into weights — all as side effects of next-token prediction. Instruction tuning and preference optimisation (RLHF/DPO) afterwards reshape behaviour, but they ride on this pre-trained foundation and typically use far less data.</p>
+<h3 id="10-3-scaling-intuition">10.3 Scaling intuition</h3>
+<p>Loss falls predictably (roughly as power laws) with parameters, data, and compute — the <strong>scaling laws</strong> that justified billion-dollar training runs. The practical PM translation: capability is bought with compute in a fairly forecastable way, data quality shifts the curve, and post-training plus inference-time compute (reasoning tokens, tool use, retrieval) are now additional levers on the same trade-off surface.</p>
+<h2 id="11-inference-prefill-decode-and-the-kv-cache">11. Inference: prefill, decode, and the KV cache</h2>
+<h3 id="11-1-two-very-different-phases">11.1 Two very different phases</h3>
+<p>Generation is <strong>autoregressive</strong>: produce one token, append it, repeat. Serving splits into two phases with opposite hardware profiles. <strong>Prefill</strong> processes the whole prompt in parallel (like training), computing keys and values for every prompt token; its cost grows quadratically with prompt length because of the \(n \times n\\) attention matrix, and it determines <strong>time to first token (TTFT)</strong>. <strong>Decode</strong> then generates tokens one at a time; each step is a small matrix–vector workload that must stream the model's weights and the KV cache from GPU memory, so decode is <strong>memory-bandwidth-bound</strong>, not compute-bound. Decode speed (tokens/second, or time per output token) is roughly capped by memory bandwidth divided by bytes read per token — which is why quantisation (fewer bytes per weight) speeds generation, and why output tokens are priced higher than input tokens: input is parallel and compute-efficient, output is serial and bandwidth-hungry.</p>
+<h3 id="11-2-the-kv-cache">11.2 The KV cache</h3>
+<p>Naively, generating token \(n+1\\) would recompute keys and values for all \(n\\) previous tokens at every layer. But past tokens' K and V never change (causal masking guarantees their representations do not depend on future tokens), so we <strong>cache</strong> them. Each decode step computes Q, K, V only for the new token, appends K and V to the cache, and attends over the cached history. This converts per-step attention from \(O(n^2)\\) recomputation to \(O(n)\\) work for the new query against \(n\\) cached keys — still, cumulative attention work over generating \(n\\) tokens is \(O(n^2 d)\\), and prefill is \(O(n^2 d)\\) in one shot. Attention's quadratic term never disappears; the cache only avoids cubic blow-up.</p>
+<p>Cache memory per sequence is exact arithmetic every AI PM should be able to do:</p>
+<div class="math-display">\[\text{KV bytes} = 2 \times L \times h_{kv} \times d_k \times n \times \text{bytes per element}\]</div>
+<p>(the 2 is for K and V). Example: \(L = 32\\) layers, \(h_{kv} = 8\\) KV heads (GQA), \(d_k = 128\\), context \(n = 8192\\), bf16 at 2 bytes: \(2 \times 32 \times 8 \times 128 \times 8192 \times 2 = 1{,}073{,}741{,}824\\) bytes \(= 1\\) GiB <strong>per concurrent sequence</strong>. Fifty concurrent long-context users need 50 GiB of cache alone, before weights. This is why GQA, KV-cache quantisation, paged attention (vLLM's PagedAttention, which manages cache like virtual memory), prefix caching (reusing cache for shared system prompts), and sliding-window attention exist — and why "just raise the context limit" is a capacity-planning decision, not a config tweak.</p>
+<h3 id="11-3-complexity-summary">11.3 Complexity summary</h3>
+<p>Per layer, for sequence length \(n\\) and width \(d\\): projections and FFN cost \(O(n d^2)\\) (linear in \(n\\), quadratic in width — dominates at short contexts); attention scores and mixing cost \(O(n^2 d)\\) (dominates at long contexts); naive attention memory is \(O(h n^2)\\) for the score matrix, which <strong>FlashAttention</strong> avoids by tiling the computation and never materialising the full matrix — exact same maths, far less memory traffic, large speedups. Crossover intuition: attention compute exceeds projection compute roughly when \(n\\) exceeds a few times \(d\\); at \(n = 128\\)k with \(d = 4096\\), attention utterly dominates prefill, which is why long-context TTFT hurts and why prompt caching and retrieval are economic necessities, not optimisations.</p>
+<h2 id="12-context-windows-and-their-failure-modes">12. Context windows and their failure modes</h2>
+<p>The <strong>context window</strong> is the maximum \(n\\) the model can attend over — set by positional encoding, training length, and serving memory. Three caveats belong in every product spec. First, <strong>advertised ≠ usable</strong>: models often degrade well before the limit ("context rot"), especially on reasoning over many documents; test needle-retrieval and task accuracy at your real lengths. Second, <strong>lost in the middle</strong>: information at the start and end of a long context is used more reliably than information buried centrally — order retrieved chunks deliberately, put key instructions and evidence at the edges, and prefer fewer, better chunks. Third, attention is not memory: nothing persists between calls unless you re-send it (paying prefill again, unless prefix-cached) or store it externally. Product "memory" features are retrieval systems wearing a trench coat.</p>
+<h2 id="13-code-a-minimal-pre-norm-block-in-pytorch">13. Code: a minimal pre-norm block in PyTorch</h2>
+<p>This is a complete, runnable miniature of the modern decoder block — RMSNorm, multi-head causal attention with RoPE omitted for brevity (noted where it would go), SwiGLU FFN, residuals. Real implementations add RoPE rotation of Q/K, GQA head sharing, fused kernels, and dropout-free inference paths.</p>
+<pre><code>import math
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+class RMSNorm(nn.Module):
+    def __init__(self, d, eps=1e-6):
+        super().__init__()
+        self.weight = nn.Parameter(torch.ones(d))
+        self.eps = eps
+    def forward(self, x):
+        rms = torch.rsqrt(x.pow(2).mean(dim=-1, keepdim=True) + self.eps)
+        return x * rms * self.weight
+
+class Attention(nn.Module):
+    def __init__(self, d_model, n_heads):
+        super().__init__()
+        assert d_model % n_heads == 0
+        self.n_heads, self.d_k = n_heads, d_model // n_heads
+        self.wq = nn.Linear(d_model, d_model, bias=False)
+        self.wk = nn.Linear(d_model, d_model, bias=False)
+        self.wv = nn.Linear(d_model, d_model, bias=False)
+        self.wo = nn.Linear(d_model, d_model, bias=False)
+    def forward(self, x):                      # x: (batch, n, d_model)
+        B, n, d = x.shape
+        def split(t):                          # -&gt; (batch, heads, n, d_k)
+            return t.view(B, n, self.n_heads, self.d_k).transpose(1, 2)
+        q, k, v = split(self.wq(x)), split(self.wk(x)), split(self.wv(x))
+        # RoPE would rotate q and k here, by position.
+        # Scaled dot-product attention with causal mask built in:
+        out = F.scaled_dot_product_attention(q, k, v, is_causal=True)
+        out = out.transpose(1, 2).contiguous().view(B, n, d)
+        return self.wo(out)
+
+class SwiGLU(nn.Module):
+    def __init__(self, d_model, d_ff):
+        super().__init__()
+        self.gate = nn.Linear(d_model, d_ff, bias=False)
+        self.up   = nn.Linear(d_model, d_ff, bias=False)
+        self.down = nn.Linear(d_ff, d_model, bias=False)
+    def forward(self, x):
+        return self.down(F.silu(self.gate(x)) * self.up(x))
+
+class Block(nn.Module):                        # pre-norm decoder block
+    def __init__(self, d_model=512, n_heads=8, d_ff=1408):
+        super().__init__()
+        self.norm1, self.attn = RMSNorm(d_model), Attention(d_model, n_heads)
+        self.norm2, self.ffn  = RMSNorm(d_model), SwiGLU(d_model, d_ff)
+    def forward(self, x):
+        x = x + self.attn(self.norm1(x))       # attention sub-layer + residual
+        x = x + self.ffn(self.norm2(x))        # FFN sub-layer + residual
+        return x
+
+# Sanity check: 2 sequences, 16 tokens, d_model 512
+block = Block()
+y = block(torch.randn(2, 16, 512))
+print(y.shape)                                 # torch.Size([2, 16, 512])
+print(sum(p.numel() for p in block.parameters()))  # ~3.2M params in one block</code></pre>
+<p>Note what is <em>not</em> in the code: no recurrence, no convolution, no position-specific weights. Stack 32 of these blocks between an embedding table and an output head, train on next-token cross-entropy, and you have the skeleton of every frontier LLM. The manual version of attention — scores, mask, softmax, weighted sum — is exactly Steps 2–5 of the worked example; <code>F.scaled_dot_product_attention</code> is the fused, FlashAttention-backed kernel that production uses.</p>
+<h2 id="14-why-attention-won-rnns-and-cnns-compared">14. Why attention won: RNNs and CNNs compared</h2>
+<div class='table-wrap'><table><thead><tr><th>Dimension</th><th>RNN / LSTM</th><th>CNN (for sequences)</th><th>Transformer</th></tr></thead><tbody>
+<tr><td>How context flows</td><td>Step-by-step hidden state</td><td>Local kernels, stacked for reach</td><td>Direct all-pairs attention</td></tr>
+<tr><td>Path length between distant tokens</td><td>\(O(n)\\) steps — gradients fade</td><td>\(O(\log n)\\) with dilated stacks</td><td>\(O(1)\\) — one attention hop</td></tr>
+<tr><td>Training parallelism</td><td>None across time (sequential)</td><td>Full</td><td>Full</td></tr>
+<tr><td>Compute per layer</td><td>\(O(n d^2)\\)</td><td>\(O(n k d^2)\\), kernel size \(k\\)</td><td>\(O(n^2 d + n d^2)\\)</td></tr>
+<tr><td>Memory at inference</td><td>\(O(d)\\) state — tiny</td><td>\(O(n d)\\) activations</td><td>KV cache \(O(L h_{kv} d_k n)\\)</td></tr>
+<tr><td>Long-range exact recall</td><td>Poor; state is a bottleneck</td><td>Indirect</td><td>Excellent; direct addressing</td></tr>
+<tr><td>Weakness</td><td>Vanishing gradients, slow training</td><td>Needs depth for global context</td><td>Quadratic cost in \(n\\)</td></tr>
+</tbody></table></div>
+<p>RNNs compress the past into a fixed-size state — an information bottleneck that strangles long-range dependencies and forces sequential training, so GPUs idle. CNNs parallelise but see only local windows per layer. Attention pays quadratic compute to buy \(O(1)\\) path length and full parallelism — a trade that looked expensive in 2017 and looks inspired in the era of massive parallel hardware. The quadratic bill is now the industry's central cost problem, which is why state-space models (Mamba) and hybrid architectures keep challenging attention for very long contexts: linear-time sequence mixing with a compressed state, trading exact recall for efficiency. A PM should know the frontier is "attention where recall matters, cheaper mixing where it doesn't", not a settled monoculture.</p>
+<h2 id="15-failure-modes-and-traps">15. Failure modes and traps</h2>
+<ul>
+<li><strong>Hallucination is architectural, not a bug to patch.</strong> The objective rewards plausible next tokens, not truth. Fluency and factuality are different axes; grounding (retrieval, tools, citations), constrained decoding, and verification layers are product responsibilities.</li>
+<li><strong>Attention weights ≠ explanation.</strong> Do not sell attention maps as audit trails for regulated decisions.</li>
+<li><strong>Context stuffing.</strong> Max-length prompts raise TTFT quadratically, dilute attention (lost-in-the-middle), and cost more per query — while often scoring <em>worse</em> than tight retrieval. Measure; do not assume more context is better.</li>
+<li><strong>Ignoring the KV cache in capacity plans.</strong> Concurrency × context length × cache-per-token is frequently the binding GPU-memory constraint, ahead of weights.</li>
+<li><strong>Tokenisation surprises.</strong> Numbers, IDs, code, tables, and Indic scripts tokenise inefficiently; cost models built on English prose underestimate production spend. Always measure tokens on real payloads.</li>
+<li><strong>Position extrapolation.</strong> A model fine-tuned or RoPE-stretched to 128k may silently degrade at 60k. Evaluate at deployment lengths with deployment-like documents.</li>
+<li><strong>Repetition and degeneration.</strong> Greedy decoding can loop; sampling temperature trades determinism for diversity. For extraction and classification, temperature 0 (or structured outputs) is usually right; for brainstorming, it is not.</li>
+<li><strong>Prompt-order sensitivity.</strong> Same content, different order, different answer — because attention is position-aware. Pin ordering in prompts and regression-test it.</li>
+<li><strong>Assuming bigger context removes the need for data architecture.</strong> Permissions, freshness, and provenance still require retrieval design; a context window is not a database.</li>
+</ul>
+<h2 id="16-pm-implications-cost-latency-and-design-levers">16. PM implications: cost, latency, and design levers</h2>
+<p><strong>Cost model.</strong> Per-request cost ≈ input tokens × input price + output tokens × output price, with output typically 3–5× pricier per token because decode is serial and bandwidth-bound. Levers, in rough order of impact: retrieve less but better context; cache shared prefixes (system prompts, few-shot examples, static documents); route easy queries to smaller models; cap output length and use structured outputs to stop rambling; batch offline workloads; quantise or use GQA/sliding-window models when self-hosting.</p>
+<p><strong>Latency model.</strong> User-perceived latency = TTFT (prefill; grows with prompt length, superlinearly at long context) + output tokens × time-per-output-token (decode; grows slowly with context as the KV cache lengthens). Streaming hides decode latency but not TTFT. For voice agents and autocomplete, TTFT budgets of a few hundred milliseconds force short prompts, small models, or speculative decoding; for document analysis, a 5-second TTFT with a thorough answer is fine. Spec the two numbers separately — "fast" is not a requirement.</p>
+<p><strong>Architecture choices the mechanics dictate.</strong> RAG versus long-context is an attention-economics question (Section 11.3), not a fashion choice. Fine-tuning changes weights (behaviour, format, style); retrieval changes context (facts, freshness, permissions) — confusing the two wastes quarters. Encoder models remain cheaper and better for embeddings, classification, and reranking; do not run a frontier decoder where a 100M-parameter encoder wins on cost and latency. Agent loops multiply everything: each step re-sends growing history, so token budgets, context compression, and step caps are product requirements, not engineering details.</p>
+<p><strong>Vendor questions that expose real understanding.</strong> What is the KV-head count and cache per token? Is prefix caching supported and how is it priced? What are TTFT and decode rate at <em>our</em> prompt/output lengths, under concurrency? How was long context achieved — trained natively or RoPE-stretched — and what do needle tests show at 50% and 90% of the window? Which tokeniser, and what is our measured tokens-per-document on real data? Answers to these predict your bill and your p95 latency better than any benchmark chart.</p>
+<h2 id="17-interview-questions-with-model-answers-and-follow-ups">17. Interview questions with model answers and follow-ups</h2>
+<p><strong>Q1: Explain how a Transformer works in two minutes.</strong> A: Text is split into tokens, each embedded as a vector. Stacks of identical blocks refine these vectors: multi-head self-attention lets each token pull information from relevant other tokens (queries match keys, values get mixed), and a feed-forward network transforms each token independently, with residual connections and normalisation keeping the deep stack trainable. Positional information (RoPE in modern models) tells attention about order. A decoder is trained to predict the next token with cross-entropy; generation repeats that prediction one token at a time, reusing a KV cache. Follow-up — <em>where does knowledge live?</em> Mostly in FFN weights; attention routes information to where it is needed.</p>
+<p><strong>Q2: Why divide by \(\sqrt{d_k}\\) in attention?</strong> A: Dot products of \(d_k\\)-dimensional unit-variance vectors have variance \(d_k\\); unscaled, scores grow with dimension, softmax saturates, and gradients vanish. Scaling restores unit variance so softmax stays responsive. Follow-up — <em>what if \(d_k\\) is small?</em> Scaling matters less; the correction is exactly calibrated to dimension.</p>
+<p><strong>Q3: What is the KV cache and why does it matter commercially?</strong> A: Cached keys/values for past tokens so decode computes only the new token's Q/K/V and attends over history. It turns generation from quadratic recomputation per step into linear, but consumes memory proportional to layers × KV heads × head dim × context × concurrency — often the binding serving constraint. Follow-up — <em>how do you shrink it?</em> GQA/MQA, cache quantisation, sliding-window attention, prefix sharing, paged memory management.</p>
+<p><strong>Q4: Why are output tokens priced higher than input tokens?</strong> A: Input (prefill) is parallel, compute-bound matrix multiplication; output (decode) is serial, one token at a time, memory-bandwidth-bound. Same token count, far worse hardware utilisation. Follow-up — <em>product lever?</em> Shorter, structured outputs; streaming for perceived latency; smaller models for drafting (speculative decoding).</p>
+<p><strong>Q5: Encoder vs decoder vs encoder–decoder — when each?</strong> A: Encoder (bidirectional) for understanding tasks — embeddings, classification, reranking. Decoder (causal) for generation and general-purpose LLMs. Encoder–decoder for transduction with a distinct input — translation, speech recognition. Follow-up — <em>why did decoder-only win?</em> One objective, one stack, scales cleanly, every task as completion; in-context learning emerged from scale.</p>
+<p><strong>Q6: A stakeholder wants to stuff 200k tokens of contracts into every query "because the model supports it". Response?</strong> A: Prefill cost and TTFT grow superlinearly, lost-in-the-middle degrades accuracy, and per-query cost explodes; propose retrieval of relevant clauses with citations, reserve full-context for whole-document tasks, and A/B on accuracy, latency, and cost per resolved query. Follow-up — <em>when is stuffing right?</em> Small static corpora with prefix caching, cross-document contradiction checks, summarisation — where global attention is the point.</p>
+<p><strong>Q7: What changed between the 2017 Transformer and a modern LLM?</strong> A: Pre-norm RMSNorm instead of post-norm LayerNorm, RoPE instead of sinusoidal positions, SwiGLU instead of ReLU FFN, GQA for KV-cache economy, FlashAttention kernels, no biases in most projections, and vastly more data/compute plus instruction tuning. The block skeleton is unchanged. Follow-up — <em>why pre-norm?</em> Cleaner gradient flow through the residual stream; stable deep training.</p>
+<p><strong>Q8: How would you cut our LLM bill by 40% without hurting quality?</strong> A: Measure tokens by component first. Then: tighten retrieval (fewer, reranked chunks), enable prefix caching, route by difficulty to smaller models, cap and structure outputs, cache deterministic responses, batch offline jobs, and re-evaluate quality on a golden set at each step. Follow-up — <em>what do you refuse to cut?</em> Evaluation coverage and the context that carries permissions/freshness — cheap and wrong is not cheap.</p>
+<h2 id="18-practice-problems-with-solutions">18. Practice problems (with solutions)</h2>
+<p><strong>P1.</strong> A head has \(d_k = 64\\). Queries and keys have unit-variance components. What is the standard deviation of raw scores, and what divisor does attention apply? <strong>Solution:</strong> Variance of the dot product is \(d_k = 64\\), so standard deviation is 8; attention divides by \(\sqrt{64} = 8\\), restoring unit variance.</p>
+<p><strong>P2.</strong> Model: \(L = 40\\), \(h_{kv} = 8\\), \(d_k = 128\\), bf16 cache, context 16384. KV cache per sequence? <strong>Solution:</strong> \(2 \times 40 \times 8 \times 128 \times 16384 \times 2\\) bytes \(= 2{,}684{,}354{,}560\\) bytes \(\approx 2.5\\) GiB per sequence. Ten concurrent users: 25 GiB of cache.</p>
+<p><strong>P3.</strong> In the worked example, what would token C's output be <em>without</em> the causal mask — and why is that illegal in a decoder? <strong>Solution:</strong> Row 3 is unchanged (C is last; nothing to mask), so output stays \([1.824, 0.822]\\). The mask changes rows 1–2: unmasked, A and B would attend to future tokens, leaking the answer during training and breaking the match with left-to-right generation.</p>
+<p><strong>P4.</strong> Logits for the next token are \([1, 3, 2]\\); the true token is the second. Compute the loss. <strong>Solution:</strong> Softmax: \(e^1 \approx 2.718\\), \(e^3 \approx 20.086\\), \(e^2 \approx 7.389\\); sum \(\approx 30.193\\); \(p_{true} \approx 20.086/30.193 \approx 0.665\\); loss \(= -\log 0.665 \approx 0.408\\) nats; perplexity \(\approx 1.50\\).</p>
+<p><strong>P5.</strong> Prompt length doubles from 8k to 16k tokens. Roughly what happens to prefill attention compute and to KV-cache size? <strong>Solution:</strong> Attention compute scales as \(n^2\\), so about 4× (projections/FFN only 2×, so total prefill grows between 2× and 4×, closer to 4× at long context). KV cache scales linearly: exactly 2×.</p>
+<p><strong>P6.</strong> \(d_{model} = 2048\\), \(h = 16\\). Head dimension? Attention parameters per layer (ignoring GQA and biases)? <strong>Solution:</strong> \(d_k = 2048/16 = 128\\). Parameters \(\approx 4 d_{model}^2 = 4 \times 2048^2 \approx 16.8\\) million per layer.</p>
+<h2 id="19-cheat-sheet">19. Cheat sheet</h2>
+<ul>
+<li>Pipeline: tokens → embeddings (+ position via RoPE) → L × [RMSNorm → multi-head causal attention → residual → RMSNorm → SwiGLU FFN → residual] → final norm → logits → softmax.</li>
+<li>Attention: \(\mathrm{softmax}(QK^{\top}/\sqrt{d_k} + M)V\\); Q = seek, K = advertise, V = contribute; \(\sqrt{d_k}\\) keeps softmax gradients alive.</li>
+<li>Multi-head: parallel relationship types; \(d_k = d_{model}/h\\); GQA shrinks the KV cache.</li>
+<li>FFN: per-token MLP, ~2/3 of parameters, where much factual knowledge sits; SwiGLU is the modern form.</li>
+<li>Residuals + pre-norm: why 100-layer stacks train.</li>
+<li>Training: next-token cross-entropy, teacher forcing, full parallelism; perplexity \(= e^{\text{loss}}\\).</li>
+<li>Inference: prefill parallel/quadratic (TTFT), decode serial/bandwidth-bound (tokens/sec); KV cache \(= 2 L h_{kv} d_k n \times\\) bytes.</li>
+<li>Complexity: attention \(O(n^2 d)\\) compute; projections/FFN \(O(n d^2)\\); FlashAttention fixes memory, not asymptotics.</li>
+<li>Product laws: output tokens cost more; long context is a capacity decision; retrieval usually beats stuffing; advertised context ≠ usable context; attention weights ≠ explanations.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Vaswani et al., <em>Attention Is All You Need</em> (2017) — https://arxiv.org/abs/1706.03762</li>
+<li>Jay Alammar, <em>The Illustrated Transformer</em> — https://jalammar.github.io/illustrated-transformer/</li>
+<li>Hugging Face Transformers documentation — https://huggingface.co/docs/transformers/</li>
+<li>Su et al., <em>RoFormer: Enhanced Transformer with Rotary Position Embedding</em> (2021) — https://arxiv.org/abs/2104.09864</li>
+<li>Shazeer, <em>GLU Variants Improve Transformer</em> (2020) — https://arxiv.org/abs/2002.05202</li>
+<li>Ainslie et al., <em>GQA: Training Generalized Multi-Query Transformer Models</em> (2023) — https://arxiv.org/abs/2305.13245</li>
+<li>Dao et al., <em>FlashAttention</em> (2022) — https://arxiv.org/abs/2205.14135</li>
+<li>Liu et al., <em>Lost in the Middle</em> (2023) — https://arxiv.org/abs/2307.03172</li>
+</ul></article><nav class='pager'><a href='0100-attention-and-self-attention-intuition.html'>&larr; attention and self-attention intuition</a><a class='next' href='0101-encoder-vs-decoder-vs-encoder-decoder-models.html'>encoder vs decoder vs encoder–decoder models &rarr;</a></nav>
+<footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-page-exists'>Why this page exists</a><a class='toc-2' href='#1-tokens-and-embeddings-text-becomes-vectors'>1. Tokens and embeddings: text becomes vectors</a><a class='toc-3' href='#1-1-tokenisation'>1.1 Tokenisation</a><a class='toc-3' href='#1-2-token-embeddings'>1.2 Token embeddings</a><a class='toc-3' href='#1-3-the-residual-stream'>1.3 The residual stream</a><a class='toc-2' href='#2-positional-information-attention-is-order-blind'>2. Positional information: attention is order-blind</a><a class='toc-3' href='#2-1-sinusoidal-positional-encoding-original'>2.1 Sinusoidal positional encoding (original)</a><a class='toc-3' href='#2-2-learned-absolute-embeddings'>2.2 Learned absolute embeddings</a><a class='toc-3' href='#2-3-rope-rotary-position-embeddings-modern-standard'>2.3 RoPE: rotary position embeddings (modern standard)</a><a class='toc-2' href='#3-queries-keys-values-deriving-q-k-v'>3. Queries, keys, values: deriving Q, K, V</a><a class='toc-3' href='#3-1-the-retrieval-intuition'>3.1 The retrieval intuition</a><a class='toc-3' href='#3-2-the-derivation'>3.2 The derivation</a><a class='toc-2' href='#4-scaled-dot-product-attention'>4. Scaled dot-product attention</a><a class='toc-3' href='#4-1-the-equation'>4.1 The equation</a><a class='toc-3' href='#4-2-why-divide-by-sqrt-d-k'>4.2 Why divide by $\sqrt{d_k}$?</a><a class='toc-3' href='#4-3-softmax-temperature-intuition'>4.3 Softmax temperature intuition</a><a class='toc-2' href='#5-worked-numerical-example-every-matrix-computed'>5. Worked numerical example (every matrix computed)</a><a class='toc-2' href='#6-multi-head-attention'>6. Multi-head attention</a><a class='toc-2' href='#7-the-feed-forward-network-where-knowledge-lives'>7. The feed-forward network: where knowledge lives</a><a class='toc-2' href='#8-residual-connections-and-layernorm'>8. Residual connections and LayerNorm</a><a class='toc-3' href='#8-1-residuals'>8.1 Residuals</a><a class='toc-3' href='#8-2-layernorm-and-rmsnorm'>8.2 LayerNorm and RMSNorm</a><a class='toc-3' href='#8-3-pre-norm-vs-post-norm'>8.3 Pre-norm vs post-norm</a><a class='toc-2' href='#9-encoder-decoder-encoder-decoder-and-masks'>9. Encoder, decoder, encoder–decoder, and masks</a><a class='toc-2' href='#10-training-next-token-prediction-and-cross-entropy'>10. Training: next-token prediction and cross-entropy</a><a class='toc-3' href='#10-1-the-objective'>10.1 The objective</a><a class='toc-3' href='#10-2-teacher-forcing-and-parallelism'>10.2 Teacher forcing and parallelism</a><a class='toc-3' href='#10-3-scaling-intuition'>10.3 Scaling intuition</a><a class='toc-2' href='#11-inference-prefill-decode-and-the-kv-cache'>11. Inference: prefill, decode, and the KV cache</a><a class='toc-3' href='#11-1-two-very-different-phases'>11.1 Two very different phases</a><a class='toc-3' href='#11-2-the-kv-cache'>11.2 The KV cache</a><a class='toc-3' href='#11-3-complexity-summary'>11.3 Complexity summary</a><a class='toc-2' href='#12-context-windows-and-their-failure-modes'>12. Context windows and their failure modes</a><a class='toc-2' href='#13-code-a-minimal-pre-norm-block-in-pytorch'>13. Code: a minimal pre-norm block in PyTorch</a><a class='toc-2' href='#14-why-attention-won-rnns-and-cnns-compared'>14. Why attention won: RNNs and CNNs compared</a><a class='toc-2' href='#15-failure-modes-and-traps'>15. Failure modes and traps</a><a class='toc-2' href='#16-pm-implications-cost-latency-and-design-levers'>16. PM implications: cost, latency, and design levers</a><a class='toc-2' href='#17-interview-questions-with-model-answers-and-follow-ups'>17. Interview questions with model answers and follow-ups</a><a class='toc-2' href='#18-practice-problems-with-solutions'>18. Practice problems (with solutions)</a><a class='toc-2' href='#19-cheat-sheet'>19. Cheat sheet</a><a class='toc-2' href='#sources'>Sources</a></aside>
+</div>
+<div id="searchOverlay" hidden><div class="search-box">
+<input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
+<div id="searchResults"></div></div></div>
+<div id="selToolbar" hidden><button data-act="copy">Copy</button><button data-act="chatgpt">ChatGPT</button><button data-act="claude">Claude</button></div>
+<script src="assets/app.js"></script>
+</body></html>

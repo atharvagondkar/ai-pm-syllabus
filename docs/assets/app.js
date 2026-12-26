@@ -53,3 +53,4 @@ if(act==='chatgpt')open('https://chatgpt.com/?q='+encodeURIComponent('Explain th
 if(act==='claude')open('https://claude.ai/new?q='+encodeURIComponent('Explain this: '+t),'_blank');
 bar.hidden=true});
 })();
+addEventListener('scroll',()=>{const h=document.documentElement;const p=h.scrollTop/(h.scrollHeight-h.clientHeight||1)*100;const el=document.getElementById('progress');if(el)el.style.width=p+'%'});

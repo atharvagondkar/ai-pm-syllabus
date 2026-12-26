@@ -1,9 +1,12 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="dark"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM · AI PM Syllabus</title>
+<title>Classical ML Algorithms — Overview &amp; Map · AI PM Syllabus</title>
 <meta name="description" content="AI Product Manager syllabus: product sense, ML/LLM fluency, evals, agents, strategy and forward-deployed PM — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -249,7 +252,7 @@
 <li><a href='0079-giving-and-receiving-feedback.html'>giving and receiving feedback</a></li>
 <li><a href='0080-hiring-and-mentoring-awareness.html'>hiring and mentoring awareness. ---</a></li>
 </ul></details>
-<details class='nav-group' open><summary>TRACK B — AI Product Management (core to frontier)<span class='count'>143</span></summary><ul>
+<details class='nav-group' open><summary>TRACK B — AI Product Management (core to frontier)<span class='count'>151</span></summary><ul>
 <li><a href='0081-ai-vs-ml-vs-deep-learning-vs-genai.html'>AI vs ML vs deep learning vs GenAI</a></li>
 <li><a href='0082-supervised-unsupervised-reinforcement-learning.html'>supervised/unsupervised/reinforcement learning</a></li>
 <li><a href='0083-classification-regression-ranking-clustering-forecasting-recommendation-anomaly.html'>classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection</a></li>
@@ -258,7 +261,14 @@
 <li><a href='0086-labels-and-label-delay-quality.html'>labels and label delay/quality</a></li>
 <li><a href='0087-precision-recall-f1-roc-pr-curves-auc-calibration-threshold-tuning.html'>precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning</a></li>
 <li><a href='0088-confusion-matrices-in-fraud-credit-terms.html'>confusion matrices in fraud/credit terms</a></li>
-<li><a class='active' href='0089-linear-logistic-regression-decision-trees-random-forests-gradient-boosting-xgboo.html'>linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM</a></li>
+<li><a class='active' href='0089-linear-logistic-regression-decision-trees-random-forests-gradient-boosting-xgboo.html'>Classical ML Algorithms — Overview &amp; Map</a></li>
+<li><a href='0089a-linear-regression.html'>Linear Regression — Complete Deep Dive</a></li>
+<li><a href='0089b-logistic-regression.html'>Logistic Regression — Complete Deep Dive</a></li>
+<li><a href='0089c-decision-trees.html'>Decision Trees — Complete Deep Dive</a></li>
+<li><a href='0089d-random-forests.html'>Random Forests — Complete Deep Dive</a></li>
+<li><a href='0089e-gradient-boosting.html'>Gradient Boosting — Complete Deep Dive</a></li>
+<li><a href='0089f-xgboost.html'>XGBoost — Complete Deep Dive</a></li>
+<li><a href='0089g-lightgbm.html'>LightGBM — Complete Deep Dive</a></li>
 <li><a href='0090-embeddings-concept.html'>embeddings concept</a></li>
 <li><a href='0091-neural-networks-concept-layers-weights-training-loss-gradient-descent-intuition.html'>neural networks concept (layers, weights, training, loss, gradient descent intuition)</a></li>
 <li><a href='0092-data-pipelines-feature-stores-training-vs-serving-batch-vs-real-time-inference.html'>data pipelines, feature stores, training vs serving, batch vs real-time inference</a></li>
@@ -270,6 +280,7 @@
 <li><a href='0098-tokenisation-bpe-word-embeddings-to-contextual-embeddings.html'>Tokenisation (BPE), word embeddings to contextual embeddings</a></li>
 <li><a href='0099-rnn-lstm-to-transformers-why-attention-won.html'>RNN/LSTM to Transformers (why attention won)</a></li>
 <li><a href='0100-attention-and-self-attention-intuition.html'>attention and self-attention intuition</a></li>
+<li><a href='0100a-how-transformers-work.html'>How Transformers Work — Complete Deep Dive</a></li>
 <li><a href='0101-encoder-vs-decoder-vs-encoder-decoder-models.html'>encoder vs decoder vs encoder–decoder models</a></li>
 <li><a href='0102-transfer-learning-and-pre-training-fine-tuning-paradigm.html'>transfer learning and pre-training/fine-tuning paradigm</a></li>
 <li><a href='0103-nlp-tasks-classification-ner-extraction-summarisation-translation-sentiment.html'>NLP tasks (classification, NER, extraction, summarisation, translation, sentiment)</a></li>
@@ -467,56 +478,28 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="linear-logistic-regression-decision-trees-random-forests-gradient-boosting-xgboost-lightgbm">linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM</h1>
-<blockquote>B1. AI/ML foundations [P0/L2]</blockquote>
-<h2 id="definition">Definition</h2>
-<p>Linear regression predicts a continuous outcome as a weighted sum of features: ŷ = w·x + b, fit by minimising squared error. Logistic regression applies the sigmoid function to that sum to predict a probability: p = 1/(1+e^(−(w·x+b))), fit by minimising log loss. A decision tree recursively splits data on feature thresholds to minimise impurity (Gini/entropy) or variance, producing piecewise-constant predictions. A random forest averages many trees trained on bootstrap samples with random feature subsets, cutting variance. Gradient boosting (XGBoost, LightGBM, CatBoost) builds trees sequentially, each correcting the residual errors of the ensemble so far, with shrinkage (learning rate) and regularisation; it is the default champion on tabular business data.</p>
-<h2 id="intuition">Intuition</h2>
-<p>Linear/logistic models draw one straight boundary: interpretable, stable, but blind to interactions unless you engineer them ("amount × country-risk"). A single tree is a flowchart: expressive, captures interactions, but high-variance — small data changes reshape it. Random forests stabilise flowcharts by voting. Gradient boosting is iterative error-correction: each new tree focuses on what the ensemble still gets wrong, which is powerful and also why it can overfit noise if depth, learning rate and rounds are not controlled with validation-based early stopping.</p>
-<h2 id="how-it-works">How it works</h2>
-<p>Logistic regression coefficients are log-odds: a coefficient of 0.7 means odds multiply by e^0.7 ≈ 2.0 per unit feature increase — the language of credit scorecards, where regulators and risk teams demand explainability and monotonicity. Regularisation: L2 (ridge) shrinks coefficients, L1 (lasso) zeroes some out for feature selection. Linear models need scaled features and handled outliers; they extrapolate linearly, which can be dangerous or desirable.</p>
-<p>Trees need no scaling, handle mixed types and missing values (XGBoost/LightGBM natively), and capture non-linearities automatically. Key hyperparameters: max depth (3–8 typical for boosting), learning rate (0.01–0.1), number of rounds with early stopping, subsample/colsample fractions, min child weight, L1/L2 penalties. LightGBM grows leaf-wise and is fast on large data; XGBoost level-wise with strong regularisation options; CatBoost handles categorical features elegantly. Random forests suit noisy data and need little tuning, but are larger/slower to serve and usually a few points behind tuned boosting.</p>
-<p>Explainability: coefficients for linear models; SHAP values and partial-dependence plots for trees; reason codes for adverse-action notices in credit (top factors pushing risk up). Calibration: logistic regression is often better calibrated when well specified, but still check calibration; boosted trees usually need Platt/isotonic recalibration before probabilities feed expected-loss maths.</p>
-<h2 id="diagram">Diagram</h2>
-<pre><code>[Tabular prediction task]
-  +-- [Linear/logistic: interpretable]
-  +-- [Trees / random forest]
-  +-- [Gradient boosting (XGB/LGBM)]
-  +-- [Validate, calibrate, explain]</code></pre>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Hypothetical: credit default prediction, 400,000 loans, 60 features, default rate 4%. Validation results: logistic regression AUC 0.78, PR-AUC 0.31; random forest AUC 0.81, PR-AUC 0.36; LightGBM (depth 6, lr 0.05, early stopping at 640 rounds) AUC 0.835, PR-AUC 0.41. At the operating cutoff (approve if PD &lt; 9%), LightGBM approves 71% with expected default among approved 3.1%, versus logistic 68% approval at 3.4%. Hypothetical value: 3% more approvals on 100,000 monthly applications = 3,000 loans × ₹6,000 margin = ₹1.8 crore/month gross, before losses. The PM still keeps logistic as challenger: it is the explainability fallback for regulators, a sanity check on drift, and cheap to serve. Model choice is performance × explainability × serving cost × governance, not AUC alone.</p>
-<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
-<div class='table-wrap'><table><thead><tr><th>Model</th><th>Strengths</th><th>Weaknesses</th><th>Choose when</th></tr></thead><tbody>
-<tr><td>Linear/logistic</td><td>Interpretable, calibrated, stable, tiny</td><td>Misses interactions/non-linearity</td><td>Scorecards, small data, regulation</td></tr>
-<tr><td>Decision tree</td><td>Readable rules</td><td>High variance, crude probabilities</td><td>Simple policy extraction</td></tr>
-<tr><td>Random forest</td><td>Robust, low tuning</td><td>Bulky, behind boosting on accuracy</td><td>Noisy data, quick baseline</td></tr>
-<tr><td>XGBoost/LightGBM</td><td>Best tabular accuracy, fast</td><td>Needs tuning + calibration; less transparent</td><td>Most tabular production ML</td></tr>
-<tr><td>Neural net (tabular)</td><td>Embeddings for high cardinality</td><td>Data-hungry, tuning-heavy</td><td>Huge data, rich categoricals</td></tr>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Classical ML Algorithms — Overview &amp; Map</span></nav><article><h1 id="classical-ml-algorithms-overview-map">Classical ML Algorithms — Overview &amp; Map</h1>
+<blockquote>B1. AI/ML foundations [P0/L2] — each algorithm now has its own dedicated deep-dive page. Start here for the map, then study each page to mastery.</blockquote>
+<h2 id="the-map">The map</h2>
+<div class='table-wrap'><table><thead><tr><th>Algorithm</th><th>Dedicated page</th><th>One-line essence</th></tr></thead><tbody>
+<tr><td>Linear regression</td><td><a href="0089a-linear-regression.html">Linear Regression</a></td><td>Weighted sum fit by least squares</td></tr>
+<tr><td>Logistic regression</td><td><a href="0089b-logistic-regression.html">Logistic Regression</a></td><td>Sigmoid of a weighted sum; log-odds</td></tr>
+<tr><td>Decision trees</td><td><a href="0089c-decision-trees.html">Decision Trees</a></td><td>Recursive impurity-minimising splits</td></tr>
+<tr><td>Random forests</td><td><a href="0089d-random-forests.html">Random Forests</a></td><td>Bagged trees, variance reduction</td></tr>
+<tr><td>Gradient boosting</td><td><a href="0089e-gradient-boosting.html">Gradient Boosting</a></td><td>Sequential residual correction</td></tr>
+<tr><td>XGBoost</td><td><a href="0089f-xgboost.html">XGBoost</a></td><td>Second-order regularised boosting</td></tr>
+<tr><td>LightGBM</td><td><a href="0089g-lightgbm.html">LightGBM</a></td><td>Leaf-wise, GOSS + EFB efficiency</td></tr>
 </tbody></table></div>
-<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<h2 id="how-to-choose">How to choose</h2>
+<p>Start with logistic regression as the interpretable baseline for classification and linear regression for continuous outcomes. Move to gradient boosting (XGBoost/LightGBM) for tabular data when accuracy matters and you can afford tuning plus monitoring. Use random forests when you want strong out-of-box performance with less tuning sensitivity. Every choice is a trade-off among accuracy, interpretability, latency, calibration, and maintenance cost — each dedicated page derives the maths, works a numerical example, and gives interview answers.</p>
+<h2 id="sources">Sources</h2>
 <ul>
-<li>Boosting without early stopping/validation: training AUC climbs while live performance rots.</li>
-<li>Feeding uncalibrated boosted scores into pricing or expected-loss formulas.</li>
-<li>One-hot encoding merchant IDs with 500k categories into a linear model; use target encoding with fold discipline or embeddings.</li>
-<li>Ignoring monotonicity: a credit model where higher income raises predicted default will fail risk review and common sense.</li>
-<li>Comparing models on AUC only when the operating region (low FPR) is what matters — compare partial AUC or precision at the threshold.</li>
-<li>Serving a 2GB forest with 200ms latency budget; model size is a product constraint.</li>
-</ul>
-<h2 id="interview-follow-ups">Interview follow-ups</h2>
-<p><strong>Q: Why does gradient boosting beat neural nets on tabular data?</strong> A: Tabular features are heterogeneous with sharp thresholds and interactions trees exploit naturally; datasets are often modest; boosting's inductive bias fits this structure. Neural nets win where representation learning matters — text, image, audio — or with very large data and high-cardinality embeddings.</p>
-<p><strong>Q: When would you ship logistic regression over LightGBM?</strong> A: When explainability/regulation demands coefficients and reason codes, data is small, relationships are roughly linear, or serving/governance simplicity outweighs a small AUC gap. Often ship both: boosting as champion, logistic as challenger and fallback.</p>
-<p><strong>Q: How do you prevent boosting overfit?</strong> A: Validation-based early stopping, modest depth, learning-rate shrinkage, subsampling rows/columns, L1/L2 penalties, minimum leaf size, and time-based validation splits. Watch the train/validation gap.</p>
-<p><strong>Q: How do you explain a boosted model's decline decision?</strong> A: SHAP-based reason codes: top features pushing PD up, mapped to human language ("high utilisation, recent missed payments"), validated for stability and fairness. If reasons cannot be made faithful, that is a model-choice input, not a copywriting problem.</p>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<ul>
-<li>Logistic: p = sigmoid(w·x); coefficients = log-odds; naturally calibrated.</li>
-<li>Forest = averaged independent trees (variance cut); boosting = sequential error correction.</li>
-<li>LightGBM/XGBoost defaults: depth 4–8, lr 0.03–0.1, early stopping on validation.</li>
-<li>Recalibrate tree ensembles before using probabilities as money inputs.</li>
-<li>Choose on performance × explainability × latency × governance.</li>
-</ul></article><nav class='pager'><a href='0088-confusion-matrices-in-fraud-credit-terms.html'>&larr; confusion matrices in fraud/credit terms</a><a class='next' href='0090-embeddings-concept.html'>embeddings concept &rarr;</a></nav>
+<li><a href="https://hastie.su.domains/ElemStatLearn/">The Elements of Statistical Learning</a></li>
+<li><a href="https://www.statlearning.com/">An Introduction to Statistical Learning</a></li>
+<li><a href="https://scikit-learn.org/stable/">scikit-learn documentation</a></li>
+</ul></article><nav class='pager'><a href='0088-confusion-matrices-in-fraud-credit-terms.html'>&larr; confusion matrices in fraud/credit terms</a><a class='next' href='0089a-linear-regression.html'>Linear Regression — Complete Deep Dive &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#the-map'>The map</a><a class='toc-2' href='#how-to-choose'>How to choose</a><a class='toc-2' href='#sources'>Sources</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

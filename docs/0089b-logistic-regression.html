@@ -1,0 +1,804 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logistic Regression — Complete Deep Dive · AI PM Syllabus</title>
+<meta name="description" content="AI Product Manager syllabus: product sense, ML/LLM fluency, evals, agents, strategy and forward-deployed PM — topic-by-topic lessons.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
+</head><body data-prefix="">
+<header class="topbar">
+<button id="menuBtn" aria-label="Menu">&#9776;</button>
+<a class="brand" href="index.html">AI PM Syllabus</a>
+<button id="searchBtn">Search <kbd>Ctrl K</kbd></button>
+<button id="themeBtn" aria-label="Toggle theme">&#9789;</button>
+</header>
+<div class="layout">
+<aside id="sidebar"><nav><details class='nav-group'><summary>Latest — Dec 2026 update<span class='count'>149</span></summary><ul>
+<li><a href='0289-agent-harness-as-product-surface.html'>Agent harness as product surface</a></li>
+<li><a href='0290-mcp-for-pms.html'>MCP for PMs</a></li>
+<li><a href='0291-a2a-and-agent-to-agent-delegation.html'>A2A and agent-to-agent delegation</a></li>
+<li><a href='0292-ag-ui-agent-user-interaction-protocols.html'>AG-UI / agent-user interaction protocols</a></li>
+<li><a href='0293-agent-skills-skill-md.html'>Agent Skills (SKILL.md)</a></li>
+<li><a href='0294-autonomy-levels-and-autonomy-envelope.html'>Autonomy levels and autonomy envelope</a></li>
+<li><a href='0295-long-running-and-background-agents.html'>Long-running and background agents</a></li>
+<li><a href='0296-multi-agent-product-patterns.html'>Multi-agent product patterns</a></li>
+<li><a href='0297-coding-agents-changing-pm-work.html'>Coding agents changing PM work</a></li>
+<li><a href='0298-computer-use-and-browser-agents.html'>Computer-use and browser agents</a></li>
+<li><a href='0299-voice-and-multimodal-agents-as-products.html'>Voice and multimodal agents as products</a></li>
+<li><a href='0300-proactive-agents-and-ambient-ai.html'>Proactive agents and ambient AI</a></li>
+<li><a href='0301-context-engineering-for-pms.html'>Context engineering for PMs</a></li>
+<li><a href='0302-agent-memory-product-design.html'>Agent memory product design</a></li>
+<li><a href='0303-enterprise-knowledge-products.html'>Enterprise knowledge products</a></li>
+<li><a href='0304-data-flywheel-design.html'>Data flywheel design</a></li>
+<li><a href='0305-synthetic-data-products-and-risks.html'>Synthetic data products and risks</a></li>
+<li><a href='0306-personalisation-vs-privacy.html'>Personalisation vs privacy</a></li>
+<li><a href='0307-trajectory-evaluation.html'>Trajectory evaluation</a></li>
+<li><a href='0308-pass-k-vs-pass-k-reliability-thinking.html'>Pass@k vs Pass^k reliability thinking</a></li>
+<li><a href='0309-golden-sets-rubrics-human-eval-ops-inter-rater-agreement-llm-as-judge-calibratio.html'>Golden sets, rubrics, human eval ops, inter-rater agreement, LLM-as-judge calibration and biases</a></li>
+<li><a href='0310-eval-gated-launches.html'>Eval-gated launches</a></li>
+<li><a href='0311-observability-for-pms.html'>Observability for PMs</a></li>
+<li><a href='0312-online-ai-metrics.html'>Online AI metrics</a></li>
+<li><a href='0313-benchmark-literacy.html'>Benchmark literacy</a></li>
+<li><a href='0314-inference-economics-2.html'>Inference economics</a></li>
+<li><a href='0315-ai-pricing.html'>AI pricing</a></li>
+<li><a href='0316-model-selection-and-bake-offs.html'>Model selection and bake-offs</a></li>
+<li><a href='0317-build-buy-partner-and-platform-strategy.html'>Build/buy/partner and platform strategy</a></li>
+<li><a href='0318-ai-moats-after-model-commoditisation.html'>AI moats after model commoditisation</a></li>
+<li><a href='0319-responsible-ai-and-governance.html'>Responsible AI and governance</a></li>
+<li><a href='0320-ai-security-for-pms.html'>AI security for PMs</a></li>
+<li><a href='0321-ai-transformation.html'>AI transformation</a></li>
+<li><a href='0322-ai-prd-writing.html'>AI PRD writing</a></li>
+<li><a href='0323-ai-pm-interviews-2026.html'>AI PM interviews 2026</a></li>
+<li><a href='0324-mcp-architecture-deep-dive-hosts-clients-servers-tools-resources-prompts.html'>MCP architecture deep dive: hosts, clients, servers, tools/resources/prompts</a></li>
+<li><a href='0325-mcp-2026-07-28-stateless-core-no-handshake-sessions-server-discover-mrtr-cache-h.html'>MCP 2026-07-28 stateless core: no handshake/sessions, server/discover, MRTR, cache hints</a></li>
+<li><a href='0326-mcp-authorisation-enterprise-identity-oauth-cimd-vs-deprecated-dcr-scopes-consen.html'>MCP authorisation &amp; enterprise identity: OAuth, CIMD vs deprecated DCR, scopes, consent UX</a></li>
+<li><a href='0327-mcp-registry-discovery-server-trust-scoring-as-a-product.html'>MCP registry, discovery &amp; server trust scoring as a product</a></li>
+<li><a href='0328-mcp-gateway-as-product-surface-routing-policy-metering-audit.html'>MCP gateway as product surface: routing, policy, metering, audit</a></li>
+<li><a href='0329-mcp-security-tool-poisoning-rug-pulls-indirect-injection-via-tool-results.html'>MCP security: tool poisoning, rug pulls, indirect injection via tool results</a></li>
+<li><a href='0330-a2a-deep-dive-agent-cards-skills-opaque-agents-discovery.html'>A2A deep dive: Agent Cards, skills, opaque agents, discovery</a></li>
+<li><a href='0331-a2a-task-lifecycle-streaming-push-notifications-cancellation-artifacts-input-req.html'>A2A task lifecycle: streaming, push notifications, cancellation, artifacts, input-required</a></li>
+<li><a href='0332-mcp-inside-a2a-an-a2a-agent-using-mcp-tools-internally-composition-pattern.html'>MCP inside A2A: an A2A agent using MCP tools internally (composition pattern)</a></li>
+<li><a href='0333-a2a-agent-as-an-mcp-tool-wrapping-a-remote-agent-for-a-host-application.html'>A2A agent as an MCP tool: wrapping a remote agent for a host application</a></li>
+<li><a href='0334-protocol-stack-decision-mcp-vs-a2a-vs-ag-ui-vs-plain-apis.html'>Protocol stack decision: MCP vs A2A vs AG-UI vs plain APIs</a></li>
+<li><a href='0335-ag-ui-deep-dive-event-streams-shared-state-interrupts-generative-ui.html'>AG-UI deep dive: event streams, shared state, interrupts, generative UI</a></li>
+<li><a href='0336-agent-skills-deep-dive-skill-md-progressive-disclosure-allowed-tools-governance.html'>Agent Skills deep dive: SKILL.md, progressive disclosure, allowed-tools, governance</a></li>
+<li><a href='0337-agent-identity-delegation-chains-accountability-across-vendors.html'>Agent identity, delegation chains &amp; accountability across vendors</a></li>
+<li><a href='0338-supervisor-orchestrator-worker-pattern-routing-budgets-failure-isolation.html'>Supervisor / orchestrator–worker pattern: routing, budgets, failure isolation</a></li>
+<li><a href='0339-swarm-handoff-patterns-peer-agents-context-transfer-loop-prevention.html'>Swarm &amp; handoff patterns: peer agents, context transfer, loop prevention</a></li>
+<li><a href='0340-planner-executor-verifier-pattern-and-plan-quality-as-a-product-metric.html'>Planner–executor–verifier pattern and plan quality as a product metric</a></li>
+<li><a href='0341-critic-reviewer-debate-patterns-quality-gains-vs-cost-latency-multiplication.html'>Critic, reviewer &amp; debate patterns: quality gains vs cost/latency multiplication</a></li>
+<li><a href='0342-agents-as-tools-vs-handoffs-vs-subagents-choosing-the-delegation-primitive.html'>Agents-as-tools vs handoffs vs subagents: choosing the delegation primitive</a></li>
+<li><a href='0343-shared-state-blackboard-memory-conflicts-in-multi-agent-systems.html'>Shared state, blackboard &amp; memory conflicts in multi-agent systems</a></li>
+<li><a href='0344-multi-agent-cost-latency-reliability-maths-when-a-single-agent-wins.html'>Multi-agent cost, latency &amp; reliability maths: when a single agent wins</a></li>
+<li><a href='0345-harness-components-as-product-decisions-loop-tools-state-verification-recovery.html'>Harness components as product decisions: loop, tools, state, verification, recovery</a></li>
+<li><a href='0346-sandboxing-permissions-ux-filesystem-network-credentials-approval-scopes.html'>Sandboxing &amp; permissions UX: filesystem, network, credentials, approval scopes</a></li>
+<li><a href='0347-context-compaction-summarisation-context-rot-management.html'>Context compaction, summarisation &amp; context-rot management</a></li>
+<li><a href='0348-subagents-context-isolation-parallel-work-result-contracts-cost-control.html'>Subagents &amp; context isolation: parallel work, result contracts, cost control</a></li>
+<li><a href='0349-hooks-plugins-middleware-policy-injection-points-in-the-agent-loop.html'>Hooks, plugins &amp; middleware: policy injection points in the agent loop</a></li>
+<li><a href='0350-durable-agents-checkpointing-resumability-idempotency-exactly-once-actions.html'>Durable agents: checkpointing, resumability, idempotency, exactly-once actions</a></li>
+<li><a href='0351-failure-recovery-ux-retries-rollback-escalation-graceful-degradation.html'>Failure recovery UX: retries, rollback, escalation, graceful degradation</a></li>
+<li><a href='0352-harness-changes-are-product-changes-versioning-regression-testing-the-harness.html'>Harness changes are product changes: versioning &amp; regression-testing the harness</a></li>
+<li><a href='0353-naive-vs-advanced-vs-modular-rag-architecture-ladder-and-when-to-climb-it.html'>Naive vs advanced vs modular RAG: architecture ladder and when to climb it</a></li>
+<li><a href='0354-hybrid-search-reranking-as-product-trade-offs-bm25-vectors-cross-encoders.html'>Hybrid search &amp; reranking as product trade-offs: BM25 + vectors + cross-encoders</a></li>
+<li><a href='0355-graphrag-deep-dive-entity-graphs-community-summaries-global-vs-local-search.html'>GraphRAG deep dive: entity graphs, community summaries, global vs local search</a></li>
+<li><a href='0356-kag-knowledge-augmented-generation-schema-constrained-graph-logical-reasoning.html'>KAG (Knowledge Augmented Generation): schema-constrained graph + logical reasoning</a></li>
+<li><a href='0357-cag-cache-augmented-generation-preload-corpus-into-kv-cache-skip-retrieval.html'>CAG (Cache Augmented Generation): preload corpus into KV cache, skip retrieval</a></li>
+<li><a href='0358-mag-memory-augmented-generation-personal-memory-retrieval-products.html'>MAG (Memory Augmented Generation) &amp; personal-memory retrieval products</a></li>
+<li><a href='0359-tag-table-augmented-text-to-sql-structured-data-questions-done-safely.html'>TAG / table-augmented &amp; text-to-SQL: structured data questions done safely</a></li>
+<li><a href='0360-api-tool-augmented-retrieval-live-data-instead-of-indexed-snapshots.html'>API/tool-augmented retrieval: live data instead of indexed snapshots</a></li>
+<li><a href='0361-multimodal-rag-documents-with-tables-charts-images-audio-and-video.html'>Multimodal RAG: documents with tables, charts, images, audio and video</a></li>
+<li><a href='0362-agentic-rag-agents-that-plan-retrieval-iterate-and-verify-before-answering.html'>Agentic RAG: agents that plan retrieval, iterate, and verify before answering</a></li>
+<li><a href='0363-self-rag-crag-corrective-rag-self-critique-and-retrieval-correction-loops.html'>Self-RAG &amp; CRAG (Corrective RAG): self-critique and retrieval correction loops</a></li>
+<li><a href='0364-adaptive-rag-query-routing-no-retrieval-vs-single-step-vs-multi-step-by-difficul.html'>Adaptive RAG &amp; query routing: no-retrieval vs single-step vs multi-step by difficulty</a></li>
+<li><a href='0365-raptor-hierarchical-retrieval-summarisation-trees-for-long-documents.html'>RAPTOR &amp; hierarchical retrieval: summarisation trees for long documents</a></li>
+<li><a href='0366-vectorless-grep-style-agentic-search-exact-search-file-navigation-code-search.html'>Vectorless / grep-style agentic search: exact search, file navigation, code search</a></li>
+<li><a href='0367-citation-trust-ux-for-knowledge-products-groundedness-users-can-verify.html'>Citation &amp; trust UX for knowledge products: groundedness users can verify</a></li>
+<li><a href='0368-enterprise-knowledge-freshness-acls-deletions-permission-aware-retrieval.html'>Enterprise knowledge: freshness, ACLs, deletions &amp; permission-aware retrieval</a></li>
+<li><a href='0369-writing-the-eval-spec-quality-definition-failure-taxonomy-acceptance-thresholds.html'>Writing the eval spec: quality definition, failure taxonomy, acceptance thresholds</a></li>
+<li><a href='0370-golden-dataset-design-refresh-representativeness-edge-adversarial-slices-contami.html'>Golden dataset design &amp; refresh: representativeness, edge/adversarial slices, contamination</a></li>
+<li><a href='0371-llm-as-judge-calibration-agreement-with-humans-biases-judge-model-selection.html'>LLM-as-judge calibration: agreement with humans, biases, judge model selection</a></li>
+<li><a href='0372-trajectory-tool-call-evals-deep-dive-plan-quality-step-efficiency-side-effects.html'>Trajectory &amp; tool-call evals deep dive: plan quality, step efficiency, side effects</a></li>
+<li><a href='0373-simulation-synthetic-users-simulated-environments-for-agent-evals.html'>Simulation &amp; synthetic users: simulated environments for agent evals</a></li>
+<li><a href='0374-red-teaming-as-an-eval-discipline-attack-libraries-severity-regression-on-fixes.html'>Red-teaming as an eval discipline: attack libraries, severity, regression on fixes</a></li>
+<li><a href='0375-human-review-operations-annotation-quality-reviewer-ux-cost-per-label.html'>Human review operations: annotation quality, reviewer UX, cost per label</a></li>
+<li><a href='0376-eval-gated-launches-regression-ci-for-prompts-models-tools-and-harness.html'>Eval-gated launches &amp; regression CI for prompts, models, tools and harness</a></li>
+<li><a href='0377-online-evals-drift-quality-dashboards-from-launch-gate-to-continuous-quality.html'>Online evals, drift &amp; quality dashboards: from launch gate to continuous quality</a></li>
+<li><a href='0378-eval-metrics-vs-business-metrics-proving-ai-quality-moves-revenue-retention-cost.html'>Eval metrics vs business metrics: proving AI quality moves revenue/retention/cost</a></li>
+<li><a href='0379-trace-trees-for-agents-spans-for-model-calls-tools-retrieval-subagents.html'>Trace trees for agents: spans for model calls, tools, retrieval, subagents</a></li>
+<li><a href='0380-token-cost-latency-telemetry-attribution-by-user-feature-task-and-customer.html'>Token, cost &amp; latency telemetry: attribution by user, feature, task and customer</a></li>
+<li><a href='0381-version-attribution-prompt-model-tool-skill-and-harness-versions-on-every-trace.html'>Version attribution: prompt, model, tool, skill and harness versions on every trace</a></li>
+<li><a href='0382-feedback-loop-instrumentation-acceptance-edits-overrides-escalations-as-signals.html'>Feedback-loop instrumentation: acceptance, edits, overrides, escalations as signals</a></li>
+<li><a href='0383-quality-cost-slos-alerting-and-incident-response-for-ai-features.html'>Quality &amp; cost SLOs, alerting and incident response for AI features</a></li>
+<li><a href='0384-telemetry-privacy-pii-redaction-content-capture-policies-sampling-retention.html'>Telemetry privacy: PII redaction, content capture policies, sampling, retention</a></li>
+<li><a href='0385-opentelemetry-genai-conventions-observability-build-vs-buy-langfuse-langsmith-ph.html'>OpenTelemetry GenAI conventions &amp; observability build-vs-buy (Langfuse/LangSmith/Phoenix class)</a></li>
+<li><a href='0386-vllm-at-pm-depth-what-it-is-openai-compatible-serving-why-teams-self-host.html'>vLLM at PM depth: what it is, OpenAI-compatible serving, why teams self-host</a></li>
+<li><a href='0387-pagedattention-in-plain-terms-kv-cache-paging-and-memory-waste.html'>PagedAttention in plain terms: KV-cache paging and memory waste</a></li>
+<li><a href='0388-continuous-batching-iteration-level-scheduling-and-the-latency-throughput-dial.html'>Continuous batching: iteration-level scheduling and the latency/throughput dial</a></li>
+<li><a href='0389-prefix-caching-automatic-prefix-caching-prompt-design-for-cache-hits.html'>Prefix caching (automatic prefix caching) &amp; prompt design for cache hits</a></li>
+<li><a href='0390-chunked-prefill-mixing-long-prompts-with-decoding-to-protect-latency.html'>Chunked prefill: mixing long prompts with decoding to protect latency</a></li>
+<li><a href='0391-speculative-decoding-draft-models-acceptance-rates-when-it-stops-helping.html'>Speculative decoding: draft models, acceptance rates, when it stops helping</a></li>
+<li><a href='0392-quantisation-fp8-int8-int4-kv-cache-compression-quality-vs-capacity.html'>Quantisation (FP8/INT8/INT4) &amp; KV-cache compression: quality vs capacity</a></li>
+<li><a href='0393-kv-cache-tiering-offloading-gpu-cpu-disk-cache-hierarchies.html'>KV-cache tiering &amp; offloading: GPU/CPU/disk cache hierarchies</a></li>
+<li><a href='0394-disaggregated-prefill-decode-separate-pools-for-prompt-vs-generation.html'>Disaggregated prefill/decode: separate pools for prompt vs generation</a></li>
+<li><a href='0395-ttft-tpot-cost-per-task-maths-every-ai-pm-should-do-live.html'>TTFT, TPOT &amp; cost-per-task maths every AI PM should do live</a></li>
+<li><a href='0396-gpu-capacity-planning-ai-cogs-utilisation-autoscaling-cold-starts-peak-pricing.html'>GPU capacity planning &amp; AI COGS: utilisation, autoscaling, cold starts, peak pricing</a></li>
+<li><a href='0397-serving-stack-landscape-awareness-sglang-tensorrt-llm-dynamo-llama-cpp-vs-vllm.html'>Serving-stack landscape awareness: SGLang, TensorRT-LLM, Dynamo, llama.cpp vs vLLM</a></li>
+<li><a href='0398-edge-on-device-inference-as-product-strategy-privacy-latency-cost-shifting.html'>Edge &amp; on-device inference as product strategy: privacy, latency, cost shifting</a></li>
+<li><a href='0399-reasoning-models-test-time-compute-budgets-as-a-product-dial.html'>Reasoning models &amp; test-time compute budgets as a product dial</a></li>
+<li><a href='0400-moe-mixture-of-experts-model-routing-tiering-in-product-architecture.html'>MoE (mixture-of-experts) &amp; model routing/tiering in product architecture</a></li>
+<li><a href='0401-long-context-vs-rag-vs-cag-the-knowledge-architecture-decision.html'>Long context vs RAG vs CAG: the knowledge-architecture decision</a></li>
+<li><a href='0402-multimodal-omni-realtime-voice-models-product-implications.html'>Multimodal/omni &amp; realtime voice models: product implications</a></li>
+<li><a href='0403-post-training-levers-for-pms-rlhf-dpo-grpo-distillation-synthetic-data.html'>Post-training levers for PMs: RLHF, DPO, GRPO, distillation &amp; synthetic data</a></li>
+<li><a href='0404-agent-pricing-per-task-per-outcome-per-resolution-and-metering-by-protocol.html'>Agent pricing: per task, per outcome, per resolution — and metering by protocol</a></li>
+<li><a href='0405-agent-commerce-payments-awareness-agents-that-buy-book-and-pay.html'>Agent commerce &amp; payments awareness: agents that buy, book and pay</a></li>
+<li><a href='0406-hyperscaler-ai-platforms-compared-bedrock-agentcore-vs-gemini-enterprise-agent-p.html'>Hyperscaler AI platforms compared: Bedrock/AgentCore vs Gemini Enterprise Agent Platform vs Microsoft Foundry</a></li>
+<li><a href='0407-aws-for-ai-pms-amazon-bedrock-bedrock-agentcore-runtime-identity-memory-gateway.html'>AWS for AI PMs: Amazon Bedrock + Bedrock AgentCore (Runtime, Identity, Memory, Gateway)</a></li>
+<li><a href='0408-google-cloud-for-ai-pms-gemini-enterprise-agent-platform-vertex-ai-evolution-adk.html'>Google Cloud for AI PMs: Gemini Enterprise Agent Platform (Vertex AI evolution), ADK, Agent Runtime</a></li>
+<li><a href='0409-azure-for-ai-pms-microsoft-foundry-formerly-azure-ai-foundry-azure-openai-in-fou.html'>Azure for AI PMs: Microsoft Foundry (formerly Azure AI Foundry) + Azure OpenAI in Foundry Models</a></li>
+<li><a href='0410-model-catalogue-data-gravity-lock-in-negotiation-across-clouds.html'>Model catalogue, data gravity &amp; lock-in negotiation across clouds</a></li>
+<li><a href='0411-cloud-ai-pricing-on-demand-vs-provisioned-throughput-committed-use-discounts-mar.html'>Cloud AI pricing: on-demand vs provisioned throughput, committed-use discounts, marketplaces &amp; co-sell</a></li>
+<li><a href='0412-deployment-models-compared-saas-customer-vpc-single-tenant-on-prem-air-gapped-hy.html'>Deployment models compared: SaaS, customer VPC, single-tenant, on-prem/air-gapped, hybrid, edge</a></li>
+<li><a href='0413-enterprise-identity-governance-sso-scim-rbac-audit-logs-admin-controls.html'>Enterprise identity &amp; governance: SSO/SCIM, RBAC, audit logs, admin controls</a></li>
+<li><a href='0414-data-residency-sovereignty-retention-training-data-terms.html'>Data residency, sovereignty, retention &amp; training-data terms</a></li>
+<li><a href='0415-security-review-procurement-soc-2-hipaa-gdpr-dpdp-questionnaires-trust-centres.html'>Security review &amp; procurement: SOC 2, HIPAA, GDPR/DPDP, questionnaires, trust centres</a></li>
+<li><a href='0416-migration-multi-cloud-strategy-exit-portability-planning.html'>Migration, multi-cloud strategy &amp; exit/portability planning</a></li>
+<li><a href='0417-cogs-pricing-by-deployment-model-gpu-capacity-constraints-as-product-risk.html'>COGS &amp; pricing by deployment model; GPU capacity constraints as product risk</a></li>
+<li><a href='0418-enterprise-launch-rollout-pilot-shadow-mode-phased-rollout-change-management-sla.html'>Enterprise launch &amp; rollout: pilot, shadow mode, phased rollout, change management, SLA/support tiers</a></li>
+<li><a href='0419-build-vs-buy-vs-partner-per-cloud-capability.html'>Build vs buy vs partner per cloud capability</a></li>
+<li><a href='0420-fdpm-role-definition-vs-core-pm-fde-solutions-engineering-customer-success-profe.html'>FDPM role definition: vs core PM, FDE, solutions engineering, customer success, professional services</a></li>
+<li><a href='0421-embedded-discovery-learning-inside-customer-workflows-data-and-politics.html'>Embedded discovery: learning inside customer workflows, data and politics</a></li>
+<li><a href='0422-use-case-portfolio-selection-roi-business-case-building-with-customers.html'>Use-case portfolio selection &amp; ROI/business-case building with customers</a></li>
+<li><a href='0423-scoping-pilots-success-metrics-launch-criteria-eval-gates.html'>Scoping pilots: success metrics, launch criteria &amp; eval gates</a></li>
+<li><a href='0424-proving-value-in-production-from-demo-to-tangible-business-outcome.html'>Proving value in production: from demo to tangible business outcome</a></li>
+<li><a href='0425-designing-agent-solutions-with-engineering-pods-architecture-trade-offs-for-pms.html'>Designing agent solutions with engineering pods: architecture trade-offs for PMs</a></li>
+<li><a href='0426-when-ai-is-not-the-answer-rules-workflow-redesign-or-no-build-recommendations.html'>When AI is not the answer: rules, workflow redesign, or no-build recommendations</a></li>
+<li><a href='0427-adoption-change-management-champions-training-workflow-redesign.html'>Adoption &amp; change management: champions, training, workflow redesign</a></li>
+<li><a href='0428-expansion-motions-from-first-use-case-to-account-growth.html'>Expansion motions: from first use case to account growth</a></li>
+<li><a href='0429-bespoke-vs-generalisable-turning-field-evidence-into-roadmap-platform-feedback.html'>Bespoke vs generalisable: turning field evidence into roadmap &amp; platform feedback</a></li>
+<li><a href='0430-reusable-playbooks-eval-templates-deployment-assets.html'>Reusable playbooks, eval templates &amp; deployment assets</a></li>
+<li><a href='0431-partnering-sales-success-partner-engineering-shaping-scope-pre-signature.html'>Partnering sales, success &amp; partner engineering; shaping scope pre-signature</a></li>
+<li><a href='0432-handoff-to-steady-state-operations-support-ownership-transfer.html'>Handoff to steady state: operations, support, ownership transfer</a></li>
+<li><a href='0433-running-2-3-engagements-in-parallel-prioritisation-across-customers.html'>Running 2–3 engagements in parallel: prioritisation across customers</a></li>
+<li><a href='0434-executive-communication-difficult-trade-offs-saying-no-to-paying-customers.html'>Executive communication &amp; difficult trade-offs: saying no to paying customers</a></li>
+<li><a href='0435-pricing-packaging-forward-deployed-services-outcome-based-pricing.html'>Pricing &amp; packaging forward-deployed services; outcome-based pricing</a></li>
+<li><a href='0436-fdpm-interview-prep-customer-case-product-sense-under-deployment-constraints.html'>FDPM interview prep: customer case &amp; product sense under deployment constraints</a></li>
+<li><a href='0437-fdpm-interview-prep-metrics-evals-stakeholder-scenarios-with-follow-ups.html'>FDPM interview prep: metrics/evals &amp; stakeholder scenarios with follow-ups</a></li>
+</ul></details>
+<details class='nav-group'><summary>Start here<span class='count'>1</span></summary><ul>
+<li><a href='index.html'>Home</a></li>
+</ul></details>
+<details class='nav-group'><summary>TRACK A — Product Management Core (fundamentals, no gaps)<span class='count'>80</span></summary><ul>
+<li><a href='0001-what-product-management-is-isn-t.html'>What product management is/isn’t</a></li>
+<li><a href='0002-pm-vs-product-owner-vs-project-programme-manager.html'>PM vs product owner vs project/programme manager</a></li>
+<li><a href='0003-empowered-product-teams.html'>empowered product teams</a></li>
+<li><a href='0004-product-market-fit-definition-signals-false-signals.html'>product-market fit (definition, signals, false signals)</a></li>
+<li><a href='0005-problem-vs-solution-space.html'>problem vs solution space</a></li>
+<li><a href='0006-customer-user-buyer-distinctions-critical-in-b2b-fintech.html'>customer/user/buyer distinctions (critical in B2B fintech)</a></li>
+<li><a href='0007-personas-and-segmentation.html'>personas and segmentation</a></li>
+<li><a href='0008-user-interviews-recruiting-question-design-bias-synthesis.html'>user interviews (recruiting, question design, bias, synthesis)</a></li>
+<li><a href='0009-surveys-and-their-limits.html'>surveys and their limits</a></li>
+<li><a href='0010-opportunity-solution-trees.html'>opportunity solution trees</a></li>
+<li><a href='0011-assumption-mapping-and-riskiest-assumption-tests.html'>assumption mapping and riskiest-assumption tests</a></li>
+<li><a href='0012-discovery-vs-delivery-dual-track.html'>discovery vs delivery (dual track)</a></li>
+<li><a href='0013-prototyping-fidelity-ladder.html'>prototyping fidelity ladder</a></li>
+<li><a href='0014-mvp-vs-mlp-vs-pilot.html'>MVP vs MLP vs pilot</a></li>
+<li><a href='0015-concierge-wizard-of-oz-tests.html'>concierge/Wizard-of-Oz tests</a></li>
+<li><a href='0016-build-measure-learn.html'>build-measure-learn</a></li>
+<li><a href='0017-pivots-and-persevere-decisions.html'>pivots and persevere decisions</a></li>
+<li><a href='0018-product-lifecycle-stages.html'>product lifecycle stages</a></li>
+<li><a href='0019-platform-vs-feature-vs-product-thinking.html'>platform vs feature vs product thinking</a></li>
+<li><a href='0020-api-products-and-developer-experience-basics.html'>API products and developer experience basics</a></li>
+<li><a href='0021-information-architecture.html'>information architecture</a></li>
+<li><a href='0022-user-journeys-and-service-blueprints.html'>user journeys and service blueprints</a></li>
+<li><a href='0023-wireframes-and-figma-literacy-read-comment-prototype.html'>wireframes and Figma literacy (read, comment, prototype</a></li>
+<li><a href='0024-heuristic-evaluation.html'>heuristic evaluation</a></li>
+<li><a href='0025-accessibility-wcag-basics.html'>accessibility (WCAG basics)</a></li>
+<li><a href='0026-localisation-internationalisation-language-currency-date-rtl-awareness.html'>localisation/internationalisation (language, currency, date, RTL awareness)</a></li>
+<li><a href='0027-mobile-vs-web-vs-embedded-api-experiences.html'>mobile vs web vs embedded/API experiences</a></li>
+<li><a href='0028-empty-error-loading-states.html'>empty/error/loading states</a></li>
+<li><a href='0029-trust-design-in-finance-confirmations-receipts-reversibility.html'>trust design in finance (confirmations, receipts, reversibility)</a></li>
+<li><a href='0030-dark-patterns-and-ethical-design.html'>dark patterns and ethical design</a></li>
+<li><a href='0031-design-systems-awareness.html'>design systems awareness</a></li>
+<li><a href='0032-working-with-designers-critique-trade-offs-feasibility.html'>working with designers (critique, trade-offs, feasibility)</a></li>
+<li><a href='0033-full-syllabus.html'>Full syllabus</a></li>
+<li><a href='0034-prioritisation-rice-impact-effort-confidence-kano-moscow.html'>Prioritisation (RICE, impact/effort/confidence, Kano, MoSCoW</a></li>
+<li><a href='0035-roadmapping-outcome-based-now-next-later-theme-based-communicating-uncertainty.html'>roadmapping (outcome-based, Now/Next/Later, theme-based, communicating uncertainty)</a></li>
+<li><a href='0036-prds-and-product-specs-problem-users-scope-non-scope-requirements-acceptance-cri.html'>PRDs and product specs (problem, users, scope/non-scope, requirements, acceptance criteria, metrics, risks, rollout)</a></li>
+<li><a href='0037-user-stories-epics-backlog-refinement.html'>user stories, epics, backlog refinement</a></li>
+<li><a href='0038-agile-scrum-kanban-as-actually-practised.html'>Agile/Scrum/Kanban as actually practised</a></li>
+<li><a href='0039-sprint-planning-stand-ups-retros.html'>sprint planning, stand-ups, retros</a></li>
+<li><a href='0040-estimation-with-engineering-t-shirt-story-points-ranges-cone-of-uncertainty.html'>estimation with engineering (t-shirt, story points, ranges, cone of uncertainty)</a></li>
+<li><a href='0041-dependencies-and-critical-path.html'>dependencies and critical path</a></li>
+<li><a href='0042-release-management-feature-flags-phased-rollout-rollback.html'>release management, feature flags, phased rollout, rollback</a></li>
+<li><a href='0043-launch-checklists-and-go-to-market-readiness.html'>launch checklists and go-to-market readiness</a></li>
+<li><a href='0044-incident-postmortem-participation.html'>incident/postmortem participation</a></li>
+<li><a href='0045-technical-debt-conversations.html'>technical debt conversations</a></li>
+<li><a href='0046-scope-date-quality-risk-trade-offs.html'>scope/date/quality/risk trade-offs</a></li>
+<li><a href='0047-managing-up-and-exec-updates.html'>managing up and exec updates</a></li>
+<li><a href='0048-decision-memos-and-one-pagers.html'>decision memos and one-pagers</a></li>
+<li><a href='0049-meeting-and-writing-discipline.html'>meeting and writing discipline</a></li>
+<li><a href='0050-company-and-product-strategy.html'>Company and product strategy</a></li>
+<li><a href='0051-market-analysis-tam-sam-som-top-down-and-bottom-up.html'>market analysis (TAM/SAM/SOM top-down and bottom-up)</a></li>
+<li><a href='0052-competitive-analysis-and-positioning.html'>competitive analysis and positioning</a></li>
+<li><a href='0053-porter-s-five-forces-and-swot-at-usable-depth.html'>Porter’s five forces and SWOT at usable depth</a></li>
+<li><a href='0054-moats-network-effects-data-distribution-switching-costs-brand-trust-regulatory-c.html'>moats (network effects, data, distribution, switching costs, brand/trust, regulatory, cost)</a></li>
+<li><a href='0055-business-models-saas-transaction-take-rate-interchange-lending-spread-marketplac.html'>business models (SaaS, transaction/take-rate, interchange, lending spread, marketplace, platform/API monetisation)</a></li>
+<li><a href='0056-unit-economics-cac-ltv-payback-gross-contribution-margin.html'>unit economics (CAC, LTV, payback, gross/contribution margin)</a></li>
+<li><a href='0057-pricing-and-packaging-value-based-usage-seat-outcome-based.html'>pricing and packaging (value-based, usage, seat, outcome-based</a></li>
+<li><a href='0058-price-elasticity-awareness.html'>price elasticity awareness</a></li>
+<li><a href='0059-willingness-to-pay-research.html'>willingness-to-pay research)</a></li>
+<li><a href='0060-growth-loops-vs-funnels.html'>growth loops vs funnels</a></li>
+<li><a href='0061-acquisition-channels.html'>acquisition channels</a></li>
+<li><a href='0062-retention-as-growth.html'>retention as growth</a></li>
+<li><a href='0063-partnerships-and-ecosystem-strategy-schemes-issuers-processors-platforms.html'>partnerships and ecosystem strategy (schemes, issuers, processors, platforms)</a></li>
+<li><a href='0064-international-expansion-licensing-local-payment-methods-partnerships-localisatio.html'>international expansion (licensing, local payment methods, partnerships, localisation)</a></li>
+<li><a href='0065-okrs-and-goal-cascading.html'>OKRs and goal cascading</a></li>
+<li><a href='0066-portfolio-management.html'>portfolio management</a></li>
+<li><a href='0067-stakeholder-mapping.html'>Stakeholder mapping</a></li>
+<li><a href='0068-influencing-without-authority.html'>influencing without authority</a></li>
+<li><a href='0069-conflict-resolution.html'>conflict resolution</a></li>
+<li><a href='0070-negotiation-basics.html'>negotiation basics</a></li>
+<li><a href='0071-handling-being-overruled.html'>handling being overruled</a></li>
+<li><a href='0072-executive-communication-bluf-pre-reads-decision-asks.html'>executive communication (BLUF, pre-reads, decision asks)</a></li>
+<li><a href='0073-storytelling-with-data.html'>storytelling with data</a></li>
+<li><a href='0074-presenting-product-reviews.html'>presenting product reviews</a></li>
+<li><a href='0075-sales-support-ops-enablement.html'>sales/support/ops enablement</a></li>
+<li><a href='0076-working-with-risk-compliance-legal-finance.html'>working with risk, compliance, legal, finance</a></li>
+<li><a href='0077-cross-cultural-communication-for-singapore-apac-europe-australia-workplaces.html'>cross-cultural communication for Singapore/APAC, Europe, Australia workplaces</a></li>
+<li><a href='0078-remote-async-collaboration.html'>remote/async collaboration</a></li>
+<li><a href='0079-giving-and-receiving-feedback.html'>giving and receiving feedback</a></li>
+<li><a href='0080-hiring-and-mentoring-awareness.html'>hiring and mentoring awareness. ---</a></li>
+</ul></details>
+<details class='nav-group' open><summary>TRACK B — AI Product Management (core to frontier)<span class='count'>151</span></summary><ul>
+<li><a href='0081-ai-vs-ml-vs-deep-learning-vs-genai.html'>AI vs ML vs deep learning vs GenAI</a></li>
+<li><a href='0082-supervised-unsupervised-reinforcement-learning.html'>supervised/unsupervised/reinforcement learning</a></li>
+<li><a href='0083-classification-regression-ranking-clustering-forecasting-recommendation-anomaly.html'>classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection</a></li>
+<li><a href='0084-training-validation-test-overfitting-underfitting-bias-variance.html'>training/validation/test, overfitting/underfitting, bias–variance</a></li>
+<li><a href='0085-features-feature-engineering-leakage.html'>features, feature engineering, leakage</a></li>
+<li><a href='0086-labels-and-label-delay-quality.html'>labels and label delay/quality</a></li>
+<li><a href='0087-precision-recall-f1-roc-pr-curves-auc-calibration-threshold-tuning.html'>precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning</a></li>
+<li><a href='0088-confusion-matrices-in-fraud-credit-terms.html'>confusion matrices in fraud/credit terms</a></li>
+<li><a href='0089-linear-logistic-regression-decision-trees-random-forests-gradient-boosting-xgboo.html'>Classical ML Algorithms — Overview &amp; Map</a></li>
+<li><a href='0089a-linear-regression.html'>Linear Regression — Complete Deep Dive</a></li>
+<li><a class='active' href='0089b-logistic-regression.html'>Logistic Regression — Complete Deep Dive</a></li>
+<li><a href='0089c-decision-trees.html'>Decision Trees — Complete Deep Dive</a></li>
+<li><a href='0089d-random-forests.html'>Random Forests — Complete Deep Dive</a></li>
+<li><a href='0089e-gradient-boosting.html'>Gradient Boosting — Complete Deep Dive</a></li>
+<li><a href='0089f-xgboost.html'>XGBoost — Complete Deep Dive</a></li>
+<li><a href='0089g-lightgbm.html'>LightGBM — Complete Deep Dive</a></li>
+<li><a href='0090-embeddings-concept.html'>embeddings concept</a></li>
+<li><a href='0091-neural-networks-concept-layers-weights-training-loss-gradient-descent-intuition.html'>neural networks concept (layers, weights, training, loss, gradient descent intuition)</a></li>
+<li><a href='0092-data-pipelines-feature-stores-training-vs-serving-batch-vs-real-time-inference.html'>data pipelines, feature stores, training vs serving, batch vs real-time inference</a></li>
+<li><a href='0093-drift-data-concept-monitoring-retraining.html'>drift (data/concept), monitoring, retraining</a></li>
+<li><a href='0094-champion-challenger.html'>champion–challenger</a></li>
+<li><a href='0095-offline-vs-online-performance-gaps.html'>offline vs online performance gaps</a></li>
+<li><a href='0096-working-with-data-scientists-ml-engineers-framing-target-variables-feasibility-t.html'>working with data scientists/ML engineers (framing target variables, feasibility, timelines)</a></li>
+<li><a href='0097-ml-project-lifecycle-and-failure-modes.html'>ML project lifecycle and failure modes</a></li>
+<li><a href='0098-tokenisation-bpe-word-embeddings-to-contextual-embeddings.html'>Tokenisation (BPE), word embeddings to contextual embeddings</a></li>
+<li><a href='0099-rnn-lstm-to-transformers-why-attention-won.html'>RNN/LSTM to Transformers (why attention won)</a></li>
+<li><a href='0100-attention-and-self-attention-intuition.html'>attention and self-attention intuition</a></li>
+<li><a href='0100a-how-transformers-work.html'>How Transformers Work — Complete Deep Dive</a></li>
+<li><a href='0101-encoder-vs-decoder-vs-encoder-decoder-models.html'>encoder vs decoder vs encoder–decoder models</a></li>
+<li><a href='0102-transfer-learning-and-pre-training-fine-tuning-paradigm.html'>transfer learning and pre-training/fine-tuning paradigm</a></li>
+<li><a href='0103-nlp-tasks-classification-ner-extraction-summarisation-translation-sentiment.html'>NLP tasks (classification, NER, extraction, summarisation, translation, sentiment)</a></li>
+<li><a href='0104-computer-vision-tasks-classification-detection-ocr-document-ai-face-liveness-for.html'>computer vision tasks (classification, detection, OCR/document AI, face/liveness for KYC</a></li>
+<li><a href='0105-speech-asr-tts-speaker-diarisation-wake-word.html'>speech (ASR, TTS, speaker diarisation, wake word)</a></li>
+<li><a href='0106-diffusion-models-for-image-generation-at-concept-level.html'>diffusion models for image generation at concept level</a></li>
+<li><a href='0107-recommender-systems-collaborative-content-based-ranking-cold-start.html'>recommender systems (collaborative/content-based, ranking, cold start)</a></li>
+<li><a href='0108-how-llms-work.html'>How LLMs work</a></li>
+<li><a href='0109-pre-training-instruction-tuning-rlhf-rlaif-constitutional-ai-at-concept-level.html'>pre-training, instruction tuning, RLHF/RLAIF, constitutional AI at concept level</a></li>
+<li><a href='0110-reasoning-models-and-test-time-compute-thinking-budgets-when-reasoning-helps-hur.html'>reasoning models and test-time compute (thinking budgets, when reasoning helps/hurts cost/latency)</a></li>
+<li><a href='0111-model-families-and-selection-criteria-capability-context-latency-cost-modality-d.html'>model families and selection criteria (capability, context, latency, cost, modality, data residency, licence)</a></li>
+<li><a href='0112-closed-vs-open-weight-models.html'>closed vs open-weight models</a></li>
+<li><a href='0113-small-language-models-and-specialised-decision-models.html'>small language models and specialised/decision models</a></li>
+<li><a href='0114-mixture-of-experts-awareness.html'>mixture-of-experts awareness</a></li>
+<li><a href='0115-long-context-models-and-context-rot.html'>long-context models and context rot</a></li>
+<li><a href='0116-structured-outputs-and-json-mode.html'>structured outputs and JSON mode</a></li>
+<li><a href='0117-function-tool-calling.html'>function/tool calling</a></li>
+<li><a href='0118-guardrail-classifier-models.html'>guardrail/classifier models</a></li>
+<li><a href='0119-model-cards-benchmarks-and-why-public-benchmarks-mislead.html'>model cards, benchmarks (and why public benchmarks mislead</a></li>
+<li><a href='0120-vendor-evaluation-and-bake-offs.html'>vendor evaluation and bake-offs</a></li>
+<li><a href='0121-prompt-design.html'>Prompt design</a></li>
+<li><a href='0122-output-formatting-and-schema-enforcement.html'>output formatting and schema enforcement</a></li>
+<li><a href='0123-prompt-versioning-and-regression-testing.html'>prompt versioning and regression testing</a></li>
+<li><a href='0124-context-engineering-as-the-broader-discipline.html'>context engineering as the broader discipline</a></li>
+<li><a href='0125-context-compression-summarisation.html'>context compression/summarisation</a></li>
+<li><a href='0126-memory-short-term-long-term-episodic-user-profile.html'>memory (short-term, long-term, episodic, user profile</a></li>
+<li><a href='0127-personalisation-with-privacy-controls.html'>personalisation with privacy controls</a></li>
+<li><a href='0128-prompt-context-failure-modes-lost-in-the-middle-distraction-instruction-hierarch.html'>prompt/context failure modes (lost-in-the-middle, distraction, instruction hierarchy conflicts)</a></li>
+<li><a href='0129-token-budgeting-and-token-economics-yield-per-token.html'>token budgeting and token economics (yield per token)</a></li>
+<li><a href='0130-search-fundamentals.html'>Search fundamentals</a></li>
+<li><a href='0131-embeddings-deep-dive-dimensions-similarity-metrics-matryoshka-awareness.html'>embeddings deep-dive (dimensions, similarity metrics, Matryoshka awareness)</a></li>
+<li><a href='0132-chunking-strategies-fixed-semantic-structure-aware-parent-child.html'>chunking strategies (fixed, semantic, structure-aware, parent–child)</a></li>
+<li><a href='0133-ingestion-pipelines-parsing-pdfs-docs-tables-ocr-metadata-deduplication-freshnes.html'>ingestion pipelines (parsing PDFs/docs/tables, OCR, metadata, deduplication, freshness/updates, deletions)</a></li>
+<li><a href='0134-query-rewriting-hyde-awareness-reranking-contextual-retrieval-compression.html'>query rewriting, HyDE awareness, reranking, contextual retrieval/compression</a></li>
+<li><a href='0135-citations-and-groundedness.html'>citations and groundedness</a></li>
+<li><a href='0136-access-control-in-retrieval-permission-aware-search.html'>access control in retrieval (permission-aware search</a></li>
+<li><a href='0137-multi-source-enterprise-search.html'>multi-source/enterprise search</a></li>
+<li><a href='0138-knowledge-graphs-and-graphrag.html'>knowledge graphs and GraphRAG</a></li>
+<li><a href='0139-structured-data-llm-text-to-sql-semantic-layers-metrics-stores.html'>structured data + LLM (text-to-SQL, semantic layers, metrics stores)</a></li>
+<li><a href='0140-rag-failure-taxonomy-retrieval-failure-vs-generation-failure-vs-stale-unauthoris.html'>RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content</a></li>
+<li><a href='0141-when-rag-is-wrong-small-static-knowledge-context-stuffing.html'>when RAG is wrong (small static knowledge → context stuffing</a></li>
+<li><a href='0142-behaviour-change-fine-tuning.html'>behaviour change → fine-tuning</a></li>
+<li><a href='0143-live-data-tools-apis.html'>live data → tools/APIs)</a></li>
+<li><a href='0144-rag-evaluation-recall-k-faithfulness-answer-relevance.html'>RAG evaluation (recall@k, faithfulness, answer relevance</a></li>
+<li><a href='0145-workflow-vs-agent-deterministic-steps-vs-model-directed-loops.html'>Workflow vs agent (deterministic steps vs model-directed loops</a></li>
+<li><a href='0146-agent-loop-anatomy-perceive-plan-act-observe.html'>agent loop anatomy (perceive–plan–act–observe)</a></li>
+<li><a href='0147-planning-and-task-decomposition.html'>planning and task decomposition</a></li>
+<li><a href='0148-tool-design-contracts-schemas-idempotency-error-handling-least-privilege.html'>tool design (contracts, schemas, idempotency, error handling, least privilege)</a></li>
+<li><a href='0149-function-calling-in-depth.html'>function calling in depth</a></li>
+<li><a href='0150-mcp-model-context-protocol.html'>MCP (Model Context Protocol)</a></li>
+<li><a href='0151-a2a-and-agent-to-agent-protocols-awareness.html'>A2A and agent-to-agent protocols awareness</a></li>
+<li><a href='0152-multi-agent-patterns-orchestrator-worker-subagents-critic-reflection-debate.html'>multi-agent patterns (orchestrator–worker, subagents, critic/reflection, debate</a></li>
+<li><a href='0153-agent-memory-and-state-checkpointing-resumability.html'>agent memory and state, checkpointing, resumability</a></li>
+<li><a href='0154-human-in-the-loop-and-approval-gates.html'>human-in-the-loop and approval gates</a></li>
+<li><a href='0155-autonomy-envelope-permissions-budgets-approval-thresholds-escalation.html'>autonomy envelope (permissions, budgets, approval thresholds, escalation)</a></li>
+<li><a href='0156-agent-harness-engineering-runtime-state-tool-execution-checks-recovery.html'>agent harness engineering (runtime, state, tool execution, checks, recovery)</a></li>
+<li><a href='0157-computer-browser-use-agents.html'>computer/browser use agents</a></li>
+<li><a href='0158-coding-agents-and-what-they-change-for-pms-spec-quality-review-prototyping-veloc.html'>coding agents and what they change for PMs (spec quality, review, prototyping velocity)</a></li>
+<li><a href='0159-voice-agents-and-real-time-agents.html'>voice agents and real-time agents</a></li>
+<li><a href='0160-proactive-background-agents.html'>proactive/background agents</a></li>
+<li><a href='0161-agent-failure-modes-loops-tool-misuse-compounding-errors-runaway-cost.html'>agent failure modes (loops, tool misuse, compounding errors, runaway cost</a></li>
+<li><a href='0162-agent-supervision-design-and-trust-architecture.html'>agent supervision design and trust architecture</a></li>
+<li><a href='0163-agent-evaluation-trajectory-evaluation-task-completion-tool-call-correctness-cos.html'>agent evaluation (trajectory evaluation, task completion, tool-call correctness, cost/time per task)</a></li>
+<li><a href='0164-why-evals-are-now-a-core-pm-skill.html'>Why evals are now a core PM skill</a></li>
+<li><a href='0165-defining-quality-and-failure-taxonomies.html'>defining quality and failure taxonomies</a></li>
+<li><a href='0166-golden-datasets-representative-edge-adversarial.html'>golden datasets (representative, edge, adversarial</a></li>
+<li><a href='0167-sourcing-from-production.html'>sourcing from production</a></li>
+<li><a href='0168-inter-rater-agreement.html'>inter-rater agreement</a></li>
+<li><a href='0169-refresh-discipline.html'>refresh discipline)</a></li>
+<li><a href='0170-offline-evals-exact-match-rubric-scoring-pairwise-comparison.html'>offline evals (exact match, rubric scoring, pairwise comparison)</a></li>
+<li><a href='0171-llm-as-judge-design-calibration-against-human-labels-biases.html'>LLM-as-judge (design, calibration against human labels, biases</a></li>
+<li><a href='0172-human-evaluation-operations-annotation-workflows-quality-control-cost.html'>human evaluation operations (annotation workflows, quality control, cost)</a></li>
+<li><a href='0173-rag-evals-agent-trajectory-evals-multimodal-evals.html'>RAG evals, agent/trajectory evals, multimodal evals</a></li>
+<li><a href='0174-regression-suites-and-ci-quality-gates.html'>regression suites and CI quality gates</a></li>
+<li><a href='0175-shadow-mode-canary-phased-rollout-with-quality-gates.html'>shadow mode, canary, phased rollout with quality gates</a></li>
+<li><a href='0176-online-metrics-task-success-acceptance-edit-override-rates-escalation-csat-busin.html'>online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome)</a></li>
+<li><a href='0177-observability-and-tracing-prompt-response-tool-traces-latency-cost-errors.html'>observability and tracing (prompt/response/tool traces, latency, cost, errors</a></li>
+<li><a href='0178-drift-and-quality-monitoring.html'>drift and quality monitoring</a></li>
+<li><a href='0179-feedback-loops-explicit-implicit.html'>feedback loops (explicit/implicit</a></li>
+<li><a href='0180-error-analysis-method-sample-failures-cluster-fix-biggest-cluster-re-eval.html'>error analysis method (sample failures, cluster, fix biggest cluster, re-eval)</a></li>
+<li><a href='0181-launch-go-no-go-thresholds-and-rollback-triggers.html'>launch go/no-go thresholds and rollback triggers</a></li>
+<li><a href='0182-continuous-calibration-development-loop.html'>continuous calibration/development loop</a></li>
+<li><a href='0183-eval-cost-management.html'>eval cost management</a></li>
+<li><a href='0184-copilot-vs-autopilot-vs-agent-ux.html'>Copilot vs autopilot vs agent UX</a></li>
+<li><a href='0185-confidence-communication.html'>confidence communication</a></li>
+<li><a href='0186-undo-and-reversibility.html'>undo and reversibility</a></li>
+<li><a href='0187-progressive-disclosure-of-ai-reasoning-actions.html'>progressive disclosure of AI reasoning/actions</a></li>
+<li><a href='0188-approval-and-intervention-ux.html'>approval and intervention UX</a></li>
+<li><a href='0189-expectation-setting-and-capability-communication.html'>expectation setting and capability communication</a></li>
+<li><a href='0190-error-recovery-and-graceful-degradation.html'>error recovery and graceful degradation</a></li>
+<li><a href='0191-feedback-capture-ux.html'>feedback capture UX</a></li>
+<li><a href='0192-personalisation-controls-and-memory-transparency.html'>personalisation controls and memory transparency</a></li>
+<li><a href='0193-voice-ux-turn-taking-interruption-latency.html'>voice UX (turn-taking, interruption, latency)</a></li>
+<li><a href='0194-multimodal-input-ux-image-document-upload.html'>multimodal input UX (image/document upload)</a></li>
+<li><a href='0195-accessibility-of-ai-features.html'>accessibility of AI features</a></li>
+<li><a href='0196-trust-calibration-avoiding-both-distrust-and-automation-bias-over-reliance.html'>trust calibration (avoiding both distrust and automation bias/over-reliance)</a></li>
+<li><a href='0197-ai-feature-onboarding.html'>AI feature onboarding</a></li>
+<li><a href='0198-designing-for-the-wrong-answer-case-in-finance.html'>designing for the wrong-answer case in finance</a></li>
+<li><a href='0199-ai-product-strategy.html'>AI product strategy</a></li>
+<li><a href='0200-ai-moats-when-models-are-commodities-proprietary-data-feedback-loops-workflow-em.html'>AI moats when models are commodities (proprietary data/feedback loops, workflow embedding, distribution, trust/regulator</a></li>
+<li><a href='0201-build-buy-partner-for-models-and-platforms.html'>build/buy/partner for models and platforms</a></li>
+<li><a href='0202-model-orchestration-and-routing-frontier-vs-small-vs-specialised-cascades.html'>model orchestration and routing (frontier vs small vs specialised, cascades)</a></li>
+<li><a href='0203-inference-economics.html'>inference economics</a></li>
+<li><a href='0204-ai-pricing-models-seat-usage-outcome-resolution-based.html'>AI pricing models (seat, usage, outcome/resolution-based)</a></li>
+<li><a href='0205-ai-gateways-as-product-strategy.html'>AI gateways as product strategy</a></li>
+<li><a href='0206-platform-vs-point-solutions.html'>platform vs point solutions</a></li>
+<li><a href='0207-ai-roadmap-under-model-uncertainty-capability-overhang-planning-for-next-model-g.html'>AI roadmap under model uncertainty (capability overhang, planning for next model generation)</a></li>
+<li><a href='0208-make-vs-wait-decisions.html'>make-vs-wait decisions</a></li>
+<li><a href='0209-organisational-ai-transformation-workflow-redesign-vs-feature-sprinkling-change.html'>organisational AI transformation (workflow redesign vs feature sprinkling, change management, AI literacy, new roles)</a></li>
+<li><a href='0210-vendor-risk-lock-in-exit-plans.html'>vendor risk, lock-in, exit plans</a></li>
+<li><a href='0211-measuring-ai-roi-honestly-attribution-counterfactuals.html'>measuring AI ROI honestly (attribution, counterfactuals)</a></li>
+<li><a href='0212-ai-harms-taxonomy-bias-fairness-hallucination-harm-privacy-security-misinformati.html'>AI harms taxonomy (bias/fairness, hallucination harm, privacy, security, misinformation, over-reliance, exclusion)</a></li>
+<li><a href='0213-fairness-in-credit-fraud-disparate-impact-explainability-adverse-action-reasons.html'>fairness in credit/fraud (disparate impact, explainability, adverse-action reasons, appeal paths)</a></li>
+<li><a href='0214-human-oversight-design.html'>human oversight design</a></li>
+<li><a href='0215-audit-trails-and-record-keeping.html'>audit trails and record-keeping</a></li>
+<li><a href='0216-model-risk-management-validation-documentation-monitoring-governance-committees.html'>model risk management (validation, documentation, monitoring, governance committees)</a></li>
+<li><a href='0217-privacy-pii-data-minimisation-consent-retention-data-residency-pdpa-gdpr-basics.html'>privacy (PII, data minimisation, consent, retention, data residency, PDPA/GDPR basics, training-data use by vendors)</a></li>
+<li><a href='0218-ai-security-at-pm-level-prompt-injection-direct-indirect-jailbreaks-data-exfiltr.html'>AI security at PM level (prompt injection direct/indirect, jailbreaks, data exfiltration via tools, excessive agency, OW</a></li>
+<li><a href='0219-content-and-advice-boundaries-financial-advice-limits.html'>content and advice boundaries (financial advice limits)</a></li>
+<li><a href='0220-regulation-awareness.html'>regulation awareness</a></li>
+<li><a href='0221-ai-governance-operating-models-policies-risk-tiers-approval-workflows-model-inve.html'>AI governance operating models (policies, risk tiers, approval workflows, model inventory)</a></li>
+<li><a href='0222-incident-response-for-ai-failures.html'>incident response for AI failures</a></li>
+<li><a href='0223-environmental-cost-awareness.html'>environmental/cost awareness. --</a></li>
+</ul></details>
+<details class='nav-group'><summary>TRACK C — AI Engineering (builder track: your technical stand-out)<span class='count'>3</span></summary><ul>
+<li><a href='0224-1-structured-extraction-service.html'>1. Structured extraction service</a></li>
+<li><a href='0225-eval-set-cost-latency-log-c1-c4-b7-2-production-rag-assistant.html'>eval set + cost/latency log. [C1, C4, B7] 2. Production RAG assistant</a></li>
+<li><a href='0226-benchmark-quality-cost-latency-vs-frontier-api-c7-c8-5-multimodal-voice-build.html'>benchmark quality/cost/latency vs frontier API. [C7, C8] 5. Multimodal/voice build</a></li>
+</ul></details>
+<details class='nav-group'><summary>TRACK D — Fintech Domain and Regional Depth<span class='count'>31</span></summary><ul>
+<li><a href='0227-value-chain-issuer-acquirer-scheme-processor-gateway-psp.html'>Value chain (issuer, acquirer, scheme, processor, gateway, PSP)</a></li>
+<li><a href='0228-authorisation-clearing-settlement.html'>authorisation/clearing/settlement</a></li>
+<li><a href='0229-interchange-scheme-fees-processing-costs.html'>interchange, scheme fees, processing costs</a></li>
+<li><a href='0230-cards-credit-debit-prepaid-tokenisation-3-d-secure-wallets-account-to-account-an.html'>cards (credit/debit/prepaid), tokenisation, 3-D Secure, wallets, account-to-account and real-time payments (PayNow/FAST,</a></li>
+<li><a href='0231-cross-border-payments-correspondent-banking-fx-corridors-swift-gpi-awareness-loc.html'>cross-border payments (correspondent banking, FX, corridors, SWIFT/gpi awareness, local payout rails)</a></li>
+<li><a href='0232-merchant-acquiring-and-onboarding.html'>merchant acquiring and onboarding</a></li>
+<li><a href='0233-disputes-chargebacks-lifecycle-and-evidence.html'>disputes/chargebacks lifecycle and evidence</a></li>
+<li><a href='0234-refunds-partial-captures-recurring-subscriptions.html'>refunds, partial captures, recurring/subscriptions</a></li>
+<li><a href='0235-treasury-liquidity-basics.html'>treasury/liquidity basics</a></li>
+<li><a href='0236-embedded-finance-baas.html'>embedded finance/BaaS</a></li>
+<li><a href='0237-stablecoins-tokenised-deposits-cbdc-awareness-and-regulatory-status-by-region.html'>stablecoins/tokenised deposits/CBDC awareness and regulatory status by region</a></li>
+<li><a href='0238-fraud-typologies-card-not-present-account-takeover-synthetic-identity-first-part.html'>Fraud typologies (card-not-present, account takeover, synthetic identity, first-party misuse, scams/social engineering,</a></li>
+<li><a href='0239-fraud-detection-stack-rules-ml-models-device-behavioural-signals-consortium-data.html'>fraud detection stack (rules, ML models, device/behavioural signals, consortium data)</a></li>
+<li><a href='0240-authentication-vs-fraud-prevention.html'>authentication vs fraud prevention</a></li>
+<li><a href='0241-credit-lifecycle-origination-underwriting-bureau-data-pricing-for-risk-portfolio.html'>credit lifecycle (origination, underwriting, bureau data, pricing for risk, portfolio monitoring, collections)</a></li>
+<li><a href='0242-aml-kyc-cdd-edd-sanctions-pep-screening-transaction-monitoring-sar-str-concepts.html'>AML/KYC (CDD/EDD, sanctions/PEP screening, transaction monitoring, SAR/STR concepts)</a></li>
+<li><a href='0243-regulatory-reporting-awareness.html'>regulatory reporting awareness</a></li>
+<li><a href='0244-model-risk-governance-in-banks.html'>model risk governance in banks</a></li>
+<li><a href='0245-consumer-protection-and-complaints-handling.html'>consumer protection and complaints handling</a></li>
+<li><a href='0246-financial-crime-ops-and-analyst-workflows-where-ai-copilots-agents-fit.html'>financial crime ops and analyst workflows (where AI copilots/agents fit)</a></li>
+<li><a href='0247-digital-banking-neobanks.html'>Digital banking/neobanks</a></li>
+<li><a href='0248-lending-bnpl-sme.html'>lending (BNPL, SME)</a></li>
+<li><a href='0249-wealth-robo-advice-boundaries.html'>wealth/robo-advice boundaries</a></li>
+<li><a href='0250-sme-finance-invoicing-reconciliation-accounting-integrations.html'>SME finance (invoicing, reconciliation, accounting integrations)</a></li>
+<li><a href='0251-b2b-payments-and-erp-integration.html'>B2B payments and ERP integration</a></li>
+<li><a href='0252-loyalty-offers-card-linked.html'>loyalty/offers (card-linked)</a></li>
+<li><a href='0253-financial-inclusion-in-southeast-asia.html'>financial inclusion in Southeast Asia</a></li>
+<li><a href='0254-singapore.html'>Singapore</a></li>
+<li><a href='0255-southeast-asia.html'>Southeast Asia</a></li>
+<li><a href='0256-europe.html'>Europe</a></li>
+<li><a href='0257-australia.html'>Australia</a></li>
+</ul></details>
+<details class='nav-group'><summary>TRACK E — Interview and Career Execution<span class='count'>31</span></summary><ul>
+<li><a href='0258-explaining-career-transitions-and-role-changes.html'>Explaining career transitions and role changes</a></li>
+<li><a href='0259-six-plus-star-stories-with-real-numbers.html'>six-plus STAR stories with real numbers</a></li>
+<li><a href='0260-leadership-principles-mapping-per-firm-type-bank-vs-fintech-vs-big-tech.html'>leadership principles mapping per firm type (bank vs fintech vs big tech)</a></li>
+<li><a href='0261-failure-and-conflict-stories.html'>failure and conflict stories</a></li>
+<li><a href='0262-why-ai-pm-why-fintech-why-this-firm-variants.html'>“why AI PM, why fintech, why this firm” variants</a></li>
+<li><a href='0263-questions-to-ask-interviewers.html'>questions to ask interviewers</a></li>
+<li><a href='0264-reference-readiness.html'>reference readiness</a></li>
+<li><a href='0265-product-sense-cases.html'>Product sense cases</a></li>
+<li><a href='0266-execution-prioritisation.html'>execution/prioritisation</a></li>
+<li><a href='0267-take-home-structure-and-presentation.html'>take-home structure and presentation</a></li>
+<li><a href='0268-whiteboard-virtual-collaboration.html'>whiteboard/virtual collaboration</a></li>
+<li><a href='0269-time-management-per-round.html'>time management per round</a></li>
+<li><a href='0270-handling-hints-and-pushback.html'>handling hints and pushback</a></li>
+<li><a href='0271-mock-loops-with-scoring-rubric-and-weak-area-re-drills.html'>mock loops with scoring rubric and weak-area re-drills</a></li>
+<li><a href='0272-linkedin-as-primary-surface-headline-about-experience-bullets-aligned-to-narrati.html'>LinkedIn as primary surface (headline, about, experience bullets aligned to narrative, featured artefacts)</a></li>
+<li><a href='0273-portfolio-page-case-study-teardown-builder-projects-with-eval-results.html'>portfolio page (case study, teardown, builder projects with eval results)</a></li>
+<li><a href='0274-writing-cadence-one-substantive-post-week-from-current-study-build.html'>writing cadence (one substantive post/week from current study/build)</a></li>
+<li><a href='0275-github-for-builder-projects-clean-readmes-with-architecture-evals-costs.html'>GitHub for builder projects (clean READMEs with architecture, evals, costs)</a></li>
+<li><a href='0276-community-presence-fintech-ai-pm-communities-in-singapore-apac.html'>community presence (fintech/AI PM communities in Singapore/APAC</a></li>
+<li><a href='0277-consistency-and-credibility-over-volume.html'>consistency and credibility over volume</a></li>
+<li><a href='0278-no-fabricated-metrics-ever.html'>no fabricated metrics, ever</a></li>
+<li><a href='0279-target-company-research-firm-region-role-family-licence-scope-referral-path.html'>Target company research (firm, region, role family, licence/scope, referral path)</a></li>
+<li><a href='0280-role-family-cv-variants-ai-platform-risk-fraud-payments-ai-automation-copilots.html'>role-family CV variants (AI platform, risk/fraud, payments, AI automation/copilots)</a></li>
+<li><a href='0281-application-funnel-metrics-and-weekly-review.html'>application funnel metrics and weekly review</a></li>
+<li><a href='0282-recruiter-outreach-and-referral-asks.html'>recruiter outreach and referral asks</a></li>
+<li><a href='0283-interview-pipeline-management.html'>interview pipeline management</a></li>
+<li><a href='0284-offer-evaluation-compensation-scope-team-growth-total-package.html'>Offer evaluation (compensation, scope, team, growth, total package)</a></li>
+<li><a href='0285-negotiation-basics-2.html'>negotiation basics</a></li>
+<li><a href='0286-joining-logistics-and-handover-planning.html'>Joining logistics and handover planning</a></li>
+<li><a href='0287-background-check-readiness-accurate-dates-titles-documents.html'>background-check readiness (accurate dates/titles/documents). ---</a></li>
+<li><a href='0288-training-foundation-models-research-level-maths-proofs-cuda-kernel-optimisation.html'>Training foundation models, research-level maths/proofs, CUDA/kernel optimisation, novel architecture research, long cer</a></li>
+</ul></details></nav>
+<div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
+</aside>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Logistic Regression — Complete Deep Dive</span></nav><article><h1 id="logistic-regression-complete-deep-dive">Logistic Regression — Complete Deep Dive</h1>
+<blockquote>B1. AI/ML foundations [P0/L2] — the probability model behind credit scorecards, fraud scores, churn risk, conversion propensity, and a surprising amount of production AI. Master this and you can reason about almost every classifier that ships.</blockquote>
+<h2 id="1-what-it-is-and-why-a-pm-should-care">1. What it is, and why a PM should care</h2>
+<p>Logistic regression is a <strong>binary classification model that predicts a probability</strong>. Given features \(x = (x_1, \dots, x_d)\\) for one case — a transaction, a loan applicant, a user session — it computes a linear score \(z = w \cdot x + b\\) and squashes it through the sigmoid function into a number between 0 and 1:</p>
+<div class="math-display">\[p(y=1 \mid x) = \sigma(z) = \frac{1}{1 + e^{-z}}, \qquad z = w_1 x_1 + \cdots + w_d x_d + b\]</div>
+<p>Despite the name, it is not used to regress a continuous value; it regresses the <strong>log-odds</strong> of a binary outcome. That one design choice gives it four properties product teams keep coming back to:</p>
+<ol>
+<li><strong>Probabilities, not just labels.</strong> A score of 0.23 can feed expected-loss maths, pricing, ranking by expected value, and capacity planning. A hard yes/no cannot.</li>
+<li><strong>Interpretability.</strong> Each coefficient has an exact meaning in odds terms (Section 3), which is why regulators, risk teams, and credit scorecards still love it. Reason codes ("declined mainly due to high utilisation") fall out naturally.</li>
+<li><strong>Stability and cheapness.</strong> Training is convex (one global optimum, Section 4), serving is a dot product — microseconds, tiny model, easy to deploy at the edge, in SQL, or inside a rules engine.</li>
+<li><strong>A strong, honest baseline.</strong> On tabular data with roughly additive effects, small data, or well-engineered features, it is often within a few points of gradient boosting — and when boosting wins by a lot, that gap itself is diagnostic information about interactions you have not engineered.</li>
+</ol>
+<p>The PM framing: logistic regression is rarely the accuracy champion on messy tabular data, but it is frequently the <strong>governance, explainability, calibration, and latency champion</strong>. Knowing exactly when that trade is worth it — and how to set its threshold from money, not habit — is the skill this lesson builds.</p>
+<h2 id="2-the-sigmoid-derived">2. The sigmoid, derived</h2>
+<h3 id="2-1-from-linear-log-odds-to-the-sigmoid">2.1 From linear log-odds to the sigmoid</h3>
+<p>Start from a modelling assumption rather than a curve someone liked. We want \(p \in (0,1)\\), but a linear function \(w \cdot x + b\\) ranges over all real numbers. So we need a link function that maps \((0,1)\\) to \((-\infty, \infty)\\) and declare <em>that</em> to be linear. The natural choice is the log-odds (logit):</p>
+<div class="math-display">\[\log \frac{p}{1-p} = z = w \cdot x + b\]</div>
+<p>Solve for \(p\\). Exponentiate both sides: \(\frac{p}{1-p} = e^{z}\\), so \(p = e^{z}(1-p)\\), hence \(p(1 + e^{z}) = e^{z}\\) and</p>
+<div class="math-display">\[p = \frac{e^{z}}{1 + e^{z}} = \frac{1}{1 + e^{-z}} = \sigma(z)\]</div>
+<p>That is the sigmoid. It is not an arbitrary squash; it is exactly the inverse of the log-odds transform. Choosing logistic regression <em>means</em> choosing "log-odds are linear in the features" as your structural assumption. Every strength and failure mode in this lesson traces back to that sentence.</p>
+<h3 id="2-2-shape-and-key-values">2.2 Shape and key values</h3>
+<div class='table-wrap'><table><thead><tr><th>\(z\\)</th><th>\(-4\\)</th><th>\(-2\\)</th><th>\(-1\\)</th><th>\(0\\)</th><th>\(1\\)</th><th>\(2\\)</th><th>\(4\\)</th></tr></thead><tbody>
+<tr><td>\(\sigma(z)\\)</td><td>0.018</td><td>0.119</td><td>0.269</td><td>0.500</td><td>0.731</td><td>0.881</td><td>0.982</td></tr>
+</tbody></table></div>
+<p>Three facts to internalise. First, \(\sigma(0) = 0.5\\): a score of zero is a coin flip, and the intercept \(b\\) is the log-odds when all features are zero (or at their reference values). Second, symmetry: \(\sigma(-z) = 1 - \sigma(z)\\). Third, saturation: beyond \(|z| \approx 4\\), large score changes barely move the probability. Saturation is why logistic regression is robust to extreme feature values in probability space — and why gradients vanish for very confident examples during training.</p>
+<h3 id="2-3-the-derivative-you-will-reuse-everywhere">2.3 The derivative you will reuse everywhere</h3>
+<div class="math-display">\[\frac{d\sigma(z)}{dz} = \frac{e^{-z}}{(1+e^{-z})^2} = \sigma(z)\bigl(1 - \sigma(z)\bigr) = p(1-p)\]</div>
+<p>This elegant form — derivative equals \(p(1-p)\\), maximum \(0.25\\) at \(p = 0.5\\) — is what makes the gradient of log loss collapse into the beautifully simple \((p - y)x\\) in Section 4. It also explains learning dynamics: examples the model is unsure about (\(p \approx 0.5\\)) move weights most per unit of error; examples it already gets confidently right barely move anything.</p>
+<figure style="margin:1.5rem 0">
+<svg viewBox="0 0 600 250" width="100%" height="auto" role="img" aria-label="Left: sigmoid curve mapping score z to probability. Right: linear decision boundary separating two classes." style="display:block;max-width:640px;margin:0 auto;color:inherit">
+<style>
+.lr-axis{stroke:currentColor;stroke-width:1;opacity:.55}
+.lr-grid{stroke:currentColor;stroke-width:.6;opacity:.22;stroke-dasharray:3 4}
+.lr-label{fill:currentColor;font:12px system-ui,sans-serif}
+.lr-small{fill:currentColor;font:10.5px system-ui,sans-serif;opacity:.8}
+.lr-curve{fill:none;stroke:#2563eb;stroke-width:2.6}
+.lr-boundary{stroke:#7c3aed;stroke-width:2.4}
+@media (prefers-color-scheme:dark){.lr-curve{stroke:#60a5fa}.lr-boundary{stroke:#a78bfa}}
+</style>
+<!-- Left panel: sigmoid -->
+<text x="60" y="18" class="lr-label">p = σ(z) — sigmoid</text>
+<line x1="60" y1="210" x2="270" y2="210" class="lr-axis"/>
+<line x1="60" y1="30" x2="60" y2="210" class="lr-axis"/>
+<line x1="60" y1="120" x2="270" y2="120" class="lr-grid"/>
+<line x1="165" y1="30" x2="165" y2="210" class="lr-grid"/>
+<path d="M70,207 C105,203 125,190 140,168 C152,150 158,135 165,120 C172,105 178,90 190,72 C205,50 228,37 260,33" class="lr-curve"/>
+<circle cx="165" cy="120" r="4" fill="#dc2626"/>
+<text x="172" y="114" class="lr-small">z=0, p=0.5</text>
+<text x="62" y="226" class="lr-small">z = −4</text>
+<text x="158" y="226" class="lr-small">0</text>
+<text x="248" y="226" class="lr-small">+4</text>
+<text x="34" y="124" class="lr-small">0.5</text>
+<text x="40" y="38" class="lr-small">1</text>
+<text x="40" y="213" class="lr-small">0</text>
+<!-- Right panel: decision boundary -->
+<text x="340" y="18" class="lr-label">Decision boundary: w·x + b = 0</text>
+<line x1="340" y1="210" x2="570" y2="210" class="lr-axis"/>
+<line x1="340" y1="30" x2="340" y2="210" class="lr-axis"/>
+<line x1="365" y1="205" x2="545" y2="45" class="lr-boundary"/>
+<g fill="#2563eb">
+<circle cx="380" cy="70" r="5"/><circle cx="405" cy="55" r="5"/><circle cx="420" cy="90" r="5"/>
+<circle cx="390" cy="110" r="5"/><circle cx="445" cy="60" r="5"/><circle cx="415" cy="130" r="5"/>
+</g>
+<g fill="#dc2626">
+<circle cx="500" cy="180" r="5"/><circle cx="530" cy="150" r="5"/><circle cx="475" cy="195" r="5"/>
+<circle cx="545" cy="185" r="5"/><circle cx="510" cy="125" r="5"/><circle cx="465" cy="160" r="5"/>
+</g>
+<text x="368" y="48" class="lr-small">p &lt; 0.5</text>
+<text x="492" y="222" class="lr-small">p &gt; 0.5</text>
+<text x="540" y="226" class="lr-small">x₁</text>
+<text x="346" y="42" class="lr-small">x₂</text>
+</svg>
+<p>&lt;figcaption style="text-align:center;font-size:.9em;opacity:.85"&gt;Left: the sigmoid maps any real score to a probability; the steepest point is z = 0. Right: in feature space the p = 0.5 contour is a straight line (hyperplane in higher dimensions); probability grows with signed distance from it.&lt;/figcaption&gt;</p>
+<p>&lt;/figure&gt;</p>
+<h2 id="3-odds-log-odds-and-reading-coefficients-like-a-risk-manager">3. Odds, log-odds, and reading coefficients like a risk manager</h2>
+<p><strong>Odds</strong> are the ratio of happening to not happening: \(\text{odds} = p/(1-p)\\). A probability of 0.8 is odds of \(0.8/0.2 = 4\\), read "4 to 1 in favour". A probability of 0.01 is odds of about 0.0101, roughly "1 to 99 against". Odds multiply where probabilities add awkwardly, which is why the model is linear in <strong>log-odds</strong>: additive coefficient changes become multiplicative odds changes.</p>
+<p>Because \(\log \frac{p}{1-p} = b + w_1 x_1 + \cdots + w_d x_d\\), increasing \(x_j\\) by one unit, holding the rest fixed, adds \(w_j\\) to the log-odds and therefore <strong>multiplies the odds by \(e^{w_j}\\)</strong> — the odds ratio for that feature:</p>
+<ul>
+<li>\(w_j = 0.69 \approx \log 2\\): odds double per unit increase (\(e^{0.69} \approx 1.99\\)).</li>
+<li>\(w_j = 0.7\\): odds multiply by \(e^{0.7} \approx 2.01\\).</li>
+<li>\(w_j = -0.5\\): odds multiply by \(e^{-0.5} \approx 0.61\\), a 39% reduction in odds.</li>
+<li>\(w_j = 0\\): no effect, whatever the feature does.</li>
+</ul>
+<p>Worked reading: suppose a default model has coefficient \(0.9\\) on "missed payments in last 6 months" (count) and \(-0.04\\) on "months of credit history". One extra missed payment multiplies default odds by \(e^{0.9} \approx 2.46\\). Twelve extra months of history multiply odds by \(e^{-0.48} \approx 0.62\\). To convert back, if a customer's baseline probability is 4% (odds \(0.0417\\)), one extra missed payment gives odds \(0.0417 \times 2.46 \approx 0.1025\\), i.e. probability \(0.1025/1.1025 \approx 9.3\%\\).</p>
+<p>Two interpretation traps matter in product and risk reviews. First, <strong>odds ratios are not risk (probability) ratios</strong>. Doubling the odds of a 40% event (odds 0.667 → 1.333) moves probability to 57%, not 80%. For rare events the two nearly coincide; for common outcomes they diverge badly, and quoting odds ratios as "twice as likely" overstates effects. Second, coefficients are <strong>conditional</strong> ("holding other features fixed") and unit-dependent: a coefficient on income measured in rupees looks tiny, in lakhs it looks large, with identical predictions. Always ask "per what unit, holding what fixed?" before comparing coefficient sizes. Standardising features (subtract mean, divide by standard deviation) makes magnitudes comparable and, as Section 6 shows, is essential for regularisation to behave sensibly.</p>
+<p>Credit scorecards are logistic regression in a trench coat: coefficients are rescaled into points (for example, points doubling the odds every 20 points — "PDO", points to double odds), summed into a score, and mapped back to a probability of default. If you can read coefficients, you can audit a scorecard.</p>
+<h2 id="4-training-maximum-likelihood-and-the-log-loss-gradient">4. Training: maximum likelihood and the log-loss gradient</h2>
+<h3 id="4-1-likelihood-of-the-data">4.1 Likelihood of the data</h3>
+<p>Each label is Bernoulli: \(y_i \in \{0,1\}\\) with \(P(y_i = 1 \mid x_i) = p_i = \sigma(w \cdot x_i + b)\\). The probability of observing label \(y_i\\) is \(p_i^{y_i} (1-p_i)^{1-y_i}\\) — check: if \(y_i = 1\\) this is \(p_i\\); if \(y_i = 0\\) it is \(1-p_i\\). Assuming independent cases, the likelihood of the whole training set is the product, and the log-likelihood is the sum:</p>
+<div class="math-display">\[\ell(w,b) = \sum_{i=1}^{n} \left[ y_i \log p_i + (1-y_i) \log (1-p_i) \right]\]</div>
+<p><strong>Maximum likelihood estimation (MLE)</strong> chooses \(w, b\\) maximising \(\ell\\). Negating and averaging gives the loss every ML library calls <strong>log loss</strong> (equivalently binary cross-entropy):</p>
+<div class="math-display">\[L(w,b) = -\frac{1}{n} \sum_{i=1}^{n} \left[ y_i \log p_i + (1-y_i) \log (1-p_i) \right]\]</div>
+<p>Log loss punishes confident wrongness savagely: predicting \(p = 0.99\\) for an event that does not happen costs \(-\log(0.01) \approx 4.6\\), versus \(0.69\\) for a hedged \(p = 0.5\\). That asymmetry is a feature — it forces the model to be honest about uncertainty, which is exactly what you want when probabilities feed money calculations. (In production, clip probabilities away from exactly 0 and 1 before scoring log loss, or one bad case produces infinity.)</p>
+<h3 id="4-2-gradient-derivation">4.2 Gradient derivation</h3>
+<p>For one example, write \(z = w \cdot x + b\\), \(p = \sigma(z)\\), and per-example loss \(\ell_i = -\left[y \log p + (1-y)\log(1-p)\right]\\). Differentiate with respect to \(z\\) using \(\frac{dp}{dz} = p(1-p)\\):</p>
+<div class="math-display">\[\frac{d\ell_i}{dz} = -\left[ \frac{y}{p} - \frac{1-y}{1-p} \right] p(1-p) = -\left[ y(1-p) - (1-y)p \right] = p - y\]</div>
+<p>The sigmoid derivative cancels the denominators exactly — this is the deep reason the sigmoid/log-loss pairing is canonical (it is the canonical link for the Bernoulli exponential family). Then by the chain rule, since \(\partial z / \partial w_j = x_j\\):</p>
+<div class="math-display">\[\frac{\partial L}{\partial w} = \frac{1}{n} \sum_{i=1}^{n} (p_i - y_i)\, x_i = \frac{1}{n} X^{\top}(p - y), \qquad \frac{\partial L}{\partial b} = \frac{1}{n}\sum_{i=1}^{n}(p_i - y_i)\]</div>
+<p>Read it in words: <strong>gradient = average of (prediction error) × (features)</strong>. If the model over-predicts (\(p &gt; y\\)) on cases with large \(x_j\\), \(w_j\\) is pushed down; under-prediction pushes it up. At the optimum, the gradient is zero, which implies \(\sum_i p_i = \sum_i y_i\\) (average predicted probability equals observed base rate — a built-in calibration-in-the-large on training data) and \(\sum_i p_i x_{ij} = \sum_i y_i x_{ij}\\) for every feature. Concrete check: one example with \(z = 0.5\\) gives \(p = 0.622\\); if \(y = 1\\), the error factor is \(p - y = -0.378\\), so gradient descent <em>increases</em> weights on that example's positive features, proportionally to \(0.378\, x_j\\).</p>
+<h3 id="4-3-convexity-and-why-there-is-no-closed-form-solution">4.3 Convexity, and why there is no closed-form solution</h3>
+<p>The Hessian (matrix of second derivatives) is</p>
+<div class="math-display">\[H = \frac{1}{n} X^{\top} D X, \qquad D = \text{diag}\bigl(p_i(1-p_i)\bigr)\]</div>
+<p>Since \(p_i(1-p_i) \ge 0\\), \(H\\) is positive semidefinite: log loss is <strong>convex</strong> in \((w, b)\\). There are no local minima to get stuck in; any competent optimiser finds the global optimum, and results are reproducible across runs and seeds — a governance property deep learning cannot offer. However, setting the gradient to zero gives equations involving \(\sigma(w \cdot x_i)\\) inside sums, which cannot be solved algebraically for \(w\\). So we optimise numerically: Newton–Raphson / IRLS (iteratively reweighted least squares — each step is a weighted linear regression, which is how classical statistics fits it), or gradient-based methods such as L-BFGS (scikit-learn's default solver), saga, or plain SGD for very large data.</p>
+<p>One pathology: <strong>perfect separation</strong>. If some hyperplane separates the classes exactly, likelihood keeps improving as \(\|w\| \to \infty\\) (probabilities → 0/1), so no finite MLE exists and coefficients blow up. Regularisation (next sections) is the standard cure, and exploding coefficients on separable data are a classic interview and debugging tell.</p>
+<h2 id="5-the-decision-boundary">5. The decision boundary</h2>
+<p>A probability becomes a decision via a threshold \(t\\): act if \(p \ge t\\). Since \(\sigma\\) is monotonic, \(p \ge t\\) is equivalent to \(z \ge \log\frac{t}{1-t}\\), i.e.</p>
+<div class="math-display">\[w \cdot x + b \;\ge\; \log\frac{t}{1-t}\]</div>
+<p>For the default \(t = 0.5\\) the boundary is the hyperplane \(w \cdot x + b = 0\\) (right panel of the diagram). Changing the threshold <strong>slides the hyperplane parallel to itself</strong> — it does not rotate it. The ranking of cases never changes with threshold; only how many you act on. This is why AUC (ranking quality) is threshold-free and why threshold choice is a separate, economic decision (Section 10).</p>
+<p>The boundary is linear <em>in the features you give it</em>, which is both the limitation and the escape hatch. Feed it engineered features — squares, ratios, bins, interaction terms like \(\text{amount} \times \text{country risk}\\), splines, one-hot categories — and the boundary becomes curved in the original space while the model stays linear, interpretable, and convex in the expanded space. Much of classical credit and fraud modelling is exactly this craft: weight-of-evidence binning plus logistic regression. The cost is human feature-engineering time and the risk of missing interactions nobody thought to add — the gap gradient boosting exploits automatically.</p>
+<p>Geometry worth knowing: \(w\\) is perpendicular to the boundary, and \(|z|/\|w\|\\) is the signed distance from the boundary. Confidence grows with distance, but unlike an SVM, logistic regression cares about <em>all</em> points through the likelihood, not only those near the boundary.</p>
+<h2 id="6-regularisation-l2-l1-elastic-net-and-the-c-knob">6. Regularisation: L2, L1, elastic net, and the C knob</h2>
+<p>Unregularised logistic regression overfits when features are many, correlated, or separable: coefficients get large, variance explodes, probabilities become extreme and poorly calibrated out of sample. Regularisation adds a penalty on coefficient size to the loss:</p>
+<div class="math-display">\[L_{\text{reg}} = L(w,b) + \lambda \sum_j w_j^2 \quad \text{(L2 / ridge)}, \qquad L_{\text{reg}} = L(w,b) + \lambda \sum_j |w_j| \quad \text{(L1 / lasso)}\]</div>
+<ul>
+<li><strong>L2</strong> shrinks all coefficients smoothly toward zero, handles correlated features by sharing weight among them, keeps the problem smooth and strictly convex. Default choice; scikit-learn's default penalty.</li>
+<li><strong>L1</strong> shrinks some coefficients to <em>exactly</em> zero, performing feature selection — valuable when you need a short, explainable feature list for a scorecard or a regulator, at some accuracy cost. Needs solvers that support it (liblinear, saga).</li>
+<li><strong>Elastic net</strong> mixes both: selection plus stability under correlation.</li>
+</ul>
+<p>The gradient with L2 becomes \(\frac{1}{n}X^{\top}(p-y) + 2\lambda w\\) — each step also decays weights toward zero. In scikit-learn the strength is parameterised inversely as <code>C</code>: smaller <code>C</code> means stronger regularisation (roughly \(C \propto 1/\lambda\\), scaled by sample size conventions). Tune <code>C</code> on validation log loss or the business metric, not training accuracy.</p>
+<p>Three practical rules. <strong>Scale features first</strong>: penalising a coefficient on income-in-rupees versus age-in-years with the same \(\lambda\\) is meaningless unless features are standardised; the intercept is conventionally not penalised. <strong>Regularisation biases probabilities toward the base rate</strong> — usually good for calibration, but recheck calibration after tuning. <strong>Class weighting</strong> (<code>class_weight='balanced'</code> or custom weights) reweights the loss toward the minority class; it shifts the intercept and ranking slightly, but it distorts probabilities away from true frequencies, so if you use it, recalibrate before treating outputs as probabilities. Prefer threshold adjustment over class weighting when the goal is only to act more aggressively — it achieves the operating point without lying to the probability.</p>
+<h2 id="7-multiclass-softmax-regression-and-one-vs-rest">7. Multiclass: softmax regression and one-vs-rest</h2>
+<p>For \(K &gt; 2\\) classes (intent routing, product category, risk grade), the generalisation is <strong>multinomial logistic regression</strong> with the softmax function. Each class \(k\\) gets its own weight vector \(w_k\\), producing scores \(z_k = w_k \cdot x + b_k\\), converted to probabilities that sum to one:</p>
+<div class="math-display">\[p(y = k \mid x) = \frac{e^{z_k}}{\sum_{j=1}^{K} e^{z_j}}\]</div>
+<p>Softmax is the sigmoid's sibling: with \(K = 2\\) it reduces to logistic regression. Training minimises multiclass cross-entropy, \(-\log p(y_i \mid x_i)\\), and the gradient has the same elegant form per class: \(\partial L / \partial w_k = \frac{1}{n}\sum_i (p_{ik} - \mathbb{1}[y_i = k])\, x_i\\) — prediction minus truth, times features. Decision boundaries between pairs of classes are hyperplanes; the winning region for each class is a convex polygon (polyhedron).</p>
+<p>The alternative, <strong>one-vs-rest (OvR)</strong>, trains \(K\\) separate binary logistic regressions ("is it class \(k\\) or not?") and picks the highest score. OvR is simpler, parallelisable, and lets each class use different features, but the \(K\\) probabilities need not sum to one and are not jointly calibrated. Prefer true multinomial (softmax) when classes are mutually exclusive and probabilities matter; OvR remains common for multi-label problems, where several labels can be true at once and softmax is wrong by construction. Watch identifiability: adding a constant vector to all \(w_k\\) changes nothing, so regularisation (or fixing one class as reference, as in classical statistics) is needed for unique coefficients — predictions are unaffected either way.</p>
+<h2 id="8-calibration-making-0-8-mean-80">8. Calibration: making "0.8" mean 80%</h2>
+<p>A model is <strong>calibrated</strong> if, among cases scored near \(p\\), about a fraction \(p\\) actually turn out positive. Ranking (AUC) and calibration are independent virtues: multiply all scores by a monotonic transform and ranking is unchanged while calibration is destroyed. Calibration is what licenses expected-value arithmetic — expected fraud loss \(= p \times \text{amount}\\), expected margin, provision calculations. Logistic regression is often <em>reasonably</em> calibrated when well specified, because MLE's first-order conditions match average prediction to base rate, but regularisation, class weighting, sample selection (training on approved loans only), and drift all break it in practice. Always check with a <strong>reliability diagram</strong> (bin predictions, plot mean prediction vs observed frequency per bin) and a numeric summary such as expected calibration error (ECE).</p>
+<p>Two standard fixes, both fitted on held-out data the base model did not train on:</p>
+<ul>
+<li><strong>Platt scaling</strong>: fit a one-feature logistic regression mapping the model's score (or logit) to the outcome: \(p_{\text{cal}} = \sigma(a \cdot s + c)\\). Two parameters, works with modest calibration sets (hundreds of positives), assumes the miscalibration is a smooth S-shaped distortion. Originally invented for SVMs; now generic.</li>
+<li><strong>Isotonic regression</strong>: fit any non-decreasing stepwise function from score to observed frequency (pool-adjacent-violators algorithm). Far more flexible — can fix non-sigmoid distortions — but needs substantially more calibration data (thousands of positives) and can overfit small samples into lumpy steps. It also cannot extrapolate beyond the calibration score range.</li>
+</ul>
+<p>Temperature scaling (\(p = \sigma(z/T)\\)) is Platt's one-parameter cousin, popular for neural networks. In scikit-learn, <code>CalibratedClassifierCV</code> wraps any estimator with cross-validated Platt (<code>method='sigmoid'</code>) or isotonic calibration so calibration data is not leaked from training. Product rules: recalibrate after every model change and on a schedule under drift; calibrate on data resembling production (recent, same population, same label definition); and never calibrate on the training set — training scores are optimistically extreme, so the calibrator learns the wrong correction.</p>
+<h2 id="9-metrics-auc-pr-auc-brier-log-loss-what-each-one-actually-measures">9. Metrics: AUC, PR-AUC, Brier, log loss — what each one actually measures</h2>
+<ul>
+<li><strong>ROC-AUC</strong>: probability that a random positive scores above a random negative. Threshold-free ranking quality; 0.5 is chance, 1.0 is perfect separation. Insensitive to prevalence and calibration. Misleadingly rosy under heavy imbalance, because the false-positive rate's denominator (all negatives) is enormous.</li>
+<li><strong>PR-AUC / average precision</strong>: area under the precision–recall curve; baseline equals prevalence (a fraud model at 1% prevalence starts at 0.01, not 0.5). Far more sensitive to alert quality in rare-event problems. Report it alongside precision at your operating recall, or precision@k for a fixed review queue.</li>
+<li><strong>Log loss</strong>: the training objective; measures probability quality with heavy punishment for confident errors. The right metric when probabilities feed decisions directly.</li>
+<li><strong>Brier score</strong>: mean squared error of probabilities, \(\frac{1}{n}\sum_i (p_i - y_i)^2\\). Bounded in \([0,1]\\), gentler than log loss, decomposes into reliability (calibration) minus resolution (discrimination) plus irreducible uncertainty. Baseline: always predicting prevalence \(\bar{y}\\) gives Brier \(\bar{y}(1-\bar{y})\\) — at 1% prevalence that is 0.0099, so a "small" Brier must be judged against that floor, not against zero. Worked micro-example: predictions \((0.9, 0.8, 0.2, 0.1)\\) with outcomes \((1, 0, 0, 0)\\) give Brier \((0.01 + 0.64 + 0.04 + 0.01)/4 = 0.175\\) and log loss \(\approx 0.51\\); the single confident miss (\(0.8\\) on a negative) dominates both.</li>
+</ul>
+<p>Selection guidance: optimise log loss (or Brier) when probabilities are consumed as probabilities; track PR-AUC for rare positives; use ROC-AUC for vendor/model comparisons on balanced-ish tasks; and <strong>always</strong> report the confusion-matrix economics at the chosen threshold — volumes, precision, recall, and money — because that is what the business experiences. A model change that lifts AUC by 0.005 but worsens calibration can lose money the moment scores enter pricing.</p>
+<h2 id="10-threshold-economics-a-worked-example-with-real-arithmetic">10. Threshold economics: a worked example with real arithmetic</h2>
+<p>The threshold is a business decision wearing a technical costume. Let \(C_{FP}\\) be the cost of acting on a negative (blocking a good transaction: lost margin plus support friction) and \(C_{FN}\\) the cost of missing a positive (fraud loss). For a case with calibrated probability \(p\\):</p>
+<ul>
+<li>Expected cost of acting: \((1-p)\, C_{FP}\\) (you pay only if it was actually good).</li>
+<li>Expected cost of not acting: \(p\, C_{FN}\\) (you pay only if it was actually fraud).</li>
+</ul>
+<p>Act when \(p\, C_{FN} &gt; (1-p)\, C_{FP}\\), i.e. when</p>
+<div class="math-display">\[p &gt; p^{*} = \frac{C_{FP}}{C_{FP} + C_{FN}}\]</div>
+<p><strong>Numbers.</strong> Suppose \(C_{FN} = 4{,}000\\) rupees average fraud loss and \(C_{FP} = 200\\) rupees lost margin and friction per blocked good transaction. Then \(p^{*} = 200 / 4{,}200 \approx 4.8\%\\). Sanity check at \(p = 10\%\\): not acting risks \(0.10 \times 4{,}000 = 400\\) rupees in expectation; acting risks \(0.90 \times 200 = 180\\) rupees. Act. At \(p = 2\%\\): \(80\\) versus \(196\\) rupees. Do not act. The 0.5 default threshold would be wildly conservative here — it implicitly assumes false positives and false negatives cost the same, which is almost never true in fraud, credit, churn offers, or medical screening.</p>
+<p><strong>Volume check on a hypothetical validation set.</strong> 100,000 transactions, 1% fraud (1,000 fraud, 99,000 legitimate). Three candidate thresholds for a calibrated model:</p>
+<div class='table-wrap'><table><thead><tr><th>Threshold</th><th>TP</th><th>FP</th><th>FN</th><th>Alerts</th><th>Precision</th><th>Recall</th><th>F1</th><th>Total cost (rupees)</th></tr></thead><tbody>
+<tr><td>0.05</td><td>880</td><td>4,950</td><td>120</td><td>5,830</td><td>15.1%</td><td>88.0%</td><td>0.258</td><td>\(120 \times 4{,}000 + 4{,}950 \times 200 = 1{,}470{,}000\\)</td></tr>
+<tr><td>0.20</td><td>650</td><td>990</td><td>350</td><td>1,640</td><td>39.6%</td><td>65.0%</td><td>0.492</td><td>\(350 \times 4{,}000 + 990 \times 200 = 1{,}598{,}000\\)</td></tr>
+<tr><td>0.50</td><td>400</td><td>198</td><td>600</td><td>598</td><td>66.9%</td><td>40.0%</td><td>0.501</td><td>\(600 \times 4{,}000 + 198 \times 200 = 2{,}439{,}600\\)</td></tr>
+</tbody></table></div>
+<p>Verify the precision column: \(880/5{,}830 = 15.1\%\\), \(650/1{,}640 = 39.6\%\\), \(400/598 = 66.9\%\\). Baselines: no model (approve everything) costs \(1{,}000 \times 4{,}000 = 4{,}000{,}000\\) rupees; block everything costs \(99{,}000 \times 200 = 19{,}800{,}000\\) rupees. Lessons a PM must be able to state out loud:</p>
+<ol>
+<li><strong>Highest F1 (0.501 at threshold 0.50) is the most expensive option</strong> — nearly a million rupees worse than threshold 0.05. F1 encodes an implicit, usually wrong, cost ratio.</li>
+<li>The cheapest threshold (0.05) sits right at the theoretical \(p^{*} \approx 4.8\%\\), as it should for a calibrated model.</li>
+<li><strong>Capacity can override cost optimality.</strong> Threshold 0.05 generates 5,830 alerts per 100,000 transactions. If reviewers handle 2,000, you cannot operate there; you rank by expected loss (\(p \times \text{amount}\\)) and take the top 2,000, letting the effective threshold float — or you automate the low-end action (step-up authentication instead of a hard block, which lowers \(C_{FP}\\) and makes aggressive thresholds cheaper).</li>
+<li>Refine the cost model when reality demands it: add review cost per alert, make \(C_{FN}\\) proportional to transaction amount, make \(C_{FP}\\) depend on customer value, and re-derive. The formula generalises; the discipline — threshold from costs and capacity, never from 0.5 habit — does not change.</li>
+</ol>
+<h2 id="11-code-a-production-shaped-scikit-learn-pipeline">11. Code: a production-shaped scikit-learn pipeline</h2>
+<pre><code>import numpy as np
+from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
+from sklearn.linear_model import LogisticRegression
+from sklearn.calibration import CalibratedClassifierCV
+from sklearn.metrics import roc_auc_score, average_precision_score, log_loss, brier_score_loss
+
+# X_train, y_train, X_valid, y_valid: features and 0/1 labels, time-based split
+base = Pipeline([
+    ("scale", StandardScaler()),                      # essential for regularisation
+    ("lr", LogisticRegression(C=1.0, penalty="l2",    # C = inverse regularisation strength
+                              solver="lbfgs", max_iter=1000)),
+])
+base.fit(X_train, y_train)
+
+# Calibrate on held-out folds (Platt = "sigmoid"; use "isotonic" with lots of data)
+model = CalibratedClassifierCV(base, method="sigmoid", cv=5)
+model.fit(X_train, y_train)
+
+p = model.predict_proba(X_valid)[:, 1]
+print("ROC-AUC ", roc_auc_score(y_valid, p))
+print("PR-AUC  ", average_precision_score(y_valid, p))   # baseline = prevalence
+print("Log loss", log_loss(y_valid, p))
+print("Brier   ", brier_score_loss(y_valid, p))
+
+# Coefficients as odds ratios (from the uncalibrated base model)
+coef = base.named_steps["lr"].coef_[0]
+odds_ratios = np.exp(coef)        # per 1-SD increase, since features were scaled
+
+# Threshold from costs, not from 0.5
+C_FP, C_FN = 200, 4000
+p_star = C_FP / (C_FP + C_FN)     # 0.0476
+act = p &gt;= p_star
+
+# Empirical cost curve over candidate thresholds (validate the theory)
+for t in [0.02, 0.05, 0.10, 0.20, 0.50]:
+    flagged = p &gt;= t
+    fp = int(np.sum(flagged &amp; (y_valid == 0)))
+    fn = int(np.sum(~flagged &amp; (y_valid == 1)))
+    print(t, "alerts", int(flagged.sum()), "cost", fp * C_FP + fn * C_FN)</code></pre>
+<p>Notes that separate production code from notebook code: the scaler lives <em>inside</em> the pipeline so serving applies identical transforms; calibration is cross-validated so it never sees its own training scores; metrics cover ranking (AUC, PR-AUC) and probability quality (log loss, Brier) separately; and the threshold is derived from explicit cost constants that a PM and a risk partner can debate and version.</p>
+<h2 id="12-comparisons-vs-linear-regression-vs-svm">12. Comparisons: vs linear regression, vs SVM</h2>
+<div class='table-wrap'><table><thead><tr><th>Dimension</th><th>Linear regression</th><th>Logistic regression</th><th>Support vector machine</th></tr></thead><tbody>
+<tr><td>Output</td><td>Unbounded real number</td><td>Probability in \((0,1)\\)</td><td>Signed margin distance</td></tr>
+<tr><td>Loss</td><td>Squared error</td><td>Log loss (cross-entropy)</td><td>Hinge loss</td></tr>
+<tr><td>Decision boundary</td><td>Threshold the line ad hoc</td><td>Hyperplane; threshold slides it</td><td>Max-margin hyperplane</td></tr>
+<tr><td>Uses which points?</td><td>All, outliers heavily</td><td>All, via likelihood</td><td>Only support vectors near boundary</td></tr>
+<tr><td>Probabilities</td><td>Invalid outside \([0,1]\\), poorly calibrated</td><td>Native, often well calibrated</td><td>None natively; needs Platt scaling</td></tr>
+<tr><td>Outlier sensitivity</td><td>High (squared loss)</td><td>Moderate (log loss, saturating)</td><td>Low for far-away points</td></tr>
+<tr><td>Interpretability</td><td>Coefficients in outcome units</td><td>Coefficients as log-odds / odds ratios</td><td>Weights exist (linear SVM) but no odds meaning</td></tr>
+<tr><td>Best at</td><td>Continuous targets</td><td>Probability decisions, scorecards, baselines</td><td>Small-data, high-dimensional separation (text)</td></tr>
+</tbody></table></div>
+<p><strong>Vs linear regression for classification:</strong> fitting a line to 0/1 labels by least squares (the "linear probability model") can predict probabilities below 0 or above 1, assumes constant error variance that binary data violates, and lets far-away points drag the boundary. Logistic regression fixes all three by modelling log-odds and weighting by \(p(1-p)\\). (Econometricians still use linear probability models for causal effect estimates — a different job.)</p>
+<p><strong>Vs SVM:</strong> an SVM maximises the margin and ignores correctly classified points far from the boundary, which can generalise beautifully in high dimensions with little data. But its raw output is a distance, not a probability; bolting on Platt scaling gives probabilities whose quality depends on the calibration set. Logistic regression uses all data, yields probabilities directly, and its coefficients carry odds semantics for explanations. With a linear kernel the two often perform similarly; choose logistic when probabilities, calibration, or reason codes matter, SVM when pure separation on small high-dimensional data is the whole game. Both need feature scaling; both are linear until you add kernels (SVM) or engineered features (logistic).</p>
+<h2 id="13-failure-modes-and-traps">13. Failure modes and traps</h2>
+<ul>
+<li><strong>Non-linear truth, linear features.</strong> If risk is U-shaped in age or depends on an interaction nobody engineered, the model is blind to it. Diagnose with binned residual plots; fix with splines, bins, interactions — or a tree model.</li>
+<li><strong>Perfect separation / rare categories.</strong> A category that appears five times, all fraud, sends its coefficient toward infinity. Regularise, pool rare categories, or target-encode with fold discipline.</li>
+<li><strong>Leakage features.</strong> A feature recorded after the outcome (chargeback flag, collections notes) gives fantasy validation scores and a useless production model. Timestamp every feature against decision time.</li>
+<li><strong>Selection bias (reject inference).</strong> Training a credit model only on approved applicants teaches it about approved applicants. Scores for the rejected population are extrapolation; acknowledge it, use bureau data or reject-inference techniques, and monitor approval-rate shifts.</li>
+<li><strong>Class weighting then trusting probabilities.</strong> Reweighting shifts predicted probabilities away from real frequencies. Recalibrate, or move the threshold instead.</li>
+<li><strong>Unscaled features with regularisation.</strong> The penalty then punishes units, not importance. Always scale (or use penalty factors deliberately).</li>
+<li><strong>Correlated features and sign flips.</strong> Two highly correlated features can split weight arbitrarily, even flipping one sign. Predictions may be fine while explanations become nonsense — dangerous for reason codes. L2, feature grouping, or dropping duplicates helps.</li>
+<li><strong>Calibration drift.</strong> Base rates move (seasonality, macro shocks, a new acquisition channel). Ranking survives; probabilities and fixed thresholds quietly rot. Monitor calibration and score distribution, recalibrate on schedule.</li>
+<li><strong>Threshold by F1 or by 0.5.</strong> As Section 10 showed, both can be the most expensive choice on the table. Threshold from costs and capacity.</li>
+<li><strong>Treating odds ratios as probability ratios</strong> in stakeholder decks, overstating effects for common outcomes.</li>
+<li><strong>Label delay and definition drift.</strong> Fraud labels mature over weeks; training on immature labels teaches "not yet caught" as "good". Respect label windows in training data cuts.</li>
+</ul>
+<h2 id="14-pm-metrics-and-decisions">14. PM metrics and decisions</h2>
+<p>What you own as the PM of a logistic-regression-powered feature:</p>
+<ul>
+<li><strong>The decision and its costs.</strong> Define the action (block, review, step-up, offer, price), \(C_{FP}\\) and \(C_{FN}\\) with Finance/Risk, and the capacity constraint. These set the threshold; engineering does not get to default to 0.5.</li>
+<li><strong>The metric stack.</strong> Offline: PR-AUC and log loss for model selection, calibration error for probability trust, precision/recall/volume/cost at the operating threshold for the business case. Online: approval or conversion rate, fraud loss in basis points, review queue volume and overturn rate, customer friction (support contacts, abandonment after step-up), and net money saved versus the champion.</li>
+<li><strong>Champion–challenger discipline.</strong> Keep logistic regression as challenger even when boosting is champion: it is the drift canary, the regulator-friendly fallback, and the sanity check when the complex model behaves strangely.</li>
+<li><strong>Explainability contract.</strong> Agree reason-code logic (top positive coefficient contributions, mapped to plain language), monotonicity constraints where common sense or regulation demands them (more missed payments must not lower risk), and fairness monitoring across protected groups — a linear model makes disparate-impact auditing easier, not unnecessary.</li>
+<li><strong>Monitoring and retraining triggers.</strong> Score distribution shift, calibration drift, feature missingness, label-rate change; define in advance what triggers recalibration (cheap, frequent) versus refitting (rarer) versus re-engineering features.</li>
+<li><strong>Rollout.</strong> Shadow mode first (score without acting, compare would-be decisions), then a small traffic slice with guardrail metrics, then ramp. Because serving is a dot product, rollback is trivial — use that safety.</li>
+</ul>
+<h2 id="15-interview-questions-answers-and-follow-ups">15. Interview questions, answers, and follow-ups</h2>
+<p><strong>Q1. Why not just use linear regression for binary classification?</strong></p>
+<p>A: Predictions escape \([0,1]\\), squared loss over-weights outliers and far-away points, and error variance is not constant for binary outcomes. Logistic regression models log-odds as linear, bounds probabilities via the sigmoid, and its log loss rewards honest uncertainty.</p>
+<p><em>Follow-up: when is the linear probability model still used?</em> Causal inference, where the coefficient is an average treatment effect in probability points and robustness matters more than prediction bounds.</p>
+<p><strong>Q2. Derive the gradient of log loss.</strong></p>
+<p>A: Per example, \(\ell = -[y\log p + (1-y)\log(1-p)]\\) with \(p = \sigma(z)\\). Using \(dp/dz = p(1-p)\\), \(d\ell/dz = p - y\\); chain rule gives \(\partial L/\partial w = \frac{1}{n}X^{\top}(p-y)\\). Error times features.</p>
+<p><em>Follow-up: why is the loss convex?</em> Hessian \(\frac{1}{n}X^{\top}DX\\) with \(D = \text{diag}(p_i(1-p_i)) \succeq 0\\).</p>
+<p><strong>Q3. A coefficient is 0.7. What do you tell a stakeholder?</strong></p>
+<p>A: Holding other features fixed, a one-unit increase multiplies the odds of the outcome by \(e^{0.7} \approx 2.0\\). Not "twice the probability" — convert through odds if they need probability impact at a stated baseline.</p>
+<p><em>Follow-up: what if the feature is standardised?</em> The statement becomes per one-standard-deviation increase.</p>
+<p><strong>Q4. Your fraud model has AUC 0.95 but loses money. How?</strong></p>
+<p>A: Threshold and/or calibration. At 0.5 you may catch little fraud; uncalibrated scores corrupt expected-loss decisions; alert volume may exceed review capacity so alerts expire unactioned. Fix by deriving the threshold from \(C_{FP}/(C_{FP}+C_{FN})\\), recalibrating, and ranking the queue by expected loss.</p>
+<p><em>Follow-up: which metric would have warned you?</em> Precision and cost at the operating threshold, PR-AUC, and calibration error — not ROC-AUC.</p>
+<p><strong>Q5. L1 or L2 regularisation for a credit scorecard?</strong></p>
+<p>A: L1 (or elastic net) if a short feature list is required for explainability and data collection cost; L2 if correlated bureau features should share weight stably. Either way scale features, tune strength on validation log loss, and check monotonicity and reason-code stability.</p>
+<p><em>Follow-up: what does scikit-learn's C do?</em> Inverse strength — smaller C, stronger penalty.</p>
+<p><strong>Q6. Platt scaling or isotonic regression?</strong></p>
+<p>A: Platt with limited calibration data or when distortion looks sigmoid-shaped; isotonic with thousands of positives and arbitrary monotonic distortion. Both on held-out data; isotonic overfits small samples and cannot extrapolate.</p>
+<p><em>Follow-up: why not calibrate on training data?</em> Training scores are overfit and too extreme; the calibrator learns the wrong correction.</p>
+<p><strong>Q7. When do you ship logistic regression over gradient boosting?</strong></p>
+<p>A: When explainability/regulation requires coefficients and reason codes, data is small, effects are roughly additive, latency or serving simplicity dominates, or the AUC gap is small relative to governance cost. Often ship boosting as champion with logistic as challenger and fallback.</p>
+<p><em>Follow-up: how do you close the gap?</em> Interaction terms, binned/weight-of-evidence features, splines — feature engineering buys back much of the non-linearity.</p>
+<p><strong>Q8. Training accuracy is perfect and coefficients are enormous. What happened?</strong></p>
+<p>A: Perfect (or near) separation: likelihood improves as \(\|w\| \to \infty\\), so no finite MLE. Add regularisation, pool rare categories, check for leakage — separation in real business data is usually leakage wearing a disguise.</p>
+<p><em>Follow-up: does it hurt ranking?</em> Ranking may be fine; probabilities and coefficient interpretation are not.</p>
+<h2 id="16-practice-problems-with-solutions">16. Practice problems with solutions</h2>
+<p><strong>P1.</strong> A model outputs \(z = -1.2\\) for a transaction. What is \(p\\), and what are the odds?</p>
+<p><em>Solution:</em> \(p = 1/(1+e^{1.2}) = 1/(1+3.32) \approx 0.231\\). Odds \(= e^{-1.2} \approx 0.301\\), i.e. about 0.3 to 1 in favour (roughly 1 to 3.3 against). Check: \(0.231/0.769 \approx 0.30\\). ✓</p>
+<p><strong>P2.</strong> A churn model's coefficient on "support tickets last month" is \(0.45\\). A customer's baseline churn probability is 10%. Estimate churn probability with two extra tickets, other features fixed.</p>
+<p><em>Solution:</em> Baseline odds \(= 0.10/0.90 \approx 0.111\\). Two tickets multiply odds by \(e^{0.9} \approx 2.46\\), giving odds \(\approx 0.273\\), probability \(0.273/1.273 \approx 21.5\%\\). Note it is not \(10\% \times 2.46 = 24.6\%\\) — odds multiply, probabilities do not.</p>
+<p><strong>P3.</strong> Blocking a good order costs 150 rupees; a missed fraud costs 6,000 rupees. Optimal threshold? Should you block a case scored \(p = 0.03\\)?</p>
+<p><em>Solution:</em> \(p^{*} = 150/6{,}150 \approx 2.44\%\\). Since \(3\% &gt; 2.44\%\\), block (or step up). Expected costs confirm: acting risks \(0.97 \times 150 = 145.5\\) rupees; not acting risks \(0.03 \times 6{,}000 = 180\\) rupees.</p>
+<p><strong>P4.</strong> Predictions \((0.9, 0.6, 0.4, 0.1)\\), outcomes \((1, 1, 0, 0)\\). Compute log loss and Brier score.</p>
+<p><em>Solution:</em> Log loss \(= -\frac{1}{4}[\log 0.9 + \log 0.6 + \log 0.6 + \log 0.9] = -\frac{1}{4}[2(-0.105) + 2(-0.511)] \approx 0.308\\). Brier \(= \frac{1}{4}[0.01 + 0.16 + 0.16 + 0.01] = 0.085\\).</p>
+<p><strong>P5.</strong> A three-class softmax model produces scores \(z = (2, 1, 0)\\). Class probabilities? What changes if all scores increase by 5?</p>
+<p><em>Solution:</em> \(e^{2} \approx 7.39\\), \(e^{1} \approx 2.72\\), \(e^{0} = 1\\); sum \(\approx 11.11\\); probabilities \(\approx (0.665, 0.245, 0.090)\\). Adding 5 to every score multiplies numerator and denominator by \(e^{5}\\): probabilities unchanged — the identifiability issue regularisation resolves.</p>
+<p><strong>P6.</strong> Your validation set shows threshold 0.5 gives precision 70%, recall 40%; threshold 0.1 gives precision 25%, recall 85%. Fraud prevalence 1%, \(C_{FN} = 20 \times C_{FP}\\). Which threshold, roughly?</p>
+<p><em>Solution:</em> \(p^{*} = 1/(1+20) \approx 4.8\%\\), so operate near 0.05 — even below 0.1. Per 100,000 cases (1,000 fraud): at 0.5, TP \(=400\\), FP \(= 400/0.7 - 400 \approx 171\\), cost \(\approx 600 \times 20 + 171 = 12{,}171\\) units. At 0.1, TP \(=850\\), FP \(= 850/0.25 - 850 = 2{,}550\\), cost \(= 150 \times 20 + 2{,}550 = 5{,}550\\) units. The low-precision threshold is less than half the cost — if alert capacity (3,400) allows.</p>
+<h2 id="17-cheat-sheet">17. Cheat sheet</h2>
+<ul>
+<li>Model: \(p = \sigma(w \cdot x + b)\\), \(\sigma(z) = 1/(1+e^{-z})\\); equivalently \(\log\frac{p}{1-p} = w \cdot x + b\\).</li>
+<li>Coefficient \(w_j\\): one-unit increase multiplies odds by \(e^{w_j}\\), other features fixed. \(0.69 \approx\\) doubling.</li>
+<li>Loss: log loss \(= -\frac{1}{n}\sum [y\log p + (1-y)\log(1-p)]\\); gradient \(\frac{1}{n}X^{\top}(p-y)\\); convex; no closed form.</li>
+<li>Boundary: hyperplane \(w \cdot x + b = \log\frac{t}{1-t}\\); threshold slides it, ranking unchanged.</li>
+<li>Regularisation: L2 shrink, L1 select, elastic net both; scale features; sklearn <code>C</code> is inverse strength.</li>
+<li>Multiclass: softmax \(p_k = e^{z_k}/\sum_j e^{z_j}\\); gradient \(p_k - \mathbb{1}[y=k]\\); OvR for multi-label.</li>
+<li>Calibration: Platt (small data, sigmoid distortion), isotonic (big data, flexible); always held-out.</li>
+<li>Metrics: ROC-AUC ranking, PR-AUC rare positives (baseline = prevalence), log loss/Brier probability quality.</li>
+<li>Threshold: \(p^{*} = C_{FP}/(C_{FP}+C_{FN})\\); then check alert volume against capacity. Never default to 0.5 or F1.</li>
+<li>Traps: leakage, separation, selection bias, class-weighting without recalibration, calibration drift.</li>
+</ul>
+<h2 id="18-mastery-checklist">18. Mastery checklist</h2>
+<p>You have mastered this lesson when you can, without notes:</p>
+<ul>
+<li>[ ] Derive the sigmoid from linear log-odds, and \(dp/dz = p(1-p)\\).</li>
+<li>[ ] Convert fluently between probability, odds, and log-odds, and read any coefficient as an odds ratio with units and conditioning stated.</li>
+<li>[ ] Derive log loss from Bernoulli likelihood and its gradient \((p-y)x\\); explain convexity and perfect separation.</li>
+<li>[ ] Sketch the decision boundary, explain what changing the threshold does geometrically, and add features to curve the boundary deliberately.</li>
+<li>[ ] Choose and tune L1/L2/elastic net, explain <code>C</code>, scaling, and class weighting side effects.</li>
+<li>[ ] Write softmax, its gradient, and when OvR beats multinomial (and vice versa).</li>
+<li>[ ] Diagnose calibration with a reliability diagram and choose Platt vs isotonic with data-size reasoning.</li>
+<li>[ ] Pick between ROC-AUC, PR-AUC, log loss, and Brier for a stated product decision, with baselines.</li>
+<li>[ ] Derive \(p^{*}\\) from costs, reproduce the Section 10 table arithmetic, and handle the capacity-constrained case.</li>
+<li>[ ] Ship the scikit-learn pipeline with in-pipeline scaling, cross-validated calibration, and a cost-derived threshold — and defend logistic regression vs boosting to a risk committee.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>scikit-learn, "Logistic regression" (user guide): https://scikit-learn.org/stable/modules/linear_model.html#logistic-regression</li>
+<li>scikit-learn, <code>LogisticRegression</code> API reference: https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LogisticRegression.html</li>
+<li>scikit-learn, "Probability calibration" (Platt scaling, isotonic regression, <code>CalibratedClassifierCV</code>): https://scikit-learn.org/stable/modules/calibration.html</li>
+<li>Hastie, Tibshirani &amp; Friedman, <em>The Elements of Statistical Learning</em>, Ch. 4 (linear methods for classification, logistic regression, LDA): https://hastie.su.domains/ElemStatLearn/</li>
+<li>James, Witten, Hastie &amp; Tibshirani, <em>An Introduction to Statistical Learning</em>, Ch. 4 (logistic regression, multiclass): https://www.statlearning.com/</li>
+</ul></article><nav class='pager'><a href='0089a-linear-regression.html'>&larr; Linear Regression — Complete Deep Dive</a><a class='next' href='0089c-decision-trees.html'>Decision Trees — Complete Deep Dive &rarr;</a></nav>
+<footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#1-what-it-is-and-why-a-pm-should-care'>1. What it is, and why a PM should care</a><a class='toc-2' href='#2-the-sigmoid-derived'>2. The sigmoid, derived</a><a class='toc-3' href='#2-1-from-linear-log-odds-to-the-sigmoid'>2.1 From linear log-odds to the sigmoid</a><a class='toc-3' href='#2-2-shape-and-key-values'>2.2 Shape and key values</a><a class='toc-3' href='#2-3-the-derivative-you-will-reuse-everywhere'>2.3 The derivative you will reuse everywhere</a><a class='toc-2' href='#3-odds-log-odds-and-reading-coefficients-like-a-risk-manager'>3. Odds, log-odds, and reading coefficients like a risk manager</a><a class='toc-2' href='#4-training-maximum-likelihood-and-the-log-loss-gradient'>4. Training: maximum likelihood and the log-loss gradient</a><a class='toc-3' href='#4-1-likelihood-of-the-data'>4.1 Likelihood of the data</a><a class='toc-3' href='#4-2-gradient-derivation'>4.2 Gradient derivation</a><a class='toc-3' href='#4-3-convexity-and-why-there-is-no-closed-form-solution'>4.3 Convexity, and why there is no closed-form solution</a><a class='toc-2' href='#5-the-decision-boundary'>5. The decision boundary</a><a class='toc-2' href='#6-regularisation-l2-l1-elastic-net-and-the-c-knob'>6. Regularisation: L2, L1, elastic net, and the C knob</a><a class='toc-2' href='#7-multiclass-softmax-regression-and-one-vs-rest'>7. Multiclass: softmax regression and one-vs-rest</a><a class='toc-2' href='#8-calibration-making-0-8-mean-80'>8. Calibration: making "0.8" mean 80%</a><a class='toc-2' href='#9-metrics-auc-pr-auc-brier-log-loss-what-each-one-actually-measures'>9. Metrics: AUC, PR-AUC, Brier, log loss — what each one actually measures</a><a class='toc-2' href='#10-threshold-economics-a-worked-example-with-real-arithmetic'>10. Threshold economics: a worked example with real arithmetic</a><a class='toc-2' href='#11-code-a-production-shaped-scikit-learn-pipeline'>11. Code: a production-shaped scikit-learn pipeline</a><a class='toc-2' href='#12-comparisons-vs-linear-regression-vs-svm'>12. Comparisons: vs linear regression, vs SVM</a><a class='toc-2' href='#13-failure-modes-and-traps'>13. Failure modes and traps</a><a class='toc-2' href='#14-pm-metrics-and-decisions'>14. PM metrics and decisions</a><a class='toc-2' href='#15-interview-questions-answers-and-follow-ups'>15. Interview questions, answers, and follow-ups</a><a class='toc-2' href='#16-practice-problems-with-solutions'>16. Practice problems with solutions</a><a class='toc-2' href='#17-cheat-sheet'>17. Cheat sheet</a><a class='toc-2' href='#18-mastery-checklist'>18. Mastery checklist</a><a class='toc-2' href='#sources'>Sources</a></aside>
+</div>
+<div id="searchOverlay" hidden><div class="search-box">
+<input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
+<div id="searchResults"></div></div></div>
+<div id="selToolbar" hidden><button data-act="copy">Copy</button><button data-act="chatgpt">ChatGPT</button><button data-act="claude">Claude</button></div>
+<script src="assets/app.js"></script>
+</body></html>

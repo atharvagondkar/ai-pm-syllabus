@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Linear Regression — Complete Deep Dive · AI PM Syllabus</title>
+<meta name="description" content="AI Product Manager syllabus: product sense, ML/LLM fluency, evals, agents, strategy and forward-deployed PM — topic-by-topic lessons.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
+</head><body data-prefix="">
+<header class="topbar">
+<button id="menuBtn" aria-label="Menu">&#9776;</button>
+<a class="brand" href="index.html">AI PM Syllabus</a>
+<button id="searchBtn">Search <kbd>Ctrl K</kbd></button>
+<button id="themeBtn" aria-label="Toggle theme">&#9789;</button>
+</header>
+<div class="layout">
+<aside id="sidebar"><nav><details class='nav-group'><summary>Latest — Dec 2026 update<span class='count'>149</span></summary><ul>
+<li><a href='0289-agent-harness-as-product-surface.html'>Agent harness as product surface</a></li>
+<li><a href='0290-mcp-for-pms.html'>MCP for PMs</a></li>
+<li><a href='0291-a2a-and-agent-to-agent-delegation.html'>A2A and agent-to-agent delegation</a></li>
+<li><a href='0292-ag-ui-agent-user-interaction-protocols.html'>AG-UI / agent-user interaction protocols</a></li>
+<li><a href='0293-agent-skills-skill-md.html'>Agent Skills (SKILL.md)</a></li>
+<li><a href='0294-autonomy-levels-and-autonomy-envelope.html'>Autonomy levels and autonomy envelope</a></li>
+<li><a href='0295-long-running-and-background-agents.html'>Long-running and background agents</a></li>
+<li><a href='0296-multi-agent-product-patterns.html'>Multi-agent product patterns</a></li>
+<li><a href='0297-coding-agents-changing-pm-work.html'>Coding agents changing PM work</a></li>
+<li><a href='0298-computer-use-and-browser-agents.html'>Computer-use and browser agents</a></li>
+<li><a href='0299-voice-and-multimodal-agents-as-products.html'>Voice and multimodal agents as products</a></li>
+<li><a href='0300-proactive-agents-and-ambient-ai.html'>Proactive agents and ambient AI</a></li>
+<li><a href='0301-context-engineering-for-pms.html'>Context engineering for PMs</a></li>
+<li><a href='0302-agent-memory-product-design.html'>Agent memory product design</a></li>
+<li><a href='0303-enterprise-knowledge-products.html'>Enterprise knowledge products</a></li>
+<li><a href='0304-data-flywheel-design.html'>Data flywheel design</a></li>
+<li><a href='0305-synthetic-data-products-and-risks.html'>Synthetic data products and risks</a></li>
+<li><a href='0306-personalisation-vs-privacy.html'>Personalisation vs privacy</a></li>
+<li><a href='0307-trajectory-evaluation.html'>Trajectory evaluation</a></li>
+<li><a href='0308-pass-k-vs-pass-k-reliability-thinking.html'>Pass@k vs Pass^k reliability thinking</a></li>
+<li><a href='0309-golden-sets-rubrics-human-eval-ops-inter-rater-agreement-llm-as-judge-calibratio.html'>Golden sets, rubrics, human eval ops, inter-rater agreement, LLM-as-judge calibration and biases</a></li>
+<li><a href='0310-eval-gated-launches.html'>Eval-gated launches</a></li>
+<li><a href='0311-observability-for-pms.html'>Observability for PMs</a></li>
+<li><a href='0312-online-ai-metrics.html'>Online AI metrics</a></li>
+<li><a href='0313-benchmark-literacy.html'>Benchmark literacy</a></li>
+<li><a href='0314-inference-economics-2.html'>Inference economics</a></li>
+<li><a href='0315-ai-pricing.html'>AI pricing</a></li>
+<li><a href='0316-model-selection-and-bake-offs.html'>Model selection and bake-offs</a></li>
+<li><a href='0317-build-buy-partner-and-platform-strategy.html'>Build/buy/partner and platform strategy</a></li>
+<li><a href='0318-ai-moats-after-model-commoditisation.html'>AI moats after model commoditisation</a></li>
+<li><a href='0319-responsible-ai-and-governance.html'>Responsible AI and governance</a></li>
+<li><a href='0320-ai-security-for-pms.html'>AI security for PMs</a></li>
+<li><a href='0321-ai-transformation.html'>AI transformation</a></li>
+<li><a href='0322-ai-prd-writing.html'>AI PRD writing</a></li>
+<li><a href='0323-ai-pm-interviews-2026.html'>AI PM interviews 2026</a></li>
+<li><a href='0324-mcp-architecture-deep-dive-hosts-clients-servers-tools-resources-prompts.html'>MCP architecture deep dive: hosts, clients, servers, tools/resources/prompts</a></li>
+<li><a href='0325-mcp-2026-07-28-stateless-core-no-handshake-sessions-server-discover-mrtr-cache-h.html'>MCP 2026-07-28 stateless core: no handshake/sessions, server/discover, MRTR, cache hints</a></li>
+<li><a href='0326-mcp-authorisation-enterprise-identity-oauth-cimd-vs-deprecated-dcr-scopes-consen.html'>MCP authorisation &amp; enterprise identity: OAuth, CIMD vs deprecated DCR, scopes, consent UX</a></li>
+<li><a href='0327-mcp-registry-discovery-server-trust-scoring-as-a-product.html'>MCP registry, discovery &amp; server trust scoring as a product</a></li>
+<li><a href='0328-mcp-gateway-as-product-surface-routing-policy-metering-audit.html'>MCP gateway as product surface: routing, policy, metering, audit</a></li>
+<li><a href='0329-mcp-security-tool-poisoning-rug-pulls-indirect-injection-via-tool-results.html'>MCP security: tool poisoning, rug pulls, indirect injection via tool results</a></li>
+<li><a href='0330-a2a-deep-dive-agent-cards-skills-opaque-agents-discovery.html'>A2A deep dive: Agent Cards, skills, opaque agents, discovery</a></li>
+<li><a href='0331-a2a-task-lifecycle-streaming-push-notifications-cancellation-artifacts-input-req.html'>A2A task lifecycle: streaming, push notifications, cancellation, artifacts, input-required</a></li>
+<li><a href='0332-mcp-inside-a2a-an-a2a-agent-using-mcp-tools-internally-composition-pattern.html'>MCP inside A2A: an A2A agent using MCP tools internally (composition pattern)</a></li>
+<li><a href='0333-a2a-agent-as-an-mcp-tool-wrapping-a-remote-agent-for-a-host-application.html'>A2A agent as an MCP tool: wrapping a remote agent for a host application</a></li>
+<li><a href='0334-protocol-stack-decision-mcp-vs-a2a-vs-ag-ui-vs-plain-apis.html'>Protocol stack decision: MCP vs A2A vs AG-UI vs plain APIs</a></li>
+<li><a href='0335-ag-ui-deep-dive-event-streams-shared-state-interrupts-generative-ui.html'>AG-UI deep dive: event streams, shared state, interrupts, generative UI</a></li>
+<li><a href='0336-agent-skills-deep-dive-skill-md-progressive-disclosure-allowed-tools-governance.html'>Agent Skills deep dive: SKILL.md, progressive disclosure, allowed-tools, governance</a></li>
+<li><a href='0337-agent-identity-delegation-chains-accountability-across-vendors.html'>Agent identity, delegation chains &amp; accountability across vendors</a></li>
+<li><a href='0338-supervisor-orchestrator-worker-pattern-routing-budgets-failure-isolation.html'>Supervisor / orchestrator–worker pattern: routing, budgets, failure isolation</a></li>
+<li><a href='0339-swarm-handoff-patterns-peer-agents-context-transfer-loop-prevention.html'>Swarm &amp; handoff patterns: peer agents, context transfer, loop prevention</a></li>
+<li><a href='0340-planner-executor-verifier-pattern-and-plan-quality-as-a-product-metric.html'>Planner–executor–verifier pattern and plan quality as a product metric</a></li>
+<li><a href='0341-critic-reviewer-debate-patterns-quality-gains-vs-cost-latency-multiplication.html'>Critic, reviewer &amp; debate patterns: quality gains vs cost/latency multiplication</a></li>
+<li><a href='0342-agents-as-tools-vs-handoffs-vs-subagents-choosing-the-delegation-primitive.html'>Agents-as-tools vs handoffs vs subagents: choosing the delegation primitive</a></li>
+<li><a href='0343-shared-state-blackboard-memory-conflicts-in-multi-agent-systems.html'>Shared state, blackboard &amp; memory conflicts in multi-agent systems</a></li>
+<li><a href='0344-multi-agent-cost-latency-reliability-maths-when-a-single-agent-wins.html'>Multi-agent cost, latency &amp; reliability maths: when a single agent wins</a></li>
+<li><a href='0345-harness-components-as-product-decisions-loop-tools-state-verification-recovery.html'>Harness components as product decisions: loop, tools, state, verification, recovery</a></li>
+<li><a href='0346-sandboxing-permissions-ux-filesystem-network-credentials-approval-scopes.html'>Sandboxing &amp; permissions UX: filesystem, network, credentials, approval scopes</a></li>
+<li><a href='0347-context-compaction-summarisation-context-rot-management.html'>Context compaction, summarisation &amp; context-rot management</a></li>
+<li><a href='0348-subagents-context-isolation-parallel-work-result-contracts-cost-control.html'>Subagents &amp; context isolation: parallel work, result contracts, cost control</a></li>
+<li><a href='0349-hooks-plugins-middleware-policy-injection-points-in-the-agent-loop.html'>Hooks, plugins &amp; middleware: policy injection points in the agent loop</a></li>
+<li><a href='0350-durable-agents-checkpointing-resumability-idempotency-exactly-once-actions.html'>Durable agents: checkpointing, resumability, idempotency, exactly-once actions</a></li>
+<li><a href='0351-failure-recovery-ux-retries-rollback-escalation-graceful-degradation.html'>Failure recovery UX: retries, rollback, escalation, graceful degradation</a></li>
+<li><a href='0352-harness-changes-are-product-changes-versioning-regression-testing-the-harness.html'>Harness changes are product changes: versioning &amp; regression-testing the harness</a></li>
+<li><a href='0353-naive-vs-advanced-vs-modular-rag-architecture-ladder-and-when-to-climb-it.html'>Naive vs advanced vs modular RAG: architecture ladder and when to climb it</a></li>
+<li><a href='0354-hybrid-search-reranking-as-product-trade-offs-bm25-vectors-cross-encoders.html'>Hybrid search &amp; reranking as product trade-offs: BM25 + vectors + cross-encoders</a></li>
+<li><a href='0355-graphrag-deep-dive-entity-graphs-community-summaries-global-vs-local-search.html'>GraphRAG deep dive: entity graphs, community summaries, global vs local search</a></li>
+<li><a href='0356-kag-knowledge-augmented-generation-schema-constrained-graph-logical-reasoning.html'>KAG (Knowledge Augmented Generation): schema-constrained graph + logical reasoning</a></li>
+<li><a href='0357-cag-cache-augmented-generation-preload-corpus-into-kv-cache-skip-retrieval.html'>CAG (Cache Augmented Generation): preload corpus into KV cache, skip retrieval</a></li>
+<li><a href='0358-mag-memory-augmented-generation-personal-memory-retrieval-products.html'>MAG (Memory Augmented Generation) &amp; personal-memory retrieval products</a></li>
+<li><a href='0359-tag-table-augmented-text-to-sql-structured-data-questions-done-safely.html'>TAG / table-augmented &amp; text-to-SQL: structured data questions done safely</a></li>
+<li><a href='0360-api-tool-augmented-retrieval-live-data-instead-of-indexed-snapshots.html'>API/tool-augmented retrieval: live data instead of indexed snapshots</a></li>
+<li><a href='0361-multimodal-rag-documents-with-tables-charts-images-audio-and-video.html'>Multimodal RAG: documents with tables, charts, images, audio and video</a></li>
+<li><a href='0362-agentic-rag-agents-that-plan-retrieval-iterate-and-verify-before-answering.html'>Agentic RAG: agents that plan retrieval, iterate, and verify before answering</a></li>
+<li><a href='0363-self-rag-crag-corrective-rag-self-critique-and-retrieval-correction-loops.html'>Self-RAG &amp; CRAG (Corrective RAG): self-critique and retrieval correction loops</a></li>
+<li><a href='0364-adaptive-rag-query-routing-no-retrieval-vs-single-step-vs-multi-step-by-difficul.html'>Adaptive RAG &amp; query routing: no-retrieval vs single-step vs multi-step by difficulty</a></li>
+<li><a href='0365-raptor-hierarchical-retrieval-summarisation-trees-for-long-documents.html'>RAPTOR &amp; hierarchical retrieval: summarisation trees for long documents</a></li>
+<li><a href='0366-vectorless-grep-style-agentic-search-exact-search-file-navigation-code-search.html'>Vectorless / grep-style agentic search: exact search, file navigation, code search</a></li>
+<li><a href='0367-citation-trust-ux-for-knowledge-products-groundedness-users-can-verify.html'>Citation &amp; trust UX for knowledge products: groundedness users can verify</a></li>
+<li><a href='0368-enterprise-knowledge-freshness-acls-deletions-permission-aware-retrieval.html'>Enterprise knowledge: freshness, ACLs, deletions &amp; permission-aware retrieval</a></li>
+<li><a href='0369-writing-the-eval-spec-quality-definition-failure-taxonomy-acceptance-thresholds.html'>Writing the eval spec: quality definition, failure taxonomy, acceptance thresholds</a></li>
+<li><a href='0370-golden-dataset-design-refresh-representativeness-edge-adversarial-slices-contami.html'>Golden dataset design &amp; refresh: representativeness, edge/adversarial slices, contamination</a></li>
+<li><a href='0371-llm-as-judge-calibration-agreement-with-humans-biases-judge-model-selection.html'>LLM-as-judge calibration: agreement with humans, biases, judge model selection</a></li>
+<li><a href='0372-trajectory-tool-call-evals-deep-dive-plan-quality-step-efficiency-side-effects.html'>Trajectory &amp; tool-call evals deep dive: plan quality, step efficiency, side effects</a></li>
+<li><a href='0373-simulation-synthetic-users-simulated-environments-for-agent-evals.html'>Simulation &amp; synthetic users: simulated environments for agent evals</a></li>
+<li><a href='0374-red-teaming-as-an-eval-discipline-attack-libraries-severity-regression-on-fixes.html'>Red-teaming as an eval discipline: attack libraries, severity, regression on fixes</a></li>
+<li><a href='0375-human-review-operations-annotation-quality-reviewer-ux-cost-per-label.html'>Human review operations: annotation quality, reviewer UX, cost per label</a></li>
+<li><a href='0376-eval-gated-launches-regression-ci-for-prompts-models-tools-and-harness.html'>Eval-gated launches &amp; regression CI for prompts, models, tools and harness</a></li>
+<li><a href='0377-online-evals-drift-quality-dashboards-from-launch-gate-to-continuous-quality.html'>Online evals, drift &amp; quality dashboards: from launch gate to continuous quality</a></li>
+<li><a href='0378-eval-metrics-vs-business-metrics-proving-ai-quality-moves-revenue-retention-cost.html'>Eval metrics vs business metrics: proving AI quality moves revenue/retention/cost</a></li>
+<li><a href='0379-trace-trees-for-agents-spans-for-model-calls-tools-retrieval-subagents.html'>Trace trees for agents: spans for model calls, tools, retrieval, subagents</a></li>
+<li><a href='0380-token-cost-latency-telemetry-attribution-by-user-feature-task-and-customer.html'>Token, cost &amp; latency telemetry: attribution by user, feature, task and customer</a></li>
+<li><a href='0381-version-attribution-prompt-model-tool-skill-and-harness-versions-on-every-trace.html'>Version attribution: prompt, model, tool, skill and harness versions on every trace</a></li>
+<li><a href='0382-feedback-loop-instrumentation-acceptance-edits-overrides-escalations-as-signals.html'>Feedback-loop instrumentation: acceptance, edits, overrides, escalations as signals</a></li>
+<li><a href='0383-quality-cost-slos-alerting-and-incident-response-for-ai-features.html'>Quality &amp; cost SLOs, alerting and incident response for AI features</a></li>
+<li><a href='0384-telemetry-privacy-pii-redaction-content-capture-policies-sampling-retention.html'>Telemetry privacy: PII redaction, content capture policies, sampling, retention</a></li>
+<li><a href='0385-opentelemetry-genai-conventions-observability-build-vs-buy-langfuse-langsmith-ph.html'>OpenTelemetry GenAI conventions &amp; observability build-vs-buy (Langfuse/LangSmith/Phoenix class)</a></li>
+<li><a href='0386-vllm-at-pm-depth-what-it-is-openai-compatible-serving-why-teams-self-host.html'>vLLM at PM depth: what it is, OpenAI-compatible serving, why teams self-host</a></li>
+<li><a href='0387-pagedattention-in-plain-terms-kv-cache-paging-and-memory-waste.html'>PagedAttention in plain terms: KV-cache paging and memory waste</a></li>
+<li><a href='0388-continuous-batching-iteration-level-scheduling-and-the-latency-throughput-dial.html'>Continuous batching: iteration-level scheduling and the latency/throughput dial</a></li>
+<li><a href='0389-prefix-caching-automatic-prefix-caching-prompt-design-for-cache-hits.html'>Prefix caching (automatic prefix caching) &amp; prompt design for cache hits</a></li>
+<li><a href='0390-chunked-prefill-mixing-long-prompts-with-decoding-to-protect-latency.html'>Chunked prefill: mixing long prompts with decoding to protect latency</a></li>
+<li><a href='0391-speculative-decoding-draft-models-acceptance-rates-when-it-stops-helping.html'>Speculative decoding: draft models, acceptance rates, when it stops helping</a></li>
+<li><a href='0392-quantisation-fp8-int8-int4-kv-cache-compression-quality-vs-capacity.html'>Quantisation (FP8/INT8/INT4) &amp; KV-cache compression: quality vs capacity</a></li>
+<li><a href='0393-kv-cache-tiering-offloading-gpu-cpu-disk-cache-hierarchies.html'>KV-cache tiering &amp; offloading: GPU/CPU/disk cache hierarchies</a></li>
+<li><a href='0394-disaggregated-prefill-decode-separate-pools-for-prompt-vs-generation.html'>Disaggregated prefill/decode: separate pools for prompt vs generation</a></li>
+<li><a href='0395-ttft-tpot-cost-per-task-maths-every-ai-pm-should-do-live.html'>TTFT, TPOT &amp; cost-per-task maths every AI PM should do live</a></li>
+<li><a href='0396-gpu-capacity-planning-ai-cogs-utilisation-autoscaling-cold-starts-peak-pricing.html'>GPU capacity planning &amp; AI COGS: utilisation, autoscaling, cold starts, peak pricing</a></li>
+<li><a href='0397-serving-stack-landscape-awareness-sglang-tensorrt-llm-dynamo-llama-cpp-vs-vllm.html'>Serving-stack landscape awareness: SGLang, TensorRT-LLM, Dynamo, llama.cpp vs vLLM</a></li>
+<li><a href='0398-edge-on-device-inference-as-product-strategy-privacy-latency-cost-shifting.html'>Edge &amp; on-device inference as product strategy: privacy, latency, cost shifting</a></li>
+<li><a href='0399-reasoning-models-test-time-compute-budgets-as-a-product-dial.html'>Reasoning models &amp; test-time compute budgets as a product dial</a></li>
+<li><a href='0400-moe-mixture-of-experts-model-routing-tiering-in-product-architecture.html'>MoE (mixture-of-experts) &amp; model routing/tiering in product architecture</a></li>
+<li><a href='0401-long-context-vs-rag-vs-cag-the-knowledge-architecture-decision.html'>Long context vs RAG vs CAG: the knowledge-architecture decision</a></li>
+<li><a href='0402-multimodal-omni-realtime-voice-models-product-implications.html'>Multimodal/omni &amp; realtime voice models: product implications</a></li>
+<li><a href='0403-post-training-levers-for-pms-rlhf-dpo-grpo-distillation-synthetic-data.html'>Post-training levers for PMs: RLHF, DPO, GRPO, distillation &amp; synthetic data</a></li>
+<li><a href='0404-agent-pricing-per-task-per-outcome-per-resolution-and-metering-by-protocol.html'>Agent pricing: per task, per outcome, per resolution — and metering by protocol</a></li>
+<li><a href='0405-agent-commerce-payments-awareness-agents-that-buy-book-and-pay.html'>Agent commerce &amp; payments awareness: agents that buy, book and pay</a></li>
+<li><a href='0406-hyperscaler-ai-platforms-compared-bedrock-agentcore-vs-gemini-enterprise-agent-p.html'>Hyperscaler AI platforms compared: Bedrock/AgentCore vs Gemini Enterprise Agent Platform vs Microsoft Foundry</a></li>
+<li><a href='0407-aws-for-ai-pms-amazon-bedrock-bedrock-agentcore-runtime-identity-memory-gateway.html'>AWS for AI PMs: Amazon Bedrock + Bedrock AgentCore (Runtime, Identity, Memory, Gateway)</a></li>
+<li><a href='0408-google-cloud-for-ai-pms-gemini-enterprise-agent-platform-vertex-ai-evolution-adk.html'>Google Cloud for AI PMs: Gemini Enterprise Agent Platform (Vertex AI evolution), ADK, Agent Runtime</a></li>
+<li><a href='0409-azure-for-ai-pms-microsoft-foundry-formerly-azure-ai-foundry-azure-openai-in-fou.html'>Azure for AI PMs: Microsoft Foundry (formerly Azure AI Foundry) + Azure OpenAI in Foundry Models</a></li>
+<li><a href='0410-model-catalogue-data-gravity-lock-in-negotiation-across-clouds.html'>Model catalogue, data gravity &amp; lock-in negotiation across clouds</a></li>
+<li><a href='0411-cloud-ai-pricing-on-demand-vs-provisioned-throughput-committed-use-discounts-mar.html'>Cloud AI pricing: on-demand vs provisioned throughput, committed-use discounts, marketplaces &amp; co-sell</a></li>
+<li><a href='0412-deployment-models-compared-saas-customer-vpc-single-tenant-on-prem-air-gapped-hy.html'>Deployment models compared: SaaS, customer VPC, single-tenant, on-prem/air-gapped, hybrid, edge</a></li>
+<li><a href='0413-enterprise-identity-governance-sso-scim-rbac-audit-logs-admin-controls.html'>Enterprise identity &amp; governance: SSO/SCIM, RBAC, audit logs, admin controls</a></li>
+<li><a href='0414-data-residency-sovereignty-retention-training-data-terms.html'>Data residency, sovereignty, retention &amp; training-data terms</a></li>
+<li><a href='0415-security-review-procurement-soc-2-hipaa-gdpr-dpdp-questionnaires-trust-centres.html'>Security review &amp; procurement: SOC 2, HIPAA, GDPR/DPDP, questionnaires, trust centres</a></li>
+<li><a href='0416-migration-multi-cloud-strategy-exit-portability-planning.html'>Migration, multi-cloud strategy &amp; exit/portability planning</a></li>
+<li><a href='0417-cogs-pricing-by-deployment-model-gpu-capacity-constraints-as-product-risk.html'>COGS &amp; pricing by deployment model; GPU capacity constraints as product risk</a></li>
+<li><a href='0418-enterprise-launch-rollout-pilot-shadow-mode-phased-rollout-change-management-sla.html'>Enterprise launch &amp; rollout: pilot, shadow mode, phased rollout, change management, SLA/support tiers</a></li>
+<li><a href='0419-build-vs-buy-vs-partner-per-cloud-capability.html'>Build vs buy vs partner per cloud capability</a></li>
+<li><a href='0420-fdpm-role-definition-vs-core-pm-fde-solutions-engineering-customer-success-profe.html'>FDPM role definition: vs core PM, FDE, solutions engineering, customer success, professional services</a></li>
+<li><a href='0421-embedded-discovery-learning-inside-customer-workflows-data-and-politics.html'>Embedded discovery: learning inside customer workflows, data and politics</a></li>
+<li><a href='0422-use-case-portfolio-selection-roi-business-case-building-with-customers.html'>Use-case portfolio selection &amp; ROI/business-case building with customers</a></li>
+<li><a href='0423-scoping-pilots-success-metrics-launch-criteria-eval-gates.html'>Scoping pilots: success metrics, launch criteria &amp; eval gates</a></li>
+<li><a href='0424-proving-value-in-production-from-demo-to-tangible-business-outcome.html'>Proving value in production: from demo to tangible business outcome</a></li>
+<li><a href='0425-designing-agent-solutions-with-engineering-pods-architecture-trade-offs-for-pms.html'>Designing agent solutions with engineering pods: architecture trade-offs for PMs</a></li>
+<li><a href='0426-when-ai-is-not-the-answer-rules-workflow-redesign-or-no-build-recommendations.html'>When AI is not the answer: rules, workflow redesign, or no-build recommendations</a></li>
+<li><a href='0427-adoption-change-management-champions-training-workflow-redesign.html'>Adoption &amp; change management: champions, training, workflow redesign</a></li>
+<li><a href='0428-expansion-motions-from-first-use-case-to-account-growth.html'>Expansion motions: from first use case to account growth</a></li>
+<li><a href='0429-bespoke-vs-generalisable-turning-field-evidence-into-roadmap-platform-feedback.html'>Bespoke vs generalisable: turning field evidence into roadmap &amp; platform feedback</a></li>
+<li><a href='0430-reusable-playbooks-eval-templates-deployment-assets.html'>Reusable playbooks, eval templates &amp; deployment assets</a></li>
+<li><a href='0431-partnering-sales-success-partner-engineering-shaping-scope-pre-signature.html'>Partnering sales, success &amp; partner engineering; shaping scope pre-signature</a></li>
+<li><a href='0432-handoff-to-steady-state-operations-support-ownership-transfer.html'>Handoff to steady state: operations, support, ownership transfer</a></li>
+<li><a href='0433-running-2-3-engagements-in-parallel-prioritisation-across-customers.html'>Running 2–3 engagements in parallel: prioritisation across customers</a></li>
+<li><a href='0434-executive-communication-difficult-trade-offs-saying-no-to-paying-customers.html'>Executive communication &amp; difficult trade-offs: saying no to paying customers</a></li>
+<li><a href='0435-pricing-packaging-forward-deployed-services-outcome-based-pricing.html'>Pricing &amp; packaging forward-deployed services; outcome-based pricing</a></li>
+<li><a href='0436-fdpm-interview-prep-customer-case-product-sense-under-deployment-constraints.html'>FDPM interview prep: customer case &amp; product sense under deployment constraints</a></li>
+<li><a href='0437-fdpm-interview-prep-metrics-evals-stakeholder-scenarios-with-follow-ups.html'>FDPM interview prep: metrics/evals &amp; stakeholder scenarios with follow-ups</a></li>
+</ul></details>
+<details class='nav-group'><summary>Start here<span class='count'>1</span></summary><ul>
+<li><a href='index.html'>Home</a></li>
+</ul></details>
+<details class='nav-group'><summary>TRACK A — Product Management Core (fundamentals, no gaps)<span class='count'>80</span></summary><ul>
+<li><a href='0001-what-product-management-is-isn-t.html'>What product management is/isn’t</a></li>
+<li><a href='0002-pm-vs-product-owner-vs-project-programme-manager.html'>PM vs product owner vs project/programme manager</a></li>
+<li><a href='0003-empowered-product-teams.html'>empowered product teams</a></li>
+<li><a href='0004-product-market-fit-definition-signals-false-signals.html'>product-market fit (definition, signals, false signals)</a></li>
+<li><a href='0005-problem-vs-solution-space.html'>problem vs solution space</a></li>
+<li><a href='0006-customer-user-buyer-distinctions-critical-in-b2b-fintech.html'>customer/user/buyer distinctions (critical in B2B fintech)</a></li>
+<li><a href='0007-personas-and-segmentation.html'>personas and segmentation</a></li>
+<li><a href='0008-user-interviews-recruiting-question-design-bias-synthesis.html'>user interviews (recruiting, question design, bias, synthesis)</a></li>
+<li><a href='0009-surveys-and-their-limits.html'>surveys and their limits</a></li>
+<li><a href='0010-opportunity-solution-trees.html'>opportunity solution trees</a></li>
+<li><a href='0011-assumption-mapping-and-riskiest-assumption-tests.html'>assumption mapping and riskiest-assumption tests</a></li>
+<li><a href='0012-discovery-vs-delivery-dual-track.html'>discovery vs delivery (dual track)</a></li>
+<li><a href='0013-prototyping-fidelity-ladder.html'>prototyping fidelity ladder</a></li>
+<li><a href='0014-mvp-vs-mlp-vs-pilot.html'>MVP vs MLP vs pilot</a></li>
+<li><a href='0015-concierge-wizard-of-oz-tests.html'>concierge/Wizard-of-Oz tests</a></li>
+<li><a href='0016-build-measure-learn.html'>build-measure-learn</a></li>
+<li><a href='0017-pivots-and-persevere-decisions.html'>pivots and persevere decisions</a></li>
+<li><a href='0018-product-lifecycle-stages.html'>product lifecycle stages</a></li>
+<li><a href='0019-platform-vs-feature-vs-product-thinking.html'>platform vs feature vs product thinking</a></li>
+<li><a href='0020-api-products-and-developer-experience-basics.html'>API products and developer experience basics</a></li>
+<li><a href='0021-information-architecture.html'>information architecture</a></li>
+<li><a href='0022-user-journeys-and-service-blueprints.html'>user journeys and service blueprints</a></li>
+<li><a href='0023-wireframes-and-figma-literacy-read-comment-prototype.html'>wireframes and Figma literacy (read, comment, prototype</a></li>
+<li><a href='0024-heuristic-evaluation.html'>heuristic evaluation</a></li>
+<li><a href='0025-accessibility-wcag-basics.html'>accessibility (WCAG basics)</a></li>
+<li><a href='0026-localisation-internationalisation-language-currency-date-rtl-awareness.html'>localisation/internationalisation (language, currency, date, RTL awareness)</a></li>
+<li><a href='0027-mobile-vs-web-vs-embedded-api-experiences.html'>mobile vs web vs embedded/API experiences</a></li>
+<li><a href='0028-empty-error-loading-states.html'>empty/error/loading states</a></li>
+<li><a href='0029-trust-design-in-finance-confirmations-receipts-reversibility.html'>trust design in finance (confirmations, receipts, reversibility)</a></li>
+<li><a href='0030-dark-patterns-and-ethical-design.html'>dark patterns and ethical design</a></li>
+<li><a href='0031-design-systems-awareness.html'>design systems awareness</a></li>
+<li><a href='0032-working-with-designers-critique-trade-offs-feasibility.html'>working with designers (critique, trade-offs, feasibility)</a></li>
+<li><a href='0033-full-syllabus.html'>Full syllabus</a></li>
+<li><a href='0034-prioritisation-rice-impact-effort-confidence-kano-moscow.html'>Prioritisation (RICE, impact/effort/confidence, Kano, MoSCoW</a></li>
+<li><a href='0035-roadmapping-outcome-based-now-next-later-theme-based-communicating-uncertainty.html'>roadmapping (outcome-based, Now/Next/Later, theme-based, communicating uncertainty)</a></li>
+<li><a href='0036-prds-and-product-specs-problem-users-scope-non-scope-requirements-acceptance-cri.html'>PRDs and product specs (problem, users, scope/non-scope, requirements, acceptance criteria, metrics, risks, rollout)</a></li>
+<li><a href='0037-user-stories-epics-backlog-refinement.html'>user stories, epics, backlog refinement</a></li>
+<li><a href='0038-agile-scrum-kanban-as-actually-practised.html'>Agile/Scrum/Kanban as actually practised</a></li>
+<li><a href='0039-sprint-planning-stand-ups-retros.html'>sprint planning, stand-ups, retros</a></li>
+<li><a href='0040-estimation-with-engineering-t-shirt-story-points-ranges-cone-of-uncertainty.html'>estimation with engineering (t-shirt, story points, ranges, cone of uncertainty)</a></li>
+<li><a href='0041-dependencies-and-critical-path.html'>dependencies and critical path</a></li>
+<li><a href='0042-release-management-feature-flags-phased-rollout-rollback.html'>release management, feature flags, phased rollout, rollback</a></li>
+<li><a href='0043-launch-checklists-and-go-to-market-readiness.html'>launch checklists and go-to-market readiness</a></li>
+<li><a href='0044-incident-postmortem-participation.html'>incident/postmortem participation</a></li>
+<li><a href='0045-technical-debt-conversations.html'>technical debt conversations</a></li>
+<li><a href='0046-scope-date-quality-risk-trade-offs.html'>scope/date/quality/risk trade-offs</a></li>
+<li><a href='0047-managing-up-and-exec-updates.html'>managing up and exec updates</a></li>
+<li><a href='0048-decision-memos-and-one-pagers.html'>decision memos and one-pagers</a></li>
+<li><a href='0049-meeting-and-writing-discipline.html'>meeting and writing discipline</a></li>
+<li><a href='0050-company-and-product-strategy.html'>Company and product strategy</a></li>
+<li><a href='0051-market-analysis-tam-sam-som-top-down-and-bottom-up.html'>market analysis (TAM/SAM/SOM top-down and bottom-up)</a></li>
+<li><a href='0052-competitive-analysis-and-positioning.html'>competitive analysis and positioning</a></li>
+<li><a href='0053-porter-s-five-forces-and-swot-at-usable-depth.html'>Porter’s five forces and SWOT at usable depth</a></li>
+<li><a href='0054-moats-network-effects-data-distribution-switching-costs-brand-trust-regulatory-c.html'>moats (network effects, data, distribution, switching costs, brand/trust, regulatory, cost)</a></li>
+<li><a href='0055-business-models-saas-transaction-take-rate-interchange-lending-spread-marketplac.html'>business models (SaaS, transaction/take-rate, interchange, lending spread, marketplace, platform/API monetisation)</a></li>
+<li><a href='0056-unit-economics-cac-ltv-payback-gross-contribution-margin.html'>unit economics (CAC, LTV, payback, gross/contribution margin)</a></li>
+<li><a href='0057-pricing-and-packaging-value-based-usage-seat-outcome-based.html'>pricing and packaging (value-based, usage, seat, outcome-based</a></li>
+<li><a href='0058-price-elasticity-awareness.html'>price elasticity awareness</a></li>
+<li><a href='0059-willingness-to-pay-research.html'>willingness-to-pay research)</a></li>
+<li><a href='0060-growth-loops-vs-funnels.html'>growth loops vs funnels</a></li>
+<li><a href='0061-acquisition-channels.html'>acquisition channels</a></li>
+<li><a href='0062-retention-as-growth.html'>retention as growth</a></li>
+<li><a href='0063-partnerships-and-ecosystem-strategy-schemes-issuers-processors-platforms.html'>partnerships and ecosystem strategy (schemes, issuers, processors, platforms)</a></li>
+<li><a href='0064-international-expansion-licensing-local-payment-methods-partnerships-localisatio.html'>international expansion (licensing, local payment methods, partnerships, localisation)</a></li>
+<li><a href='0065-okrs-and-goal-cascading.html'>OKRs and goal cascading</a></li>
+<li><a href='0066-portfolio-management.html'>portfolio management</a></li>
+<li><a href='0067-stakeholder-mapping.html'>Stakeholder mapping</a></li>
+<li><a href='0068-influencing-without-authority.html'>influencing without authority</a></li>
+<li><a href='0069-conflict-resolution.html'>conflict resolution</a></li>
+<li><a href='0070-negotiation-basics.html'>negotiation basics</a></li>
+<li><a href='0071-handling-being-overruled.html'>handling being overruled</a></li>
+<li><a href='0072-executive-communication-bluf-pre-reads-decision-asks.html'>executive communication (BLUF, pre-reads, decision asks)</a></li>
+<li><a href='0073-storytelling-with-data.html'>storytelling with data</a></li>
+<li><a href='0074-presenting-product-reviews.html'>presenting product reviews</a></li>
+<li><a href='0075-sales-support-ops-enablement.html'>sales/support/ops enablement</a></li>
+<li><a href='0076-working-with-risk-compliance-legal-finance.html'>working with risk, compliance, legal, finance</a></li>
+<li><a href='0077-cross-cultural-communication-for-singapore-apac-europe-australia-workplaces.html'>cross-cultural communication for Singapore/APAC, Europe, Australia workplaces</a></li>
+<li><a href='0078-remote-async-collaboration.html'>remote/async collaboration</a></li>
+<li><a href='0079-giving-and-receiving-feedback.html'>giving and receiving feedback</a></li>
+<li><a href='0080-hiring-and-mentoring-awareness.html'>hiring and mentoring awareness. ---</a></li>
+</ul></details>
+<details class='nav-group' open><summary>TRACK B — AI Product Management (core to frontier)<span class='count'>151</span></summary><ul>
+<li><a href='0081-ai-vs-ml-vs-deep-learning-vs-genai.html'>AI vs ML vs deep learning vs GenAI</a></li>
+<li><a href='0082-supervised-unsupervised-reinforcement-learning.html'>supervised/unsupervised/reinforcement learning</a></li>
+<li><a href='0083-classification-regression-ranking-clustering-forecasting-recommendation-anomaly.html'>classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection</a></li>
+<li><a href='0084-training-validation-test-overfitting-underfitting-bias-variance.html'>training/validation/test, overfitting/underfitting, bias–variance</a></li>
+<li><a href='0085-features-feature-engineering-leakage.html'>features, feature engineering, leakage</a></li>
+<li><a href='0086-labels-and-label-delay-quality.html'>labels and label delay/quality</a></li>
+<li><a href='0087-precision-recall-f1-roc-pr-curves-auc-calibration-threshold-tuning.html'>precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning</a></li>
+<li><a href='0088-confusion-matrices-in-fraud-credit-terms.html'>confusion matrices in fraud/credit terms</a></li>
+<li><a href='0089-linear-logistic-regression-decision-trees-random-forests-gradient-boosting-xgboo.html'>Classical ML Algorithms — Overview &amp; Map</a></li>
+<li><a class='active' href='0089a-linear-regression.html'>Linear Regression — Complete Deep Dive</a></li>
+<li><a href='0089b-logistic-regression.html'>Logistic Regression — Complete Deep Dive</a></li>
+<li><a href='0089c-decision-trees.html'>Decision Trees — Complete Deep Dive</a></li>
+<li><a href='0089d-random-forests.html'>Random Forests — Complete Deep Dive</a></li>
+<li><a href='0089e-gradient-boosting.html'>Gradient Boosting — Complete Deep Dive</a></li>
+<li><a href='0089f-xgboost.html'>XGBoost — Complete Deep Dive</a></li>
+<li><a href='0089g-lightgbm.html'>LightGBM — Complete Deep Dive</a></li>
+<li><a href='0090-embeddings-concept.html'>embeddings concept</a></li>
+<li><a href='0091-neural-networks-concept-layers-weights-training-loss-gradient-descent-intuition.html'>neural networks concept (layers, weights, training, loss, gradient descent intuition)</a></li>
+<li><a href='0092-data-pipelines-feature-stores-training-vs-serving-batch-vs-real-time-inference.html'>data pipelines, feature stores, training vs serving, batch vs real-time inference</a></li>
+<li><a href='0093-drift-data-concept-monitoring-retraining.html'>drift (data/concept), monitoring, retraining</a></li>
+<li><a href='0094-champion-challenger.html'>champion–challenger</a></li>
+<li><a href='0095-offline-vs-online-performance-gaps.html'>offline vs online performance gaps</a></li>
+<li><a href='0096-working-with-data-scientists-ml-engineers-framing-target-variables-feasibility-t.html'>working with data scientists/ML engineers (framing target variables, feasibility, timelines)</a></li>
+<li><a href='0097-ml-project-lifecycle-and-failure-modes.html'>ML project lifecycle and failure modes</a></li>
+<li><a href='0098-tokenisation-bpe-word-embeddings-to-contextual-embeddings.html'>Tokenisation (BPE), word embeddings to contextual embeddings</a></li>
+<li><a href='0099-rnn-lstm-to-transformers-why-attention-won.html'>RNN/LSTM to Transformers (why attention won)</a></li>
+<li><a href='0100-attention-and-self-attention-intuition.html'>attention and self-attention intuition</a></li>
+<li><a href='0100a-how-transformers-work.html'>How Transformers Work — Complete Deep Dive</a></li>
+<li><a href='0101-encoder-vs-decoder-vs-encoder-decoder-models.html'>encoder vs decoder vs encoder–decoder models</a></li>
+<li><a href='0102-transfer-learning-and-pre-training-fine-tuning-paradigm.html'>transfer learning and pre-training/fine-tuning paradigm</a></li>
+<li><a href='0103-nlp-tasks-classification-ner-extraction-summarisation-translation-sentiment.html'>NLP tasks (classification, NER, extraction, summarisation, translation, sentiment)</a></li>
+<li><a href='0104-computer-vision-tasks-classification-detection-ocr-document-ai-face-liveness-for.html'>computer vision tasks (classification, detection, OCR/document AI, face/liveness for KYC</a></li>
+<li><a href='0105-speech-asr-tts-speaker-diarisation-wake-word.html'>speech (ASR, TTS, speaker diarisation, wake word)</a></li>
+<li><a href='0106-diffusion-models-for-image-generation-at-concept-level.html'>diffusion models for image generation at concept level</a></li>
+<li><a href='0107-recommender-systems-collaborative-content-based-ranking-cold-start.html'>recommender systems (collaborative/content-based, ranking, cold start)</a></li>
+<li><a href='0108-how-llms-work.html'>How LLMs work</a></li>
+<li><a href='0109-pre-training-instruction-tuning-rlhf-rlaif-constitutional-ai-at-concept-level.html'>pre-training, instruction tuning, RLHF/RLAIF, constitutional AI at concept level</a></li>
+<li><a href='0110-reasoning-models-and-test-time-compute-thinking-budgets-when-reasoning-helps-hur.html'>reasoning models and test-time compute (thinking budgets, when reasoning helps/hurts cost/latency)</a></li>
+<li><a href='0111-model-families-and-selection-criteria-capability-context-latency-cost-modality-d.html'>model families and selection criteria (capability, context, latency, cost, modality, data residency, licence)</a></li>
+<li><a href='0112-closed-vs-open-weight-models.html'>closed vs open-weight models</a></li>
+<li><a href='0113-small-language-models-and-specialised-decision-models.html'>small language models and specialised/decision models</a></li>
+<li><a href='0114-mixture-of-experts-awareness.html'>mixture-of-experts awareness</a></li>
+<li><a href='0115-long-context-models-and-context-rot.html'>long-context models and context rot</a></li>
+<li><a href='0116-structured-outputs-and-json-mode.html'>structured outputs and JSON mode</a></li>
+<li><a href='0117-function-tool-calling.html'>function/tool calling</a></li>
+<li><a href='0118-guardrail-classifier-models.html'>guardrail/classifier models</a></li>
+<li><a href='0119-model-cards-benchmarks-and-why-public-benchmarks-mislead.html'>model cards, benchmarks (and why public benchmarks mislead</a></li>
+<li><a href='0120-vendor-evaluation-and-bake-offs.html'>vendor evaluation and bake-offs</a></li>
+<li><a href='0121-prompt-design.html'>Prompt design</a></li>
+<li><a href='0122-output-formatting-and-schema-enforcement.html'>output formatting and schema enforcement</a></li>
+<li><a href='0123-prompt-versioning-and-regression-testing.html'>prompt versioning and regression testing</a></li>
+<li><a href='0124-context-engineering-as-the-broader-discipline.html'>context engineering as the broader discipline</a></li>
+<li><a href='0125-context-compression-summarisation.html'>context compression/summarisation</a></li>
+<li><a href='0126-memory-short-term-long-term-episodic-user-profile.html'>memory (short-term, long-term, episodic, user profile</a></li>
+<li><a href='0127-personalisation-with-privacy-controls.html'>personalisation with privacy controls</a></li>
+<li><a href='0128-prompt-context-failure-modes-lost-in-the-middle-distraction-instruction-hierarch.html'>prompt/context failure modes (lost-in-the-middle, distraction, instruction hierarchy conflicts)</a></li>
+<li><a href='0129-token-budgeting-and-token-economics-yield-per-token.html'>token budgeting and token economics (yield per token)</a></li>
+<li><a href='0130-search-fundamentals.html'>Search fundamentals</a></li>
+<li><a href='0131-embeddings-deep-dive-dimensions-similarity-metrics-matryoshka-awareness.html'>embeddings deep-dive (dimensions, similarity metrics, Matryoshka awareness)</a></li>
+<li><a href='0132-chunking-strategies-fixed-semantic-structure-aware-parent-child.html'>chunking strategies (fixed, semantic, structure-aware, parent–child)</a></li>
+<li><a href='0133-ingestion-pipelines-parsing-pdfs-docs-tables-ocr-metadata-deduplication-freshnes.html'>ingestion pipelines (parsing PDFs/docs/tables, OCR, metadata, deduplication, freshness/updates, deletions)</a></li>
+<li><a href='0134-query-rewriting-hyde-awareness-reranking-contextual-retrieval-compression.html'>query rewriting, HyDE awareness, reranking, contextual retrieval/compression</a></li>
+<li><a href='0135-citations-and-groundedness.html'>citations and groundedness</a></li>
+<li><a href='0136-access-control-in-retrieval-permission-aware-search.html'>access control in retrieval (permission-aware search</a></li>
+<li><a href='0137-multi-source-enterprise-search.html'>multi-source/enterprise search</a></li>
+<li><a href='0138-knowledge-graphs-and-graphrag.html'>knowledge graphs and GraphRAG</a></li>
+<li><a href='0139-structured-data-llm-text-to-sql-semantic-layers-metrics-stores.html'>structured data + LLM (text-to-SQL, semantic layers, metrics stores)</a></li>
+<li><a href='0140-rag-failure-taxonomy-retrieval-failure-vs-generation-failure-vs-stale-unauthoris.html'>RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content</a></li>
+<li><a href='0141-when-rag-is-wrong-small-static-knowledge-context-stuffing.html'>when RAG is wrong (small static knowledge → context stuffing</a></li>
+<li><a href='0142-behaviour-change-fine-tuning.html'>behaviour change → fine-tuning</a></li>
+<li><a href='0143-live-data-tools-apis.html'>live data → tools/APIs)</a></li>
+<li><a href='0144-rag-evaluation-recall-k-faithfulness-answer-relevance.html'>RAG evaluation (recall@k, faithfulness, answer relevance</a></li>
+<li><a href='0145-workflow-vs-agent-deterministic-steps-vs-model-directed-loops.html'>Workflow vs agent (deterministic steps vs model-directed loops</a></li>
+<li><a href='0146-agent-loop-anatomy-perceive-plan-act-observe.html'>agent loop anatomy (perceive–plan–act–observe)</a></li>
+<li><a href='0147-planning-and-task-decomposition.html'>planning and task decomposition</a></li>
+<li><a href='0148-tool-design-contracts-schemas-idempotency-error-handling-least-privilege.html'>tool design (contracts, schemas, idempotency, error handling, least privilege)</a></li>
+<li><a href='0149-function-calling-in-depth.html'>function calling in depth</a></li>
+<li><a href='0150-mcp-model-context-protocol.html'>MCP (Model Context Protocol)</a></li>
+<li><a href='0151-a2a-and-agent-to-agent-protocols-awareness.html'>A2A and agent-to-agent protocols awareness</a></li>
+<li><a href='0152-multi-agent-patterns-orchestrator-worker-subagents-critic-reflection-debate.html'>multi-agent patterns (orchestrator–worker, subagents, critic/reflection, debate</a></li>
+<li><a href='0153-agent-memory-and-state-checkpointing-resumability.html'>agent memory and state, checkpointing, resumability</a></li>
+<li><a href='0154-human-in-the-loop-and-approval-gates.html'>human-in-the-loop and approval gates</a></li>
+<li><a href='0155-autonomy-envelope-permissions-budgets-approval-thresholds-escalation.html'>autonomy envelope (permissions, budgets, approval thresholds, escalation)</a></li>
+<li><a href='0156-agent-harness-engineering-runtime-state-tool-execution-checks-recovery.html'>agent harness engineering (runtime, state, tool execution, checks, recovery)</a></li>
+<li><a href='0157-computer-browser-use-agents.html'>computer/browser use agents</a></li>
+<li><a href='0158-coding-agents-and-what-they-change-for-pms-spec-quality-review-prototyping-veloc.html'>coding agents and what they change for PMs (spec quality, review, prototyping velocity)</a></li>
+<li><a href='0159-voice-agents-and-real-time-agents.html'>voice agents and real-time agents</a></li>
+<li><a href='0160-proactive-background-agents.html'>proactive/background agents</a></li>
+<li><a href='0161-agent-failure-modes-loops-tool-misuse-compounding-errors-runaway-cost.html'>agent failure modes (loops, tool misuse, compounding errors, runaway cost</a></li>
+<li><a href='0162-agent-supervision-design-and-trust-architecture.html'>agent supervision design and trust architecture</a></li>
+<li><a href='0163-agent-evaluation-trajectory-evaluation-task-completion-tool-call-correctness-cos.html'>agent evaluation (trajectory evaluation, task completion, tool-call correctness, cost/time per task)</a></li>
+<li><a href='0164-why-evals-are-now-a-core-pm-skill.html'>Why evals are now a core PM skill</a></li>
+<li><a href='0165-defining-quality-and-failure-taxonomies.html'>defining quality and failure taxonomies</a></li>
+<li><a href='0166-golden-datasets-representative-edge-adversarial.html'>golden datasets (representative, edge, adversarial</a></li>
+<li><a href='0167-sourcing-from-production.html'>sourcing from production</a></li>
+<li><a href='0168-inter-rater-agreement.html'>inter-rater agreement</a></li>
+<li><a href='0169-refresh-discipline.html'>refresh discipline)</a></li>
+<li><a href='0170-offline-evals-exact-match-rubric-scoring-pairwise-comparison.html'>offline evals (exact match, rubric scoring, pairwise comparison)</a></li>
+<li><a href='0171-llm-as-judge-design-calibration-against-human-labels-biases.html'>LLM-as-judge (design, calibration against human labels, biases</a></li>
+<li><a href='0172-human-evaluation-operations-annotation-workflows-quality-control-cost.html'>human evaluation operations (annotation workflows, quality control, cost)</a></li>
+<li><a href='0173-rag-evals-agent-trajectory-evals-multimodal-evals.html'>RAG evals, agent/trajectory evals, multimodal evals</a></li>
+<li><a href='0174-regression-suites-and-ci-quality-gates.html'>regression suites and CI quality gates</a></li>
+<li><a href='0175-shadow-mode-canary-phased-rollout-with-quality-gates.html'>shadow mode, canary, phased rollout with quality gates</a></li>
+<li><a href='0176-online-metrics-task-success-acceptance-edit-override-rates-escalation-csat-busin.html'>online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome)</a></li>
+<li><a href='0177-observability-and-tracing-prompt-response-tool-traces-latency-cost-errors.html'>observability and tracing (prompt/response/tool traces, latency, cost, errors</a></li>
+<li><a href='0178-drift-and-quality-monitoring.html'>drift and quality monitoring</a></li>
+<li><a href='0179-feedback-loops-explicit-implicit.html'>feedback loops (explicit/implicit</a></li>
+<li><a href='0180-error-analysis-method-sample-failures-cluster-fix-biggest-cluster-re-eval.html'>error analysis method (sample failures, cluster, fix biggest cluster, re-eval)</a></li>
+<li><a href='0181-launch-go-no-go-thresholds-and-rollback-triggers.html'>launch go/no-go thresholds and rollback triggers</a></li>
+<li><a href='0182-continuous-calibration-development-loop.html'>continuous calibration/development loop</a></li>
+<li><a href='0183-eval-cost-management.html'>eval cost management</a></li>
+<li><a href='0184-copilot-vs-autopilot-vs-agent-ux.html'>Copilot vs autopilot vs agent UX</a></li>
+<li><a href='0185-confidence-communication.html'>confidence communication</a></li>
+<li><a href='0186-undo-and-reversibility.html'>undo and reversibility</a></li>
+<li><a href='0187-progressive-disclosure-of-ai-reasoning-actions.html'>progressive disclosure of AI reasoning/actions</a></li>
+<li><a href='0188-approval-and-intervention-ux.html'>approval and intervention UX</a></li>
+<li><a href='0189-expectation-setting-and-capability-communication.html'>expectation setting and capability communication</a></li>
+<li><a href='0190-error-recovery-and-graceful-degradation.html'>error recovery and graceful degradation</a></li>
+<li><a href='0191-feedback-capture-ux.html'>feedback capture UX</a></li>
+<li><a href='0192-personalisation-controls-and-memory-transparency.html'>personalisation controls and memory transparency</a></li>
+<li><a href='0193-voice-ux-turn-taking-interruption-latency.html'>voice UX (turn-taking, interruption, latency)</a></li>
+<li><a href='0194-multimodal-input-ux-image-document-upload.html'>multimodal input UX (image/document upload)</a></li>
+<li><a href='0195-accessibility-of-ai-features.html'>accessibility of AI features</a></li>
+<li><a href='0196-trust-calibration-avoiding-both-distrust-and-automation-bias-over-reliance.html'>trust calibration (avoiding both distrust and automation bias/over-reliance)</a></li>
+<li><a href='0197-ai-feature-onboarding.html'>AI feature onboarding</a></li>
+<li><a href='0198-designing-for-the-wrong-answer-case-in-finance.html'>designing for the wrong-answer case in finance</a></li>
+<li><a href='0199-ai-product-strategy.html'>AI product strategy</a></li>
+<li><a href='0200-ai-moats-when-models-are-commodities-proprietary-data-feedback-loops-workflow-em.html'>AI moats when models are commodities (proprietary data/feedback loops, workflow embedding, distribution, trust/regulator</a></li>
+<li><a href='0201-build-buy-partner-for-models-and-platforms.html'>build/buy/partner for models and platforms</a></li>
+<li><a href='0202-model-orchestration-and-routing-frontier-vs-small-vs-specialised-cascades.html'>model orchestration and routing (frontier vs small vs specialised, cascades)</a></li>
+<li><a href='0203-inference-economics.html'>inference economics</a></li>
+<li><a href='0204-ai-pricing-models-seat-usage-outcome-resolution-based.html'>AI pricing models (seat, usage, outcome/resolution-based)</a></li>
+<li><a href='0205-ai-gateways-as-product-strategy.html'>AI gateways as product strategy</a></li>
+<li><a href='0206-platform-vs-point-solutions.html'>platform vs point solutions</a></li>
+<li><a href='0207-ai-roadmap-under-model-uncertainty-capability-overhang-planning-for-next-model-g.html'>AI roadmap under model uncertainty (capability overhang, planning for next model generation)</a></li>
+<li><a href='0208-make-vs-wait-decisions.html'>make-vs-wait decisions</a></li>
+<li><a href='0209-organisational-ai-transformation-workflow-redesign-vs-feature-sprinkling-change.html'>organisational AI transformation (workflow redesign vs feature sprinkling, change management, AI literacy, new roles)</a></li>
+<li><a href='0210-vendor-risk-lock-in-exit-plans.html'>vendor risk, lock-in, exit plans</a></li>
+<li><a href='0211-measuring-ai-roi-honestly-attribution-counterfactuals.html'>measuring AI ROI honestly (attribution, counterfactuals)</a></li>
+<li><a href='0212-ai-harms-taxonomy-bias-fairness-hallucination-harm-privacy-security-misinformati.html'>AI harms taxonomy (bias/fairness, hallucination harm, privacy, security, misinformation, over-reliance, exclusion)</a></li>
+<li><a href='0213-fairness-in-credit-fraud-disparate-impact-explainability-adverse-action-reasons.html'>fairness in credit/fraud (disparate impact, explainability, adverse-action reasons, appeal paths)</a></li>
+<li><a href='0214-human-oversight-design.html'>human oversight design</a></li>
+<li><a href='0215-audit-trails-and-record-keeping.html'>audit trails and record-keeping</a></li>
+<li><a href='0216-model-risk-management-validation-documentation-monitoring-governance-committees.html'>model risk management (validation, documentation, monitoring, governance committees)</a></li>
+<li><a href='0217-privacy-pii-data-minimisation-consent-retention-data-residency-pdpa-gdpr-basics.html'>privacy (PII, data minimisation, consent, retention, data residency, PDPA/GDPR basics, training-data use by vendors)</a></li>
+<li><a href='0218-ai-security-at-pm-level-prompt-injection-direct-indirect-jailbreaks-data-exfiltr.html'>AI security at PM level (prompt injection direct/indirect, jailbreaks, data exfiltration via tools, excessive agency, OW</a></li>
+<li><a href='0219-content-and-advice-boundaries-financial-advice-limits.html'>content and advice boundaries (financial advice limits)</a></li>
+<li><a href='0220-regulation-awareness.html'>regulation awareness</a></li>
+<li><a href='0221-ai-governance-operating-models-policies-risk-tiers-approval-workflows-model-inve.html'>AI governance operating models (policies, risk tiers, approval workflows, model inventory)</a></li>
+<li><a href='0222-incident-response-for-ai-failures.html'>incident response for AI failures</a></li>
+<li><a href='0223-environmental-cost-awareness.html'>environmental/cost awareness. --</a></li>
+</ul></details>
+<details class='nav-group'><summary>TRACK C — AI Engineering (builder track: your technical stand-out)<span class='count'>3</span></summary><ul>
+<li><a href='0224-1-structured-extraction-service.html'>1. Structured extraction service</a></li>
+<li><a href='0225-eval-set-cost-latency-log-c1-c4-b7-2-production-rag-assistant.html'>eval set + cost/latency log. [C1, C4, B7] 2. Production RAG assistant</a></li>
+<li><a href='0226-benchmark-quality-cost-latency-vs-frontier-api-c7-c8-5-multimodal-voice-build.html'>benchmark quality/cost/latency vs frontier API. [C7, C8] 5. Multimodal/voice build</a></li>
+</ul></details>
+<details class='nav-group'><summary>TRACK D — Fintech Domain and Regional Depth<span class='count'>31</span></summary><ul>
+<li><a href='0227-value-chain-issuer-acquirer-scheme-processor-gateway-psp.html'>Value chain (issuer, acquirer, scheme, processor, gateway, PSP)</a></li>
+<li><a href='0228-authorisation-clearing-settlement.html'>authorisation/clearing/settlement</a></li>
+<li><a href='0229-interchange-scheme-fees-processing-costs.html'>interchange, scheme fees, processing costs</a></li>
+<li><a href='0230-cards-credit-debit-prepaid-tokenisation-3-d-secure-wallets-account-to-account-an.html'>cards (credit/debit/prepaid), tokenisation, 3-D Secure, wallets, account-to-account and real-time payments (PayNow/FAST,</a></li>
+<li><a href='0231-cross-border-payments-correspondent-banking-fx-corridors-swift-gpi-awareness-loc.html'>cross-border payments (correspondent banking, FX, corridors, SWIFT/gpi awareness, local payout rails)</a></li>
+<li><a href='0232-merchant-acquiring-and-onboarding.html'>merchant acquiring and onboarding</a></li>
+<li><a href='0233-disputes-chargebacks-lifecycle-and-evidence.html'>disputes/chargebacks lifecycle and evidence</a></li>
+<li><a href='0234-refunds-partial-captures-recurring-subscriptions.html'>refunds, partial captures, recurring/subscriptions</a></li>
+<li><a href='0235-treasury-liquidity-basics.html'>treasury/liquidity basics</a></li>
+<li><a href='0236-embedded-finance-baas.html'>embedded finance/BaaS</a></li>
+<li><a href='0237-stablecoins-tokenised-deposits-cbdc-awareness-and-regulatory-status-by-region.html'>stablecoins/tokenised deposits/CBDC awareness and regulatory status by region</a></li>
+<li><a href='0238-fraud-typologies-card-not-present-account-takeover-synthetic-identity-first-part.html'>Fraud typologies (card-not-present, account takeover, synthetic identity, first-party misuse, scams/social engineering,</a></li>
+<li><a href='0239-fraud-detection-stack-rules-ml-models-device-behavioural-signals-consortium-data.html'>fraud detection stack (rules, ML models, device/behavioural signals, consortium data)</a></li>
+<li><a href='0240-authentication-vs-fraud-prevention.html'>authentication vs fraud prevention</a></li>
+<li><a href='0241-credit-lifecycle-origination-underwriting-bureau-data-pricing-for-risk-portfolio.html'>credit lifecycle (origination, underwriting, bureau data, pricing for risk, portfolio monitoring, collections)</a></li>
+<li><a href='0242-aml-kyc-cdd-edd-sanctions-pep-screening-transaction-monitoring-sar-str-concepts.html'>AML/KYC (CDD/EDD, sanctions/PEP screening, transaction monitoring, SAR/STR concepts)</a></li>
+<li><a href='0243-regulatory-reporting-awareness.html'>regulatory reporting awareness</a></li>
+<li><a href='0244-model-risk-governance-in-banks.html'>model risk governance in banks</a></li>
+<li><a href='0245-consumer-protection-and-complaints-handling.html'>consumer protection and complaints handling</a></li>
+<li><a href='0246-financial-crime-ops-and-analyst-workflows-where-ai-copilots-agents-fit.html'>financial crime ops and analyst workflows (where AI copilots/agents fit)</a></li>
+<li><a href='0247-digital-banking-neobanks.html'>Digital banking/neobanks</a></li>
+<li><a href='0248-lending-bnpl-sme.html'>lending (BNPL, SME)</a></li>
+<li><a href='0249-wealth-robo-advice-boundaries.html'>wealth/robo-advice boundaries</a></li>
+<li><a href='0250-sme-finance-invoicing-reconciliation-accounting-integrations.html'>SME finance (invoicing, reconciliation, accounting integrations)</a></li>
+<li><a href='0251-b2b-payments-and-erp-integration.html'>B2B payments and ERP integration</a></li>
+<li><a href='0252-loyalty-offers-card-linked.html'>loyalty/offers (card-linked)</a></li>
+<li><a href='0253-financial-inclusion-in-southeast-asia.html'>financial inclusion in Southeast Asia</a></li>
+<li><a href='0254-singapore.html'>Singapore</a></li>
+<li><a href='0255-southeast-asia.html'>Southeast Asia</a></li>
+<li><a href='0256-europe.html'>Europe</a></li>
+<li><a href='0257-australia.html'>Australia</a></li>
+</ul></details>
+<details class='nav-group'><summary>TRACK E — Interview and Career Execution<span class='count'>31</span></summary><ul>
+<li><a href='0258-explaining-career-transitions-and-role-changes.html'>Explaining career transitions and role changes</a></li>
+<li><a href='0259-six-plus-star-stories-with-real-numbers.html'>six-plus STAR stories with real numbers</a></li>
+<li><a href='0260-leadership-principles-mapping-per-firm-type-bank-vs-fintech-vs-big-tech.html'>leadership principles mapping per firm type (bank vs fintech vs big tech)</a></li>
+<li><a href='0261-failure-and-conflict-stories.html'>failure and conflict stories</a></li>
+<li><a href='0262-why-ai-pm-why-fintech-why-this-firm-variants.html'>“why AI PM, why fintech, why this firm” variants</a></li>
+<li><a href='0263-questions-to-ask-interviewers.html'>questions to ask interviewers</a></li>
+<li><a href='0264-reference-readiness.html'>reference readiness</a></li>
+<li><a href='0265-product-sense-cases.html'>Product sense cases</a></li>
+<li><a href='0266-execution-prioritisation.html'>execution/prioritisation</a></li>
+<li><a href='0267-take-home-structure-and-presentation.html'>take-home structure and presentation</a></li>
+<li><a href='0268-whiteboard-virtual-collaboration.html'>whiteboard/virtual collaboration</a></li>
+<li><a href='0269-time-management-per-round.html'>time management per round</a></li>
+<li><a href='0270-handling-hints-and-pushback.html'>handling hints and pushback</a></li>
+<li><a href='0271-mock-loops-with-scoring-rubric-and-weak-area-re-drills.html'>mock loops with scoring rubric and weak-area re-drills</a></li>
+<li><a href='0272-linkedin-as-primary-surface-headline-about-experience-bullets-aligned-to-narrati.html'>LinkedIn as primary surface (headline, about, experience bullets aligned to narrative, featured artefacts)</a></li>
+<li><a href='0273-portfolio-page-case-study-teardown-builder-projects-with-eval-results.html'>portfolio page (case study, teardown, builder projects with eval results)</a></li>
+<li><a href='0274-writing-cadence-one-substantive-post-week-from-current-study-build.html'>writing cadence (one substantive post/week from current study/build)</a></li>
+<li><a href='0275-github-for-builder-projects-clean-readmes-with-architecture-evals-costs.html'>GitHub for builder projects (clean READMEs with architecture, evals, costs)</a></li>
+<li><a href='0276-community-presence-fintech-ai-pm-communities-in-singapore-apac.html'>community presence (fintech/AI PM communities in Singapore/APAC</a></li>
+<li><a href='0277-consistency-and-credibility-over-volume.html'>consistency and credibility over volume</a></li>
+<li><a href='0278-no-fabricated-metrics-ever.html'>no fabricated metrics, ever</a></li>
+<li><a href='0279-target-company-research-firm-region-role-family-licence-scope-referral-path.html'>Target company research (firm, region, role family, licence/scope, referral path)</a></li>
+<li><a href='0280-role-family-cv-variants-ai-platform-risk-fraud-payments-ai-automation-copilots.html'>role-family CV variants (AI platform, risk/fraud, payments, AI automation/copilots)</a></li>
+<li><a href='0281-application-funnel-metrics-and-weekly-review.html'>application funnel metrics and weekly review</a></li>
+<li><a href='0282-recruiter-outreach-and-referral-asks.html'>recruiter outreach and referral asks</a></li>
+<li><a href='0283-interview-pipeline-management.html'>interview pipeline management</a></li>
+<li><a href='0284-offer-evaluation-compensation-scope-team-growth-total-package.html'>Offer evaluation (compensation, scope, team, growth, total package)</a></li>
+<li><a href='0285-negotiation-basics-2.html'>negotiation basics</a></li>
+<li><a href='0286-joining-logistics-and-handover-planning.html'>Joining logistics and handover planning</a></li>
+<li><a href='0287-background-check-readiness-accurate-dates-titles-documents.html'>background-check readiness (accurate dates/titles/documents). ---</a></li>
+<li><a href='0288-training-foundation-models-research-level-maths-proofs-cuda-kernel-optimisation.html'>Training foundation models, research-level maths/proofs, CUDA/kernel optimisation, novel architecture research, long cer</a></li>
+</ul></details></nav>
+<div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
+</aside>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Linear Regression — Complete Deep Dive</span></nav><article><h1 id="linear-regression-complete-deep-dive">Linear Regression — Complete Deep Dive</h1>
+<p>Linear regression is the workhorse model every AI product manager must understand deeply, not as a trivia definition but as a decision tool. It predicts a continuous number — revenue, latency, churn risk score before thresholding, time to resolve a ticket, fraud loss amount, demand tomorrow — from one or more input features. It is also the foundation on which logistic regression, regularized models, generalized linear models, neural network output layers, causal adjustment, A/B test covariate adjustment, and much of modern machine learning diagnostics are built. If you cannot explain what a coefficient means, when it lies, why regularization helps, and how to judge whether the model is good enough to ship, you will misread almost every model review that follows.</p>
+<p>This lesson takes you from intuition to derivation to product judgment. By the end you should be able to derive the ordinary least squares solution, state the Gauss–Markov assumptions and what breaks when each fails, implement the model in scikit-learn, choose between Ridge, Lasso, and Elastic Net, interpret metrics without being fooled by them, and defend a shipping decision in an interview or a launch review.</p>
+<h2 id="1-intuition-the-best-straight-line-summary">1. Intuition: the best straight-line summary</h2>
+<p>Imagine plotting advertising spend against sign-ups for many weeks. The points form a cloud trending upward. Linear regression draws the single straight line through that cloud that comes closest to all points overall, where closeness is measured by squared vertical distance. Vertical matters because we are predicting the outcome from the inputs: the error we care about is how far our predicted outcome is from the actual outcome, not the perpendicular distance to the line.</p>
+<p>Three ideas hide inside that picture. First, the model is a conditional mean model: it estimates the average outcome for given inputs, not the outcome for any specific individual. Second, each coefficient is a slope: the expected change in the outcome when that feature increases by one unit while every other feature in the model is held fixed. Third, the residual — actual minus predicted — is everything the model did not explain: noise, missing features, nonlinearity, and measurement error bundled together. Good regression work is largely the art of interrogating residuals.</p>
+<svg viewBox="0 0 640 360" width="100%" height="auto" role="img" aria-label="Scatter plot of five points with a fitted regression line and dashed residual lines" style="max-width:640px;display:block;margin:1rem auto;color:inherit">
+  <line x1="70" y1="320" x2="590" y2="320" stroke="currentColor" stroke-width="1.5"/>
+  <line x1="70" y1="320" x2="70" y2="30" stroke="currentColor" stroke-width="1.5"/>
+  <text x="330" y="350" text-anchor="middle" fill="currentColor" font-size="14">Feature x</text>
+  <text x="24" y="175" text-anchor="middle" fill="currentColor" font-size="14" transform="rotate(-90 24 175)">Outcome y</text>
+  <line x1="70" y1="248" x2="590" y2="56" stroke="currentColor" stroke-width="2.5"/>
+  <g stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.65">
+    <line x1="157" y1="240" x2="157" y2="216"/>
+    <line x1="243" y1="160" x2="243" y2="184"/>
+    <line x1="330" y1="120" x2="330" y2="152"/>
+    <line x1="417" y1="160" x2="417" y2="120"/>
+    <line x1="503" y1="80" x2="503" y2="88"/>
+  </g>
+  <g fill="currentColor">
+    <circle cx="157" cy="240" r="6"/>
+    <circle cx="243" cy="160" r="6"/>
+    <circle cx="330" cy="120" r="6"/>
+    <circle cx="417" cy="160" r="6"/>
+    <circle cx="503" cy="80" r="6"/>
+  </g>
+  <text x="455" y="55" fill="currentColor" font-size="14">Fitted line</text>
+  <text x="345" y="105" fill="currentColor" font-size="13">Residual</text>
+  <g fill="currentColor" font-size="12" text-anchor="middle">
+    <text x="157" y="340">1</text><text x="243" y="340">2</text><text x="330" y="340">3</text><text x="417" y="340">4</text><text x="503" y="340">5</text>
+  </g>
+</svg>
+<p><em>Figure 1: Five observations, the least-squares line, and dashed vertical residuals. Squaring those residuals and minimizing their sum defines the fit.</em></p>
+<h2 id="2-formal-definition">2. Formal definition</h2>
+<p>For a single feature, the model for observation \(i\\) is:</p>
+<div class="math-display">\[y_i = \beta_0 + \beta_1 x_i + \varepsilon_i\]</div>
+<p>Here \(y_i\\) is the outcome, \(x_i\\) is the feature, \(\beta_0\\) is the intercept (the predicted mean outcome when \(x_i = 0\\)), \(\beta_1\\) is the slope, and \(\varepsilon_i\\) is the unobserved error term capturing everything else. The prediction is \(\hat{y}_i = \hat{\beta}_0 + \hat{\beta}_1 x_i\\), and the residual is \(e_i = y_i - \hat{y}_i\\). Note the distinction: errors are theoretical and unobserved; residuals are computed from data after fitting.</p>
+<p>With \(p\\) features, the multiple regression model is:</p>
+<div class="math-display">\[y_i = \beta_0 + \beta_1 x_{i1} + \beta_2 x_{i2} + \cdots + \beta_p x_{ip} + \varepsilon_i\]</div>
+<p>In matrix form, stacking all \(n\\) observations, with a column of ones in the design matrix \(X\\) for the intercept:</p>
+<div class="math-display">\[y = X\beta + \varepsilon, \qquad \hat{y} = X\hat{\beta}, \qquad e = y - \hat{y}\]</div>
+<p>The word linear refers to linearity in the parameters \(\beta\\), not necessarily in the raw features. A model such as \(\hat{y} = \beta_0 + \beta_1 x + \beta_2 x^2\\) is still linear regression, because it is a linear combination of basis functions with unknown coefficients. This is why feature engineering — polynomials, splines, interactions, log transforms, one-hot encodings — extends linear regression so far without leaving the framework. A product manager who hears linear should not hear simplistic; they should ask which basis functions were used.</p>
+<h2 id="3-ordinary-least-squares-and-the-normal-equations">3. Ordinary least squares and the normal equations</h2>
+<p>Ordinary least squares, or OLS, chooses coefficients that minimize the sum of squared residuals:</p>
+<div class="math-display">\[\hat{\beta} = \arg\min_{\beta} \sum_{i=1}^{n} (y_i - x_i^{\top}\beta)^2 = \arg\min_{\beta} \|y - X\beta\|^2\]</div>
+<p>Why squares? Three reasons. Squaring penalizes large errors disproportionately, which matches many business costs where a huge miss is worse than several small ones. It makes the objective smooth and differentiable, yielding a closed-form solution. And under Gaussian errors, minimizing squared error is exactly maximum likelihood estimation, connecting OLS to probabilistic inference.</p>
+<p>Expand the objective as a quadratic form:</p>
+<div class="math-display">\[S(\beta) = (y - X\beta)^{\top}(y - X\beta) = y^{\top}y - 2\beta^{\top}X^{\top}y + \beta^{\top}X^{\top}X\beta\]</div>
+<p>Take the gradient with respect to \(\beta\\) and set it to zero:</p>
+<div class="math-display">\[\nabla S(\beta) = -2X^{\top}y + 2X^{\top}X\beta = 0\]</div>
+<p>This gives the normal equations:</p>
+<div class="math-display">\[X^{\top}X\hat{\beta} = X^{\top}y\]</div>
+<p>If \(X^{\top}X\\) is invertible — meaning no feature is an exact linear combination of the others — the unique solution is:</p>
+<div class="math-display">\[\hat{\beta} = (X^{\top}X)^{-1}X^{\top}y\]</div>
+<p>Geometrically, \(\hat{y}\\) is the orthogonal projection of \(y\\) onto the column space of \(X\\). The normal equations say exactly that the residual vector is orthogonal to every column of \(X\\): \(X^{\top}e = 0\\). That orthogonality is a powerful diagnostic and algebraic tool. It implies, when an intercept is included, that residuals sum to zero and that the average prediction equals the average outcome on training data.</p>
+<p>For simple regression with one feature, the closed form reduces to formulas worth memorizing:</p>
+<div class="math-display">\[\hat{\beta}_1 = \frac{\sum_{i=1}^{n}(x_i - \bar{x})(y_i - \bar{y})}{\sum_{i=1}^{n}(x_i - \bar{x})^2}, \qquad \hat{\beta}_0 = \bar{y} - \hat{\beta}_1\bar{x}\]</div>
+<p>The slope is covariance divided by variance. The fitted line always passes through the point of means \((\bar{x}, \bar{y})\\). In practice, software rarely inverts \(X^{\top}X\\) directly because that can be numerically unstable when features are correlated or badly scaled; QR decomposition or singular value decomposition is preferred. As a PM, the practical translation is: highly correlated features make coefficients unstable even when predictions look fine.</p>
+<h2 id="4-gauss-markov-assumptions">4. Gauss–Markov assumptions</h2>
+<p>The Gauss–Markov theorem states that under certain assumptions, OLS is BLUE: the Best Linear Unbiased Estimator, meaning among all linear unbiased estimators it has the smallest variance. The assumptions are:</p>
+<ol>
+<li><strong>Linearity in parameters and correct specification:</strong> the conditional mean of \(y\\) given \(X\\) is truly \(X\beta\\). If the true relationship is curved and you fit a straight line, coefficients are biased summaries and residuals will show structure.</li>
+<li><strong>Exogeneity:</strong> \(E[\varepsilon \mid X] = 0\\). Errors are uncorrelated with features. This is the assumption that fails with omitted variables, simultaneity, and measurement error — and it is why a regression coefficient is not automatically a causal effect.</li>
+<li><strong>No perfect multicollinearity:</strong> \(X\\) has full column rank. Exact duplicates or linear combinations make coefficients unidentified.</li>
+<li><strong>Homoscedasticity:</strong> \(\mathrm{Var}(\varepsilon_i \mid X) = \sigma^2\\), constant error variance. If variance grows with \(x\\) (heteroscedasticity), OLS remains unbiased but is no longer most efficient, and standard errors are wrong unless corrected.</li>
+<li><strong>No autocorrelation:</strong> errors are uncorrelated across observations. Time series and clustered data (users within accounts, transactions within merchants) commonly violate this.</li>
+</ol>
+<p>Normality of errors is not required for Gauss–Markov, but it is required for exact small-sample \(t\\) and \(F\\) inference and for prediction intervals. With large samples, central limit arguments relax it.</p>
+<p>What breaks in products? Fraud amounts are heteroscedastic: variance explodes for large transactions, so OLS chases whales. User-level data clustered by household breaks independence, so naive p-values overstate confidence. A/B test regressions that condition on post-treatment variables break exogeneity and can reverse the estimated treatment effect. Knowing which assumption a stakeholder is implicitly relying on is often the whole argument.</p>
+<p>Under the assumptions, the sampling variance of the estimator is:</p>
+<div class="math-display">\[\mathrm{Var}(\hat{\beta} \mid X) = \sigma^2 (X^{\top}X)^{-1}, \qquad \hat{\sigma}^2 = \frac{\sum_{i=1}^{n} e_i^2}{n - p - 1}\]</div>
+<p>Standard errors are square roots of the diagonal of that matrix. The \(t\\)-statistic for a coefficient is \(\hat{\beta}_j / \mathrm{SE}(\hat{\beta}_j)\\). Confidence intervals, not point estimates alone, should drive decisions: a slope of \(0.8\\) with a standard error of \(0.28\\) is a very different bet from the same slope with a standard error of \(0.8\\).</p>
+<h2 id="5-gradient-descent-fitting-without-a-closed-form">5. Gradient descent: fitting without a closed form</h2>
+<p>When \(p\\) is huge, data streams, or the loss is modified, we fit iteratively. The gradient of the mean squared error loss \(L(\beta) = \frac{1}{n}\|y - X\beta\|^2\\) is:</p>
+<div class="math-display">\[\nabla L(\beta) = -\frac{2}{n}X^{\top}(y - X\beta)\]</div>
+<p>Gradient descent updates coefficients opposite the gradient, scaled by a learning rate \(\eta\\):</p>
+<div class="math-display">\[\beta^{(t+1)} = \beta^{(t)} - \eta \nabla L(\beta^{(t)}) = \beta^{(t)} + \frac{2\eta}{n}X^{\top}(y - X\beta^{(t)})\]</div>
+<p>Too large an \(\eta\\) diverges; too small crawls. Feature scaling matters enormously here: if one feature is income in rupees and another is a binary flag, the loss surface is a narrow valley and descent zigzags. Standardizing features to mean zero and unit variance, or using adaptive optimizers, fixes much of this. Stochastic gradient descent uses mini-batches to estimate the gradient, trading noise for speed and enabling online learning. This exact update, with a different loss and activation, is how neural networks train — linear regression is your first honest look at optimization.</p>
+<h2 id="6-regularization-ridge-lasso-elastic-net">6. Regularization: Ridge, Lasso, Elastic Net</h2>
+<p>OLS minimizes training error, but with many features it overfits: coefficients become large, cancelling each other, and generalize poorly. Regularization adds a penalty on coefficient size, accepting a little bias to reduce variance — often lowering test error.</p>
+<p><strong>Ridge regression</strong> penalizes squared coefficients (an \(L_2\\) penalty):</p>
+<div class="math-display">\[\hat{\beta}^{\text{ridge}} = \arg\min_{\beta} \|y - X\beta\|^2 + \lambda \sum_{j=1}^{p} \beta_j^2 = (X^{\top}X + \lambda I)^{-1}X^{\top}y\]</div>
+<p>Adding \(\lambda I\\) guarantees invertibility and shrinks coefficients smoothly toward zero, especially along directions where data vary little. Ridge keeps all features, which suits dense signals where many features each contribute a little. The intercept is conventionally not penalized.</p>
+<p><strong>Lasso</strong> penalizes absolute values (an \(L_1\\) penalty):</p>
+<div class="math-display">\[\hat{\beta}^{\text{lasso}} = \arg\min_{\beta} \|y - X\beta\|^2 + \lambda \sum_{j=1}^{p} |\beta_j|\]</div>
+<p>The geometry of the \(L_1\\) constraint — a diamond with corners on axes — makes solutions sparse: many coefficients become exactly zero. Lasso therefore performs feature selection, producing interpretable models. Its weakness: among a group of highly correlated features it tends to pick one arbitrarily and drop the rest, which can look unstable across retrains.</p>
+<p><strong>Elastic Net</strong> combines both:</p>
+<div class="math-display">\[\hat{\beta}^{\text{en}} = \arg\min_{\beta} \|y - X\beta\|^2 + \lambda\left[\alpha \sum_{j=1}^{p} |\beta_j| + (1-\alpha)\sum_{j=1}^{p} \beta_j^2\right]\]</div>
+<p>With mixing parameter \(\alpha\\) between \(0\\) and \(1\\), Elastic Net keeps sparsity while grouping correlated features more gracefully than Lasso alone. In all three, \(\lambda\\) controls strength and must be chosen by cross-validation, never by training error, and features must be standardized first or the penalty punishes features merely for their units. Product translation: regularization is a deliberate decision about how much complexity the data can support; the chosen \(\lambda\\) and validation scheme belong in every model review.</p>
+<h2 id="7-metrics-r-squared-adjusted-r-squared-mse-mae">7. Metrics: R-squared, adjusted R-squared, MSE, MAE</h2>
+<p>Define total sum of squares \(\mathrm{SST} = \sum_i (y_i - \bar{y})^2\\), explained sum of squares \(\mathrm{SSR} = \sum_i (\hat{y}_i - \bar{y})^2\\), and error sum of squares \(\mathrm{SSE} = \sum_i e_i^2\\). With an intercept, \(\mathrm{SST} = \mathrm{SSR} + \mathrm{SSE}\\).</p>
+<div class="math-display">\[R^2 = 1 - \frac{\mathrm{SSE}}{\mathrm{SST}}, \qquad \mathrm{MSE} = \frac{1}{n}\sum_{i=1}^{n} e_i^2, \qquad \mathrm{RMSE} = \sqrt{\mathrm{MSE}}, \qquad \mathrm{MAE} = \frac{1}{n}\sum_{i=1}^{n} |e_i|\]</div>
+<p>\(R^2\\) is the proportion of outcome variance explained relative to predicting the mean. It is scale-free and intuitive, but it never decreases when features are added to training data, says nothing about bias or calibration, and can be high while absolute errors remain commercially useless. Adjusted \(R^2\\) penalizes feature count:</p>
+<div class="math-display">\[R^2_{\text{adj}} = 1 - (1 - R^2)\frac{n - 1}{n - p - 1}\]</div>
+<p>MSE and RMSE punish large errors heavily; RMSE is in outcome units, so it reads as a typical error magnitude with extra weight on big misses. MAE treats all errors proportionally and is robust to outliers; its minimizer is the conditional median rather than the mean. Choosing between them is a business decision: if a single huge under-forecast causes a stock-out or a liquidity breach, RMSE-like thinking fits; if cost is linear in error, MAE fits. Always report a baseline (predicting the mean or last period), evaluate on held-out data, and segment metrics — an aggregate RMSE can hide catastrophic performance for high-value users, a new geography, or a protected segment.</p>
+<h2 id="8-worked-numerical-example-step-by-step">8. Worked numerical example, step by step</h2>
+<p>Take five observations: \(x = [1, 2, 3, 4, 5]\\) and \(y = [2, 4, 5, 4, 6]\\).</p>
+<p><strong>Step 1: means.</strong> \(\bar{x} = 15/5 = 3\\) and \(\bar{y} = 21/5 = 4.2\\).</p>
+<p><strong>Step 2: slope.</strong> Deviations in \(x\\) are \([-2, -1, 0, 1, 2]\\); deviations in \(y\\) are \([-2.2, -0.2, 0.8, -0.2, 1.8]\\). Cross-products sum to \(4.4 + 0.2 + 0 - 0.2 + 3.6 = 8.0\\). Squared \(x\\) deviations sum to \(4 + 1 + 0 + 1 + 4 = 10\\). Therefore:</p>
+<div class="math-display">\[\hat{\beta}_1 = \frac{8.0}{10} = 0.8\]</div>
+<p><strong>Step 3: intercept.</strong> \(\hat{\beta}_0 = 4.2 - 0.8 \times 3 = 4.2 - 2.4 = 1.8\\). The fitted line is \(\hat{y} = 1.8 + 0.8x\\).</p>
+<p><strong>Step 4: predictions and residuals.</strong> Predictions are \([2.6, 3.4, 4.2, 5.0, 5.8]\\). Residuals are \([-0.6, 0.6, 0.8, -1.0, 0.2]\\), which sum to \(0\\), as orthogonality requires.</p>
+<p><strong>Step 5: error metrics.</strong> \(\mathrm{SSE} = 0.36 + 0.36 + 0.64 + 1.00 + 0.04 = 2.4\\). \(\mathrm{MSE} = 2.4/5 = 0.48\\). \(\mathrm{RMSE} = \sqrt{0.48} \approx 0.693\\). \(\mathrm{MAE} = (0.6 + 0.6 + 0.8 + 1.0 + 0.2)/5 = 3.2/5 = 0.64\\).</p>
+<p><strong>Step 6: R-squared.</strong> \(\mathrm{SST} = 4.84 + 0.04 + 0.64 + 0.04 + 3.24 = 8.8\\). So \(R^2 = 1 - 2.4/8.8 \approx 1 - 0.273 = 0.727\\). The model explains about \(72.7\%\\) of variance in this tiny sample. Adjusted \(R^2 = 1 - (1 - 0.727) \times 4/3 \approx 1 - 0.364 = 0.636\\).</p>
+<p><strong>Step 7: uncertainty.</strong> \(\hat{\sigma}^2 = 2.4/(5-2) = 0.8\\). The standard error of the slope is \(\sqrt{0.8/10} = \sqrt{0.08} \approx 0.283\\). The \(t\\)-statistic is \(0.8/0.283 \approx 2.83\\). With only five points, that is suggestive, not conclusive — a lesson in itself: impressive \(R^2\\) on tiny data deserves skepticism, and any shipping decision needs held-out evaluation.</p>
+<p><strong>Step 8: prediction.</strong> At \(x = 6\\), \(\hat{y} = 1.8 + 4.8 = 6.6\\). This is extrapolation beyond the observed range \(1\\) to \(5\\); the line may bend in reality, and honest communication flags that.</p>
+<h2 id="9-code-with-scikit-learn">9. Code with scikit-learn</h2>
+<pre><code>import numpy as np
+from sklearn.linear_model import LinearRegression, Ridge, Lasso, ElasticNet
+from sklearn.model_selection import train_test_split, cross_val_score
+from sklearn.preprocessing import StandardScaler
+from sklearn.pipeline import make_pipeline
+from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
+
+X = np.array([[1], [2], [3], [4], [5]], dtype=float)
+y = np.array([2, 4, 5, 4, 6], dtype=float)
+
+model = LinearRegression()
+model.fit(X, y)
+print(model.intercept_, model.coef_)        # 1.8 [0.8]
+pred = model.predict(X)
+print(mean_squared_error(y, pred))          # 0.48
+print(mean_absolute_error(y, pred))         # 0.64
+print(r2_score(y, pred))                    # 0.7272...
+
+# Regularized models: scale first, choose strength by cross-validation.
+# With real data, split before fitting anything to avoid leakage.
+# X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+ridge = make_pipeline(StandardScaler(), Ridge(alpha=1.0))
+lasso = make_pipeline(StandardScaler(), Lasso(alpha=0.1))
+enet = make_pipeline(StandardScaler(), ElasticNet(alpha=0.1, l1_ratio=0.5))</code></pre>
+<p>Note the pipeline discipline: the scaler is fit inside the pipeline so that during cross-validation it learns only from training folds. Fitting a scaler or imputer on the full dataset before splitting leaks information and inflates validation scores — one of the most common silent errors in product ML.</p>
+<h2 id="10-comparisons-that-matter">10. Comparisons that matter</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Strength</th><th>Weakness</th><th>Choose when</th></tr></thead><tbody>
+<tr><td>OLS</td><td>Unbiased under assumptions, interpretable, fast</td><td>Overfits with many or correlated features</td><td>Few features, inference matters</td></tr>
+<tr><td>Ridge</td><td>Stable with collinearity, smooth shrinkage</td><td>Keeps all features, less interpretable</td><td>Dense signal, correlated features</td></tr>
+<tr><td>Lasso</td><td>Sparse, feature selection, interpretable</td><td>Arbitrary among correlated features</td><td>Many irrelevant features</td></tr>
+<tr><td>Elastic Net</td><td>Sparsity plus grouping</td><td>Two hyperparameters to tune</td><td>Correlated groups plus sparsity</td></tr>
+<tr><td>Gradient boosting</td><td>Captures nonlinearity and interactions</td><td>Less interpretable, more tuning, latency</td><td>Accuracy dominates and data is plentiful</td></tr>
+<tr><td>Logistic regression</td><td>Probabilities for binary outcomes</td><td>Still linear in log-odds</td><td>Classification, not continuous outcomes</td></tr>
+</tbody></table></div>
+<p>Linear regression versus a tree ensemble is not a morality contest. A linear model that is calibrated, explainable to regulators, cheap to serve, and within a few percent of a black box on the business metric often wins in fintech, pricing, and risk. Conversely, if interactions dominate — fraud patterns, recommendation ranking — insisting on linearity leaves money on the table. The PM skill is quantifying that trade-off on held-out data in business units.</p>
+<h2 id="11-failure-modes-and-diagnostics">11. Failure modes and diagnostics</h2>
+<p><strong>Outliers and leverage.</strong> Because errors are squared, one extreme point can drag the line. Check residual plots, Cook's distance, and whether the outlier is data error or the most important customer segment. Robust losses such as Huber, or transforming the outcome, may help.</p>
+<p><strong>Nonlinearity.</strong> Residuals plotted against fitted values should look like unstructured noise. A U-shape means missing curvature; add polynomial or spline terms, or switch model families.</p>
+<p><strong>Multicollinearity.</strong> Variance inflation factors above roughly \(5\\) to \(10\\) warn that coefficients are unstable. Predictions may still be fine within the data distribution, but coefficient storytelling becomes fiction. Ridge or feature consolidation helps.</p>
+<p><strong>Leakage.</strong> A feature that encodes the outcome — refund status predicting churn label defined by refunds — produces spectacular validation scores and production collapse. Audit feature timestamps ruthlessly.</p>
+<p><strong>Distribution shift and extrapolation.</strong> A model trained on metro users may fail in rural expansion; a demand model trained pre-festival fails during it. Monitor input drift, residual drift by segment, and retrain triggers.</p>
+<p><strong>Causal misreading.</strong> A coefficient on marketing spend in an observational regression reflects targeting as well as effect. For causal claims you need randomization, a credible identification strategy, or at minimum explicit confounder control and sensitivity analysis.</p>
+<p><strong>Heteroscedasticity and clustering.</strong> Wrong standard errors produce false confidence. Use heteroscedasticity-robust or cluster-robust standard errors where appropriate, and weighted least squares when variance structure is known.</p>
+<h2 id="12-pm-decisions-and-metrics">12. PM decisions and metrics</h2>
+<p>Frame the model as a decision: what action changes based on the prediction, what does an error cost in each direction, and what is the baseline policy? A demand forecast feeding inventory has asymmetric costs; a credit-loss estimate feeding provisions has regulatory constraints; a latency prediction feeding autoscaling has tail costs, so predicting the mean may be wrong and quantile regression may be the right tool.</p>
+<p>Set success metrics before modeling: primary business metric, guardrail metrics (fairness across segments, calibration, latency, cost to serve), and the minimum improvement worth shipping. Demand held-out evaluation that mimics production: time-based splits for forecasting, group splits when users repeat, and no leakage. Ask for coefficient stability across folds, residual analysis by segment, and a rollback plan. Decide the retraining cadence and ownership. Finally, communicate uncertainty: a forecast of \(6.6\\) with a wide interval supports a different inventory bet than the same point forecast with a narrow one.</p>
+<p>In interviews and launch reviews alike, the strongest PMs translate: RMSE improved from \(0.90\\) to \(0.69\\) becomes fewer stock-outs, lower buffer inventory, or a quantified revenue effect — with assumptions stated.</p>
+<h2 id="13-interview-questions-with-answers-and-follow-ups">13. Interview questions with answers and follow-ups</h2>
+<p><strong>Q1. Derive the OLS estimator.</strong> Answer: minimize \(\|y - X\beta\|^2\\), expand the quadratic, take the gradient \(-2X^{\top}y + 2X^{\top}X\beta\\), set to zero for the normal equations \(X^{\top}X\hat{\beta} = X^{\top}y\\), and invert if full rank. Follow-up: what if \(X^{\top}X\\) is singular? Coefficients are unidentified due to perfect collinearity; use Ridge, drop features, or a pseudoinverse, and do not interpret individual coefficients.</p>
+<p><strong>Q2. Why squared loss instead of absolute loss?</strong> Answer: smoothness, closed form, Gaussian maximum likelihood, heavy penalty on large errors. Follow-up: when is MAE better? With outliers or linear error costs; its optimum is the conditional median, fitted by quantile or iteratively reweighted methods.</p>
+<p><strong>Q3. Ridge versus Lasso?</strong> Answer: Ridge shrinks smoothly and keeps all features, handling collinearity; Lasso yields exact zeros and feature selection but picks arbitrarily among correlated features. Follow-up: how choose \(\lambda\\)? Cross-validation on held-out folds, with scaling inside the pipeline; report sensitivity, not just the optimum.</p>
+<p><strong>Q4. \(R^2\\) is \(0.95\\). Ship it?</strong> Answer: not yet. Ask about leakage, held-out versus training \(R^2\\), baseline, absolute error in business units, segment performance, calibration, and shift. Follow-up: can \(R^2\\) be negative? Yes, on test data, if predictions are worse than predicting the mean.</p>
+<p><strong>Q5. A coefficient flips sign when a feature is added. Why?</strong> Answer: confounding or collinearity; the first model omitted a correlated variable, or the two features compete. Follow-up: which sign is right? It depends on the causal structure; for prediction, judge by held-out error; for explanation, draw the causal graph.</p>
+<p><strong>Q6. How does linear regression relate to neural networks?</strong> Answer: a single neuron with identity activation trained on MSE is linear regression; stacking layers with nonlinear activations generalizes it, trained by gradient descent. Follow-up: why scale features for gradient descent? To condition the loss surface so one learning rate works across directions.</p>
+<p><strong>Q7. Your residuals fan out as fitted values grow. Response?</strong> Answer: heteroscedasticity; consider log-transforming the outcome, weighted least squares, robust standard errors, and checking whether high-value segments need their own model. Follow-up: does it bias coefficients? Not under exogeneity, but efficiency and inference suffer.</p>
+<h2 id="14-practice-problems-with-solutions">14. Practice problems with solutions</h2>
+<p><strong>Problem 1.</strong> Using the worked example, predict at \(x = 0\\) and interpret. Solution: \(\hat{y} = 1.8\\). It is the estimated mean outcome at \(x = 0\\), but \(0\\) lies outside the observed range, so treat it as a mathematical anchor, not necessarily a meaningful baseline.</p>
+<p><strong>Problem 2.</strong> A model has \(\mathrm{SSE} = 40\\), \(\mathrm{SST} = 100\\), \(n = 21\\), \(p = 4\\). Compute \(R^2\\) and adjusted \(R^2\\). Solution: \(R^2 = 1 - 40/100 = 0.60\\). Adjusted: \(1 - 0.40 \times 20/16 = 1 - 0.50 = 0.50\\). The gap warns that features are consuming degrees of freedom.</p>
+<p><strong>Problem 3.</strong> Errors are \([2, -2, 2, -2]\\). Compute MSE and MAE and comment. Solution: MSE \(= (4+4+4+4)/4 = 4\\), RMSE \(= 2\\), MAE \(= 2\\). When all errors have equal magnitude, RMSE equals MAE; RMSE exceeds MAE exactly when error sizes vary, with big errors dominating.</p>
+<p><strong>Problem 4.</strong> Two features are exact duplicates. What happens to OLS and Ridge? Solution: \(X^{\top}X\\) is singular, OLS coefficients are unidentified (infinitely many splits between the duplicates give identical predictions), while Ridge adds \(\lambda I\\), restoring invertibility and splitting weight between them.</p>
+<p><strong>Problem 5.</strong> A PM reports training \(R^2 = 0.99\\) with \(500\\) features and \(600\\) rows. Your response? Solution: near-certain overfitting; demand cross-validated metrics, a simpler baseline, regularization, and a leakage audit before any launch discussion.</p>
+<h2 id="15-cheat-sheet">15. Cheat sheet</h2>
+<div class='table-wrap'><table><thead><tr><th>Concept</th><th>Formula or rule</th></tr></thead><tbody>
+<tr><td>Model</td><td>\(\hat{y} = \beta_0 + \beta_1 x_1 + \cdots + \beta_p x_p\\)</td></tr>
+<tr><td>OLS objective</td><td>\(\min_{\beta} \lVert y - X\beta \rVert^2\\)</td></tr>
+<tr><td>Normal equations</td><td>\(X^{\top}X\hat{\beta} = X^{\top}y\\)</td></tr>
+<tr><td>Simple slope</td><td>\(\hat{\beta}_1 = \sum (x_i-\bar{x})(y_i-\bar{y}) / \sum (x_i-\bar{x})^2\\)</td></tr>
+<tr><td>Ridge</td><td>\(\lVert y-X\beta \rVert^2 + \lambda\sum \beta_j^2\\)</td></tr>
+<tr><td>Lasso</td><td>\(\lVert y-X\beta \rVert^2 + \lambda\sum \lvert \beta_j \rvert\\)</td></tr>
+<tr><td>\(R^2\\)</td><td>\(1 - \mathrm{SSE}/\mathrm{SST}\\)</td></tr>
+<tr><td>Adjusted \(R^2\\)</td><td>\(1 - (1-R^2)(n-1)/(n-p-1)\\)</td></tr>
+<tr><td>RMSE / MAE</td><td>\(\sqrt{\mathrm{MSE}}\\) / mean absolute residual</td></tr>
+<tr><td>Gradient update</td><td>\(\beta \leftarrow \beta + \frac{2\eta}{n}X^{\top}(y-X\beta)\\)</td></tr>
+<tr><td>Golden rules</td><td>Scale before penalizing; validate out-of-sample; plot residuals; never read causality off a coefficient alone</td></tr>
+</tbody></table></div>
+<h2 id="16-mastery-check">16. Mastery check</h2>
+<p>You have mastered this lesson when you can, without notes: derive the normal equations; compute slope, intercept, predictions, SSE, MSE, MAE, \(R^2\\), and adjusted \(R^2\\) for a five-point dataset by hand; state each Gauss–Markov assumption with a product example of its violation; explain Ridge, Lasso, and Elastic Net geometry and when each wins; write leakage-safe scikit-learn code with scaling inside a pipeline; diagnose nonlinearity, heteroscedasticity, collinearity, and leakage from residual evidence; and translate an RMSE improvement into a business decision with guardrails, uncertainty, and a rollback plan. If any item feels shaky, redo the worked example with new numbers and re-derive rather than re-reading — regression is learned by computing.</p>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Hastie, Tibshirani, and Friedman, <em>The Elements of Statistical Learning</em>: <a href="https://hastie.su.domains/ElemStatLearn/">https://hastie.su.domains/ElemStatLearn/</a></li>
+<li>James, Witten, Hastie, and Tibshirani, <em>An Introduction to Statistical Learning</em>: <a href="https://www.statlearning.com/">https://www.statlearning.com/</a></li>
+<li>scikit-learn documentation, LinearRegression: <a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LinearRegression.html">https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.LinearRegression.html</a></li>
+<li>scikit-learn documentation, Ridge: <a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Ridge.html">https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Ridge.html</a></li>
+<li>scikit-learn documentation, Lasso: <a href="https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Lasso.html">https://scikit-learn.org/stable/modules/generated/sklearn.linear_model.Lasso.html</a></li>
+</ul></article><nav class='pager'><a href='0089-linear-logistic-regression-decision-trees-random-forests-gradient-boosting-xgboo.html'>&larr; Classical ML Algorithms — Overview &amp; Map</a><a class='next' href='0089b-logistic-regression.html'>Logistic Regression — Complete Deep Dive &rarr;</a></nav>
+<footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#1-intuition-the-best-straight-line-summary'>1. Intuition: the best straight-line summary</a><a class='toc-2' href='#2-formal-definition'>2. Formal definition</a><a class='toc-2' href='#3-ordinary-least-squares-and-the-normal-equations'>3. Ordinary least squares and the normal equations</a><a class='toc-2' href='#4-gauss-markov-assumptions'>4. Gauss–Markov assumptions</a><a class='toc-2' href='#5-gradient-descent-fitting-without-a-closed-form'>5. Gradient descent: fitting without a closed form</a><a class='toc-2' href='#6-regularization-ridge-lasso-elastic-net'>6. Regularization: Ridge, Lasso, Elastic Net</a><a class='toc-2' href='#7-metrics-r-squared-adjusted-r-squared-mse-mae'>7. Metrics: R-squared, adjusted R-squared, MSE, MAE</a><a class='toc-2' href='#8-worked-numerical-example-step-by-step'>8. Worked numerical example, step by step</a><a class='toc-2' href='#9-code-with-scikit-learn'>9. Code with scikit-learn</a><a class='toc-2' href='#10-comparisons-that-matter'>10. Comparisons that matter</a><a class='toc-2' href='#11-failure-modes-and-diagnostics'>11. Failure modes and diagnostics</a><a class='toc-2' href='#12-pm-decisions-and-metrics'>12. PM decisions and metrics</a><a class='toc-2' href='#13-interview-questions-with-answers-and-follow-ups'>13. Interview questions with answers and follow-ups</a><a class='toc-2' href='#14-practice-problems-with-solutions'>14. Practice problems with solutions</a><a class='toc-2' href='#15-cheat-sheet'>15. Cheat sheet</a><a class='toc-2' href='#16-mastery-check'>16. Mastery check</a><a class='toc-2' href='#sources'>Sources</a></aside>
+</div>
+<div id="searchOverlay" hidden><div class="search-box">
+<input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
+<div id="searchResults"></div></div></div>
+<div id="selToolbar" hidden><button data-act="copy">Copy</button><button data-act="chatgpt">ChatGPT</button><button data-act="claude">Claude</button></div>
+<script src="assets/app.js"></script>
+</body></html>

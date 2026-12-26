@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LightGBM — Complete Deep Dive · AI PM Syllabus</title>
+<meta name="description" content="AI Product Manager syllabus: product sense, ML/LLM fluency, evals, agents, strategy and forward-deployed PM — topic-by-topic lessons.">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
+</head><body data-prefix="">
+<header class="topbar">
+<button id="menuBtn" aria-label="Menu">&#9776;</button>
+<a class="brand" href="index.html">AI PM Syllabus</a>
+<button id="searchBtn">Search <kbd>Ctrl K</kbd></button>
+<button id="themeBtn" aria-label="Toggle theme">&#9789;</button>
+</header>
+<div class="layout">
+<aside id="sidebar"><nav><details class='nav-group'><summary>Latest — Dec 2026 update<span class='count'>149</span></summary><ul>
+<li><a href='0289-agent-harness-as-product-surface.html'>Agent harness as product surface</a></li>
+<li><a href='0290-mcp-for-pms.html'>MCP for PMs</a></li>
+<li><a href='0291-a2a-and-agent-to-agent-delegation.html'>A2A and agent-to-agent delegation</a></li>
+<li><a href='0292-ag-ui-agent-user-interaction-protocols.html'>AG-UI / agent-user interaction protocols</a></li>
+<li><a href='0293-agent-skills-skill-md.html'>Agent Skills (SKILL.md)</a></li>
+<li><a href='0294-autonomy-levels-and-autonomy-envelope.html'>Autonomy levels and autonomy envelope</a></li>
+<li><a href='0295-long-running-and-background-agents.html'>Long-running and background agents</a></li>
+<li><a href='0296-multi-agent-product-patterns.html'>Multi-agent product patterns</a></li>
+<li><a href='0297-coding-agents-changing-pm-work.html'>Coding agents changing PM work</a></li>
+<li><a href='0298-computer-use-and-browser-agents.html'>Computer-use and browser agents</a></li>
+<li><a href='0299-voice-and-multimodal-agents-as-products.html'>Voice and multimodal agents as products</a></li>
+<li><a href='0300-proactive-agents-and-ambient-ai.html'>Proactive agents and ambient AI</a></li>
+<li><a href='0301-context-engineering-for-pms.html'>Context engineering for PMs</a></li>
+<li><a href='0302-agent-memory-product-design.html'>Agent memory product design</a></li>
+<li><a href='0303-enterprise-knowledge-products.html'>Enterprise knowledge products</a></li>
+<li><a href='0304-data-flywheel-design.html'>Data flywheel design</a></li>
+<li><a href='0305-synthetic-data-products-and-risks.html'>Synthetic data products and risks</a></li>
+<li><a href='0306-personalisation-vs-privacy.html'>Personalisation vs privacy</a></li>
+<li><a href='0307-trajectory-evaluation.html'>Trajectory evaluation</a></li>
+<li><a href='0308-pass-k-vs-pass-k-reliability-thinking.html'>Pass@k vs Pass^k reliability thinking</a></li>
+<li><a href='0309-golden-sets-rubrics-human-eval-ops-inter-rater-agreement-llm-as-judge-calibratio.html'>Golden sets, rubrics, human eval ops, inter-rater agreement, LLM-as-judge calibration and biases</a></li>
+<li><a href='0310-eval-gated-launches.html'>Eval-gated launches</a></li>
+<li><a href='0311-observability-for-pms.html'>Observability for PMs</a></li>
+<li><a href='0312-online-ai-metrics.html'>Online AI metrics</a></li>
+<li><a href='0313-benchmark-literacy.html'>Benchmark literacy</a></li>
+<li><a href='0314-inference-economics-2.html'>Inference economics</a></li>
+<li><a href='0315-ai-pricing.html'>AI pricing</a></li>
+<li><a href='0316-model-selection-and-bake-offs.html'>Model selection and bake-offs</a></li>
+<li><a href='0317-build-buy-partner-and-platform-strategy.html'>Build/buy/partner and platform strategy</a></li>
+<li><a href='0318-ai-moats-after-model-commoditisation.html'>AI moats after model commoditisation</a></li>
+<li><a href='0319-responsible-ai-and-governance.html'>Responsible AI and governance</a></li>
+<li><a href='0320-ai-security-for-pms.html'>AI security for PMs</a></li>
+<li><a href='0321-ai-transformation.html'>AI transformation</a></li>
+<li><a href='0322-ai-prd-writing.html'>AI PRD writing</a></li>
+<li><a href='0323-ai-pm-interviews-2026.html'>AI PM interviews 2026</a></li>
+<li><a href='0324-mcp-architecture-deep-dive-hosts-clients-servers-tools-resources-prompts.html'>MCP architecture deep dive: hosts, clients, servers, tools/resources/prompts</a></li>
+<li><a href='0325-mcp-2026-07-28-stateless-core-no-handshake-sessions-server-discover-mrtr-cache-h.html'>MCP 2026-07-28 stateless core: no handshake/sessions, server/discover, MRTR, cache hints</a></li>
+<li><a href='0326-mcp-authorisation-enterprise-identity-oauth-cimd-vs-deprecated-dcr-scopes-consen.html'>MCP authorisation &amp; enterprise identity: OAuth, CIMD vs deprecated DCR, scopes, consent UX</a></li>
+<li><a href='0327-mcp-registry-discovery-server-trust-scoring-as-a-product.html'>MCP registry, discovery &amp; server trust scoring as a product</a></li>
+<li><a href='0328-mcp-gateway-as-product-surface-routing-policy-metering-audit.html'>MCP gateway as product surface: routing, policy, metering, audit</a></li>
+<li><a href='0329-mcp-security-tool-poisoning-rug-pulls-indirect-injection-via-tool-results.html'>MCP security: tool poisoning, rug pulls, indirect injection via tool results</a></li>
+<li><a href='0330-a2a-deep-dive-agent-cards-skills-opaque-agents-discovery.html'>A2A deep dive: Agent Cards, skills, opaque agents, discovery</a></li>
+<li><a href='0331-a2a-task-lifecycle-streaming-push-notifications-cancellation-artifacts-input-req.html'>A2A task lifecycle: streaming, push notifications, cancellation, artifacts, input-required</a></li>
+<li><a href='0332-mcp-inside-a2a-an-a2a-agent-using-mcp-tools-internally-composition-pattern.html'>MCP inside A2A: an A2A agent using MCP tools internally (composition pattern)</a></li>
+<li><a href='0333-a2a-agent-as-an-mcp-tool-wrapping-a-remote-agent-for-a-host-application.html'>A2A agent as an MCP tool: wrapping a remote agent for a host application</a></li>
+<li><a href='0334-protocol-stack-decision-mcp-vs-a2a-vs-ag-ui-vs-plain-apis.html'>Protocol stack decision: MCP vs A2A vs AG-UI vs plain APIs</a></li>
+<li><a href='0335-ag-ui-deep-dive-event-streams-shared-state-interrupts-generative-ui.html'>AG-UI deep dive: event streams, shared state, interrupts, generative UI</a></li>
+<li><a href='0336-agent-skills-deep-dive-skill-md-progressive-disclosure-allowed-tools-governance.html'>Agent Skills deep dive: SKILL.md, progressive disclosure, allowed-tools, governance</a></li>
+<li><a href='0337-agent-identity-delegation-chains-accountability-across-vendors.html'>Agent identity, delegation chains &amp; accountability across vendors</a></li>
+<li><a href='0338-supervisor-orchestrator-worker-pattern-routing-budgets-failure-isolation.html'>Supervisor / orchestrator–worker pattern: routing, budgets, failure isolation</a></li>
+<li><a href='0339-swarm-handoff-patterns-peer-agents-context-transfer-loop-prevention.html'>Swarm &amp; handoff patterns: peer agents, context transfer, loop prevention</a></li>
+<li><a href='0340-planner-executor-verifier-pattern-and-plan-quality-as-a-product-metric.html'>Planner–executor–verifier pattern and plan quality as a product metric</a></li>
+<li><a href='0341-critic-reviewer-debate-patterns-quality-gains-vs-cost-latency-multiplication.html'>Critic, reviewer &amp; debate patterns: quality gains vs cost/latency multiplication</a></li>
+<li><a href='0342-agents-as-tools-vs-handoffs-vs-subagents-choosing-the-delegation-primitive.html'>Agents-as-tools vs handoffs vs subagents: choosing the delegation primitive</a></li>
+<li><a href='0343-shared-state-blackboard-memory-conflicts-in-multi-agent-systems.html'>Shared state, blackboard &amp; memory conflicts in multi-agent systems</a></li>
+<li><a href='0344-multi-agent-cost-latency-reliability-maths-when-a-single-agent-wins.html'>Multi-agent cost, latency &amp; reliability maths: when a single agent wins</a></li>
+<li><a href='0345-harness-components-as-product-decisions-loop-tools-state-verification-recovery.html'>Harness components as product decisions: loop, tools, state, verification, recovery</a></li>
+<li><a href='0346-sandboxing-permissions-ux-filesystem-network-credentials-approval-scopes.html'>Sandboxing &amp; permissions UX: filesystem, network, credentials, approval scopes</a></li>
+<li><a href='0347-context-compaction-summarisation-context-rot-management.html'>Context compaction, summarisation &amp; context-rot management</a></li>
+<li><a href='0348-subagents-context-isolation-parallel-work-result-contracts-cost-control.html'>Subagents &amp; context isolation: parallel work, result contracts, cost control</a></li>
+<li><a href='0349-hooks-plugins-middleware-policy-injection-points-in-the-agent-loop.html'>Hooks, plugins &amp; middleware: policy injection points in the agent loop</a></li>
+<li><a href='0350-durable-agents-checkpointing-resumability-idempotency-exactly-once-actions.html'>Durable agents: checkpointing, resumability, idempotency, exactly-once actions</a></li>
+<li><a href='0351-failure-recovery-ux-retries-rollback-escalation-graceful-degradation.html'>Failure recovery UX: retries, rollback, escalation, graceful degradation</a></li>
+<li><a href='0352-harness-changes-are-product-changes-versioning-regression-testing-the-harness.html'>Harness changes are product changes: versioning &amp; regression-testing the harness</a></li>
+<li><a href='0353-naive-vs-advanced-vs-modular-rag-architecture-ladder-and-when-to-climb-it.html'>Naive vs advanced vs modular RAG: architecture ladder and when to climb it</a></li>
+<li><a href='0354-hybrid-search-reranking-as-product-trade-offs-bm25-vectors-cross-encoders.html'>Hybrid search &amp; reranking as product trade-offs: BM25 + vectors + cross-encoders</a></li>
+<li><a href='0355-graphrag-deep-dive-entity-graphs-community-summaries-global-vs-local-search.html'>GraphRAG deep dive: entity graphs, community summaries, global vs local search</a></li>
+<li><a href='0356-kag-knowledge-augmented-generation-schema-constrained-graph-logical-reasoning.html'>KAG (Knowledge Augmented Generation): schema-constrained graph + logical reasoning</a></li>
+<li><a href='0357-cag-cache-augmented-generation-preload-corpus-into-kv-cache-skip-retrieval.html'>CAG (Cache Augmented Generation): preload corpus into KV cache, skip retrieval</a></li>
+<li><a href='0358-mag-memory-augmented-generation-personal-memory-retrieval-products.html'>MAG (Memory Augmented Generation) &amp; personal-memory retrieval products</a></li>
+<li><a href='0359-tag-table-augmented-text-to-sql-structured-data-questions-done-safely.html'>TAG / table-augmented &amp; text-to-SQL: structured data questions done safely</a></li>
+<li><a href='0360-api-tool-augmented-retrieval-live-data-instead-of-indexed-snapshots.html'>API/tool-augmented retrieval: live data instead of indexed snapshots</a></li>
+<li><a href='0361-multimodal-rag-documents-with-tables-charts-images-audio-and-video.html'>Multimodal RAG: documents with tables, charts, images, audio and video</a></li>
+<li><a href='0362-agentic-rag-agents-that-plan-retrieval-iterate-and-verify-before-answering.html'>Agentic RAG: agents that plan retrieval, iterate, and verify before answering</a></li>
+<li><a href='0363-self-rag-crag-corrective-rag-self-critique-and-retrieval-correction-loops.html'>Self-RAG &amp; CRAG (Corrective RAG): self-critique and retrieval correction loops</a></li>
+<li><a href='0364-adaptive-rag-query-routing-no-retrieval-vs-single-step-vs-multi-step-by-difficul.html'>Adaptive RAG &amp; query routing: no-retrieval vs single-step vs multi-step by difficulty</a></li>
+<li><a href='0365-raptor-hierarchical-retrieval-summarisation-trees-for-long-documents.html'>RAPTOR &amp; hierarchical retrieval: summarisation trees for long documents</a></li>
+<li><a href='0366-vectorless-grep-style-agentic-search-exact-search-file-navigation-code-search.html'>Vectorless / grep-style agentic search: exact search, file navigation, code search</a></li>
+<li><a href='0367-citation-trust-ux-for-knowledge-products-groundedness-users-can-verify.html'>Citation &amp; trust UX for knowledge products: groundedness users can verify</a></li>
+<li><a href='0368-enterprise-knowledge-freshness-acls-deletions-permission-aware-retrieval.html'>Enterprise knowledge: freshness, ACLs, deletions &amp; permission-aware retrieval</a></li>
+<li><a href='0369-writing-the-eval-spec-quality-definition-failure-taxonomy-acceptance-thresholds.html'>Writing the eval spec: quality definition, failure taxonomy, acceptance thresholds</a></li>
+<li><a href='0370-golden-dataset-design-refresh-representativeness-edge-adversarial-slices-contami.html'>Golden dataset design &amp; refresh: representativeness, edge/adversarial slices, contamination</a></li>
+<li><a href='0371-llm-as-judge-calibration-agreement-with-humans-biases-judge-model-selection.html'>LLM-as-judge calibration: agreement with humans, biases, judge model selection</a></li>
+<li><a href='0372-trajectory-tool-call-evals-deep-dive-plan-quality-step-efficiency-side-effects.html'>Trajectory &amp; tool-call evals deep dive: plan quality, step efficiency, side effects</a></li>
+<li><a href='0373-simulation-synthetic-users-simulated-environments-for-agent-evals.html'>Simulation &amp; synthetic users: simulated environments for agent evals</a></li>
+<li><a href='0374-red-teaming-as-an-eval-discipline-attack-libraries-severity-regression-on-fixes.html'>Red-teaming as an eval discipline: attack libraries, severity, regression on fixes</a></li>
+<li><a href='0375-human-review-operations-annotation-quality-reviewer-ux-cost-per-label.html'>Human review operations: annotation quality, reviewer UX, cost per label</a></li>
+<li><a href='0376-eval-gated-launches-regression-ci-for-prompts-models-tools-and-harness.html'>Eval-gated launches &amp; regression CI for prompts, models, tools and harness</a></li>
+<li><a href='0377-online-evals-drift-quality-dashboards-from-launch-gate-to-continuous-quality.html'>Online evals, drift &amp; quality dashboards: from launch gate to continuous quality</a></li>
+<li><a href='0378-eval-metrics-vs-business-metrics-proving-ai-quality-moves-revenue-retention-cost.html'>Eval metrics vs business metrics: proving AI quality moves revenue/retention/cost</a></li>
+<li><a href='0379-trace-trees-for-agents-spans-for-model-calls-tools-retrieval-subagents.html'>Trace trees for agents: spans for model calls, tools, retrieval, subagents</a></li>
+<li><a href='0380-token-cost-latency-telemetry-attribution-by-user-feature-task-and-customer.html'>Token, cost &amp; latency telemetry: attribution by user, feature, task and customer</a></li>
+<li><a href='0381-version-attribution-prompt-model-tool-skill-and-harness-versions-on-every-trace.html'>Version attribution: prompt, model, tool, skill and harness versions on every trace</a></li>
+<li><a href='0382-feedback-loop-instrumentation-acceptance-edits-overrides-escalations-as-signals.html'>Feedback-loop instrumentation: acceptance, edits, overrides, escalations as signals</a></li>
+<li><a href='0383-quality-cost-slos-alerting-and-incident-response-for-ai-features.html'>Quality &amp; cost SLOs, alerting and incident response for AI features</a></li>
+<li><a href='0384-telemetry-privacy-pii-redaction-content-capture-policies-sampling-retention.html'>Telemetry privacy: PII redaction, content capture policies, sampling, retention</a></li>
+<li><a href='0385-opentelemetry-genai-conventions-observability-build-vs-buy-langfuse-langsmith-ph.html'>OpenTelemetry GenAI conventions &amp; observability build-vs-buy (Langfuse/LangSmith/Phoenix class)</a></li>
+<li><a href='0386-vllm-at-pm-depth-what-it-is-openai-compatible-serving-why-teams-self-host.html'>vLLM at PM depth: what it is, OpenAI-compatible serving, why teams self-host</a></li>
+<li><a href='0387-pagedattention-in-plain-terms-kv-cache-paging-and-memory-waste.html'>PagedAttention in plain terms: KV-cache paging and memory waste</a></li>
+<li><a href='0388-continuous-batching-iteration-level-scheduling-and-the-latency-throughput-dial.html'>Continuous batching: iteration-level scheduling and the latency/throughput dial</a></li>
+<li><a href='0389-prefix-caching-automatic-prefix-caching-prompt-design-for-cache-hits.html'>Prefix caching (automatic prefix caching) &amp; prompt design for cache hits</a></li>
+<li><a href='0390-chunked-prefill-mixing-long-prompts-with-decoding-to-protect-latency.html'>Chunked prefill: mixing long prompts with decoding to protect latency</a></li>
+<li><a href='0391-speculative-decoding-draft-models-acceptance-rates-when-it-stops-helping.html'>Speculative decoding: draft models, acceptance rates, when it stops helping</a></li>
+<li><a href='0392-quantisation-fp8-int8-int4-kv-cache-compression-quality-vs-capacity.html'>Quantisation (FP8/INT8/INT4) &amp; KV-cache compression: quality vs capacity</a></li>
+<li><a href='0393-kv-cache-tiering-offloading-gpu-cpu-disk-cache-hierarchies.html'>KV-cache tiering &amp; offloading: GPU/CPU/disk cache hierarchies</a></li>
+<li><a href='0394-disaggregated-prefill-decode-separate-pools-for-prompt-vs-generation.html'>Disaggregated prefill/decode: separate pools for prompt vs generation</a></li>
+<li><a href='0395-ttft-tpot-cost-per-task-maths-every-ai-pm-should-do-live.html'>TTFT, TPOT &amp; cost-per-task maths every AI PM should do live</a></li>
+<li><a href='0396-gpu-capacity-planning-ai-cogs-utilisation-autoscaling-cold-starts-peak-pricing.html'>GPU capacity planning &amp; AI COGS: utilisation, autoscaling, cold starts, peak pricing</a></li>
+<li><a href='0397-serving-stack-landscape-awareness-sglang-tensorrt-llm-dynamo-llama-cpp-vs-vllm.html'>Serving-stack landscape awareness: SGLang, TensorRT-LLM, Dynamo, llama.cpp vs vLLM</a></li>
+<li><a href='0398-edge-on-device-inference-as-product-strategy-privacy-latency-cost-shifting.html'>Edge &amp; on-device inference as product strategy: privacy, latency, cost shifting</a></li>
+<li><a href='0399-reasoning-models-test-time-compute-budgets-as-a-product-dial.html'>Reasoning models &amp; test-time compute budgets as a product dial</a></li>
+<li><a href='0400-moe-mixture-of-experts-model-routing-tiering-in-product-architecture.html'>MoE (mixture-of-experts) &amp; model routing/tiering in product architecture</a></li>
+<li><a href='0401-long-context-vs-rag-vs-cag-the-knowledge-architecture-decision.html'>Long context vs RAG vs CAG: the knowledge-architecture decision</a></li>
+<li><a href='0402-multimodal-omni-realtime-voice-models-product-implications.html'>Multimodal/omni &amp; realtime voice models: product implications</a></li>
+<li><a href='0403-post-training-levers-for-pms-rlhf-dpo-grpo-distillation-synthetic-data.html'>Post-training levers for PMs: RLHF, DPO, GRPO, distillation &amp; synthetic data</a></li>
+<li><a href='0404-agent-pricing-per-task-per-outcome-per-resolution-and-metering-by-protocol.html'>Agent pricing: per task, per outcome, per resolution — and metering by protocol</a></li>
+<li><a href='0405-agent-commerce-payments-awareness-agents-that-buy-book-and-pay.html'>Agent commerce &amp; payments awareness: agents that buy, book and pay</a></li>
+<li><a href='0406-hyperscaler-ai-platforms-compared-bedrock-agentcore-vs-gemini-enterprise-agent-p.html'>Hyperscaler AI platforms compared: Bedrock/AgentCore vs Gemini Enterprise Agent Platform vs Microsoft Foundry</a></li>
+<li><a href='0407-aws-for-ai-pms-amazon-bedrock-bedrock-agentcore-runtime-identity-memory-gateway.html'>AWS for AI PMs: Amazon Bedrock + Bedrock AgentCore (Runtime, Identity, Memory, Gateway)</a></li>
+<li><a href='0408-google-cloud-for-ai-pms-gemini-enterprise-agent-platform-vertex-ai-evolution-adk.html'>Google Cloud for AI PMs: Gemini Enterprise Agent Platform (Vertex AI evolution), ADK, Agent Runtime</a></li>
+<li><a href='0409-azure-for-ai-pms-microsoft-foundry-formerly-azure-ai-foundry-azure-openai-in-fou.html'>Azure for AI PMs: Microsoft Foundry (formerly Azure AI Foundry) + Azure OpenAI in Foundry Models</a></li>
+<li><a href='0410-model-catalogue-data-gravity-lock-in-negotiation-across-clouds.html'>Model catalogue, data gravity &amp; lock-in negotiation across clouds</a></li>
+<li><a href='0411-cloud-ai-pricing-on-demand-vs-provisioned-throughput-committed-use-discounts-mar.html'>Cloud AI pricing: on-demand vs provisioned throughput, committed-use discounts, marketplaces &amp; co-sell</a></li>
+<li><a href='0412-deployment-models-compared-saas-customer-vpc-single-tenant-on-prem-air-gapped-hy.html'>Deployment models compared: SaaS, customer VPC, single-tenant, on-prem/air-gapped, hybrid, edge</a></li>
+<li><a href='0413-enterprise-identity-governance-sso-scim-rbac-audit-logs-admin-controls.html'>Enterprise identity &amp; governance: SSO/SCIM, RBAC, audit logs, admin controls</a></li>
+<li><a href='0414-data-residency-sovereignty-retention-training-data-terms.html'>Data residency, sovereignty, retention &amp; training-data terms</a></li>
+<li><a href='0415-security-review-procurement-soc-2-hipaa-gdpr-dpdp-questionnaires-trust-centres.html'>Security review &amp; procurement: SOC 2, HIPAA, GDPR/DPDP, questionnaires, trust centres</a></li>
+<li><a href='0416-migration-multi-cloud-strategy-exit-portability-planning.html'>Migration, multi-cloud strategy &amp; exit/portability planning</a></li>
+<li><a href='0417-cogs-pricing-by-deployment-model-gpu-capacity-constraints-as-product-risk.html'>COGS &amp; pricing by deployment model; GPU capacity constraints as product risk</a></li>
+<li><a href='0418-enterprise-launch-rollout-pilot-shadow-mode-phased-rollout-change-management-sla.html'>Enterprise launch &amp; rollout: pilot, shadow mode, phased rollout, change management, SLA/support tiers</a></li>
+<li><a href='0419-build-vs-buy-vs-partner-per-cloud-capability.html'>Build vs buy vs partner per cloud capability</a></li>
+<li><a href='0420-fdpm-role-definition-vs-core-pm-fde-solutions-engineering-customer-success-profe.html'>FDPM role definition: vs core PM, FDE, solutions engineering, customer success, professional services</a></li>
+<li><a href='0421-embedded-discovery-learning-inside-customer-workflows-data-and-politics.html'>Embedded discovery: learning inside customer workflows, data and politics</a></li>
+<li><a href='0422-use-case-portfolio-selection-roi-business-case-building-with-customers.html'>Use-case portfolio selection &amp; ROI/business-case building with customers</a></li>
+<li><a href='0423-scoping-pilots-success-metrics-launch-criteria-eval-gates.html'>Scoping pilots: success metrics, launch criteria &amp; eval gates</a></li>
+<li><a href='0424-proving-value-in-production-from-demo-to-tangible-business-outcome.html'>Proving value in production: from demo to tangible business outcome</a></li>
+<li><a href='0425-designing-agent-solutions-with-engineering-pods-architecture-trade-offs-for-pms.html'>Designing agent solutions with engineering pods: architecture trade-offs for PMs</a></li>
+<li><a href='0426-when-ai-is-not-the-answer-rules-workflow-redesign-or-no-build-recommendations.html'>When AI is not the answer: rules, workflow redesign, or no-build recommendations</a></li>
+<li><a href='0427-adoption-change-management-champions-training-workflow-redesign.html'>Adoption &amp; change management: champions, training, workflow redesign</a></li>
+<li><a href='0428-expansion-motions-from-first-use-case-to-account-growth.html'>Expansion motions: from first use case to account growth</a></li>
+<li><a href='0429-bespoke-vs-generalisable-turning-field-evidence-into-roadmap-platform-feedback.html'>Bespoke vs generalisable: turning field evidence into roadmap &amp; platform feedback</a></li>
+<li><a href='0430-reusable-playbooks-eval-templates-deployment-assets.html'>Reusable playbooks, eval templates &amp; deployment assets</a></li>
+<li><a href='0431-partnering-sales-success-partner-engineering-shaping-scope-pre-signature.html'>Partnering sales, success &amp; partner engineering; shaping scope pre-signature</a></li>
+<li><a href='0432-handoff-to-steady-state-operations-support-ownership-transfer.html'>Handoff to steady state: operations, support, ownership transfer</a></li>
+<li><a href='0433-running-2-3-engagements-in-parallel-prioritisation-across-customers.html'>Running 2–3 engagements in parallel: prioritisation across customers</a></li>
+<li><a href='0434-executive-communication-difficult-trade-offs-saying-no-to-paying-customers.html'>Executive communication &amp; difficult trade-offs: saying no to paying customers</a></li>
+<li><a href='0435-pricing-packaging-forward-deployed-services-outcome-based-pricing.html'>Pricing &amp; packaging forward-deployed services; outcome-based pricing</a></li>
+<li><a href='0436-fdpm-interview-prep-customer-case-product-sense-under-deployment-constraints.html'>FDPM interview prep: customer case &amp; product sense under deployment constraints</a></li>
+<li><a href='0437-fdpm-interview-prep-metrics-evals-stakeholder-scenarios-with-follow-ups.html'>FDPM interview prep: metrics/evals &amp; stakeholder scenarios with follow-ups</a></li>
+</ul></details>
+<details class='nav-group'><summary>Start here<span class='count'>1</span></summary><ul>
+<li><a href='index.html'>Home</a></li>
+</ul></details>
+<details class='nav-group'><summary>TRACK A — Product Management Core (fundamentals, no gaps)<span class='count'>80</span></summary><ul>
+<li><a href='0001-what-product-management-is-isn-t.html'>What product management is/isn’t</a></li>
+<li><a href='0002-pm-vs-product-owner-vs-project-programme-manager.html'>PM vs product owner vs project/programme manager</a></li>
+<li><a href='0003-empowered-product-teams.html'>empowered product teams</a></li>
+<li><a href='0004-product-market-fit-definition-signals-false-signals.html'>product-market fit (definition, signals, false signals)</a></li>
+<li><a href='0005-problem-vs-solution-space.html'>problem vs solution space</a></li>
+<li><a href='0006-customer-user-buyer-distinctions-critical-in-b2b-fintech.html'>customer/user/buyer distinctions (critical in B2B fintech)</a></li>
+<li><a href='0007-personas-and-segmentation.html'>personas and segmentation</a></li>
+<li><a href='0008-user-interviews-recruiting-question-design-bias-synthesis.html'>user interviews (recruiting, question design, bias, synthesis)</a></li>
+<li><a href='0009-surveys-and-their-limits.html'>surveys and their limits</a></li>
+<li><a href='0010-opportunity-solution-trees.html'>opportunity solution trees</a></li>
+<li><a href='0011-assumption-mapping-and-riskiest-assumption-tests.html'>assumption mapping and riskiest-assumption tests</a></li>
+<li><a href='0012-discovery-vs-delivery-dual-track.html'>discovery vs delivery (dual track)</a></li>
+<li><a href='0013-prototyping-fidelity-ladder.html'>prototyping fidelity ladder</a></li>
+<li><a href='0014-mvp-vs-mlp-vs-pilot.html'>MVP vs MLP vs pilot</a></li>
+<li><a href='0015-concierge-wizard-of-oz-tests.html'>concierge/Wizard-of-Oz tests</a></li>
+<li><a href='0016-build-measure-learn.html'>build-measure-learn</a></li>
+<li><a href='0017-pivots-and-persevere-decisions.html'>pivots and persevere decisions</a></li>
+<li><a href='0018-product-lifecycle-stages.html'>product lifecycle stages</a></li>
+<li><a href='0019-platform-vs-feature-vs-product-thinking.html'>platform vs feature vs product thinking</a></li>
+<li><a href='0020-api-products-and-developer-experience-basics.html'>API products and developer experience basics</a></li>
+<li><a href='0021-information-architecture.html'>information architecture</a></li>
+<li><a href='0022-user-journeys-and-service-blueprints.html'>user journeys and service blueprints</a></li>
+<li><a href='0023-wireframes-and-figma-literacy-read-comment-prototype.html'>wireframes and Figma literacy (read, comment, prototype</a></li>
+<li><a href='0024-heuristic-evaluation.html'>heuristic evaluation</a></li>
+<li><a href='0025-accessibility-wcag-basics.html'>accessibility (WCAG basics)</a></li>
+<li><a href='0026-localisation-internationalisation-language-currency-date-rtl-awareness.html'>localisation/internationalisation (language, currency, date, RTL awareness)</a></li>
+<li><a href='0027-mobile-vs-web-vs-embedded-api-experiences.html'>mobile vs web vs embedded/API experiences</a></li>
+<li><a href='0028-empty-error-loading-states.html'>empty/error/loading states</a></li>
+<li><a href='0029-trust-design-in-finance-confirmations-receipts-reversibility.html'>trust design in finance (confirmations, receipts, reversibility)</a></li>
+<li><a href='0030-dark-patterns-and-ethical-design.html'>dark patterns and ethical design</a></li>
+<li><a href='0031-design-systems-awareness.html'>design systems awareness</a></li>
+<li><a href='0032-working-with-designers-critique-trade-offs-feasibility.html'>working with designers (critique, trade-offs, feasibility)</a></li>
+<li><a href='0033-full-syllabus.html'>Full syllabus</a></li>
+<li><a href='0034-prioritisation-rice-impact-effort-confidence-kano-moscow.html'>Prioritisation (RICE, impact/effort/confidence, Kano, MoSCoW</a></li>
+<li><a href='0035-roadmapping-outcome-based-now-next-later-theme-based-communicating-uncertainty.html'>roadmapping (outcome-based, Now/Next/Later, theme-based, communicating uncertainty)</a></li>
+<li><a href='0036-prds-and-product-specs-problem-users-scope-non-scope-requirements-acceptance-cri.html'>PRDs and product specs (problem, users, scope/non-scope, requirements, acceptance criteria, metrics, risks, rollout)</a></li>
+<li><a href='0037-user-stories-epics-backlog-refinement.html'>user stories, epics, backlog refinement</a></li>
+<li><a href='0038-agile-scrum-kanban-as-actually-practised.html'>Agile/Scrum/Kanban as actually practised</a></li>
+<li><a href='0039-sprint-planning-stand-ups-retros.html'>sprint planning, stand-ups, retros</a></li>
+<li><a href='0040-estimation-with-engineering-t-shirt-story-points-ranges-cone-of-uncertainty.html'>estimation with engineering (t-shirt, story points, ranges, cone of uncertainty)</a></li>
+<li><a href='0041-dependencies-and-critical-path.html'>dependencies and critical path</a></li>
+<li><a href='0042-release-management-feature-flags-phased-rollout-rollback.html'>release management, feature flags, phased rollout, rollback</a></li>
+<li><a href='0043-launch-checklists-and-go-to-market-readiness.html'>launch checklists and go-to-market readiness</a></li>
+<li><a href='0044-incident-postmortem-participation.html'>incident/postmortem participation</a></li>
+<li><a href='0045-technical-debt-conversations.html'>technical debt conversations</a></li>
+<li><a href='0046-scope-date-quality-risk-trade-offs.html'>scope/date/quality/risk trade-offs</a></li>
+<li><a href='0047-managing-up-and-exec-updates.html'>managing up and exec updates</a></li>
+<li><a href='0048-decision-memos-and-one-pagers.html'>decision memos and one-pagers</a></li>
+<li><a href='0049-meeting-and-writing-discipline.html'>meeting and writing discipline</a></li>
+<li><a href='0050-company-and-product-strategy.html'>Company and product strategy</a></li>
+<li><a href='0051-market-analysis-tam-sam-som-top-down-and-bottom-up.html'>market analysis (TAM/SAM/SOM top-down and bottom-up)</a></li>
+<li><a href='0052-competitive-analysis-and-positioning.html'>competitive analysis and positioning</a></li>
+<li><a href='0053-porter-s-five-forces-and-swot-at-usable-depth.html'>Porter’s five forces and SWOT at usable depth</a></li>
+<li><a href='0054-moats-network-effects-data-distribution-switching-costs-brand-trust-regulatory-c.html'>moats (network effects, data, distribution, switching costs, brand/trust, regulatory, cost)</a></li>
+<li><a href='0055-business-models-saas-transaction-take-rate-interchange-lending-spread-marketplac.html'>business models (SaaS, transaction/take-rate, interchange, lending spread, marketplace, platform/API monetisation)</a></li>
+<li><a href='0056-unit-economics-cac-ltv-payback-gross-contribution-margin.html'>unit economics (CAC, LTV, payback, gross/contribution margin)</a></li>
+<li><a href='0057-pricing-and-packaging-value-based-usage-seat-outcome-based.html'>pricing and packaging (value-based, usage, seat, outcome-based</a></li>
+<li><a href='0058-price-elasticity-awareness.html'>price elasticity awareness</a></li>
+<li><a href='0059-willingness-to-pay-research.html'>willingness-to-pay research)</a></li>
+<li><a href='0060-growth-loops-vs-funnels.html'>growth loops vs funnels</a></li>
+<li><a href='0061-acquisition-channels.html'>acquisition channels</a></li>
+<li><a href='0062-retention-as-growth.html'>retention as growth</a></li>
+<li><a href='0063-partnerships-and-ecosystem-strategy-schemes-issuers-processors-platforms.html'>partnerships and ecosystem strategy (schemes, issuers, processors, platforms)</a></li>
+<li><a href='0064-international-expansion-licensing-local-payment-methods-partnerships-localisatio.html'>international expansion (licensing, local payment methods, partnerships, localisation)</a></li>
+<li><a href='0065-okrs-and-goal-cascading.html'>OKRs and goal cascading</a></li>
+<li><a href='0066-portfolio-management.html'>portfolio management</a></li>
+<li><a href='0067-stakeholder-mapping.html'>Stakeholder mapping</a></li>
+<li><a href='0068-influencing-without-authority.html'>influencing without authority</a></li>
+<li><a href='0069-conflict-resolution.html'>conflict resolution</a></li>
+<li><a href='0070-negotiation-basics.html'>negotiation basics</a></li>
+<li><a href='0071-handling-being-overruled.html'>handling being overruled</a></li>
+<li><a href='0072-executive-communication-bluf-pre-reads-decision-asks.html'>executive communication (BLUF, pre-reads, decision asks)</a></li>
+<li><a href='0073-storytelling-with-data.html'>storytelling with data</a></li>
+<li><a href='0074-presenting-product-reviews.html'>presenting product reviews</a></li>
+<li><a href='0075-sales-support-ops-enablement.html'>sales/support/ops enablement</a></li>
+<li><a href='0076-working-with-risk-compliance-legal-finance.html'>working with risk, compliance, legal, finance</a></li>
+<li><a href='0077-cross-cultural-communication-for-singapore-apac-europe-australia-workplaces.html'>cross-cultural communication for Singapore/APAC, Europe, Australia workplaces</a></li>
+<li><a href='0078-remote-async-collaboration.html'>remote/async collaboration</a></li>
+<li><a href='0079-giving-and-receiving-feedback.html'>giving and receiving feedback</a></li>
+<li><a href='0080-hiring-and-mentoring-awareness.html'>hiring and mentoring awareness. ---</a></li>
+</ul></details>
+<details class='nav-group' open><summary>TRACK B — AI Product Management (core to frontier)<span class='count'>151</span></summary><ul>
+<li><a href='0081-ai-vs-ml-vs-deep-learning-vs-genai.html'>AI vs ML vs deep learning vs GenAI</a></li>
+<li><a href='0082-supervised-unsupervised-reinforcement-learning.html'>supervised/unsupervised/reinforcement learning</a></li>
+<li><a href='0083-classification-regression-ranking-clustering-forecasting-recommendation-anomaly.html'>classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection</a></li>
+<li><a href='0084-training-validation-test-overfitting-underfitting-bias-variance.html'>training/validation/test, overfitting/underfitting, bias–variance</a></li>
+<li><a href='0085-features-feature-engineering-leakage.html'>features, feature engineering, leakage</a></li>
+<li><a href='0086-labels-and-label-delay-quality.html'>labels and label delay/quality</a></li>
+<li><a href='0087-precision-recall-f1-roc-pr-curves-auc-calibration-threshold-tuning.html'>precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning</a></li>
+<li><a href='0088-confusion-matrices-in-fraud-credit-terms.html'>confusion matrices in fraud/credit terms</a></li>
+<li><a href='0089-linear-logistic-regression-decision-trees-random-forests-gradient-boosting-xgboo.html'>Classical ML Algorithms — Overview &amp; Map</a></li>
+<li><a href='0089a-linear-regression.html'>Linear Regression — Complete Deep Dive</a></li>
+<li><a href='0089b-logistic-regression.html'>Logistic Regression — Complete Deep Dive</a></li>
+<li><a href='0089c-decision-trees.html'>Decision Trees — Complete Deep Dive</a></li>
+<li><a href='0089d-random-forests.html'>Random Forests — Complete Deep Dive</a></li>
+<li><a href='0089e-gradient-boosting.html'>Gradient Boosting — Complete Deep Dive</a></li>
+<li><a href='0089f-xgboost.html'>XGBoost — Complete Deep Dive</a></li>
+<li><a class='active' href='0089g-lightgbm.html'>LightGBM — Complete Deep Dive</a></li>
+<li><a href='0090-embeddings-concept.html'>embeddings concept</a></li>
+<li><a href='0091-neural-networks-concept-layers-weights-training-loss-gradient-descent-intuition.html'>neural networks concept (layers, weights, training, loss, gradient descent intuition)</a></li>
+<li><a href='0092-data-pipelines-feature-stores-training-vs-serving-batch-vs-real-time-inference.html'>data pipelines, feature stores, training vs serving, batch vs real-time inference</a></li>
+<li><a href='0093-drift-data-concept-monitoring-retraining.html'>drift (data/concept), monitoring, retraining</a></li>
+<li><a href='0094-champion-challenger.html'>champion–challenger</a></li>
+<li><a href='0095-offline-vs-online-performance-gaps.html'>offline vs online performance gaps</a></li>
+<li><a href='0096-working-with-data-scientists-ml-engineers-framing-target-variables-feasibility-t.html'>working with data scientists/ML engineers (framing target variables, feasibility, timelines)</a></li>
+<li><a href='0097-ml-project-lifecycle-and-failure-modes.html'>ML project lifecycle and failure modes</a></li>
+<li><a href='0098-tokenisation-bpe-word-embeddings-to-contextual-embeddings.html'>Tokenisation (BPE), word embeddings to contextual embeddings</a></li>
+<li><a href='0099-rnn-lstm-to-transformers-why-attention-won.html'>RNN/LSTM to Transformers (why attention won)</a></li>
+<li><a href='0100-attention-and-self-attention-intuition.html'>attention and self-attention intuition</a></li>
+<li><a href='0100a-how-transformers-work.html'>How Transformers Work — Complete Deep Dive</a></li>
+<li><a href='0101-encoder-vs-decoder-vs-encoder-decoder-models.html'>encoder vs decoder vs encoder–decoder models</a></li>
+<li><a href='0102-transfer-learning-and-pre-training-fine-tuning-paradigm.html'>transfer learning and pre-training/fine-tuning paradigm</a></li>
+<li><a href='0103-nlp-tasks-classification-ner-extraction-summarisation-translation-sentiment.html'>NLP tasks (classification, NER, extraction, summarisation, translation, sentiment)</a></li>
+<li><a href='0104-computer-vision-tasks-classification-detection-ocr-document-ai-face-liveness-for.html'>computer vision tasks (classification, detection, OCR/document AI, face/liveness for KYC</a></li>
+<li><a href='0105-speech-asr-tts-speaker-diarisation-wake-word.html'>speech (ASR, TTS, speaker diarisation, wake word)</a></li>
+<li><a href='0106-diffusion-models-for-image-generation-at-concept-level.html'>diffusion models for image generation at concept level</a></li>
+<li><a href='0107-recommender-systems-collaborative-content-based-ranking-cold-start.html'>recommender systems (collaborative/content-based, ranking, cold start)</a></li>
+<li><a href='0108-how-llms-work.html'>How LLMs work</a></li>
+<li><a href='0109-pre-training-instruction-tuning-rlhf-rlaif-constitutional-ai-at-concept-level.html'>pre-training, instruction tuning, RLHF/RLAIF, constitutional AI at concept level</a></li>
+<li><a href='0110-reasoning-models-and-test-time-compute-thinking-budgets-when-reasoning-helps-hur.html'>reasoning models and test-time compute (thinking budgets, when reasoning helps/hurts cost/latency)</a></li>
+<li><a href='0111-model-families-and-selection-criteria-capability-context-latency-cost-modality-d.html'>model families and selection criteria (capability, context, latency, cost, modality, data residency, licence)</a></li>
+<li><a href='0112-closed-vs-open-weight-models.html'>closed vs open-weight models</a></li>
+<li><a href='0113-small-language-models-and-specialised-decision-models.html'>small language models and specialised/decision models</a></li>
+<li><a href='0114-mixture-of-experts-awareness.html'>mixture-of-experts awareness</a></li>
+<li><a href='0115-long-context-models-and-context-rot.html'>long-context models and context rot</a></li>
+<li><a href='0116-structured-outputs-and-json-mode.html'>structured outputs and JSON mode</a></li>
+<li><a href='0117-function-tool-calling.html'>function/tool calling</a></li>
+<li><a href='0118-guardrail-classifier-models.html'>guardrail/classifier models</a></li>
+<li><a href='0119-model-cards-benchmarks-and-why-public-benchmarks-mislead.html'>model cards, benchmarks (and why public benchmarks mislead</a></li>
+<li><a href='0120-vendor-evaluation-and-bake-offs.html'>vendor evaluation and bake-offs</a></li>
+<li><a href='0121-prompt-design.html'>Prompt design</a></li>
+<li><a href='0122-output-formatting-and-schema-enforcement.html'>output formatting and schema enforcement</a></li>
+<li><a href='0123-prompt-versioning-and-regression-testing.html'>prompt versioning and regression testing</a></li>
+<li><a href='0124-context-engineering-as-the-broader-discipline.html'>context engineering as the broader discipline</a></li>
+<li><a href='0125-context-compression-summarisation.html'>context compression/summarisation</a></li>
+<li><a href='0126-memory-short-term-long-term-episodic-user-profile.html'>memory (short-term, long-term, episodic, user profile</a></li>
+<li><a href='0127-personalisation-with-privacy-controls.html'>personalisation with privacy controls</a></li>
+<li><a href='0128-prompt-context-failure-modes-lost-in-the-middle-distraction-instruction-hierarch.html'>prompt/context failure modes (lost-in-the-middle, distraction, instruction hierarchy conflicts)</a></li>
+<li><a href='0129-token-budgeting-and-token-economics-yield-per-token.html'>token budgeting and token economics (yield per token)</a></li>
+<li><a href='0130-search-fundamentals.html'>Search fundamentals</a></li>
+<li><a href='0131-embeddings-deep-dive-dimensions-similarity-metrics-matryoshka-awareness.html'>embeddings deep-dive (dimensions, similarity metrics, Matryoshka awareness)</a></li>
+<li><a href='0132-chunking-strategies-fixed-semantic-structure-aware-parent-child.html'>chunking strategies (fixed, semantic, structure-aware, parent–child)</a></li>
+<li><a href='0133-ingestion-pipelines-parsing-pdfs-docs-tables-ocr-metadata-deduplication-freshnes.html'>ingestion pipelines (parsing PDFs/docs/tables, OCR, metadata, deduplication, freshness/updates, deletions)</a></li>
+<li><a href='0134-query-rewriting-hyde-awareness-reranking-contextual-retrieval-compression.html'>query rewriting, HyDE awareness, reranking, contextual retrieval/compression</a></li>
+<li><a href='0135-citations-and-groundedness.html'>citations and groundedness</a></li>
+<li><a href='0136-access-control-in-retrieval-permission-aware-search.html'>access control in retrieval (permission-aware search</a></li>
+<li><a href='0137-multi-source-enterprise-search.html'>multi-source/enterprise search</a></li>
+<li><a href='0138-knowledge-graphs-and-graphrag.html'>knowledge graphs and GraphRAG</a></li>
+<li><a href='0139-structured-data-llm-text-to-sql-semantic-layers-metrics-stores.html'>structured data + LLM (text-to-SQL, semantic layers, metrics stores)</a></li>
+<li><a href='0140-rag-failure-taxonomy-retrieval-failure-vs-generation-failure-vs-stale-unauthoris.html'>RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content</a></li>
+<li><a href='0141-when-rag-is-wrong-small-static-knowledge-context-stuffing.html'>when RAG is wrong (small static knowledge → context stuffing</a></li>
+<li><a href='0142-behaviour-change-fine-tuning.html'>behaviour change → fine-tuning</a></li>
+<li><a href='0143-live-data-tools-apis.html'>live data → tools/APIs)</a></li>
+<li><a href='0144-rag-evaluation-recall-k-faithfulness-answer-relevance.html'>RAG evaluation (recall@k, faithfulness, answer relevance</a></li>
+<li><a href='0145-workflow-vs-agent-deterministic-steps-vs-model-directed-loops.html'>Workflow vs agent (deterministic steps vs model-directed loops</a></li>
+<li><a href='0146-agent-loop-anatomy-perceive-plan-act-observe.html'>agent loop anatomy (perceive–plan–act–observe)</a></li>
+<li><a href='0147-planning-and-task-decomposition.html'>planning and task decomposition</a></li>
+<li><a href='0148-tool-design-contracts-schemas-idempotency-error-handling-least-privilege.html'>tool design (contracts, schemas, idempotency, error handling, least privilege)</a></li>
+<li><a href='0149-function-calling-in-depth.html'>function calling in depth</a></li>
+<li><a href='0150-mcp-model-context-protocol.html'>MCP (Model Context Protocol)</a></li>
+<li><a href='0151-a2a-and-agent-to-agent-protocols-awareness.html'>A2A and agent-to-agent protocols awareness</a></li>
+<li><a href='0152-multi-agent-patterns-orchestrator-worker-subagents-critic-reflection-debate.html'>multi-agent patterns (orchestrator–worker, subagents, critic/reflection, debate</a></li>
+<li><a href='0153-agent-memory-and-state-checkpointing-resumability.html'>agent memory and state, checkpointing, resumability</a></li>
+<li><a href='0154-human-in-the-loop-and-approval-gates.html'>human-in-the-loop and approval gates</a></li>
+<li><a href='0155-autonomy-envelope-permissions-budgets-approval-thresholds-escalation.html'>autonomy envelope (permissions, budgets, approval thresholds, escalation)</a></li>
+<li><a href='0156-agent-harness-engineering-runtime-state-tool-execution-checks-recovery.html'>agent harness engineering (runtime, state, tool execution, checks, recovery)</a></li>
+<li><a href='0157-computer-browser-use-agents.html'>computer/browser use agents</a></li>
+<li><a href='0158-coding-agents-and-what-they-change-for-pms-spec-quality-review-prototyping-veloc.html'>coding agents and what they change for PMs (spec quality, review, prototyping velocity)</a></li>
+<li><a href='0159-voice-agents-and-real-time-agents.html'>voice agents and real-time agents</a></li>
+<li><a href='0160-proactive-background-agents.html'>proactive/background agents</a></li>
+<li><a href='0161-agent-failure-modes-loops-tool-misuse-compounding-errors-runaway-cost.html'>agent failure modes (loops, tool misuse, compounding errors, runaway cost</a></li>
+<li><a href='0162-agent-supervision-design-and-trust-architecture.html'>agent supervision design and trust architecture</a></li>
+<li><a href='0163-agent-evaluation-trajectory-evaluation-task-completion-tool-call-correctness-cos.html'>agent evaluation (trajectory evaluation, task completion, tool-call correctness, cost/time per task)</a></li>
+<li><a href='0164-why-evals-are-now-a-core-pm-skill.html'>Why evals are now a core PM skill</a></li>
+<li><a href='0165-defining-quality-and-failure-taxonomies.html'>defining quality and failure taxonomies</a></li>
+<li><a href='0166-golden-datasets-representative-edge-adversarial.html'>golden datasets (representative, edge, adversarial</a></li>
+<li><a href='0167-sourcing-from-production.html'>sourcing from production</a></li>
+<li><a href='0168-inter-rater-agreement.html'>inter-rater agreement</a></li>
+<li><a href='0169-refresh-discipline.html'>refresh discipline)</a></li>
+<li><a href='0170-offline-evals-exact-match-rubric-scoring-pairwise-comparison.html'>offline evals (exact match, rubric scoring, pairwise comparison)</a></li>
+<li><a href='0171-llm-as-judge-design-calibration-against-human-labels-biases.html'>LLM-as-judge (design, calibration against human labels, biases</a></li>
+<li><a href='0172-human-evaluation-operations-annotation-workflows-quality-control-cost.html'>human evaluation operations (annotation workflows, quality control, cost)</a></li>
+<li><a href='0173-rag-evals-agent-trajectory-evals-multimodal-evals.html'>RAG evals, agent/trajectory evals, multimodal evals</a></li>
+<li><a href='0174-regression-suites-and-ci-quality-gates.html'>regression suites and CI quality gates</a></li>
+<li><a href='0175-shadow-mode-canary-phased-rollout-with-quality-gates.html'>shadow mode, canary, phased rollout with quality gates</a></li>
+<li><a href='0176-online-metrics-task-success-acceptance-edit-override-rates-escalation-csat-busin.html'>online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome)</a></li>
+<li><a href='0177-observability-and-tracing-prompt-response-tool-traces-latency-cost-errors.html'>observability and tracing (prompt/response/tool traces, latency, cost, errors</a></li>
+<li><a href='0178-drift-and-quality-monitoring.html'>drift and quality monitoring</a></li>
+<li><a href='0179-feedback-loops-explicit-implicit.html'>feedback loops (explicit/implicit</a></li>
+<li><a href='0180-error-analysis-method-sample-failures-cluster-fix-biggest-cluster-re-eval.html'>error analysis method (sample failures, cluster, fix biggest cluster, re-eval)</a></li>
+<li><a href='0181-launch-go-no-go-thresholds-and-rollback-triggers.html'>launch go/no-go thresholds and rollback triggers</a></li>
+<li><a href='0182-continuous-calibration-development-loop.html'>continuous calibration/development loop</a></li>
+<li><a href='0183-eval-cost-management.html'>eval cost management</a></li>
+<li><a href='0184-copilot-vs-autopilot-vs-agent-ux.html'>Copilot vs autopilot vs agent UX</a></li>
+<li><a href='0185-confidence-communication.html'>confidence communication</a></li>
+<li><a href='0186-undo-and-reversibility.html'>undo and reversibility</a></li>
+<li><a href='0187-progressive-disclosure-of-ai-reasoning-actions.html'>progressive disclosure of AI reasoning/actions</a></li>
+<li><a href='0188-approval-and-intervention-ux.html'>approval and intervention UX</a></li>
+<li><a href='0189-expectation-setting-and-capability-communication.html'>expectation setting and capability communication</a></li>
+<li><a href='0190-error-recovery-and-graceful-degradation.html'>error recovery and graceful degradation</a></li>
+<li><a href='0191-feedback-capture-ux.html'>feedback capture UX</a></li>
+<li><a href='0192-personalisation-controls-and-memory-transparency.html'>personalisation controls and memory transparency</a></li>
+<li><a href='0193-voice-ux-turn-taking-interruption-latency.html'>voice UX (turn-taking, interruption, latency)</a></li>
+<li><a href='0194-multimodal-input-ux-image-document-upload.html'>multimodal input UX (image/document upload)</a></li>
+<li><a href='0195-accessibility-of-ai-features.html'>accessibility of AI features</a></li>
+<li><a href='0196-trust-calibration-avoiding-both-distrust-and-automation-bias-over-reliance.html'>trust calibration (avoiding both distrust and automation bias/over-reliance)</a></li>
+<li><a href='0197-ai-feature-onboarding.html'>AI feature onboarding</a></li>
+<li><a href='0198-designing-for-the-wrong-answer-case-in-finance.html'>designing for the wrong-answer case in finance</a></li>
+<li><a href='0199-ai-product-strategy.html'>AI product strategy</a></li>
+<li><a href='0200-ai-moats-when-models-are-commodities-proprietary-data-feedback-loops-workflow-em.html'>AI moats when models are commodities (proprietary data/feedback loops, workflow embedding, distribution, trust/regulator</a></li>
+<li><a href='0201-build-buy-partner-for-models-and-platforms.html'>build/buy/partner for models and platforms</a></li>
+<li><a href='0202-model-orchestration-and-routing-frontier-vs-small-vs-specialised-cascades.html'>model orchestration and routing (frontier vs small vs specialised, cascades)</a></li>
+<li><a href='0203-inference-economics.html'>inference economics</a></li>
+<li><a href='0204-ai-pricing-models-seat-usage-outcome-resolution-based.html'>AI pricing models (seat, usage, outcome/resolution-based)</a></li>
+<li><a href='0205-ai-gateways-as-product-strategy.html'>AI gateways as product strategy</a></li>
+<li><a href='0206-platform-vs-point-solutions.html'>platform vs point solutions</a></li>
+<li><a href='0207-ai-roadmap-under-model-uncertainty-capability-overhang-planning-for-next-model-g.html'>AI roadmap under model uncertainty (capability overhang, planning for next model generation)</a></li>
+<li><a href='0208-make-vs-wait-decisions.html'>make-vs-wait decisions</a></li>
+<li><a href='0209-organisational-ai-transformation-workflow-redesign-vs-feature-sprinkling-change.html'>organisational AI transformation (workflow redesign vs feature sprinkling, change management, AI literacy, new roles)</a></li>
+<li><a href='0210-vendor-risk-lock-in-exit-plans.html'>vendor risk, lock-in, exit plans</a></li>
+<li><a href='0211-measuring-ai-roi-honestly-attribution-counterfactuals.html'>measuring AI ROI honestly (attribution, counterfactuals)</a></li>
+<li><a href='0212-ai-harms-taxonomy-bias-fairness-hallucination-harm-privacy-security-misinformati.html'>AI harms taxonomy (bias/fairness, hallucination harm, privacy, security, misinformation, over-reliance, exclusion)</a></li>
+<li><a href='0213-fairness-in-credit-fraud-disparate-impact-explainability-adverse-action-reasons.html'>fairness in credit/fraud (disparate impact, explainability, adverse-action reasons, appeal paths)</a></li>
+<li><a href='0214-human-oversight-design.html'>human oversight design</a></li>
+<li><a href='0215-audit-trails-and-record-keeping.html'>audit trails and record-keeping</a></li>
+<li><a href='0216-model-risk-management-validation-documentation-monitoring-governance-committees.html'>model risk management (validation, documentation, monitoring, governance committees)</a></li>
+<li><a href='0217-privacy-pii-data-minimisation-consent-retention-data-residency-pdpa-gdpr-basics.html'>privacy (PII, data minimisation, consent, retention, data residency, PDPA/GDPR basics, training-data use by vendors)</a></li>
+<li><a href='0218-ai-security-at-pm-level-prompt-injection-direct-indirect-jailbreaks-data-exfiltr.html'>AI security at PM level (prompt injection direct/indirect, jailbreaks, data exfiltration via tools, excessive agency, OW</a></li>
+<li><a href='0219-content-and-advice-boundaries-financial-advice-limits.html'>content and advice boundaries (financial advice limits)</a></li>
+<li><a href='0220-regulation-awareness.html'>regulation awareness</a></li>
+<li><a href='0221-ai-governance-operating-models-policies-risk-tiers-approval-workflows-model-inve.html'>AI governance operating models (policies, risk tiers, approval workflows, model inventory)</a></li>
+<li><a href='0222-incident-response-for-ai-failures.html'>incident response for AI failures</a></li>
+<li><a href='0223-environmental-cost-awareness.html'>environmental/cost awareness. --</a></li>
+</ul></details>
+<details class='nav-group'><summary>TRACK C — AI Engineering (builder track: your technical stand-out)<span class='count'>3</span></summary><ul>
+<li><a href='0224-1-structured-extraction-service.html'>1. Structured extraction service</a></li>
+<li><a href='0225-eval-set-cost-latency-log-c1-c4-b7-2-production-rag-assistant.html'>eval set + cost/latency log. [C1, C4, B7] 2. Production RAG assistant</a></li>
+<li><a href='0226-benchmark-quality-cost-latency-vs-frontier-api-c7-c8-5-multimodal-voice-build.html'>benchmark quality/cost/latency vs frontier API. [C7, C8] 5. Multimodal/voice build</a></li>
+</ul></details>
+<details class='nav-group'><summary>TRACK D — Fintech Domain and Regional Depth<span class='count'>31</span></summary><ul>
+<li><a href='0227-value-chain-issuer-acquirer-scheme-processor-gateway-psp.html'>Value chain (issuer, acquirer, scheme, processor, gateway, PSP)</a></li>
+<li><a href='0228-authorisation-clearing-settlement.html'>authorisation/clearing/settlement</a></li>
+<li><a href='0229-interchange-scheme-fees-processing-costs.html'>interchange, scheme fees, processing costs</a></li>
+<li><a href='0230-cards-credit-debit-prepaid-tokenisation-3-d-secure-wallets-account-to-account-an.html'>cards (credit/debit/prepaid), tokenisation, 3-D Secure, wallets, account-to-account and real-time payments (PayNow/FAST,</a></li>
+<li><a href='0231-cross-border-payments-correspondent-banking-fx-corridors-swift-gpi-awareness-loc.html'>cross-border payments (correspondent banking, FX, corridors, SWIFT/gpi awareness, local payout rails)</a></li>
+<li><a href='0232-merchant-acquiring-and-onboarding.html'>merchant acquiring and onboarding</a></li>
+<li><a href='0233-disputes-chargebacks-lifecycle-and-evidence.html'>disputes/chargebacks lifecycle and evidence</a></li>
+<li><a href='0234-refunds-partial-captures-recurring-subscriptions.html'>refunds, partial captures, recurring/subscriptions</a></li>
+<li><a href='0235-treasury-liquidity-basics.html'>treasury/liquidity basics</a></li>
+<li><a href='0236-embedded-finance-baas.html'>embedded finance/BaaS</a></li>
+<li><a href='0237-stablecoins-tokenised-deposits-cbdc-awareness-and-regulatory-status-by-region.html'>stablecoins/tokenised deposits/CBDC awareness and regulatory status by region</a></li>
+<li><a href='0238-fraud-typologies-card-not-present-account-takeover-synthetic-identity-first-part.html'>Fraud typologies (card-not-present, account takeover, synthetic identity, first-party misuse, scams/social engineering,</a></li>
+<li><a href='0239-fraud-detection-stack-rules-ml-models-device-behavioural-signals-consortium-data.html'>fraud detection stack (rules, ML models, device/behavioural signals, consortium data)</a></li>
+<li><a href='0240-authentication-vs-fraud-prevention.html'>authentication vs fraud prevention</a></li>
+<li><a href='0241-credit-lifecycle-origination-underwriting-bureau-data-pricing-for-risk-portfolio.html'>credit lifecycle (origination, underwriting, bureau data, pricing for risk, portfolio monitoring, collections)</a></li>
+<li><a href='0242-aml-kyc-cdd-edd-sanctions-pep-screening-transaction-monitoring-sar-str-concepts.html'>AML/KYC (CDD/EDD, sanctions/PEP screening, transaction monitoring, SAR/STR concepts)</a></li>
+<li><a href='0243-regulatory-reporting-awareness.html'>regulatory reporting awareness</a></li>
+<li><a href='0244-model-risk-governance-in-banks.html'>model risk governance in banks</a></li>
+<li><a href='0245-consumer-protection-and-complaints-handling.html'>consumer protection and complaints handling</a></li>
+<li><a href='0246-financial-crime-ops-and-analyst-workflows-where-ai-copilots-agents-fit.html'>financial crime ops and analyst workflows (where AI copilots/agents fit)</a></li>
+<li><a href='0247-digital-banking-neobanks.html'>Digital banking/neobanks</a></li>
+<li><a href='0248-lending-bnpl-sme.html'>lending (BNPL, SME)</a></li>
+<li><a href='0249-wealth-robo-advice-boundaries.html'>wealth/robo-advice boundaries</a></li>
+<li><a href='0250-sme-finance-invoicing-reconciliation-accounting-integrations.html'>SME finance (invoicing, reconciliation, accounting integrations)</a></li>
+<li><a href='0251-b2b-payments-and-erp-integration.html'>B2B payments and ERP integration</a></li>
+<li><a href='0252-loyalty-offers-card-linked.html'>loyalty/offers (card-linked)</a></li>
+<li><a href='0253-financial-inclusion-in-southeast-asia.html'>financial inclusion in Southeast Asia</a></li>
+<li><a href='0254-singapore.html'>Singapore</a></li>
+<li><a href='0255-southeast-asia.html'>Southeast Asia</a></li>
+<li><a href='0256-europe.html'>Europe</a></li>
+<li><a href='0257-australia.html'>Australia</a></li>
+</ul></details>
+<details class='nav-group'><summary>TRACK E — Interview and Career Execution<span class='count'>31</span></summary><ul>
+<li><a href='0258-explaining-career-transitions-and-role-changes.html'>Explaining career transitions and role changes</a></li>
+<li><a href='0259-six-plus-star-stories-with-real-numbers.html'>six-plus STAR stories with real numbers</a></li>
+<li><a href='0260-leadership-principles-mapping-per-firm-type-bank-vs-fintech-vs-big-tech.html'>leadership principles mapping per firm type (bank vs fintech vs big tech)</a></li>
+<li><a href='0261-failure-and-conflict-stories.html'>failure and conflict stories</a></li>
+<li><a href='0262-why-ai-pm-why-fintech-why-this-firm-variants.html'>“why AI PM, why fintech, why this firm” variants</a></li>
+<li><a href='0263-questions-to-ask-interviewers.html'>questions to ask interviewers</a></li>
+<li><a href='0264-reference-readiness.html'>reference readiness</a></li>
+<li><a href='0265-product-sense-cases.html'>Product sense cases</a></li>
+<li><a href='0266-execution-prioritisation.html'>execution/prioritisation</a></li>
+<li><a href='0267-take-home-structure-and-presentation.html'>take-home structure and presentation</a></li>
+<li><a href='0268-whiteboard-virtual-collaboration.html'>whiteboard/virtual collaboration</a></li>
+<li><a href='0269-time-management-per-round.html'>time management per round</a></li>
+<li><a href='0270-handling-hints-and-pushback.html'>handling hints and pushback</a></li>
+<li><a href='0271-mock-loops-with-scoring-rubric-and-weak-area-re-drills.html'>mock loops with scoring rubric and weak-area re-drills</a></li>
+<li><a href='0272-linkedin-as-primary-surface-headline-about-experience-bullets-aligned-to-narrati.html'>LinkedIn as primary surface (headline, about, experience bullets aligned to narrative, featured artefacts)</a></li>
+<li><a href='0273-portfolio-page-case-study-teardown-builder-projects-with-eval-results.html'>portfolio page (case study, teardown, builder projects with eval results)</a></li>
+<li><a href='0274-writing-cadence-one-substantive-post-week-from-current-study-build.html'>writing cadence (one substantive post/week from current study/build)</a></li>
+<li><a href='0275-github-for-builder-projects-clean-readmes-with-architecture-evals-costs.html'>GitHub for builder projects (clean READMEs with architecture, evals, costs)</a></li>
+<li><a href='0276-community-presence-fintech-ai-pm-communities-in-singapore-apac.html'>community presence (fintech/AI PM communities in Singapore/APAC</a></li>
+<li><a href='0277-consistency-and-credibility-over-volume.html'>consistency and credibility over volume</a></li>
+<li><a href='0278-no-fabricated-metrics-ever.html'>no fabricated metrics, ever</a></li>
+<li><a href='0279-target-company-research-firm-region-role-family-licence-scope-referral-path.html'>Target company research (firm, region, role family, licence/scope, referral path)</a></li>
+<li><a href='0280-role-family-cv-variants-ai-platform-risk-fraud-payments-ai-automation-copilots.html'>role-family CV variants (AI platform, risk/fraud, payments, AI automation/copilots)</a></li>
+<li><a href='0281-application-funnel-metrics-and-weekly-review.html'>application funnel metrics and weekly review</a></li>
+<li><a href='0282-recruiter-outreach-and-referral-asks.html'>recruiter outreach and referral asks</a></li>
+<li><a href='0283-interview-pipeline-management.html'>interview pipeline management</a></li>
+<li><a href='0284-offer-evaluation-compensation-scope-team-growth-total-package.html'>Offer evaluation (compensation, scope, team, growth, total package)</a></li>
+<li><a href='0285-negotiation-basics-2.html'>negotiation basics</a></li>
+<li><a href='0286-joining-logistics-and-handover-planning.html'>Joining logistics and handover planning</a></li>
+<li><a href='0287-background-check-readiness-accurate-dates-titles-documents.html'>background-check readiness (accurate dates/titles/documents). ---</a></li>
+<li><a href='0288-training-foundation-models-research-level-maths-proofs-cuda-kernel-optimisation.html'>Training foundation models, research-level maths/proofs, CUDA/kernel optimisation, novel architecture research, long cer</a></li>
+</ul></details></nav>
+<div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
+</aside>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>LightGBM — Complete Deep Dive</span></nav><article><h1 id="lightgbm-complete-deep-dive">LightGBM — Complete Deep Dive</h1>
+<blockquote>B1. AI/ML foundations [P0/L2] — Gradient boosting at scale: how Microsoft's LightGBM (Ke et al., NeurIPS 2017) trains 10–20× faster than classic gradient-boosted decision trees (GBDT) at equal or better accuracy, and what that speed costs you in overfitting risk, calibration, and governance. If XGBoost is the carefully regularised workhorse, LightGBM is the speed-optimised champion that most tabular production systems — fraud, credit, churn, ranking, demand forecasting — actually run when data grows past a few hundred thousand rows.</blockquote>
+<h2 id="1-definition-and-one-sentence-intuition">1. Definition and one-sentence intuition</h2>
+<p><strong>LightGBM</strong> is a gradient-boosting framework that builds an ensemble of decision trees sequentially, each new tree fitting the negative gradient (pseudo-residuals) of a differentiable loss, but with three algorithmic innovations that make it fast and memory-light:</p>
+<ol>
+<li><strong>Leaf-wise (best-first) tree growth</strong> instead of level-wise (depth-wise) growth — always split the leaf with the largest loss reduction.</li>
+<li><strong>Gradient-based One-Side Sampling (GOSS)</strong> — keep all large-gradient instances, randomly subsample small-gradient instances, and reweight to keep the gradient estimate unbiased.</li>
+<li><strong>Exclusive Feature Bundling (EFB)</strong> — bundle mutually exclusive (rarely simultaneously non-zero) sparse features into one feature, reducing effective dimensionality.</li>
+</ol>
+<p>Plus engineering: <strong>histogram-based split finding</strong> (bin continuous features into at most 255 bins), native categorical splits, histogram subtraction tricks, and efficient parallel / GPU / distributed training.</p>
+<p>Intuition: <em>XGBoost grows a tree like a balanced org chart, level by level; LightGBM grows it like a greedy investor, always putting the next split where the payoff is largest — and it refuses to waste compute re-examining examples the model already gets right (GOSS) or scanning sparse columns that are almost always zero in the same rows (EFB).</em></p>
+<p>Formally, LightGBM fits an additive model</p>
+<div class="math-display">\[\hat{y}_i = F_M(x_i) = \sum_{m=1}^{M} \eta \, f_m(x_i), \qquad f_m \in \mathcal{T}\]</div>
+<p>where \(\mathcal{T}\\) is the space of regression trees, \(\eta \in (0,1]\\) is the learning rate (<code>learning_rate</code>), and \(M\\) = <code>n_estimators</code> (usually chosen by early stopping). Training minimises</p>
+<div class="math-display">\[\mathcal{L} = \sum_{i=1}^{n} \ell(y_i, \hat{y}_i) + \sum_{m=1}^{M} \Omega(f_m)\]</div>
+<p>with \(\ell\\) = log-loss, squared error, Poisson, LambdaRank, Tweedie, etc., and \(\Omega\\) capturing L1/L2 leaf penalties (<code>lambda_l1</code>, <code>lambda_l2</code>), minimum leaf size, and maximum leaves. At round \(m\\), a second-order Taylor expansion around \(F_{m-1}\\) gives the objective every GBDT implementation actually optimises:</p>
+<div class="math-display">\[\mathcal{L}^{(m)} \approx \sum_{i=1}^{n} \left[ g_i f_m(x_i) + \tfrac{1}{2} h_i f_m(x_i)^2 \right] + \Omega(f_m)\]</div>
+<p>where \(g_i = \partial \ell / \partial \hat{y}_i\\) and \(h_i = \partial^2 \ell / \partial \hat{y}_i^2\\). For a leaf \(j\\) containing instance set \(I_j\\), with \(G_j = \sum_{i \in I_j} g_i\\) and \(H_j = \sum_{i \in I_j} h_i\\), the optimal leaf weight and the split gain are</p>
+<div class="math-display">\[w_j^* = -\frac{G_j}{H_j + \lambda}, \qquad \text{Gain} = \frac{1}{2}\left[ \frac{G_L^2}{H_L+\lambda} + \frac{G_R^2}{H_R+\lambda} - \frac{(G_L+G_R)^2}{H_L+H_R+\lambda} \right] - \gamma\]</div>
+<p>Everything in LightGBM — leaf-wise growth, GOSS, histograms — is a strategy for evaluating this gain faster and choosing better splits per unit of compute, without changing the underlying statistical objective. That is the key interview insight: <strong>LightGBM is not a different model family; it is a faster, greedier optimiser for the same additive-tree objective.</strong></p>
+<h2 id="2-leaf-wise-vs-level-wise-growth">2. Leaf-wise vs level-wise growth</h2>
+<h3 id="2-1-level-wise-xgboost-default-classic-gbdt">2.1 Level-wise (XGBoost default, classic GBDT)</h3>
+<p>Grow all leaves at depth \(d\\) before any at depth \(d+1\\). A depth-\(D\\) tree has up to \(2^D\\) leaves, is balanced, and complexity is controlled by <code>max_depth</code>. Many splits at the fringe yield tiny gain — compute is spent uniformly regardless of payoff. The compensating virtue is implicit regularisation: no single branch can run away and memorise a small pocket of data, because depth is capped everywhere equally.</p>
+<h3 id="2-2-leaf-wise-best-first-lightgbm-default">2.2 Leaf-wise / best-first (LightGBM default)</h3>
+<p>Maintain a priority queue of candidate splits for every current leaf, keyed by gain. Repeatedly pop the leaf with maximum gain, split it, compute gains for its two children, push them back. Stop at <code>num_leaves</code> leaves (default 31). The tree is typically <strong>asymmetric and deeper along high-value paths</strong>: e.g. the fraud branch where <code>amount &gt; 50000 AND country != home</code> keeps splitting, while the boring low-risk branch stops at depth 2.</p>
+<p>For a fixed number of leaves \(L\\), leaf-wise growth achieves <strong>lower training loss</strong> than level-wise, because every split is the globally best available — it is the greedy optimum for the leaf budget. Equivalently, to reach a target loss it needs fewer leaves / fewer trees, hence faster training and smaller models. The price: it will happily create a very deep, very small leaf that memorises outliers, so overfitting control shifts from <code>max_depth</code> to <code>num_leaves</code> + <code>min_data_in_leaf</code> + <code>min_gain_to_split</code> + feature/bagging fractions. <strong>This is the single most important practical difference from XGBoost</strong>: tuning <code>max_depth</code> alone in LightGBM while leaving <code>num_leaves=31</code> (or worse, raising it to 255) is how teams ship overfit models.</p>
+<p>Rule of thumb linking the two: a balanced tree of depth \(D\\) has \(2^D\\) leaves, so <code>num_leaves = 31</code> ≈ depth 5 balanced, <code>63</code> ≈ depth 6, <code>127</code> ≈ depth 7, <code>255</code> ≈ depth 8 — but a leaf-wise tree with 31 leaves can be depth 10+ on one path. Start <code>num_leaves</code> at 15–63 for most tabular problems, scale with data size, and always pair with <code>min_data_in_leaf</code> (see §7).</p>
+<h3 id="2-3-diagram-leaf-wise-vs-level-wise">2.3 Diagram: leaf-wise vs level-wise</h3>
+<svg viewBox="0 0 720 340" width="720" height="340" role="img" aria-label="Leaf-wise versus level-wise tree growth" xmlns="http://www.w3.org/2000/svg" style="max-width:100%;height:auto;background:#fffdf7;border:1px solid #e5e0d5;border-radius:8px">
+  <text x="180" y="26" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="bold" fill="#1a1a2e">Level-wise (XGBoost default)</text>
+  <text x="540" y="26" text-anchor="middle" font-family="sans-serif" font-size="15" font-weight="bold" fill="#7c2d12">Leaf-wise / best-first (LightGBM)</text>
+  <!-- level-wise tree -->
+  <g stroke="#64748b" stroke-width="1.5">
+    <line x1="180" y1="60" x2="100" y2="105"/><line x1="180" y1="60" x2="260" y2="105"/>
+    <line x1="100" y1="120" x2="60" y2="165"/><line x1="100" y1="120" x2="140" y2="165"/>
+    <line x1="260" y1="120" x2="220" y2="165"/><line x1="260" y1="120" x2="300" y2="165"/>
+    <line x1="60" y1="180" x2="40" y2="220"/><line x1="60" y1="180" x2="80" y2="220"/>
+    <line x1="140" y1="180" x2="120" y2="220"/><line x1="140" y1="180" x2="160" y2="220"/>
+    <line x1="220" y1="180" x2="200" y2="220"/><line x1="220" y1="180" x2="240" y2="220"/>
+    <line x1="300" y1="180" x2="280" y2="220"/><line x1="300" y1="180" x2="320" y2="220"/>
+  </g>
+  <g font-family="sans-serif" font-size="10" text-anchor="middle">
+    <circle cx="180" cy="52" r="13" fill="#dbeafe" stroke="#2563eb"/><text x="180" y="56">root</text>
+    <circle cx="100" cy="112" r="11" fill="#dbeafe" stroke="#2563eb"/><circle cx="260" cy="112" r="11" fill="#dbeafe" stroke="#2563eb"/>
+    <circle cx="60" cy="172" r="10" fill="#dbeafe" stroke="#2563eb"/><circle cx="140" cy="172" r="10" fill="#dbeafe" stroke="#2563eb"/>
+    <circle cx="220" cy="172" r="10" fill="#dbeafe" stroke="#2563eb"/><circle cx="300" cy="172" r="10" fill="#dbeafe" stroke="#2563eb"/>
+    <g fill="#eff6ff" stroke="#93c5fd"><rect x="28" y="220" width="24" height="16" rx="3"/><rect x="68" y="220" width="24" height="16" rx="3"/><rect x="108" y="220" width="24" height="16" rx="3"/><rect x="148" y="220" width="24" height="16" rx="3"/><rect x="188" y="220" width="24" height="16" rx="3"/><rect x="228" y="220" width="24" height="16" rx="3"/><rect x="268" y="220" width="24" height="16" rx="3"/><rect x="308" y="220" width="24" height="16" rx="3"/></g>
+  </g>
+  <text x="180" y="262" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#334155">All leaves at depth d split before d+1</text>
+  <text x="180" y="280" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#334155">Balanced · max_depth controls complexity</text>
+  <text x="180" y="298" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#334155">8 leaves, depth 3 — some splits ~zero gain</text>
+  <!-- leaf-wise tree -->
+  <g stroke="#9a3412" stroke-width="1.5">
+    <line x1="540" y1="60" x2="470" y2="105"/><line x1="540" y1="60" x2="610" y2="105"/>
+    <line x1="610" y1="120" x2="565" y2="165"/><line x1="610" y1="120" x2="655" y2="165"/>
+    <line x1="655" y1="180" x2="625" y2="220"/><line x1="655" y1="180" x2="685" y2="220"/>
+    <line x1="685" y1="236" x2="665" y2="272"/><line x1="685" y1="236" x2="700" y2="272"/>
+  </g>
+  <g font-family="sans-serif" font-size="10" text-anchor="middle">
+    <circle cx="540" cy="52" r="13" fill="#ffedd5" stroke="#ea580c"/><text x="540" y="56">root</text>
+    <circle cx="610" cy="112" r="11" fill="#ffedd5" stroke="#ea580c"/><text x="610" y="96" font-size="9" fill="#9a3412">gain .42</text>
+    <circle cx="655" cy="172" r="10" fill="#ffedd5" stroke="#ea580c"/><text x="655" y="156" font-size="9" fill="#9a3412">gain .31</text>
+    <circle cx="685" cy="228" r="10" fill="#ffedd5" stroke="#ea580c"/><text x="685" y="212" font-size="9" fill="#9a3412">gain .18</text>
+    <g fill="#fff7ed" stroke="#fdba74"><rect x="452" y="105" width="36" height="16" rx="3"/><rect x="547" y="165" width="36" height="16" rx="3"/><rect x="607" y="220" width="36" height="16" rx="3"/><rect x="647" y="272" width="36" height="16" rx="3"/><rect x="682" y="272" width="36" height="16" rx="3" transform="translate(-14,0)"/></g>
+    <text x="470" y="116">leaf</text><text x="565" y="176">leaf</text><text x="625" y="231">leaf</text>
+  </g>
+  <text x="540" y="262" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#7c2d12">Always split leaf with max gain (priority queue)</text>
+  <text x="540" y="280" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#7c2d12">Asymmetric · num_leaves controls complexity</text>
+  <text x="540" y="298" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#7c2d12">5 leaves, depth 4 on hot path — every split pays</text>
+  <line x1="360" y1="40" x2="360" y2="310" stroke="#e5e0d5" stroke-dasharray="4 4"/>
+</svg>
+<p><em>Reading the diagram:</em> both trees spend a leaf budget; level-wise spends it uniformly (including near-zero-gain fringe splits), leaf-wise spends it only where gain is highest. Same leaves → lower loss for leaf-wise; same loss → fewer leaves. The asymmetric hot path is exactly why <code>min_data_in_leaf</code> matters more in LightGBM.</p>
+<h2 id="3-histogram-based-split-finding">3. Histogram-based split finding</h2>
+<p>Exact greedy split finding sorts every feature (\(O(n \log n)\\) per feature) and scans all distinct values. LightGBM instead <strong>bins</strong> each continuous feature into at most <code>max_bin</code> bins (default 255), storing values as <code>uint8</code>. For each leaf, it builds histograms \(H_j[b] = (\sum g_i, \sum h_i, \text{count})\\) over bins \(b\\), then evaluates only bin boundaries as candidate thresholds — at most 255 gain evaluations per feature per leaf, regardless of \(n\\).</p>
+<p>Complexity per tree drops from roughly \(O(\#\text{features} \times n \log n)\\) (exact) to \(O(\#\text{features} \times n)\\) for histogram construction plus \(O(\#\text{features} \times \#\text{bins} \times \#\text{leaves})\\) for split search. Memory drops because binned data fits in one byte per value. Two further tricks matter:</p>
+<ul>
+<li><strong>Histogram subtraction:</strong> build the histogram for the smaller child by scanning its instances; derive the larger child's histogram by subtracting from the parent's, element-wise over bins: \(H_{\text{large}} = H_{\text{parent}} - H_{\text{small}}\\). This roughly halves histogram cost per split.</li>
+<li><strong>Binning is quantile-aware / greedy by counts:</strong> bin boundaries are chosen from a sample (default 200k rows for bin construction) so bins have comparable instance counts, preserving resolution where data is dense. Features with fewer distinct values than <code>max_bin</code> keep exact thresholds.</li>
+</ul>
+<p>Costs and traps: binning is an approximation — a razor-edge threshold between two adjacent bin boundaries cannot be represented. In practice 255 bins lose negligible accuracy on noisy business data, but (a) with very small datasets exact methods (XGBoost <code>hist</code> also bins; <code>exact</code> exists) can edge ahead, (b) a feature that is really an ID or a precise monetary cutoff (e.g. policy threshold at exactly ₹10,000) may need that threshold as an engineered binary feature, and (c) <code>max_bin</code> interacts with categorical handling and with <code>min_data_in_bin</code>. Raising <code>max_bin</code> to 511/1023 buys resolution at linear histogram cost — rarely worth it before tuning leaves/learning rate.</p>
+<p>Missing values: LightGBM treats missing as its own bin / sends missing instances to whichever side gives higher gain (learned default direction, <code>zero_as_missing</code> optionally treats 0 as missing). This is powerful for sparse fintech data — "no bureau record" is itself a signal — but dangerous if missingness mechanism shifts in production (a logging bug makes a field suddenly null and the model routes everyone down the high-risk branch). Monitor missing-rate drift per top feature.</p>
+<h2 id="4-goss-gradient-based-one-side-sampling-derivation">4. GOSS — Gradient-based One-Side Sampling (derivation)</h2>
+<h3 id="4-1-problem">4.1 Problem</h3>
+<p>In boosting, after many rounds most instances have small gradients — the model already fits them. Re-scanning all \(n\\) instances to build histograms each round wastes compute. Uniform subsampling (classic bagging, <code>bagging_fraction</code>) discards large-gradient (hard, informative) examples with the same probability as easy ones, biasing split gains and slowing convergence.</p>
+<h3 id="4-2-algorithm">4.2 Algorithm</h3>
+<p>Sort instances by \(|g_i|\\) descending. Keep the top fraction \(a\\) (<code>top_rate</code>, default 0.2) — set \(A\\), the large-gradient instances. From the remaining \((1-a)n\\) instances, randomly sample fraction \(b\\) (<code>other_rate</code>, default 0.1) — set \(B\\). When estimating gradient sums for a split, <strong>amplify</strong> the sampled small-gradient instances by factor \((1-a)/b\\) to restore their original mass. In LightGBM this is <code>boosting_type='goss'</code> (mutually exclusive with bagging — set <code>bagging_fraction=1</code> / <code>bagging_freq=0</code>).</p>
+<p>Effective sample size per round: \(an + b(1-a)n = n(a + b - ab)\\). With defaults \(a=0.2, b=0.1\\): \(0.28n\\) — a ~3.6× reduction in histogram work per tree, before counting that fewer trees may be needed.</p>
+<h3 id="4-3-why-the-reweighting-makes-it-approximately-unbiased">4.3 Why the reweighting makes it (approximately) unbiased</h3>
+<p>Define the true gradient sum over a candidate region \(V\\) (e.g. left child): \(G_V = \sum_{i \in V} g_i\\). GOSS estimates it as</p>
+<div class="math-display">\[\tilde{G}_V = \sum_{i \in A \cap V} g_i + \frac{1-a}{b} \sum_{i \in B \cap V} g_i\]</div>
+<p>Each small-gradient instance \(i \notin A\\) is included in \(B\\) with probability \(b\\) (sampling fraction of the remainder), so \(\mathbb{E}[\mathbf{1}_{i \in B}] = b\\), and</p>
+<div class="math-display">\[\mathbb{E}\!\left[\frac{1-a}{b} \mathbf{1}_{i \in B} g_i\right] = (1-a)\, g_i\]</div>
+<p>Wait — careful, and this is where derivations in interviews go wrong. The paper defines \(B\\) as a random sample of size \(b \times n\\) drawn from the \((1-a)n\\) small-gradient instances, so inclusion probability is \(b/(1-a)\\), giving \(\mathbb{E}[(1-a)/b \cdot \mathbf{1}_{i\in B} g_i] = g_i\\): the estimator is <strong>unbiased</strong> for \(G_V\\). (LightGBM's <code>other_rate</code> is parameterised as the fraction of the remainder sampled in some versions/docs — always check your version's semantics; the invariant that matters is <em>amplification factor = inverse inclusion probability</em>.) The same amplification is applied when computing variance-reduction / gain estimates in the paper's formulation:</p>
+<div class="math-display">\[\tilde{V}_j(d) = \frac{1}{n}\left( \frac{\left(\sum_{i \in A_l} g_i + \frac{1-a}{b}\sum_{i \in B_l} g_i\right)^2}{n_l^{(j)}(d)} + \frac{\left(\sum_{i \in A_r} g_i + \frac{1-a}{b}\sum_{i \in B_r} g_i\right)^2}{n_r^{(j)}(d)} \right)\]</div>
+<p>for feature \(j\\) split at \(d\\), with \(l/r\\) the two sides. Because large-gradient instances — which dominate \(G_V\\) and its variance — are always kept, the estimator's variance is much lower than uniform subsampling at the same sample size. Ke et al. prove an error bound showing GOSS's gain-estimation error shrinks faster than uniform sampling, especially when gradient magnitudes are heavy-tailed (a few hard examples, many easy ones — exactly the fraud/credit regime).</p>
+<h3 id="4-4-practical-reading">4.4 Practical reading</h3>
+<ul>
+<li>GOSS shines on <strong>large \(n\\)</strong> (≥500k rows) where histogram construction dominates; on 20k rows it adds variance for no speed need — use <code>gbdt</code> + bagging instead.</li>
+<li>GOSS is <strong>not</strong> a regulariser in the bagging sense; it does not decorrelate trees the same way. Do not stack GOSS + aggressive <code>feature_fraction</code> + tiny <code>min_data_in_leaf</code> and expect stability.</li>
+<li>Because sampling depends on current gradients, GOSS interacts with label noise: mislabelled outliers keep huge gradients forever, are always in \(A\\), and leaf-wise growth will carve leaves for them. Robust losses (Huber, fair), label cleaning, and <code>min_gain_to_split</code> matter more under GOSS.</li>
+<li>DART (<code>boosting_type='dart'</code>) is the other alternative: dropout of trees during training to reduce over-specialisation of early trees — slower, occasionally better calibrated, rarely the default choice; mention it, don't reach for it first.</li>
+</ul>
+<h2 id="5-efb-exclusive-feature-bundling-derivation">5. EFB — Exclusive Feature Bundling (derivation)</h2>
+<h3 id="5-1-problem">5.1 Problem</h3>
+<p>High-dimensional sparse data — one-hot encoded merchant categories, device attributes, text/bag-of-words, event-type indicators — may have thousands of features that are almost never non-zero in the same row. Histogram cost scales with #features, so sparsity should be exploitable.</p>
+<h3 id="5-2-idea-graph-colouring">5.2 Idea: graph colouring</h3>
+<p>Two features are <strong>exclusive</strong> if they are (almost) never simultaneously non-zero. Exclusive features can be <strong>bundled</strong> into a single feature by offsetting their bin ranges: if feature 1 uses bins \([0, 10)\\) and feature 2 uses \([0, 20)\\), the bundle stores feature 1 values as-is and feature 2 values \(+10\\); zeros stay zero. Split-finding on the bundle can still recover splits on either original feature, because their non-zero ranges don't overlap. Bundling \(k\\) exclusive features into one reduces histogram cost ~\(k\\)-fold for those features with <strong>zero information loss</strong> (for perfectly exclusive features).</p>
+<p>Finding the minimum number of bundles is graph colouring: vertices = features, edge = conflict (co-occur non-zero), colour = bundle. Graph colouring is NP-hard, so LightGBM uses a greedy approximation:</p>
+<ol>
+<li>Build conflict graph; edge weight = number of co-occurrences.</li>
+<li>Sort features by degree (number of conflicts) descending.</li>
+<li>Greedily assign each feature to an existing bundle if total conflict with that bundle ≤ threshold \(\gamma\\) (<code>max_conflict</code> internally), else start a new bundle.</li>
+</ol>
+<p>Allowing a small conflict rate \(\gamma &gt; 0\\) trades a tiny approximation (when two bundled features are both non-zero, one value is effectively masked/merged) for many fewer bundles. Ke et al. show accuracy impact is negligible at small \(\gamma\\) while speed gains on sparse data are large. EFB is on by default (<code>enable_bundle=True</code>); it only triggers meaningfully on sparse inputs — pass data as a sparse matrix / let LightGBM detect sparsity, and don't dense-impute one-hot columns before training or you destroy exclusivity.</p>
+<h3 id="5-3-practical-reading">5.3 Practical reading</h3>
+<ul>
+<li>EFB is why LightGBM handles 10k one-hot / indicator columns gracefully where a naive implementation chokes.</li>
+<li>It does <strong>not</strong> solve high-cardinality categoricals by itself — a single merchant-ID column with 500k categories is a categorical-encoding problem (§6), not an EFB problem.</li>
+<li>If features are dense (all numeric behavioural aggregates), EFB does nothing; speed then comes from histograms + GOSS + leaf-wise growth. Claiming EFB speedups on dense data in an interview is a tell.</li>
+</ul>
+<h2 id="6-native-categorical-feature-handling">6. Native categorical feature handling</h2>
+<p>LightGBM accepts categorical features directly (<code>categorical_feature</code> / pandas <code>category</code> dtype, integer-encoded). Instead of one-hot, it finds splits by <strong>partitioning categories</strong>: sort categories by their gradient statistics (mean gradient / \(G_c/(H_c+\lambda)\\) per category), then scan split points along that ordering — the classic Fisher (1958) optimal partition for squared error, generalised via gradients. For a categorical feature with \(K\\) categories this finds near-optimal subsets in \(O(K \log K)\\) rather than \(2^{K-1}\\) subsets, with controls:</p>
+<ul>
+<li><code>max_cat_threshold</code> (default 32): max split points considered.</li>
+<li><code>min_data_per_group</code> (default 100): categories with fewer instances are pooled/ignored for split search.</li>
+<li><code>cat_l2</code>, <code>cat_smooth</code>: smoothing/regularisation of per-category statistics — crucial for rare categories; <code>cat_smooth</code> shrinks rare-category gradient means toward the global mean.</li>
+<li><code>max_cat_to_onehot</code> (default 4): tiny cardinalities are one-hot internally.</li>
+</ul>
+<p>Traps: (1) Categories must be encoded as integers \(0..K-1\\) (or pandas category); passing raw strings or float codes with huge values breaks or silently treats them as numeric. (2) Very high cardinality (user ID, device ID, merchant ID with 100k+ levels) still overfits — group rare levels into <code>OTHER</code>, or use target encoding with out-of-fold discipline, or embeddings in a neural model. LightGBM categorical splits on ID-like features memorise training labels. (3) Unseen categories at inference go to the default side — decide explicitly whether that is the safe side for your product (e.g. new merchant → treat as medium risk, not low risk). (4) CatBoost's ordered target statistics are often stronger for high-cardinality categoricals with leakage risk; LightGBM is faster. Know the trade-off (§9).</p>
+<h2 id="7-hyperparameters-that-actually-matter">7. Hyperparameters that actually matter</h2>
+<div class='table-wrap'><table><thead><tr><th>Parameter</th><th>Default</th><th>What it controls</th><th>Practical range / guidance</th></tr></thead><tbody>
+<tr><td><code>num_leaves</code></td><td>31</td><td>Max leaves per tree; <strong>primary complexity knob</strong></td><td>15–127; scale with \(n\\); &gt;255 rarely justified</td></tr>
+<tr><td><code>min_data_in_leaf</code> (<code>min_child_samples</code>)</td><td>20</td><td>Min instances per leaf; <strong>primary overfit guard</strong> for leaf-wise growth</td><td>20–200+; larger for noisy/small data; ~0.1–1% of \(n\\) as a sanity anchor</td></tr>
+<tr><td><code>learning_rate</code> (<code>eta</code>)</td><td>0.1</td><td>Shrinkage per tree</td><td>0.01–0.05 with early stopping for final models; 0.1 for quick baselines</td></tr>
+<tr><td><code>n_estimators</code></td><td>100</td><td>Max trees</td><td>Set 2000–10000 with <code>early_stopping_rounds=50–200</code> on a validation set</td></tr>
+<tr><td><code>max_depth</code></td><td>-1 (none)</td><td>Depth cap</td><td>Leave -1 and control via leaves, or cap 6–10 as a safety rail</td></tr>
+<tr><td><code>feature_fraction</code> (<code>colsample_bytree</code>)</td><td>1.0</td><td>Fraction of features per tree</td><td>0.7–0.9; needs <code>feature_fraction_seed</code>; decorrelates trees</td></tr>
+<tr><td><code>bagging_fraction</code> + <code>bagging_freq</code></td><td>1.0 / 0</td><td>Row subsampling per iteration</td><td>0.7–0.9 with freq 1; <strong>disabled under GOSS</strong></td></tr>
+<tr><td><code>lambda_l1</code> / <code>lambda_l2</code></td><td>0 / 0</td><td>Leaf weight penalties</td><td>L2 1–10 often helps; L1 for sparsity</td></tr>
+<tr><td><code>min_gain_to_split</code></td><td>0</td><td>Minimum gain to split</td><td>Small positive values prune noise splits</td></tr>
+<tr><td><code>min_sum_hessian_in_leaf</code></td><td>1e-3</td><td>Min Hessian mass per leaf (≈ min effective positives for log-loss)</td><td>Raise for imbalanced classification</td></tr>
+<tr><td><code>max_bin</code></td><td>255</td><td>Histogram bins</td><td>Keep 255 unless resolution issue proven</td></tr>
+<tr><td><code>scale_pos_weight</code> / <code>is_unbalance</code></td><td>1 / False</td><td>Class imbalance weighting</td><td>Prefer threshold/metric design + calibration over blind weighting; if used, recalibrate</td></tr>
+<tr><td><code>objective</code></td><td>regression / binary</td><td>Loss</td><td><code>binary</code>, <code>regression</code>, <code>poisson</code>, <code>tweedie</code>, <code>lambdarank</code>, <code>multiclass</code>, custom</td></tr>
+<tr><td><code>metric</code></td><td>per objective</td><td>Early-stopping metric</td><td>Match business metric: <code>auc</code>, <code>average_precision</code>, <code>binary_logloss</code>, <code>ndcg</code></td></tr>
+</tbody></table></div>
+<p><strong><code>num_leaves</code> × <code>min_data_in_leaf</code> interaction (memorise this):</strong> leaf-wise growth with <code>num_leaves=255, min_data_in_leaf=20</code> on 100k rows can create leaves of 20 memorised outliers at depth 15. The pair must be tuned together: doubling leaves roughly demands raising min-data or lowering learning rate. A sane starting grid: <code>num_leaves ∈ {15, 31, 63}</code>, <code>min_data_in_leaf ∈ {20, 50, 100}</code>, <code>learning_rate=0.03</code>, <code>feature_fraction=0.8</code>, <code>bagging_fraction=0.8, bagging_freq=1</code>, early stopping on PR-AUC / log-loss as appropriate. Tune with time-based or group-based CV that mirrors production (§10), not random K-fold on time-ordered transactions.</p>
+<p>Also: <code>deterministic</code> / <code>force_col_wise</code> / thread settings for reproducibility; <code>seed</code> family (<code>data_random_seed</code>, <code>feature_fraction_seed</code>, <code>bagging_seed</code>) — set all of them in production training and log them. Nondeterminism from parallel histogram merging is small but real; regulated models need pinned versions and seeds.</p>
+<h2 id="8-worked-example-hypothetical">8. Worked example (hypothetical)</h2>
+<p><strong>Hypothetical:</strong> real-time payment-fraud scoring. Training data: 2.4M transactions over 90 days, 84 features (amount, velocity counters, device/account age, merchant category with 1,800 levels, country mismatch flags, sparse event indicators), fraud rate 0.6%. Latency budget 50 ms p99 for scoring; retrain weekly; model must output calibrated probabilities because downstream rules compute expected loss = \(p \times \text{amount}\\).</p>
+<p>Setup decisions and why:</p>
+<ul>
+<li><strong>Split:</strong> train on days 1–70, validate 71–80 (early stopping + threshold), test 81–90. Random split would leak future velocity patterns and inflate AUC.</li>
+<li><strong>Objective/metric:</strong> <code>binary</code> log-loss objective, early stop on <code>average_precision</code> (PR-AUC) — at 0.6% positives, ROC-AUC flatters; the operating region is precision at a fixed alert budget.</li>
+<li><strong>Categoricals:</strong> merchant category native categorical with <code>min_data_per_group=200</code>, <code>cat_smooth=10</code>; merchant ID (310k levels) grouped: top 5,000 by volume kept, rest <code>OTHER</code>, plus out-of-fold target-encoded merchant fraud rate as a numeric feature.</li>
+<li><strong>Hyperparameters:</strong> <code>num_leaves=63</code>, <code>min_data_in_leaf=100</code> (fraud leaves must contain enough transactions to be stable), <code>learning_rate=0.03</code>, <code>feature_fraction=0.85</code>, <code>bagging_fraction=0.85, bagging_freq=1</code>, <code>lambda_l2=5</code>, <code>n_estimators=5000</code>, early stopping 100 rounds. GOSS considered but rejected for v1: 2.4M rows trains in minutes anyway, and bagging's decorrelation was worth more than GOSS speed; revisit at 20M+ rows.</li>
+<li><strong>Result (hypothetical):</strong> early stop at 780 trees; test PR-AUC 0.52 vs logistic regression 0.34, random forest 0.44, XGBoost (depth 6, hist) 0.515 with 2.1× training time. At alert budget 0.3% of transactions flagged for review: precision 38%, recall 19% of fraud value. Raw LightGBM probabilities are over-confident in the tail (predicted 0.80 → observed 0.61); isotonic calibration on validation fixes expected-loss maths with negligible ranking change.</li>
+<li><strong>Product translation:</strong> blocking at \(p &gt; 0.9\\) (calibrated), step-up authentication \(0.5\\)–\(0.9\\), allow below. Hypothetical value: catching an extra 4% of fraud value on ₹800 crore/month volume at 0.6% fraud ≈ ₹1.9 crore/month prevented loss, minus review cost and false-decline friction — the PM owns that trade-off curve, not the AUC.</li>
+<li><strong>Guardrails:</strong> monotonic constraint candidate — higher velocity should not lower risk (<code>monotone_constraints</code>); SHAP reason codes for declined transactions; drift monitors on score distribution, missing rates, merchant-category mix; champion–challenger with logistic scorecard retained for regulator explainability fallback.</li>
+</ul>
+<h2 id="9-code">9. Code</h2>
+<pre><code>import lightgbm as lgb
+import numpy as np
+from sklearn.metrics import average_precision_score, roc_auc_score
+from sklearn.isotonic import IsotonicRegression
+
+# X_train/X_val/X_test: pandas DataFrames; categoricals as 'category' dtype
+# or integer codes listed in categorical_feature. Time-based split assumed.
+params = dict(
+    objective="binary",
+    metric=["average_precision", "binary_logloss"],
+    boosting_type="gbdt",          # try "goss" for very large n (disable bagging then)
+    learning_rate=0.03,
+    num_leaves=63,                 # primary complexity knob (leaf-wise!)
+    min_data_in_leaf=100,          # primary overfit guard — tune jointly with num_leaves
+    feature_fraction=0.85,
+    bagging_fraction=0.85,
+    bagging_freq=1,
+    lambda_l2=5.0,
+    min_gain_to_split=0.0,
+    max_bin=255,
+    cat_smooth=10.0,
+    min_data_per_group=200,
+    seed=42, feature_fraction_seed=42, bagging_seed=42, data_random_seed=42,
+    deterministic=True,
+    n_jobs=8,
+    verbose=-1,
+)
+
+train_set = lgb.Dataset(X_train, label=y_train,
+                        categorical_feature=cat_cols)
+val_set = lgb.Dataset(X_val, label=y_val, reference=train_set)
+
+model = lgb.train(
+    params, train_set,
+    num_boost_round=5000,
+    valid_sets=[val_set],
+    callbacks=[lgb.early_stopping(stopping_rounds=100, verbose=True),
+               lgb.log_evaluation(period=100)],
+)
+
+best_iter = model.best_iteration
+val_pred = model.predict(X_val, num_iteration=best_iter)
+test_pred_raw = model.predict(X_test, num_iteration=best_iter)
+
+print(f"trees={best_iter}  val PR-AUC={average_precision_score(y_val, val_pred):.4f}"
+      f"  test PR-AUC={average_precision_score(y_test, test_pred_raw):.4f}"
+      f"  test ROC-AUC={roc_auc_score(y_test, test_pred_raw):.4f}")
+
+# Calibrate before probabilities feed expected-loss / pricing maths
+iso = IsotonicRegression(out_of_bounds="clip").fit(val_pred, y_val)
+test_pred = iso.predict(test_pred_raw)
+
+# Feature importance (gain-based) + persistence
+import pandas as pd
+imp = pd.DataFrame({"feature": model.feature_name(),
+                    "gain": model.feature_importance("gain"),
+                    "split": model.feature_importance("split")}).sort_values("gain", ascending=False)
+print(imp.head(15))
+model.save_model("lgbm_fraud_v1.txt", num_iteration=best_iter)
+# Serving: model.predict on a single row is microseconds-to-ms;
+# export via ONNX / Treelite / native text format for low-latency services.</code></pre>
+<p>Notes: the sklearn API (<code>LGBMClassifier(n_estimators=..., num_leaves=..., min_child_samples=...)</code>) wraps the same engine — know both parameter namings (<code>min_data_in_leaf</code> = <code>min_child_samples</code>, <code>feature_fraction</code> = <code>colsample_bytree</code>, <code>bagging_fraction</code> = <code>subsample</code>). For ranking use <code>objective="lambdarank"</code> with <code>group=</code> sizes in <code>Dataset</code>; for count/insurance severity use <code>poisson</code>/<code>tweedie</code> (<code>tweedie_variance_power</code> ≈ 1.5–1.9). Custom objectives need gradient + Hessian functions — LightGBM will happily optimise a badly specified custom loss, so validate gradients numerically.</p>
+<h2 id="10-lightgbm-vs-xgboost-vs-catboost">10. LightGBM vs XGBoost vs CatBoost</h2>
+<div class='table-wrap'><table><thead><tr><th>Dimension</th><th>LightGBM</th><th>XGBoost</th><th>CatBoost</th></tr></thead><tbody>
+<tr><td>Tree growth</td><td>Leaf-wise (best-first)</td><td>Level-wise default (<code>grow_policy=lossguide</code> = leaf-wise available)</td><td>Oblivious / symmetric trees (same split across a level)</td></tr>
+<tr><td>Split finding</td><td>Histogram (255 bins), EFB, GOSS</td><td>Histogram (<code>hist</code>) or exact; sparsity-aware</td><td>Ordered boosting + ordered target statistics</td></tr>
+<tr><td>Speed on large data</td><td>Fastest typically; lowest memory</td><td>Fast with <code>hist</code>; historically slower</td><td>Slower training, fast inference (oblivious trees)</td></tr>
+<tr><td>Categorical handling</td><td>Native partition search; needs smoothing for rare levels</td><td>Native since 1.6 (<code>enable_categorical</code>), one-hot otherwise</td><td>Best-in-class for high-cardinality categoricals, minimal preprocessing</td></tr>
+<tr><td>Overfitting profile</td><td>Highest risk if <code>num_leaves</code>↑ without <code>min_data_in_leaf</code>↑; small data can overfit</td><td>Strong explicit regularisation; safer defaults on small data</td><td>Very robust defaults; hard to badly overfit</td></tr>
+<tr><td>Small data (&lt;10k rows)</td><td>Use with care: small leaves, large min_data</td><td>Often safer</td><td>Often best out-of-the-box</td></tr>
+<tr><td>Ranking / custom objectives</td><td>LambdaRank, custom grad/hess</td><td>Rank pairwise/listwise, custom</td><td>Ranking modes available</td></tr>
+<tr><td>Ecosystem</td><td>sklearn API, ONNX, GPU, distributed</td><td>Mature, Spark/RAPIDS, monotonic + interaction constraints</td><td>Great defaults, SHAP built in</td></tr>
+<tr><td>Choose when</td><td>Large tabular, speed/iteration matters, sparse features</td><td>Regulated, small-medium data, exactness, constraints</td><td>Categorical-heavy, little tuning budget</td></tr>
+</tbody></table></div>
+<p>Honest summary for interviews: on most tabular benchmarks tuned LightGBM / XGBoost / CatBoost land within noise of each other; LightGBM wins on training time and memory at scale, CatBoost wins on categorical-heavy data with default settings, XGBoost wins on maturity/constraints. A PM who claims one is universally "best" is signalling they haven't run the comparison on their own data with a production-faithful split.</p>
+<h2 id="11-failure-modes-and-traps">11. Failure modes and traps</h2>
+<ul>
+<li><strong><code>num_leaves</code> blow-up:</strong> copying a Kaggle config (<code>num_leaves=255</code>, <code>min_data_in_leaf=20</code>, lr 0.01, 5000 trees) onto 50k production rows → memorisation, terrible calibration, drift fragility. Scale complexity to data.</li>
+<li><strong>Leakage via features:</strong> post-transaction fields, target-encoded features computed without out-of-fold discipline, velocity counters including the current transaction. Boosting finds leakage faster than any other model — suspiciously perfect validation is a leakage alarm, not a celebration.</li>
+<li><strong>Random-split validation on time-ordered data:</strong> inflates metrics; always time/group split for fraud, credit, churn.</li>
+<li><strong>Uncalibrated probabilities in money maths:</strong> ranking ≠ probability. Calibrate (Platt/isotonic) on a held-out, recent window; re-check calibration after every retrain and under drift.</li>
+<li><strong>Imbalance hacks without recalibration:</strong> <code>scale_pos_weight=50</code> destroys probability meaning; fix thresholds and metrics first.</li>
+<li><strong>Missingness shift:</strong> learned default directions assume train-time missingness mechanism; monitor per-feature missing rates and score distribution (PSI) in production.</li>
+<li><strong>High-cardinality ID memorisation:</strong> native categorical on user/merchant IDs; group rare levels, smooth, or target-encode properly.</li>
+<li><strong>GOSS + label noise:</strong> always-in-\(A\\) mislabelled outliers get dedicated leaves. Clean labels, robust loss, <code>min_gain_to_split</code>.</li>
+<li><strong>Feature importance misreading:</strong> split-count importance favours high-cardinality/continuous features; use gain importance + SHAP, and never present importance as causality to stakeholders.</li>
+<li><strong>Monotonicity violations:</strong> higher income → higher predicted default in a pocket of the tree space fails risk review; use <code>monotone_constraints</code> where domain logic is certain, and test partial dependence.</li>
+<li><strong>Serving skew:</strong> categorical encoding, binning, or feature definitions differ train vs serve; version the exact preprocessing with the model artifact; shadow-score before full rollout.</li>
+<li><strong>Silent version/seed drift:</strong> unpinned LightGBM version or unset seeds → irreproducible retrains in regulated contexts.</li>
+</ul>
+<h2 id="12-pm-lens-product-business-and-governance">12. PM lens: product, business, and governance</h2>
+<ul>
+<li><strong>Why PMs should care about training speed:</strong> LightGBM's speed is not an engineering vanity metric — it determines iteration velocity (how many hypotheses/week), retrain cadence under drift (daily vs weekly fraud models), and feasibility of per-segment / per-country models. A 10× faster trainer changes the product roadmap.</li>
+<li><strong>Latency and cost:</strong> inference is tree traversal — \(M\\) trees × depth comparisons; 800 trees × depth ~8 is trivially &lt;5 ms in native code, but Python-loop serving or huge ensembles (10k trees) can blow a 50 ms budget. Model size, tree count, and serving runtime are product constraints to specify up front.</li>
+<li><strong>Decision design over model design:</strong> the model outputs a score; the product is thresholds, step-up flows, review queues, appeal paths, and reason codes. Own the precision/recall/alert-budget trade-off in business units (₹ prevented vs ₹ friction), not AUC points.</li>
+<li><strong>Explainability and regulation:</strong> SHAP values → top reason codes for adverse action (credit declines, account freezes). Know what your regulator requires (e.g. fair-lending / adverse-action reason specificity, model risk management documentation, challenger models) and whether a boosted ensemble + SHAP satisfies it or a scorecard must remain champion for that decision.</li>
+<li><strong>Fairness:</strong> leaf-wise trees exploit proxy features efficiently — postcode/device/language can proxy protected attributes. Test outcome rates by segment, consider constrained feature sets, and document the trade-off; "the model found it" is not a defence.</li>
+<li><strong>Monitoring as a feature:</strong> score PSI, calibration-in-the-large, precision at alert budget, missing-rate drift, categorical-mix drift, delayed-label performance (fraud labels arrive weeks late — design label-maturity windows). Budget for this in the roadmap; an unmonitored LightGBM model is a liability with a half-life.</li>
+<li><strong>Build vs buy / platform:</strong> LightGBM is open-source (MIT, Microsoft) — no licence cost, but you own MLOps: feature store consistency, retraining pipelines, model registry, rollback. Price that honestly against vendor fraud/credit platforms.</li>
+</ul>
+<h2 id="13-interview-questions-with-model-answers">13. Interview questions with model answers</h2>
+<p><strong>Q1. Explain leaf-wise vs level-wise growth and the hyperparameter consequences.</strong></p>
+<p>Level-wise splits all leaves at a depth before going deeper; complexity = <code>max_depth</code>, trees balanced, some splits near-zero gain. Leaf-wise always splits the max-gain leaf (priority queue) until <code>num_leaves</code>; asymmetric, lower loss per leaf, faster convergence — but can grow deep memorising branches, so control via <code>num_leaves</code> + <code>min_data_in_leaf</code> + <code>min_gain_to_split</code>, not <code>max_depth</code> alone. <code>num_leaves=31</code> ≈ balanced depth 5 in leaf count, not in shape.</p>
+<p><strong>Q2. Derive why GOSS is unbiased and when you'd use it.</strong></p>
+<p>Keep top-\(a\\) fraction by \(|g_i|\\), sample small-gradient remainder with inclusion probability \(p\\), amplify sampled gradients by \(1/p\\) (paper: \((1-a)/b\\)). Expectation of amplified sampled gradient = true gradient, so split-gain estimates are unbiased with lower variance than uniform subsampling because dominant large-gradient terms are exact. Use on large \(n\\) where histogram cost dominates; skip on small data or noisy labels; don't combine with bagging.</p>
+<p><strong>Q3. What is EFB and when does it help?</strong></p>
+<p>Exclusive Feature Bundling: features rarely non-zero together are merged into one feature via offset bin ranges, found by greedy graph colouring of the conflict graph with small allowed conflict rate. Lossless for perfectly exclusive features; big speedups on sparse one-hot/indicator data; useless on dense data.</p>
+<p><strong>Q4. How does histogram binning affect accuracy and speed?</strong></p>
+<p>Features binned to ≤255 quantile-aware bins (<code>uint8</code>); split search evaluates ≤255 thresholds/feature/leaf; histogram subtraction reuses parent histograms. Cost becomes ~\(O(\text{features} \times n)\\) construction + small search; accuracy loss negligible on noisy data, but exact policy thresholds may need engineered binaries; raising <code>max_bin</code> costs linearly.</p>
+<p><strong>Q5. LightGBM vs XGBoost — choose for a 30k-row credit model and a 50M-row fraud model.</strong></p>
+<p>30k credit: XGBoost or CatBoost, or LightGBM with small <code>num_leaves</code> (15), large <code>min_data_in_leaf</code>, strong validation — leaf-wise overfits small data; explainability/monotonicity may favour scorecard challenger. 50M fraud: LightGBM (histograms + GOSS + EFB), distributed/GPU if needed, early stopping, calibration, drift monitoring. Justify by data scale, categorical profile, latency, governance — not brand loyalty.</p>
+<p><strong>Q6. Your LightGBM validation AUC is 0.99. Reaction?</strong></p>
+<p>Suspect leakage first: post-outcome features, target encoding without folds, random split on time data, duplicates across split. Audit feature timestamps and split discipline before celebrating; check a time-based holdout and feature ablation.</p>
+<p><strong>Q7. How do you handle class imbalance (0.5% positives)?</strong></p>
+<p>Keep log-loss objective, evaluate PR-AUC / precision at operating budget, tune threshold on validation, consider <code>min_sum_hessian_in_leaf</code>; use <code>scale_pos_weight</code> only with recalibration afterwards. Never SMOTE-oversample before splitting; usually unnecessary for GBDT.</p>
+<p><strong>Q8. Probabilities feed expected-loss pricing. What's missing from a raw LightGBM score?</strong></p>
+<p>Calibration. Boosted scores rank well but are typically over/under-confident; fit isotonic/Platt on recent held-out data, verify calibration curves by segment, monitor calibration drift, and only then multiply by exposure/amount.</p>
+<p><strong>Q9. How does LightGBM split categorical features, and what breaks with 500k categories?</strong></p>
+<p>Sort categories by gradient statistic, scan partition points (Fisher-style), with <code>min_data_per_group</code>, <code>cat_smooth</code>, <code>cat_l2</code>, <code>max_cat_threshold</code> controls. 500k ID-like levels memorise labels; group rare levels, out-of-fold target encode, or use CatBoost/embeddings; define unseen-category behaviour explicitly.</p>
+<p><strong>Q10. Design monitoring for a production LightGBM fraud model.</strong></p>
+<p>Input drift (missing rates, categorical mix, PSI per top feature), score drift (PSI, alert rate at fixed threshold), performance with delayed labels (precision/recall at budget on matured labels), calibration-in-the-large, segment fairness slices, latency/error rates, champion–challenger and rollback criteria, retrain triggers (schedule + drift thresholds).</p>
+<h2 id="14-practice-problems-with-solutions">14. Practice problems (with solutions)</h2>
+<p><strong>P1.</strong> A balanced depth-6 tree has how many leaves? Your LightGBM config has <code>num_leaves=63, min_data_in_leaf=20</code> on 40,000 rows. Critique.</p>
+<p><em>Solution:</em> \(2^6 = 64\\) leaves. 63 leaves × ≥20 rows is feasible arithmetically but leaf-wise growth will concentrate depth on noisy pockets; 20-row leaves on 40k rows have huge variance in leaf weights \(w^* = -G/(H+\lambda)\\). Raise <code>min_data_in_leaf</code> to ~100–200, consider <code>num_leaves=15–31</code>, add <code>feature_fraction/bagging</code>, early stop on a time-based validation set, and compare against XGBoost/CatBoost/logistic baselines.</p>
+<p><strong>P2.</strong> GOSS with \(a=0.2\\), sampling small-gradient instances at inclusion probability \(p=0.125\\). What amplification factor, and what fraction of data is scanned per tree?</p>
+<p><em>Solution:</em> Amplification \(= 1/p = 8\\) (equivalently \((1-a)/b\\) with \(b = p(1-a) = 0.1\\)). Scanned fraction \(= a + p(1-a) = 0.2 + 0.1 = 0.30\\), i.e. 30% of rows per tree — ~3.3× histogram saving, with unbiased gradient-sum estimates.</p>
+<p><strong>P3.</strong> Features A (bins 0–9) and B (bins 0–19) are never both non-zero. Bundle them: what values does the bundle take, and how is a split "B ≤ 5" expressed?</p>
+<p><em>Solution:</em> Store A as-is (0–9), B offset by +10 (10–29), 0 = both zero/missing. Bundle range 0–29. "B ≤ 5 (and B non-zero)" corresponds to bundle values in \([11, 15]\\) (B=1..5 → 11..15); split search over bundle thresholds recovers equivalent partitions, e.g. threshold at 15.5 separates B≤5 from B&gt;5 plus A-non-zero rows — exact recovery relies on exclusivity, which is why allowed conflict rate must stay small.</p>
+<p><strong>P4.</strong> Validation PR-AUC keeps improving to 3,000 trees at lr 0.01, but production precision at fixed alert budget degrades after week 2. Give three hypotheses and checks.</p>
+<p><em>Solution:</em> (1) Distribution drift / adversarial adaptation — check PSI, feature missing rates, score distribution vs training. (2) Label delay / feedback loop — blocked transactions never generate fraud labels, so training data is selectively labelled; check label maturity and approval-rate changes. (3) Overfit ensemble fragile to shift — 3,000 deep leaf-wise trees memorised period-specific patterns; compare a smaller/regularised challenger in shadow mode, check calibration drift. Actions: shorten retrain cadence, recent-window training, drift-triggered retrain, champion–challenger promotion criteria.</p>
+<p><strong>P5.</strong> Estimate inference cost: 900 trees, average depth 9, 50 ms budget. Feasible?</p>
+<p><em>Solution:</em> ~900 × 9 ≈ 8,100 comparisons per score — microseconds in native/ONNX runtime, well within budget; risk is Python per-row overhead and feature-fetch latency, not tree traversal. Batch scoring and feature-store latency dominate; measure p99 end-to-end, not model-only.</p>
+<h2 id="15-cheat-sheet">15. Cheat sheet</h2>
+<ul>
+<li><strong>Model:</strong> additive trees, second-order objective, \(w_j^* = -G_j/(H_j+\lambda)\\), gain formula §1.</li>
+<li><strong>Leaf-wise:</strong> split max-gain leaf until <code>num_leaves</code>; asymmetric; tune <code>num_leaves</code> + <code>min_data_in_leaf</code> together; 31 leaves ≈ depth-5 balanced in count only.</li>
+<li><strong>Histogram:</strong> ≤255 bins, <code>uint8</code>, histogram subtraction; missing → learned direction.</li>
+<li><strong>GOSS:</strong> keep top-\(a\\) \(|g_i|\\), sample rest, amplify by inverse inclusion prob. \((1-a)/b\\); unbiased, lower variance than uniform; large \(n\\) only; no bagging with GOSS.</li>
+<li><strong>EFB:</strong> bundle mutually exclusive sparse features via greedy graph colouring; sparse data only.</li>
+<li><strong>Categorical:</strong> gradient-sorted partition search; <code>cat_smooth</code>, <code>min_data_per_group</code>; group rare/ID levels; unseen → default side.</li>
+<li><strong>Start config:</strong> lr 0.03, <code>num_leaves</code> 31–63, <code>min_data_in_leaf</code> 50–100, <code>feature_fraction</code> 0.8, bagging 0.8/1, L2 1–5, early stopping 100 on business metric, time/group split.</li>
+<li><strong>Always:</strong> calibrate probabilities for money maths; SHAP reason codes; monotonicity where domain-certain; drift + calibration monitoring; pin version + seeds.</li>
+<li><strong>vs XGBoost:</strong> LightGBM faster/leaf-wise/higher overfit risk on small data; XGBoost level-wise/regularised/mature constraints; CatBoost best categorical defaults.</li>
+</ul>
+<h2 id="16-sources">16. Sources</h2>
+<ul>
+<li>Ke, G. et al. (2017). <em>LightGBM: A Highly Efficient Gradient Boosting Decision Tree.</em> NeurIPS 2017. https://papers.nips.cc/paper_files/paper/2017/hash/6449f44a102fde848669bdd9eb6b76fa-Abstract.html</li>
+<li>LightGBM official documentation — Features (leaf-wise growth, GOSS, EFB, histogram, categorical): https://lightgbm.readthedocs.io/en/latest/Features.html</li>
+<li>LightGBM parameters reference: https://lightgbm.readthedocs.io/en/latest/Parameters.html</li>
+<li>LightGBM Python API / training with early stopping: https://lightgbm.readthedocs.io/en/latest/Python-API.html</li>
+<li>LightGBM GitHub repository (Microsoft): https://github.com/microsoft/LightGBM</li>
+<li>Chen, T. &amp; Guestrin, C. (2016). <em>XGBoost: A Scalable Tree Boosting System.</em> KDD 2016. https://arxiv.org/abs/1603.02754</li>
+<li>Prokhorenkova, L. et al. (2018). <em>CatBoost: unbiased boosting with categorical features.</em> NeurIPS 2018. https://arxiv.org/abs/1706.09516</li>
+<li>Fisher, W. D. (1958). On grouping for maximum homogeneity. <em>JASA</em> — basis for optimal categorical partitioning.</li>
+<li>Lundberg, S. &amp; Lee, S.-I. (2017). <em>A Unified Approach to Interpreting Model Predictions</em> (SHAP). https://arxiv.org/abs/1705.07874</li>
+</ul></article><nav class='pager'><a href='0089f-xgboost.html'>&larr; XGBoost — Complete Deep Dive</a><a class='next' href='0090-embeddings-concept.html'>embeddings concept &rarr;</a></nav>
+<footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#1-definition-and-one-sentence-intuition'>1. Definition and one-sentence intuition</a><a class='toc-2' href='#2-leaf-wise-vs-level-wise-growth'>2. Leaf-wise vs level-wise growth</a><a class='toc-3' href='#2-1-level-wise-xgboost-default-classic-gbdt'>2.1 Level-wise (XGBoost default, classic GBDT)</a><a class='toc-3' href='#2-2-leaf-wise-best-first-lightgbm-default'>2.2 Leaf-wise / best-first (LightGBM default)</a><a class='toc-3' href='#2-3-diagram-leaf-wise-vs-level-wise'>2.3 Diagram: leaf-wise vs level-wise</a><a class='toc-2' href='#3-histogram-based-split-finding'>3. Histogram-based split finding</a><a class='toc-2' href='#4-goss-gradient-based-one-side-sampling-derivation'>4. GOSS — Gradient-based One-Side Sampling (derivation)</a><a class='toc-3' href='#4-1-problem'>4.1 Problem</a><a class='toc-3' href='#4-2-algorithm'>4.2 Algorithm</a><a class='toc-3' href='#4-3-why-the-reweighting-makes-it-approximately-unbiased'>4.3 Why the reweighting makes it (approximately) unbiased</a><a class='toc-3' href='#4-4-practical-reading'>4.4 Practical reading</a><a class='toc-2' href='#5-efb-exclusive-feature-bundling-derivation'>5. EFB — Exclusive Feature Bundling (derivation)</a><a class='toc-3' href='#5-1-problem'>5.1 Problem</a><a class='toc-3' href='#5-2-idea-graph-colouring'>5.2 Idea: graph colouring</a><a class='toc-3' href='#5-3-practical-reading'>5.3 Practical reading</a><a class='toc-2' href='#6-native-categorical-feature-handling'>6. Native categorical feature handling</a><a class='toc-2' href='#7-hyperparameters-that-actually-matter'>7. Hyperparameters that actually matter</a><a class='toc-2' href='#8-worked-example-hypothetical'>8. Worked example (hypothetical)</a><a class='toc-2' href='#9-code'>9. Code</a><a class='toc-2' href='#10-lightgbm-vs-xgboost-vs-catboost'>10. LightGBM vs XGBoost vs CatBoost</a><a class='toc-2' href='#11-failure-modes-and-traps'>11. Failure modes and traps</a><a class='toc-2' href='#12-pm-lens-product-business-and-governance'>12. PM lens: product, business, and governance</a><a class='toc-2' href='#13-interview-questions-with-model-answers'>13. Interview questions with model answers</a><a class='toc-2' href='#14-practice-problems-with-solutions'>14. Practice problems (with solutions)</a><a class='toc-2' href='#15-cheat-sheet'>15. Cheat sheet</a><a class='toc-2' href='#16-sources'>16. Sources</a></aside>
+</div>
+<div id="searchOverlay" hidden><div class="search-box">
+<input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
+<div id="searchResults"></div></div></div>
+<div id="selToolbar" hidden><button data-act="copy">Copy</button><button data-act="chatgpt">ChatGPT</button><button data-act="claude">Claude</button></div>
+<script src="assets/app.js"></script>
+</body></html>
