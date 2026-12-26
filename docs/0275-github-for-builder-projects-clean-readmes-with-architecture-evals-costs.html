@@ -468,59 +468,70 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="github-for-builder-projects-clean-readmes-with-architecture-evals-costs">GitHub for builder projects (clean READMEs with architecture, evals, costs)</h1>
-<blockquote>E3. Portfolio and personal brand [P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>GitHub for builder projects (clean READMEs with architecture, evals, costs) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>GitHub for builder projects (clean READMEs with architecture, evals, costs) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state GitHub for builder projects (clean READMEs with architecture, evals, costs) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break GitHub for builder projects (clean READMEs with architecture, evals, costs) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>GitHub for builder projects means using public repositories as evidence of hands-on AI product skill: working code or prototypes, documented in READMEs that explain the problem, architecture, evaluation results, and costs. For an AI PM, the repository is not judged as production engineering; it is judged as proof you can build, measure, and reason about trade-offs without waiting for a team.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A hiring manager will spend perhaps ninety seconds on a repository before deciding whether to dig deeper. The README is therefore the product: it must state what was built, why, how well it works, and what it costs, before any code is read. Repositories that open with installation instructions and no results signal a tutorial follower; repositories that open with an eval table and failure analysis signal a product thinker who builds.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>GitHub README: problem -&gt; demo -&gt; architecture -&gt; evaluation table
+  -&gt; cost/latency -&gt; limitations; clean repo = builder credibility</code></pre>
+<h2 id="how-it-works">How it works</h2>
+<p>A README structure that serves both skimmers and probers:</p>
+<pre><code># Project name - one-line outcome statement
+Problem: user, pain, why AI (and why not rules alone)
+Demo: screenshot/GIF or sample input-output pairs
+Architecture: diagram or short list - model, retrieval, tools, storage
+Evaluation: dataset size/source, metrics, baseline, results table
+Cost &amp; latency: per-task cost estimate, p50/p95 latency, model choices
+Failure modes: 3 real examples, mitigations, known limits
+Run it: setup steps, environment variables, sample data
+Roadmap: next improvement and the eval that would prove it</code></pre>
+<p>Repository hygiene matters: meaningful commit history rather than one giant upload, no secrets or API keys ever committed, a licence file, issues or notes showing iteration, and pinned repositories on your profile limited to your best three to six. Code quality bar for a PM: readable, modular enough to explain, with prompts and eval scripts visible as first-class artefacts — prompt versions and golden sets are product decisions, so show them. Include the eval harness itself; a script that reproduces your results table is worth more than the table alone.</p>
+<p>Choose projects that mirror target-role problems: document extraction, support drafting, transaction categorisation, eval tooling. Small and finished beats large and abandoned; archive or delete tutorial forks that dilute the profile.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply GitHub for builder projects (clean READMEs with architecture, evals, costs) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether GitHub for builder projects (clean READMEs with architecture, evals, costs) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical repository: "invoice-extractor — extracts payee, amount, and due date from invoice photos for small-business payments." README opens with results: 200 labelled invoices, field-level accuracy 94% amount, 91% payee, 88% due date; baseline rules-only parser 71% amount accuracy; cost roughly 0.01 per invoice at current API prices, labelled estimate; p95 latency 2.8 seconds. Architecture: image preprocessing, hosted vision model with structured output, validation rules (amount cross-check, date sanity), confidence threshold routing low-confidence fields to user confirmation. Failures: handwritten amounts, multi-currency invoices, rotated scans — each with an example and mitigation status. Roadmap: fine-tuned small model for cost reduction, gated on matching 94% amount accuracy on the same golden set. A reviewer now knows the problem, the quality, the cost, and the judgement — in one screen.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Repository style</th><th>Signal</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>Tutorial fork, stock README</td><td>Learning activity</td><td>No original judgement shown</td></tr>
+<tr><td>Demo app, no eval</td><td>Building energy</td><td>Toy; quality unknown</td></tr>
+<tr><td>Project + eval table + failures</td><td>Product-grade thinking</td><td>Takes longer to document</td></tr>
+<tr><td>Many half-finished repos</td><td>Breadth of interest</td><td>Abandonment pattern</td></tr>
+<tr><td>Few finished, pinned, maintained</td><td>Focus and follow-through</td><td>Narrower visible range</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-off: building time versus documentation time. A rough rule is one hour of README and eval write-up per four hours of building; undocumented work is invisible work. Also weigh public code against employer IP: never publish work code, data, or prompts from a job; rebuild personal versions from scratch if a concept overlaps.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain GitHub for builder projects (clean READMEs with architecture, evals, costs) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Secrets committed:</strong> API keys in history, even if later removed; rotate and scrub.</li>
+<li><strong>README as install manual</strong> with no problem, results, or costs.</li>
+<li><strong>No eval:</strong> accuracy claims with no dataset, baseline, or method.</li>
+<li><strong>Cherry-picked examples</strong> only; failure cases absent, credibility lost.</li>
+<li><strong>Abandoned profile:</strong> last commit years ago while claiming current builder skills.</li>
+<li><strong>Employer IP leakage:</strong> copied code, prompts, or data from work projects.</li>
+<li><strong>Unrunnable project:</strong> missing dependencies or sample data; reviewers give up.</li>
+<li><strong>Inflated claims</strong> in README that the code and eval script do not support.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: "Talk me through this repository's architecture."</strong></p>
+<p>Model answer: user flow first, then model role, data flow, validation, and where human confirmation sits — matching the README diagram.</p>
+<p><strong>Q: "How did you build your eval set?"</strong></p>
+<p>Model answer: source, size, labelling process, edge-case inclusion, and how you avoided tuning on the test set.</p>
+<p><strong>Q: "What would break first at 100x volume?"</strong></p>
+<p>Model answer: cost per task, rate limits, latency tail, and the failure class that scales worst — with the mitigation order.</p>
+<p><strong>Q: "Why this model and not a cheaper one?"</strong></p>
+<p>Model answer: quality delta on your golden set versus cost delta, with the threshold at which you would switch.</p>
+<p><strong>Q: "What did building this teach you that reading would not?"</strong></p>
+<p>Model answer: a concrete lesson — for example, structured-output failures clustering on one field — and how it changed your product judgement.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>README order: outcome, problem, demo, architecture, eval results, cost/latency, failures, run instructions.</li>
+<li>Show prompt versions and the eval harness as first-class artefacts.</li>
+<li>Pin three to six finished projects; archive diluting work.</li>
+<li>Never commit secrets or employer IP; check history, not just current files.</li>
+<li>One hour of documentation per four hours of building.</li>
+<li>Every claim in the README must be reproducible from the repo.</li>
 </ul></article><nav class='pager'><a href='0274-writing-cadence-one-substantive-post-week-from-current-study-build.html'>&larr; writing cadence (one substantive post/week from current study/build)</a><a class='next' href='0276-community-presence-fintech-ai-pm-communities-in-singapore-apac.html'>community presence (fintech/AI PM communities in Singapore/APAC &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

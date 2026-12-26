@@ -468,59 +468,67 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="linkedin-as-primary-surface-headline-about-experience-bullets-aligned-to-narrative-featured-artefacts">LinkedIn as primary surface (headline, about, experience bullets aligned to narrative, featured artefacts)</h1>
-<blockquote>E3. Portfolio and personal brand [P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>LinkedIn as primary surface (headline, about, experience bullets aligned to narrative, featured artefacts) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>LinkedIn as primary surface (headline, about, experience bullets aligned to narrative, featured artefacts) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state LinkedIn as primary surface (headline, about, experience bullets aligned to narrative, featured artefacts) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break LinkedIn as primary surface (headline, about, experience bullets aligned to narrative, featured artefacts) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>LinkedIn as a primary surface means treating your profile as the main public evidence of your professional narrative — the page recruiters, hiring managers, and peers check before and after meeting you. Its components are the headline, the About section, experience bullets, and featured artefacts, all aligned to one story: the roles you want, the problems you solve, and the proof you have done it.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Most profiles are archives: job titles and duties in reverse chronological order. A primary-surface profile is an argument. The headline states your positioning, the About section tells the through-line, experience bullets prove it with outcomes, and featured items let a sceptic verify in one click. Recruiters search by keywords and skim in seconds; hiring managers read for coherence between the profile and the CV you sent. Misalignment between the two is a quiet credibility tax.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>LinkedIn: headline (role|domain|proof) -&gt; about (narrative)
+  -&gt; experience bullets (metrics) -&gt; featured artefacts (portfolio)</code></pre>
+<h2 id="how-it-works">How it works</h2>
+<p><strong>Headline</strong> (220 characters): role identity, domain, and differentiator, with searchable terms. Formula:</p>
+<pre><code>[Target role] | [domain/problem area] | [proof or specialism]
+e.g. AI Product Manager | Fraud, risk and payments AI | Evals, model risk, shipped decision systems</code></pre>
+<p>Avoid "aspiring" if you already do the work, avoid vague superlatives, and include the exact job-title variants recruiters search for.</p>
+<p><strong>About</strong> (roughly 150–250 words): first person, three moves — what you do and for whom, the evidence thread across your career, and what you are focused on now. One or two specific numbers beat adjectives. End with the topics you write or speak about, which invites relevant contact.</p>
+<p><strong>Experience bullets:</strong> three to five per role, outcome-first, mirroring CV language exactly for titles and dates. Structure: action, scope, metric, method. "Led threshold and review-queue redesign for transaction monitoring; alert volume −30% while confirmed-fraud catch rate held above 82%" beats "responsible for fraud product." Keep confidential details out; use ranges or percentages where needed, and only numbers you can defend in an interview and a reference check.</p>
+<p><strong>Featured artefacts:</strong> pin two to four items — a teardown, a builder project with eval results, a substantive post, a talk. Each should open instantly and match the narrative. Rotate as newer work appears; a featured section frozen two years ago signals inactivity.</p>
+<p>Consistency pass: headline, About, top experience role, and CV must tell the same story in the same vocabulary. Then maintain lightly — profile updated when roles or proof points change, not rewritten weekly.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply LinkedIn as primary surface (headline, about, experience bullets aligned to narrative, featured artefacts) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether LinkedIn as primary surface (headline, about, experience bullets aligned to narrative, featured artefacts) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical before: headline "Product Manager at [Company] | MBA | Passionate about technology." About: a paragraph of duties. Bullets: "Managed roadmap, worked with stakeholders, launched features." After: headline "AI Product Manager | Payments risk and fraud decisioning | Evaluation, thresholds, human-in-the-loop systems." About opens: "I build AI decision systems where being wrong costs money — fraud scoring, dispute automation, agent review queues. Across data and product roles I have owned the layer between model output and business outcome: thresholds, guardrails, and the metrics that prove quality." Bullets carry the hypothetical-but-defensible numbers from real work. Featured: an eval-results write-up and a payments teardown. A recruiter searching "AI product manager fraud" now finds the profile, and a hiring manager reading it meets the same person the CV described.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Element</th><th>Archive style</th><th>Primary-surface style</th></tr></thead><tbody>
+<tr><td>Headline</td><td>Title + employer</td><td>Role + domain + specialism, searchable</td></tr>
+<tr><td>About</td><td>Duties summary, third person</td><td>Narrative thread, evidence, current focus</td></tr>
+<tr><td>Bullets</td><td>Responsibilities</td><td>Outcomes with metrics and method</td></tr>
+<tr><td>Featured</td><td>Empty or random</td><td>2-4 proof artefacts, current</td></tr>
+<tr><td>Keywords</td><td>Incidental</td><td>Deliberate, matching target roles</td></tr>
+<tr><td>Tone</td><td>Formal, generic</td><td>Specific, first person, credible</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-off: visibility versus confidentiality and employer sensitivity. Public proof must never include non-public metrics, customer names, or roadmap details. Percentages, ranges, and anonymised descriptions usually preserve the signal without the breach — and if a number cannot be shared, the method and scope still can.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain LinkedIn as primary surface (headline, about, experience bullets aligned to narrative, featured artefacts) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Keyword stuffing</strong> that reads as spam and undermines credibility with human readers.</li>
+<li><strong>Title inflation:</strong> a headline claiming a role you have never held; background checks compare titles.</li>
+<li><strong>CV mismatch:</strong> different dates, titles, or metrics between profile and application.</li>
+<li><strong>Buzzword About</strong> with no numbers, artefacts, or specific problem area.</li>
+<li><strong>Stale featured section</strong> or links that no longer open.</li>
+<li><strong>Confidential leakage:</strong> internal metrics or unreleased product details posted for effect.</li>
+<li><strong>Over-claiming team outcomes</strong> as solo achievements; referees get asked.</li>
+<li><strong>Neglected basics:</strong> no photo, wrong location, closed contact settings while job searching.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: "I saw your profile — tell me about this project."</strong></p>
+<p>Model answer: the featured artefact should have a two-minute spoken version ready; anything pinned is fair game for probing.</p>
+<p><strong>Q: "Your headline says AI PM; your title says product manager. Explain."</strong></p>
+<p>Model answer: describe the actual AI decision work you own; positioning language is fine, invented titles are not.</p>
+<p><strong>Q: "Why do you write publicly about your work?"</strong></p>
+<p>Model answer: learning in public, clarifying your own thinking, and contributing to the practitioner community — with clear confidentiality boundaries.</p>
+<p><strong>Q: "What would your profile not tell me about you?"</strong></p>
+<p>Model answer: a genuine development area or working-style trait, showing the profile is positioning, not a mask.</p>
+<p><strong>Q: "How do you decide what to share publicly?"</strong></p>
+<p>Model answer: methods, lessons, and public artefacts yes; employer data, customer details, and unreleased plans never.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Headline formula: target role | domain | specialism, with searchable terms.</li>
+<li>About: 150–250 words, first person, evidence thread, current focus.</li>
+<li>Bullets: action, scope, metric, method; titles and dates match CV exactly.</li>
+<li>Featured: two to four current, opening, narrative-matching artefacts.</li>
+<li>Percentages and ranges instead of confidential absolutes.</li>
+<li>One story across headline, About, experience, and CV — same vocabulary.</li>
 </ul></article><nav class='pager'><a href='0271-mock-loops-with-scoring-rubric-and-weak-area-re-drills.html'>&larr; mock loops with scoring rubric and weak-area re-drills</a><a class='next' href='0273-portfolio-page-case-study-teardown-builder-projects-with-eval-results.html'>portfolio page (case study, teardown, builder projects with eval results) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

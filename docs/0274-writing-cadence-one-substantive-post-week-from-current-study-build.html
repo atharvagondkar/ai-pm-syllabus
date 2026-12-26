@@ -468,59 +468,65 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="writing-cadence-one-substantive-post-week-from-current-study-build">writing cadence (one substantive post/week from current study/build)</h1>
-<blockquote>E3. Portfolio and personal brand [P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>writing cadence (one substantive post/week from current study/build) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>writing cadence (one substantive post/week from current study/build) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state writing cadence (one substantive post/week from current study/build) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break writing cadence (one substantive post/week from current study/build) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>A writing cadence is a sustainable publishing rhythm — here, one substantive post per week drawn from current study or build work. Substantive means the post teaches something specific: a worked example, an eval result, a teardown insight, a mistake and its correction. The cadence exists to build a public record of expertise and to force clarity in your own learning, not to chase engagement metrics.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Writing is thinking made inspectable. A weekly post converts private study into a forcing function: you cannot publish a vague understanding of eval design, so you learn it properly. Over months, the archive becomes evidence — for recruiters, hiring managers, and peers — that your expertise is current and cumulative. The compounding asset is the back catalogue organised by theme, not any single post's performance.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Capture during study/build -&gt; draft one idea + worked example
+  -&gt; edit (cut 20%, check claims) -&gt; publish weekly -&gt; review monthly</code></pre>
+<h2 id="how-it-works">How it works</h2>
+<p>Run a simple production system:</p>
+<pre><code>Capture:  during study/build, note surprises, numbers, failure examples
+Draft:    60-90 min, one idea, worked example, one table or diagram
+Edit:     cut 20%, check every claim, label estimates, add sources
+Publish:  same day/time weekly; cross-post summary to professional network
+Review:   monthly - which posts drew substantive replies? update best ones</code></pre>
+<p>Source material from work already happening: a concept you just learned, explained with your own example; a builder project milestone with eval numbers; a teardown observation; a case-study practice insight. This keeps marginal cost low — the post is a by-product of learning, not a separate research project. Structure each post for skimmers: headline stating the insight, opening paragraph with the conclusion, body with the worked example, closing with the practical rule. Length follows substance; 600–1,000 words suits most topics.</p>
+<p>Quality bar: every post must contain at least one of — a number you measured, an example you constructed, a comparison table, or a failure you analysed. If none is present, it is opinion filler; hold it. Maintain a topic backlog of ten ideas so a busy week never means a blank page, and keep two finished drafts in reserve for travel or crunch periods. Engage with substantive comments; corrections acknowledged publicly build more credibility than flawless posting.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply writing cadence (one substantive post/week from current study/build) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether writing cadence (one substantive post/week from current study/build) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical twelve-week run while studying agent evaluation: week 1, "Pass@k versus pass^k: why reliability maths changes launch decisions" with a worked calculation; week 2, golden-set construction from your builder project, 120 cases, labelling disagreements analysed; week 3, LLM-as-judge calibration against human labels, agreement rate reported; week 4, a failure post — your judge model favouring longer answers, detection method, fix. By week 12 the archive contains a coherent mini-course on evals, each post linked to the next, and two hiring conversations have opened with "I read your eval series." Note the mechanics: every post came from that week's study, carried a number or example, and the series effect exceeded any individual post.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Cadence</th><th>Depth per post</th><th>Sustainability</th><th>Signal</th></tr></thead><tbody>
+<tr><td>Daily short posts</td><td>Low</td><td>Hard; quality decays</td><td>Presence, low expertise proof</td></tr>
+<tr><td>Weekly substantive</td><td>High</td><td>Sustainable with backlog</td><td>Cumulative expertise archive</td></tr>
+<tr><td>Monthly long essay</td><td>Very high</td><td>Easy, but slow compounding</td><td>Depth, low visibility rhythm</td></tr>
+<tr><td>Only when inspired</td><td>Variable</td><td>Gaps kill the archive effect</td><td>Unreliable</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-off: polish versus consistency. A good post weekly beats a perfect post monthly for archive-building, provided the quality bar holds. The moment cadence forces filler, drop to fortnightly rather than diluting — credibility is the asset, and filler spends it.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain writing cadence (one substantive post/week from current study/build) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Opinion filler:</strong> hot takes with no example, number, or analysis.</li>
+<li><strong>Recycled summaries</strong> of other people's articles with nothing added.</li>
+<li><strong>Confidential leakage:</strong> employer data or roadmap details dressed as lessons.</li>
+<li><strong>Engagement chasing:</strong> provocation and listicles that attract the wrong audience.</li>
+<li><strong>Cadence collapse:</strong> three posts, then silence for months; archive looks abandoned.</li>
+<li><strong>No backlog,</strong> so every week starts from a blank page under time pressure.</li>
+<li><strong>Unlabelled estimates</strong> presented as measured facts; readers in this field check.</li>
+<li><strong>Ignoring corrections</strong> in comments, or arguing defensively with critics.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: "Why do you write publicly?"</strong></p>
+<p>Model answer: to learn rigorously, build a verifiable record, and contribute to practitioner discussion — with confidentiality boundaries you can state.</p>
+<p><strong>Q: "Which post are you most proud of, and why?"</strong></p>
+<p>Model answer: the one with original measurement or analysis; summarise its finding and what it changed in your practice.</p>
+<p><strong>Q: "Has writing ever been wrong?"</strong></p>
+<p>Model answer: yes — name a correction you published and how you caught it; this signals intellectual honesty.</p>
+<p><strong>Q: "How do you find time alongside a full-time role?"</strong></p>
+<p>Model answer: posts are by-products of study and build work, produced through a backlog and reserve drafts; roughly two hours weekly.</p>
+<p><strong>Q: "What topics will you write about next?"</strong></p>
+<p>Model answer: the next study theme, showing the archive is a programme, not random output.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>One substantive post weekly, sourced from current study or build work.</li>
+<li>Quality bar: a measured number, constructed example, table, or analysed failure in every post.</li>
+<li>System: capture, draft 60–90 minutes, edit, publish same time, monthly review.</li>
+<li>Backlog of ten ideas, two reserve drafts; drop to fortnightly before publishing filler.</li>
+<li>Headline states insight; conclusion first; practical rule last.</li>
+<li>Acknowledge corrections publicly; credibility compounds.</li>
 </ul></article><nav class='pager'><a href='0273-portfolio-page-case-study-teardown-builder-projects-with-eval-results.html'>&larr; portfolio page (case study, teardown, builder projects with eval results)</a><a class='next' href='0275-github-for-builder-projects-clean-readmes-with-architecture-evals-costs.html'>GitHub for builder projects (clean READMEs with architecture, evals, costs) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

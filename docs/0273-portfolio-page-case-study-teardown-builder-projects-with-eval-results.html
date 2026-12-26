@@ -468,59 +468,68 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="portfolio-page-case-study-teardown-builder-projects-with-eval-results">portfolio page (case study, teardown, builder projects with eval results)</h1>
-<blockquote>E3. Portfolio and personal brand [P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>portfolio page (case study, teardown, builder projects with eval results) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>portfolio page (case study, teardown, builder projects with eval results) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state portfolio page (case study, teardown, builder projects with eval results) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break portfolio page (case study, teardown, builder projects with eval results) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>A portfolio page is a single public page that collects your proof of work: one or two case studies of shipped product work, a teardown of an existing product, and builder projects with evaluation results. For AI PM candidates it answers the question CVs cannot — can this person actually do the work, and how do they think when the model is wrong?</p>
+<h2 id="intuition">Intuition</h2>
+<p>Hiring managers are sceptical of claims and short on time. A portfolio converts assertion into inspection: the case study shows judgement on real constraints, the teardown shows product sense on a product you do not own, and the builder project shows hands-on fluency with models, prompts, and evals. Each artefact should be skimmable in three minutes and deep enough to survive thirty minutes of questioning, because anything published becomes interview material.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Portfolio: positioning -&gt; 1-2 case studies -&gt; teardown
+  -&gt; builder projects with eval results, cost and latency</code></pre>
+<h2 id="how-it-works">How it works</h2>
+<p>Structure the page as an argument, not a gallery:</p>
+<pre><code>Header:    name, positioning line, contact, CV link
+Case study 1-2: problem, your role, options, decision, metrics, lessons
+Teardown:  product, segment, journey pains, 3 proposals with trade-offs
+Builder project(s): what you built, architecture, eval set + results,
+                    cost/latency, failure examples, what you would do next
+Writing:   3-5 best posts, linked
+Footer:    topics you can speak on, availability for community sessions</code></pre>
+<p>Case studies must separate your decisions from the team's, anonymise confidential details, and include the metric movement with its attribution method. Teardowns should pick a product in your target domain, walk a real journey with screenshots you took yourself, and propose changes with prioritisation logic — including one proposal you reject and why. Builder projects are where AI PM portfolios differentiate: show the eval, not just the demo. Report dataset size and construction, the metric (accuracy, acceptance rate, rubric score), baseline comparison, cost per task, latency, and three failure examples with your analysis. A small project with honest evals beats an impressive demo with no measurement, because it mirrors production work.</p>
+<p>Keep the page fast, readable on mobile, and current. Date each artefact. Remove or archive work that no longer represents your level rather than letting it dilute the signal.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply portfolio page (case study, teardown, builder projects with eval results) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether portfolio page (case study, teardown, builder projects with eval results) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical builder project entry: "Dispute-letter drafter — given a transaction and a customer description, drafts a dispute summary for agent review. Built with a hosted LLM, retrieval over policy documents, structured output. Eval: 120 historical cases labelled by two reviewers; draft acceptance (sent with minor edits) 68%, major-edit 22%, reject 10%; average handle time in shadow test down from 11 to 7 minutes. Cost: roughly 0.04 per draft at current API pricing, labelled as an estimate. Failures: invented a policy clause in 3 of 120 cases — mitigated by citation-required output and a blocked-topics list; misread amounts when descriptions contained multiple transactions." That paragraph, with a link to the repo and eval table, tells a hiring manager more than any bullet about "AI strategy". The case study beside it shows the same thinking at organisational scale.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Artefact</th><th>Proves</th><th>Effort</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Shipped-work case study</td><td>Judgement, impact, collaboration</td><td>Medium; confidentiality care</td><td>Over-claiming scope</td></tr>
+<tr><td>Product teardown</td><td>Product sense, domain interest</td><td>Low-medium</td><td>Superficial feature lists</td></tr>
+<tr><td>Builder project with evals</td><td>Hands-on AI fluency, measurement</td><td>Medium-high</td><td>Demo without eval reads as toy</td></tr>
+<tr><td>Writing collection</td><td>Clarity, consistency, expertise</td><td>Ongoing</td><td>Volume over substance</td></tr>
+<tr><td>Certificates list</td><td>Course completion</td><td>Low</td><td>Weak signal alone; keep minimal</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-off: depth versus maintenance. Four strong, current artefacts outperform twelve stale ones. Budget a quarterly refresh — update metrics, replace the weakest item, check every link — or the portfolio begins arguing against you.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain portfolio page (case study, teardown, builder projects with eval results) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Demo without eval:</strong> a slick video, no dataset, no failure analysis.</li>
+<li><strong>Confidential case studies:</strong> employer metrics or customer details you had no right to publish.</li>
+<li><strong>Team outcomes as solo wins,</strong> exposed by the first probing question.</li>
+<li><strong>Teardown as feature wishlist</strong> with no segment, journey, or prioritisation.</li>
+<li><strong>Broken links, slow page, unreadable on mobile</strong> — craft signals matter for PMs.</li>
+<li><strong>Undated, stale artefacts</strong> implying your best work is years old.</li>
+<li><strong>Inflated metrics</strong> that differ from CV or reference accounts.</li>
+<li><strong>No contact path</strong> or positioning line; visitors cannot act on interest.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: "Walk me through your builder project's eval."</strong></p>
+<p>Model answer: dataset construction, labelling, metric definition, baseline, results, and the failure cluster you fixed first — in that order.</p>
+<p><strong>Q: "What would you build next on this project?"</strong></p>
+<p>Model answer: the improvement with the best quality-per-cost, what eval would prove it, and what you deliberately would not build.</p>
+<p><strong>Q: "Your teardown criticises our competitor — what about our product?"</strong></p>
+<p>Model answer: apply the same method live to their product, constructively, with segment and trade-offs; this is often the real test.</p>
+<p><strong>Q: "Which case study are you least proud of?"</strong></p>
+<p>Model answer: the one with the weakest outcome, what you learned, and what changed in your practice afterwards.</p>
+<p><strong>Q: "How do you choose what goes on the portfolio?"</strong></p>
+<p>Model answer: relevance to target roles, recency, and whether you can defend every number under questioning.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Page structure: positioning, case studies, teardown, builder projects, writing.</li>
+<li>Builder projects: architecture, eval set, results vs baseline, cost, latency, failures.</li>
+<li>Case studies: your decisions separated from team's; attribution method stated.</li>
+<li>Teardowns: segment, journey, prioritised proposals, one rejected idea.</li>
+<li>Date everything; quarterly refresh; remove diluting work.</li>
+<li>Publish only what you can defend for thirty minutes of probing.</li>
 </ul></article><nav class='pager'><a href='0272-linkedin-as-primary-surface-headline-about-experience-bullets-aligned-to-narrati.html'>&larr; LinkedIn as primary surface (headline, about, experience bullets aligned to narrative, featured artefacts)</a><a class='next' href='0274-writing-cadence-one-substantive-post-week-from-current-study-build.html'>writing cadence (one substantive post/week from current study/build) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

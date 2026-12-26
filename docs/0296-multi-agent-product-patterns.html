@@ -468,60 +468,82 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="multi-agent-product-patterns">Multi-agent product patterns</h1>
-<blockquote>L1. Agentic products &amp; harness era (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Multi-agent product patterns is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Multi-agent product patterns: orchestrator-worker, subagents, critic/reviewer, debate; cost and failure overhead vs single agent</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Multi-agent product patterns</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Orchestrator-worker</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Critic/reviewer, debate</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Cost and failure overhead vs single agent</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Multi-agent product patterns into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Multi-agent product patterns are architectures where several specialised agents collaborate under some coordination scheme — orchestrator and workers, planner and executor, critic and generator, or peer handoffs — instead of one agent doing everything. The pattern choice determines cost, latency, reliability, and debuggability, and is justified only when it beats a single well-equipped agent on measured task outcomes.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Specialisation helps humans because attention and expertise are scarce; for agents, the analogous scarcities are context and reliability. Splitting work isolates context (each agent sees only what it needs), allows parallel execution, and lets different models or prompts optimise different subtasks. But every handoff loses information, multiplies cost, and adds failure modes. The mature position is sceptical: multi-agent is a tool for specific structural problems, not a default architecture or a marketing claim.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>                 +------------------+
+   user task --&gt; |  orchestrator    |
+                 +---+----------+---+
+                     |          |
+              +------v---+  +---v-------+
+              | worker A |  | worker B  |  (scoped tools/context)
+              +------+---+  +---+-------+
+                     +-----+----+
+                           v
+                     merged result</code></pre>
+<h2 id="how-it-works">How it works</h2>
+<p>Common patterns and their product logic:</p>
+<pre><code>Orchestrator-worker: central agent decomposes, delegates, integrates
+                     - control and coherence; orchestrator is bottleneck
+Planner-executor:    plan first, then execute steps, replan on failure
+                     - inspectable plan; plan quality caps outcome
+Generator-critic:    one produces, another evaluates against rubric
+                     - quality lift; cost roughly doubles per iteration
+Peer handoff/swarm:  agents transfer control by expertise
+                     - flexible; loop and accountability risks
+Parallel specialists: independent subtasks run concurrently, results merged
+                     - latency win; merge conflicts need resolution rules</code></pre>
+<p>Design decisions: task decomposition boundaries (split by expertise or context need, not by org chart), shared state design (what each agent sees, blackboard versus message passing), result contracts (structured outputs the integrator can verify), budgets per agent and overall, loop prevention (handoff limits, progress checks), and trace design so a failure can be attributed to a specific agent and handoff. Evaluation must compare against the single-agent baseline on completion, quality, cost per successful task, and latency; patterns that win on quality but triple cost need a value justification.</p>
+<p>Start single-agent. Add agents when evidence shows context overload, parallelisable latency, or a verification gap that a critic demonstrably closes.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Multi-agent product patterns under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Multi-agent product patterns is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a credit-memo drafting product. Single agent baseline: drafts from financials and policy documents; quality rubric score 3.6 of 5, frequent missed policy clauses. Multi-agent design: researcher agent extracts financial facts with citations; drafter writes the memo from facts only; critic agent checks memo against policy checklist and arithmetic, returning specific defects; drafter revises once. Measured hypothetically on 80 historical cases: rubric score 4.3, policy-clause misses down 70%, cost per memo up 2.4x, latency up from 40 to 95 seconds. Product decision: adopt for memos above a value threshold where quality justifies cost; keep single-agent for small cases. Note the discipline — pattern adopted selectively, on measured lift, with the baseline comparison stated.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Pattern</th><th>Strength</th><th>Cost/risk</th></tr></thead><tbody>
+<tr><td>Single agent + tools</td><td>Simple, cheap, coherent</td><td>Context overload, no verification</td></tr>
+<tr><td>Orchestrator-worker</td><td>Control, parallel workers</td><td>Bottleneck, integration burden</td></tr>
+<tr><td>Planner-executor</td><td>Inspectable, resumable</td><td>Bad plans executed faithfully</td></tr>
+<tr><td>Generator-critic</td><td>Measurable quality lift</td><td>Cost/latency multiply per round</td></tr>
+<tr><td>Peer handoff</td><td>Flexible expertise routing</td><td>Loops, diffuse accountability</td></tr>
+<tr><td>Parallel specialists</td><td>Latency reduction</td><td>Merge conflicts, duplicated work</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Central trade-off: quality and parallelism against cost, latency, and failure surface. Every additional agent is another probabilistic component whose errors compound; reliability maths punishes long chains of individually decent agents. Verification points and result contracts are how patterns earn back that reliability.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Multi-agent product patterns in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Multi-agent by fashion:</strong> five agents where one with good tools suffices.</li>
+<li><strong>Handoff information loss:</strong> context summarised into uselessness at each transfer.</li>
+<li><strong>Looping peers</strong> passing a task back and forth without progress checks.</li>
+<li><strong>Cost explosion:</strong> critic iterations and parallel workers without budgets.</li>
+<li><strong>Unattributable failures:</strong> traces that cannot show which agent erred.</li>
+<li><strong>No baseline comparison:</strong> pattern adopted without single-agent benchmark.</li>
+<li><strong>Shared-state chaos:</strong> agents overwriting each other's work silently.</li>
+<li><strong>Accountability diffusion:</strong> no single owner for the final outcome.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: "When do multiple agents beat one?"</strong></p>
+<p>Model answer: context isolation, parallel latency, specialisation, or a verification gap — demonstrated against a single-agent baseline on quality and cost per successful task.</p>
+<p><strong>Q: "Which pattern for a research-and-report product?"</strong></p>
+<p>Model answer: orchestrator with parallel researcher workers and a critic on the final report, with result contracts and per-agent budgets.</p>
+<p><strong>Q: "How do you prevent agent loops?"</strong></p>
+<p>Model answer: handoff limits, progress checks against task state, budget ceilings, and escalation when iterations stop improving quality.</p>
+<p><strong>Q: "How do you evaluate a multi-agent system?"</strong></p>
+<p>Model answer: end-task completion and quality versus baseline, cost and latency per success, plus per-agent and handoff failure attribution from traces.</p>
+<p><strong>Q: "What is the biggest hidden cost?"</strong></p>
+<p>Model answer: information loss and error compounding at handoffs, plus debugging complexity; structured result contracts and tracing mitigate both.</p>
+<h2 id="applying-it">Applying it</h2>
+<p>Organisationally, multi-agent systems need an owner for the whole, not just owners per agent. Someone must own decomposition choices, result contracts, end-to-end evaluation, and the decision to simplify back to fewer agents when evidence warrants. Without that ownership, patterns accrete — a critic added here, a specialist there — until cost and complexity exceed the value any single addition created, and nobody can reconstruct why the system looks as it does.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Start single-agent; add agents on measured evidence, not fashion.</li>
+<li>Patterns: orchestrator-worker, planner-executor, generator-critic, handoff, parallel.</li>
+<li>Split by context need or expertise; define structured result contracts.</li>
+<li>Budgets per agent and overall; loop prevention and progress checks.</li>
+<li>Always benchmark against single-agent baseline on cost per successful task.</li>
+<li>Trace every handoff so failures are attributable.</li>
 </ul></article><nav class='pager'><a href='0295-long-running-and-background-agents.html'>&larr; Long-running and background agents</a><a class='next' href='0297-coding-agents-changing-pm-work.html'>Coding agents changing PM work &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#applying-it'>Applying it</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

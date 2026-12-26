@@ -468,59 +468,73 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="mcp-for-pms">MCP for PMs</h1>
-<blockquote>L1. Agentic products &amp; harness era (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>MCP for PMs is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>MCP for PMs: tools/resources/prompts, server trust, auth and permission scopes, registry/discovery, when MCP beats bespoke API integration</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Tools/resources/prompts</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Auth and permission scopes</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Registry/discovery, when MCP beats bespoke API integration</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break MCP for PMs into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>MCP, the Model Context Protocol, is an open standard for connecting AI applications to external tools, data sources, and services through a uniform interface. For PMs, MCP matters because it turns integrations from bespoke engineering into a composable ecosystem: a host application (the AI product) connects to MCP servers that expose tools, resources, and prompts, and any compliant client can use any compliant server.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Before a standard, every AI product integrated every tool separately — N products times M tools of custom work, each with its own auth, schema, and error handling. MCP is the USB-C move: define the connector once, and the ecosystem builds to it. The product consequence is that capability breadth stops being purely a function of your engineering backlog; it becomes a function of which servers you adopt, how you govern them, and how well your harness presents their tools to the model.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Host app] &lt;-&gt; [MCP client] &lt;-&gt; [MCP server: tools/resources/prompts]
+Consume servers for breadth; publish yours for distribution
+Consent + authorisation + audit at the host/server boundary</code></pre>
+<h2 id="how-it-works">How it works</h2>
+<p>The architecture has three roles:</p>
+<pre><code>Host:    the AI application the user interacts with; owns the model,
+         consent, and policy
+Client:  connector inside the host maintaining a session with one server
+Server:  exposes capabilities over the protocol:
+           Tools     - callable functions with schemas (actions, queries)
+           Resources - readable data (files, records, context)
+           Prompts   - reusable templated workflows
+Transport: local (stdio) or remote (HTTP-based), with authorisation
+           for remote servers</code></pre>
+<p>PM-relevant decisions: which servers to support or build; how tools are described so the model selects them correctly (descriptions are product copy for a model reader); permission and consent UX — users approve server access and sensitive tool calls; trust and vetting of third-party servers, since a malicious or sloppy server can mislead the model through tool descriptions and results; and observability across server boundaries. Tool count is a real constraint: exposing hundreds of tools degrades model selection accuracy and consumes context, so curation, grouping, and progressive disclosure of tools are product design problems.</p>
+<p>Building your own MCP server is also a distribution decision: it makes your product's capabilities available inside other AI hosts, turning your service into infrastructure other agents call.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply MCP for PMs under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether MCP for PMs is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a finance operations assistant needs transaction lookup, case notes, and refund execution. Without MCP: three custom integrations, each with auth and schema work, repeated for every new host surface. With MCP: the payments platform team publishes an internal MCP server exposing <code>get_transaction</code>, <code>list_cases</code>, and <code>issue_refund</code> (the last gated by approval policy in the host). The assistant's host connects, the model discovers tool schemas, and a second internal tool — a risk investigation copilot — reuses the same server next quarter with no new integration. Measured hypothetically: integration time per new host drops from weeks to days; the governance work concentrates in one place — server-side authorisation, audit logging of every tool call, and host-side consent for refunds. The PM's roadmap shifts from building integrations to curating capability and trust.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Strength</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>Bespoke integrations</td><td>Full control, tailored UX</td><td>N×M cost, slow capability growth</td></tr>
+<tr><td>MCP adoption (consume servers)</td><td>Ecosystem breadth, reuse</td><td>Third-party trust, tool overload</td></tr>
+<tr><td>MCP server (publish yours)</td><td>Distribution into other hosts</td><td>Support burden, versioning duty</td></tr>
+<tr><td>Plain APIs + custom tool layer</td><td>Familiar, flexible</td><td>Reinvents discovery/consent patterns</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-offs centre on control versus leverage. Consuming servers accelerates capability but imports trust and quality variance; publishing a server gains distribution but commits you to compatibility and support. In regulated settings, internal servers with strong authorisation and audit usually precede any third-party server adoption.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain MCP for PMs in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Tool overload:</strong> hundreds of tools exposed; model selection accuracy and context suffer.</li>
+<li><strong>Unvetted servers:</strong> tool descriptions or results manipulating model behaviour (prompt injection via tool output).</li>
+<li><strong>Consent theatre:</strong> users approving broad access without understanding scope.</li>
+<li><strong>No audit trail</strong> across server boundaries; incidents become unreconstructable.</li>
+<li><strong>Schema neglect:</strong> vague tool descriptions causing chronic mis-selection.</li>
+<li><strong>Versioning surprises:</strong> server changes breaking host behaviour silently.</li>
+<li><strong>Treating MCP as the product:</strong> protocol adoption without a user problem it solves.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: "What is MCP and why does it matter commercially?"</strong></p>
+<p>Model answer: an open standard connecting AI hosts to tool/data servers; it collapses N×M integrations, making capability breadth an ecosystem and governance decision.</p>
+<p><strong>Q: "Would you build an MCP server for your product?"</strong></p>
+<p>Model answer: if other agents calling your capability creates distribution or lock-in, yes — with authorisation, audit, and versioning treated as product requirements.</p>
+<p><strong>Q: "What are MCP's risks?"</strong></p>
+<p>Model answer: untrusted servers, injection through tool results, consent scope, tool overload degrading selection; mitigations are vetting, gating, curation, tracing.</p>
+<p><strong>Q: "MCP versus plain APIs?"</strong></p>
+<p>Model answer: APIs remain the substrate; MCP adds discovery, schemas, and interaction patterns designed for model consumption.</p>
+<p><strong>Q: "How do you decide which tools to expose?"</strong></p>
+<p>Model answer: by task analysis and measured selection accuracy; curate and group, disclose progressively, remove tools that confuse more than help.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Host, client, server; servers expose tools, resources, prompts.</li>
+<li>Value: N×M integrations collapse into a composable ecosystem.</li>
+<li>Tool descriptions are copy written for a model reader; curate tool count.</li>
+<li>Consent, authorisation, and audit are product requirements, not plumbing.</li>
+<li>Publishing a server is a distribution decision with support duties.</li>
+<li>Vet third-party servers; tool results are an injection surface.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>Model Context Protocol, "The 2026-07-28 Specification" (stateless revision — pin the protocol version you build against): https://blog.modelcontextprotocol.io/posts/2026-07-28/</li>
 </ul></article><nav class='pager'><a href='0289-agent-harness-as-product-surface.html'>&larr; Agent harness as product surface</a><a class='next' href='0291-a2a-and-agent-to-agent-delegation.html'>A2A and agent-to-agent delegation &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#sources'>Sources</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

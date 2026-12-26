@@ -468,61 +468,74 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="long-running-and-background-agents">Long-running and background agents</h1>
-<blockquote>L1. Agentic products &amp; harness era (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Long-running and background agents is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Long-running and background agents: checkpointing, resumability, notifications, supervision inbox, exception queues</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Long-running and background agents</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Checkpointing</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Notifications</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Supervision inbox</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Exception queues</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Long-running and background agents into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Long-running and background agents execute tasks over extended periods — minutes to days — without continuous user attention: monitoring, researching, preparing, and acting when conditions are met. They differ from conversational agents in state management, scheduling, interruption handling, and how results are delivered, because the user is absent for most of the work.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Many valuable tasks are not conversations: watch this portfolio, prepare tomorrow's briefing, reconcile these accounts overnight, chase these approvals. Background agents convert waiting time into work, but absence changes the design contract. The user cannot correct course mid-task, may return to a changed world, and needs a trustworthy account of what happened while they were gone. Reliability, resumability, and reporting matter more than conversational charm.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>user request --&gt; queue --&gt; agent run (checkpointed state)
+                              |  minutes..days, tools/events
+                              v
+                    progress / approval ping --&gt; resume --&gt; result
+                    (no open chat window required)</code></pre>
+<h2 id="how-it-works">How it works</h2>
+<p>Core design elements:</p>
+<pre><code>Trigger:     schedule, event, condition, or user request with deadline
+State:       durable checkpointing; resume after failure or restart
+Budget:      token, tool-call, time, and spend ceilings per run
+Permissions: autonomy envelope scoped for unattended action
+Progress:    status visibility without demanding attention
+Delivery:    summary artefact, exceptions highlighted, actions logged
+Interruption: user can pause, redirect, or cancel; agent handles
+              changed inputs on resume</code></pre>
+<p>State and idempotency are the engineering heart: a background agent that crashes mid-payment and retries must not pay twice, so actions need idempotency keys and checkpointed progress. Context management over long horizons requires summarisation and external memory rather than ever-growing transcripts. Scheduling design includes backoff on failures, avoiding thundering herds at popular times, and respecting quiet hours for notifications. Delivery design is product-critical: lead with outcome and exceptions, link evidence, state what was not done and why, and make every autonomous action inspectable.</p>
+<p>Measure: completion rate, cost per completed run, exception rate, user correction rate on delivered work, and stale-result rate — work invalidated by changes during execution.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Long-running and background agents under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Long-running and background agents is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: an overnight reconciliation agent for a small-business finance product. Trigger: 02:00 daily. Task: match the day's transactions to invoices, flag anomalies, draft a morning summary. Envelope: read-only on accounts, may draft but not send customer messages, may create tasks for humans. Checkpoints after each account; idempotency keys on task creation so a restart does not duplicate flags. Budget ceiling per run with graceful degradation — if exceeded, process highest-value accounts first and report the remainder as pending. Delivery at 07:30: summary card — 1,240 transactions matched, 17 anomalies ranked by value, 3 drafted customer messages awaiting approval, full action log linked. Hypothetical pilot: manual reconciliation time down from 90 to 20 minutes daily, anomaly detection earlier by a day, zero unauthorised sends. The product value is the morning artefact and the exception list, not the overnight activity itself.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Mode</th><th>Strength</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>Conversational agent</td><td>Immediate correction, clarity</td><td>User time consumed, no waiting work</td></tr>
+<tr><td>Background scheduled agent</td><td>Works unattended, predictable</td><td>Stale inputs, reporting burden</td></tr>
+<tr><td>Event-triggered agent</td><td>Timely response</td><td>Trigger storms, false positives</td></tr>
+<tr><td>Long-running interactive task</td><td>Deep work with oversight</td><td>Session fragility, attention cost</td></tr>
+<tr><td>Batch workflow (non-agent)</td><td>Deterministic, cheap</td><td>No judgement on exceptions</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-off: autonomy over time versus control. The longer the unattended window, the tighter the envelope and the stronger the reporting must be. Deterministic workflows remain better where judgement is unnecessary; background agents earn their place on exception-heavy, judgement-requiring work.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Long-running and background agents in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Non-idempotent retries</strong> duplicating payments, messages, or records.</li>
+<li><strong>Silent failure:</strong> run dies overnight, user discovers at deadline.</li>
+<li><strong>Stale-world actions:</strong> executing on inputs that changed during the run.</li>
+<li><strong>Notification spam</strong> from over-eager triggers; users disable the agent entirely.</li>
+<li><strong>Budget runaway</strong> across long horizons without ceilings or alerts.</li>
+<li><strong>Uninspectable work:</strong> summary without action log or evidence links.</li>
+<li><strong>No interruption path:</strong> user cannot pause or cancel a misdirected run.</li>
+<li><strong>Context collapse</strong> on long tasks without summarisation or external state.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: "How do background agents differ from chat agents as products?"</strong></p>
+<p>Model answer: user absence changes everything — durable state, idempotency, budgets, scoped autonomy, exception-based delivery, interruption handling.</p>
+<p><strong>Q: "How do you prevent duplicate actions on retry?"</strong></p>
+<p>Model answer: idempotency keys, checkpointed progress, and action logs checked before re-execution.</p>
+<p><strong>Q: "What should the morning report contain?"</strong></p>
+<p>Model answer: outcome first, exceptions ranked, actions taken with evidence links, what was not done and why, approvals awaiting the user.</p>
+<p><strong>Q: "When is a background agent the wrong choice?"</strong></p>
+<p>Model answer: deterministic, judgement-free work belongs in workflows; high-error-cost irreversible actions need humans present.</p>
+<p><strong>Q: "How do you bound cost and risk overnight?"</strong></p>
+<p>Model answer: per-run budgets, tight autonomy envelope, anomaly alerts, graceful degradation, kill switch.</p>
+<h2 id="applying-it">Applying it</h2>
+<p>Cost governance needs explicit design because background work lacks a user watching the meter. Per-run ceilings, daily aggregate caps, model routing by task difficulty, and alerts on anomalous spend prevent the classic incident where a looping agent quietly consumes a month of budget. Report cost alongside outcomes in the delivery artefact, so value per run stays visible and the agent must continually justify its unattended operation.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Design for absence: durable state, idempotency, budgets, scoped autonomy.</li>
+<li>Delivery artefact leads with outcome and exceptions; full action log linked.</li>
+<li>Interruption, pause, and cancel paths are mandatory.</li>
+<li>Handle stale inputs on resume; report what was not done.</li>
+<li>Measure completion, cost per run, exceptions, corrections, staleness.</li>
+<li>Deterministic work stays in workflows; agents handle judgement and exceptions.</li>
 </ul></article><nav class='pager'><a href='0294-autonomy-levels-and-autonomy-envelope.html'>&larr; Autonomy levels and autonomy envelope</a><a class='next' href='0296-multi-agent-product-patterns.html'>Multi-agent product patterns &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#applying-it'>Applying it</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

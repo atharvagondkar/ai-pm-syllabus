@@ -468,59 +468,70 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="background-check-readiness-accurate-dates-titles-documents">background-check readiness (accurate dates/titles/documents). ---</h1>
-<blockquote>E4. Job-search operating system [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>background-check readiness (accurate dates/titles/documents). --- is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>background-check readiness (accurate dates/titles/documents). --- — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state background-check readiness (accurate dates/titles/documents). --- in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break background-check readiness (accurate dates/titles/documents). --- into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Background-check readiness means your documented history — employment dates, job titles, education, and identity documents — is accurate, consistent across every surface, and quickly providable when an employer verifies it. Checks range from simple employment and education confirmation to extensive screening in regulated financial roles, and discrepancies, even innocent ones, delay or end offers.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Background checks are where small embellishments meet records. A title upgraded on a CV, dates rounded by a few months to hide a gap, a degree described as completed when it was not — each is discoverable through HR systems, university registries, and reference calls. In regulated finance, integrity findings follow you between employers. Readiness is therefore both defensive (nothing to find) and operational (documents ready, explanations prepared for legitimate complexities).</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Per role: legal employer, exact title, start/end dates, location
+Education + identity/right-to-work documents ready before checks start</code></pre>
+<h2 id="how-it-works">How it works</h2>
+<p>Audit your own record before any employer does:</p>
+<pre><code>For each role:    legal employer name, exact title on contract/HR record,
+                  start and end month/year, location, manager name
+Education:        institution, qualification, completion date, certificate
+Documents:        identity, address history, right-to-work evidence,
+                  certificates - scanned, legible, current
+Consistency:      CV = profile = application form = reference accounts
+Gaps/complexity:  career breaks, contracting, title changes, mergers -
+                  factual one-line explanations prepared</code></pre>
+<p>Title accuracy deserves care: internal titles, market titles, and HR-record titles often differ. Use the HR title, or the market title with the HR title available on request, and never a level you did not hold. Dates should match payroll reality to the month; if you genuinely cannot recall, check contracts, payslips, or tax records rather than guessing. Contracting and agency arrangements should name both the agency and the client accurately, since verification may contact either.</p>
+<p>Prepare a document folder before final rounds so requests are answered within a day; slow document provision reads as reluctance. If a check will surface something legitimate but complicated — a dismissed role, a qualification in progress, a name change — disclose it to the recruiter early with context, rather than letting the report introduce it. Employers distinguish candour about complexity from concealment far more than candidates expect.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply background-check readiness (accurate dates/titles/documents). --- under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether background-check readiness (accurate dates/titles/documents). --- is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical audit finds three issues. One: CV says "Senior Product Manager" for a role whose HR title was "Product Manager II" — corrected to the HR title, with senior-scope bullets carrying the seniority signal honestly. Two: a role's end date is off by two months because a notice period was counted differently — corrected to the payroll end date, gap explanation updated. Three: a certification listed as held is actually exam-passed with certificate pending — relabelled accurately with expected date. Total correction time: one evening. Alternative timeline: the same items surface in a screening report three weeks into notice period, triggering questions, delay, and in the worst case a withdrawn offer after resignation. The audit is cheap insurance bought before it is needed.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Item</th><th>Common inaccuracy</th><th>Correct handling</th></tr></thead><tbody>
+<tr><td>Job title</td><td>Market upgrade over HR title</td><td>HR title; scope shown in bullets</td></tr>
+<tr><td>Dates</td><td>Rounded months, hidden gaps</td><td>Payroll-accurate; gaps explained</td></tr>
+<tr><td>Education</td><td>In-progress as completed</td><td>Exact status and expected date</td></tr>
+<tr><td>Employer name</td><td>Client named, agency omitted</td><td>Both, with arrangement stated</td></tr>
+<tr><td>Certification</td><td>Course attended as certified</td><td>Precise credential status</td></tr>
+<tr><td>Metrics</td><td>Inflated or borrowed</td><td>Measured/labelled estimates only</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-off: presentation polish versus record accuracy. Every presentation choice must survive the record check; where polish and record conflict, record wins and the narrative adjusts. Candidates sometimes fear exact titles undersell them — bullets, scope, and references carry seniority far more safely than an upgraded title.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain background-check readiness (accurate dates/titles/documents). --- in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Title inflation</strong> discovered against HR records.</li>
+<li><strong>Date rounding</strong> that creates overlaps or hides gaps inconsistently across documents.</li>
+<li><strong>Education or certification overclaim,</strong> the most commonly verified and least forgiven category.</li>
+<li><strong>Inconsistent surfaces:</strong> CV, profile, and application form telling different histories.</li>
+<li><strong>Slow document provision</strong> creating suspicion where none was warranted.</li>
+<li><strong>Undisclosed complexity</strong> introduced by the screening report instead of by you.</li>
+<li><strong>Referees briefed differently</strong> from the documented record.</li>
+<li><strong>Resigning before checks clear</strong> when your history has any complexity at all.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: "Your title here differs from your profile. Which is correct?"</strong></p>
+<p>Model answer: the HR-record title, with the market-facing description explained; this should never be a surprise question if your audit was done.</p>
+<p><strong>Q: "There is a gap between these roles. What happened?"</strong></p>
+<p>Model answer: factual, brief, unapologetic — study, family, travel, job search — with anything productive you did.</p>
+<p><strong>Q: "Can you provide documents for your qualifications?"</strong></p>
+<p>Model answer: yes, within a day, from the prepared folder; speed itself is the signal.</p>
+<p><strong>Q: "Is there anything a background check might flag?"</strong></p>
+<p>Model answer: disclose legitimate complexity early with context; candour here is scored as integrity.</p>
+<p><strong>Q: "Why did you leave this role after a short tenure?"</strong></p>
+<p>Model answer: honest, specific, non-bitter reasons consistent with what referees will say.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Audit before employers do: titles, dates, education, employer names.</li>
+<li>HR-record title always; seniority signalled by scope and bullets.</li>
+<li>Dates payroll-accurate to the month; gaps explained in one factual line.</li>
+<li>Document folder ready before final rounds; answer requests within a day.</li>
+<li>Disclose legitimate complexity early; never let the report introduce it.</li>
+<li>CV, profile, application, and referees must tell one identical history.</li>
 </ul></article><nav class='pager'><a href='0286-joining-logistics-and-handover-planning.html'>&larr; Joining logistics and handover planning</a><a class='next' href='0288-training-foundation-models-research-level-maths-proofs-cuda-kernel-optimisation.html'>Training foundation models, research-level maths/proofs, CUDA/kernel optimisation, novel architecture research, long cer &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

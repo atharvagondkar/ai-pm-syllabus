@@ -468,59 +468,67 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="mock-loops-with-scoring-rubric-and-weak-area-re-drills">mock loops with scoring rubric and weak-area re-drills</h1>
-<blockquote>E2. Case and loop craft [P0/L2–L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>mock loops with scoring rubric and weak-area re-drills is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>mock loops with scoring rubric and weak-area re-drills — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state mock loops with scoring rubric and weak-area re-drills in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break mock loops with scoring rubric and weak-area re-drills into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>A mock loop is a simulated full interview process — several rounds across product sense, execution, behavioural, and technical topics, ideally with different interviewers — scored against a rubric, followed by targeted re-drills on the weakest areas. It converts interview preparation from unstructured practice into a measurement system: baseline, diagnosis, focused repetition, re-test.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Single mock interviews feel useful but diagnose poorly: one interviewer's taste dominates, and improvement is unmeasurable. A loop with a shared rubric produces comparable scores across rounds and across weeks, so you can see whether your metrics answers actually improved or merely felt smoother. The re-drill step is where gains happen — repeating the specific sub-skill that scored lowest, under time pressure, until it holds.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Mock loop -&gt; scored rubric per round -&gt; weakest area -&gt; targeted re-drill
+  -&gt; re-mock; track scores over time, not vibes</code></pre>
+<h2 id="how-it-works">How it works</h2>
+<p>Define the rubric before the first mock. A practical five-dimension scale, scored 1–5 per round:</p>
+<pre><code>Structure      - framing, decomposition, signposting
+User &amp; market  - segment specificity, pain evidence
+Analysis       - sizing, metric logic, assumption labelling
+Decision       - clear recommendation, trade-offs, cut lines
+Communication  - clarity, listening, handling pushback
+AI depth (AI PM rounds) - error cost, eval plan, oversight, unit cost</code></pre>
+<p>Score anchors matter: 3 means "would pass a typical loop", 5 means "interviewer would advocate strongly", 1 means "dimension absent". Interviewers score independently and write one evidence sentence per dimension; scores without evidence cannot be drilled. Run the loop in one or two sittings to simulate fatigue, with realistic round lengths. Afterwards, aggregate: find the dimension with the lowest average and the round type with the lowest total. Design re-drills as narrow repetitions — for weak metrics, ten rounds of "define success for X" in five minutes each; for weak structure, opening three minutes of varied cases only. Re-test with a fresh loop after one to two weeks of drills, using different prompts to avoid memorisation effects.</p>
+<p>Track scores in a simple table over time. Two rules: never drill everything at once (one primary weakness per cycle), and never count a drill as progress without a re-test under realistic conditions.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply mock loops with scoring rubric and weak-area re-drills under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether mock loops with scoring rubric and weak-area re-drills is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical baseline loop scores: product sense 3.4 average, execution 3.0, behavioural 4.0, technical 2.8. Dimension analysis: Analysis averages 2.6 across rounds — sizing is hand-waved, assumptions unlabelled; AI depth 2.7 — eval plans vague. Drill plan for ten days: daily 20-minute sizing reps (market size, funnel maths, cost-per-task) with written assumption labels; three eval-design reps (given a feature, define golden set, metrics, launch gate in eight minutes). Re-test loop with new prompts: Analysis 3.5, AI depth 3.4, technical round 3.6. Next weakest dimension becomes Decision under pushback, so the following cycle drills defend-and-update responses. Note the pattern: each cycle has one primary target, measured before and after. Total preparation time is the same as unstructured practice; the allocation is what changes.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Practice method</th><th>Strength</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>Solo answer rehearsal</td><td>Cheap, flexible</td><td>No pushback, self-scored generously</td></tr>
+<tr><td>Single mock with a peer</td><td>Real interaction, feedback</td><td>One taste, no trend data</td></tr>
+<tr><td>Full mock loop with rubric</td><td>Comparable scores, fatigue realism</td><td>Scheduling cost, needs 3-4 people</td></tr>
+<tr><td>Recorded self-review</td><td>Catches filler, pacing, structure</td><td>Cannot simulate challenge</td></tr>
+<tr><td>Paid coaching mocks</td><td>Calibrated interviewers</td><td>Cost; variable quality</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-off: realism versus frequency. Full loops are expensive to organise, so run them every two to three weeks as measurement events, and use narrow drills and single mocks between them as training. A loop without drills is just repeated testing; drills without loops drift from real conditions.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain mock loops with scoring rubric and weak-area re-drills in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Scores without evidence sentences</strong> — nothing concrete to drill.</li>
+<li><strong>Same prompts reused</strong> until answers are memorised; re-tests must use fresh material.</li>
+<li><strong>Drilling strengths</strong> because they feel good, while the weakest dimension caps your loop outcome.</li>
+<li><strong>Friendly interviewers</strong> who never push back; brief them to challenge assumptions.</li>
+<li><strong>Rubric drift:</strong> anchors loosen as scores rise; keep written anchors fixed.</li>
+<li><strong>No fatigue simulation:</strong> real loops stack rounds; performance in round four is the test.</li>
+<li><strong>Feedback overload:</strong> twenty improvement points, none prioritised; one primary target per cycle.</li>
+<li><strong>Confusing fluency with quality:</strong> smoother delivery of the same weak analysis.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: "How have you prepared for this process?"</strong></p>
+<p>Model answer: briefly describe structured practice — mock loops, rubric, weakest-area drills — without overselling; it signals coachability and seriousness.</p>
+<p><strong>Q: "What is your weakest interview area?"</strong></p>
+<p>Model answer: name the dimension your mocks actually flagged, the drill you ran, and the measured improvement; honesty plus system beats a disguised strength.</p>
+<p><strong>Q: "How do you handle feedback you disagree with?"</strong></p>
+<p>Model answer: seek the evidence behind it, test it in the next rep, and keep what measurably helps — mirroring how you would handle product feedback.</p>
+<p><strong>Q: "Tell me about a time you improved at something through deliberate practice."</strong></p>
+<p>Model answer: baseline, diagnosis, drill design, re-test result; the mock-loop story itself works if told with numbers.</p>
+<p><strong>Q: "How will you ramp in this role?"</strong></p>
+<p>Model answer: same system applied to the job — map stakeholders and metrics, find the weakest knowledge area, drill it with real artefacts, review at 30/60/90 days.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Rubric first: structure, user/market, analysis, decision, communication, AI depth; 1–5 with anchors.</li>
+<li>Every score needs an evidence sentence.</li>
+<li>One primary weakness per cycle; narrow timed re-drills; re-test on fresh prompts.</li>
+<li>Full loop every two to three weeks as measurement; drills between as training.</li>
+<li>Simulate fatigue; brief mock interviewers to push back.</li>
+<li>Track scores over time in a table; fluency is not progress without score movement.</li>
 </ul></article><nav class='pager'><a href='0270-handling-hints-and-pushback.html'>&larr; handling hints and pushback</a><a class='next' href='0272-linkedin-as-primary-surface-headline-about-experience-bullets-aligned-to-narrati.html'>LinkedIn as primary surface (headline, about, experience bullets aligned to narrative, featured artefacts) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

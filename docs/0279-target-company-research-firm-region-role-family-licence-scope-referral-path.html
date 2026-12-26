@@ -468,60 +468,70 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="target-company-research-firm-region-role-family-licence-scope-referral-path">Target company research (firm, region, role family, licence/scope, referral path)</h1>
-<blockquote>E4. Job-search operating system [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Target company research (firm, region, role family, licence/scope, referral path) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Building an evidence-based target list: firm and region, role family, licence and product scope, AI maturity, team signals, and referral paths</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Building an evidence-based target list</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Firm and region</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Licence and product scope, AI maturity</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>And referral paths</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Target company research (firm, region, role family, licence/scope, referral path) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Target company research is the systematic evaluation of potential employers before applying: the firm's business and market position, the region and regulatory licence under which the role operates, the role family and team scope, and the realistic referral path into the organisation. Its output is a prioritised target list with reasons, replacing spray-and-pray applications with deliberate selection.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Applications are investments of scarce preparation time, and interview processes reveal fit late if you have not researched early. Research inverts the funnel: you disqualify firms whose business model, culture, or role scope mismatch your goals before spending weeks in their process, and you enter chosen processes with specific knowledge that itself becomes interview advantage. The research artefact — a one-page brief per firm — also powers tailored CVs, outreach messages, and "why this firm" answers.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Target firm research: business -&gt; role/team -&gt; licence/scope
+  -&gt; referral path -&gt; tailored application (not spray-and-pray)</code></pre>
+<h2 id="how-it-works">How it works</h2>
+<p>Build a brief per target firm covering five blocks:</p>
+<pre><code>Business:   products, customers, revenue model, growth, funding/profitability,
+            recent launches, known challenges
+Role:       team scope, manager (if known), level, core problems,
+            AI surface - models owned vs vendor tools used
+Licence/scope: regulated activities, which entity employs, compliance
+            maturity, product constraints the licence imposes
+Region:     market size, competitors, language/culture norms,
+            cost-of-living and compensation context
+Path in:    alumni, community contacts, referrers, recruiter relationships,
+            open roles matching your family, application timing</code></pre>
+<p>Sources: company site and product itself (use it, screenshot journeys), annual reports or funding announcements, regulatory registers for licence scope, job descriptions across teams (they reveal strategy), employee profiles for team composition, community conversations, and reputable industry press. Score each firm on fit dimensions that matter to you — problem interest, learning slope, manager quality signals, compensation band, stability, values — with weights you set in advance, so enthusiasm for a brand does not override a poor role fit.</p>
+<p>Maintain the list as a living table: tier (priority, opportunistic, watch), brief link, contacts, open roles, last updated. Review monthly; firms move tiers as roles open and information arrives. Twenty well-researched targets beat two hundred unresearched applications on every measure that matters: response rate, interview performance, and decision quality at offer stage.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Target company research (firm, region, role family, licence/scope, referral path) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Target company research (firm, region, role family, licence/scope, referral path) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical brief, condensed: "Firm: mid-size payments company, merchant acquiring plus payouts, profitable, growing 25% yearly (press reports, labelled). Role: AI PM, risk decisioning — owns scoring thresholds and merchant review queues; team of six, manager ex-fraud-ops. Licence: e-money licence in its home market, partner-bank model elsewhere — implies approval workflows and audit requirements similar to my experience. Region: competitive hiring market, compensation band from two data points roughly matches target. Path: one community contact on the product team, one alumnus in engineering; open role matches fraud family. Fit score high on problem interest and learning; watch item — vendor model dependency limits model ownership." That brief takes ninety minutes to build and pays back in outreach quality, interview specificity, and a clear-eyed offer decision.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Response quality</th><th>Preparation depth</th><th>Decision quality</th></tr></thead><tbody>
+<tr><td>Mass applications</td><td>Low, generic</td><td>Shallow per firm</td><td>Poor; fit discovered late</td></tr>
+<tr><td>Researched target list (15-25)</td><td>Higher, tailored</td><td>Deep briefs</td><td>Strong; disqualify early</td></tr>
+<tr><td>Only dream firms (3-5)</td><td>High focus</td><td>Very deep</td><td>Fragile; no alternatives</td></tr>
+<tr><td>Recruiter-led only</td><td>Variable</td><td>Depends on recruiter</td><td>Biased to their inventory</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-off: research depth versus market coverage. Diminishing returns set in after a solid brief; the goal is decision-grade understanding, not a consulting report. Timebox briefs, reuse the template, and let interview processes themselves fill remaining gaps through your questions.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Target company research (firm, region, role family, licence/scope, referral path) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Brand-led targeting:</strong> famous names with roles that mismatch your family or level.</li>
+<li><strong>Licence blindness:</strong> not understanding what the firm's regulatory scope permits or forbids product-wise.</li>
+<li><strong>Stale research:</strong> funding, leadership, or strategy changed since the brief was written.</li>
+<li><strong>No path in:</strong> perfect firm, no contacts, no open role, no plan to create either.</li>
+<li><strong>Research as procrastination:</strong> endless briefs, no applications or outreach.</li>
+<li><strong>Single-source claims:</strong> one press article treated as established fact; triangulate.</li>
+<li><strong>Ignoring red flags:</strong> churn signals, glass-door patterns, repeated reposting of the same role.</li>
+<li><strong>Undated, unweighted scores</strong> that cannot be compared across firms.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: "What do you know about our business?"</strong></p>
+<p>Model answer: products, customers, revenue logic, current strategic challenge — from your brief, in your own words, ending with where the role fits.</p>
+<p><strong>Q: "Who are our competitors and how do we differ?"</strong></p>
+<p>Model answer: two or three named competitors, the axis of differentiation, and where the firm is vulnerable.</p>
+<p><strong>Q: "What would you investigate in your first month?"</strong></p>
+<p>Model answer: the open questions from your brief — metric baselines, model ownership, approval paths — framed as a learning plan.</p>
+<p><strong>Q: "Why us over [competitor]?"</strong></p>
+<p>Model answer: specific fit reasons from research — problem, team scope, licence posture — without disparaging the competitor.</p>
+<p><strong>Q: "What concerns do you have about joining us?"</strong></p>
+<p>Model answer: your brief's watch item, asked constructively; researched concerns build trust.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Brief per firm: business, role, licence/scope, region, path in.</li>
+<li>Score fit with pre-set weights; tier the list; review monthly.</li>
+<li>Use the product yourself; check regulatory registers for licence scope.</li>
+<li>Fifteen to twenty-five researched targets beat mass applications.</li>
+<li>Timebox research; it must feed outreach, CV tailoring, and interviews.</li>
+<li>Watch for red flags: churn, reposted roles, strategy whiplash.</li>
 </ul></article><nav class='pager'><a href='0278-no-fabricated-metrics-ever.html'>&larr; no fabricated metrics, ever</a><a class='next' href='0280-role-family-cv-variants-ai-platform-risk-fraud-payments-ai-automation-copilots.html'>role-family CV variants (AI platform, risk/fraud, payments, AI automation/copilots) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

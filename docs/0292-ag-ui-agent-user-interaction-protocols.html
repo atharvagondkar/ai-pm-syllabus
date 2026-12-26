@@ -468,60 +468,79 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="ag-ui-agent-user-interaction-protocols">AG-UI / agent-user interaction protocols</h1>
-<blockquote>L1. Agentic products &amp; harness era (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>AG-UI / agent-user interaction protocols is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>AG-UI / agent-user interaction protocols: streaming agent state, tool-call visibility, interrupts and human steering in product UX</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>AG-UI / agent-user interaction protocols</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Streaming agent state</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Tool-call visibility</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Interrupts and human steering in product UX</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break AG-UI / agent-user interaction protocols into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>AG-UI, agent-user interaction protocols, standardise how agents communicate with user interfaces: streaming text and tool activity, shared state between agent and app, user interrupts and approvals, and frontend-rendered structured components driven by tool, activity and custom events (generative UI is a pattern built on the protocol, not a core event guarantee). The protocol layer separates agent logic from frontend implementation, so the same agent can drive web, mobile, or embedded interfaces consistently.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Chat text alone is a poor interface for agents that act. Users need to see what the agent is doing, inspect intermediate results, correct course mid-task, approve consequential actions, and interact with structured artefacts — tables, forms, charts, confirmation cards — rather than paragraphs. Without a protocol, every product hand-builds streaming, state sync, and approval plumbing. AG-UI-style standards make these interactions composable and consistent, the way HTTP standardised document exchange.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Agent backend --typed events--&gt; UI: RUN_STARTED, tool calls,
+  STATE_SNAPSHOT/DELTA, text stream, RUN_FINISHED (or interrupt)
+User approves/edits in UI -&gt; resume run with the answer</code></pre>
+<h2 id="how-it-works">How it works</h2>
+<p>Core interaction primitives a PM should know:</p>
+<pre><code>Event stream:   tokens, tool-call starts/results, progress, errors -
+                rendered as live activity, not a spinner
+Shared state:   agent and UI read/write a common state object
+                (cart, form, plan) with synchronisation both ways
+Interrupts:     run ends with an interrupt outcome listing what is
+                pending; client resumes with a new run answering each
+                interrupt (approval, clarification, or input)
+Generative UI:  agent requests structured components (table, chart,
+                confirmation card) rendered natively by the app
+Lifecycle:      run started/finished, cancellation, resume after
+                disconnect</code></pre>
+<p>Product decisions: what activity to surface (transparency versus noise — show consequential steps, summarise trivial ones); where interrupts sit (approval before irreversible actions, clarification when ambiguity is expensive); how shared state resolves conflicts when user and agent edit simultaneously; and which components the agent may generate, with validation so a malformed or manipulative component cannot mislead. In finance, confirmation cards deserve special design: amount, recipient, fees, and reversibility stated plainly, with approval bound to exactly what was displayed.</p>
+<p>Measure interaction quality: approval-gate precision, interrupt frequency, task completion after interrupt, time-to-first-visible-progress, and user correction rates on shared state.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply AG-UI / agent-user interaction protocols under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether AG-UI / agent-user interaction protocols is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: an expense-management agent prepares a reimbursement submission. Event stream shows it reading receipts, matching transactions, flagging two anomalies — visible progress instead of a blank wait. Shared state holds the expense table; the user edits a miscategorised row while the agent works, and the agent incorporates the correction. Interrupt: one receipt exceeds policy limit; the agent pauses with a confirmation card showing amount, policy clause, and options — submit with justification, split, or exclude. The user chooses justification, types one line, and the agent completes submission, returning a summary card with totals and reference number. Hypothetical pilot results: completion rate up from 71% to 88% versus chat-only version, support contacts about submission status down by half. The model did not change; the interaction protocol did.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Interface approach</th><th>Strength</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>Plain chat text</td><td>Simple, universal</td><td>Actions invisible, approvals clumsy</td></tr>
+<tr><td>Custom streaming + cards</td><td>Tailored UX</td><td>Rebuilt per product, inconsistent</td></tr>
+<tr><td>AG-UI-style protocol</td><td>Reusable, stateful, interruptible</td><td>Standard maturity, learning curve</td></tr>
+<tr><td>Fully generative UI</td><td>Flexible, agent-driven</td><td>Validation, trust, accessibility risk</td></tr>
+<tr><td>Traditional forms + AI assist</td><td>Predictable, auditable</td><td>Less adaptive to open-ended tasks</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-off: agent flexibility versus interface predictability. The more UI the agent generates, the more validation, accessibility, and trust design the product must supply. Constrain generation to a vetted component catalogue for consequential actions; allow freer composition for informational displays.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain AG-UI / agent-user interaction protocols in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Spinner blindness:</strong> long agent runs with no visible progress; users abandon or duplicate-submit.</li>
+<li><strong>Approval ambiguity:</strong> user approves something different from what executes; bind approval to displayed details.</li>
+<li><strong>State conflicts:</strong> user and agent edits overwriting each other silently.</li>
+<li><strong>Interrupt overload:</strong> constant clarifications training users to click through.</li>
+<li><strong>Unvalidated generated components</strong> displaying wrong amounts or misleading options.</li>
+<li><strong>No cancellation path:</strong> runaway agent the user cannot stop.</li>
+<li><strong>Accessibility neglect</strong> in streamed and generated content.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: "Why is chat not enough for agents?"</strong></p>
+<p>Model answer: agents act over time; users need visible progress, structured artefacts, mid-task correction, and approvals bound to exact details.</p>
+<p><strong>Q: "What does an agent-UI protocol standardise?"</strong></p>
+<p>Model answer: event streaming, shared state, interrupts and approvals, frontend-rendered components from tool/activity events, run lifecycle including cancellation and resume.</p>
+<p><strong>Q: "How do you design approval UX for payments?"</strong></p>
+<p>Model answer: confirmation card with amount, recipient, fees, reversibility; approval bound to displayed values; audit record of what was shown and approved.</p>
+<p><strong>Q: "How much agent activity should users see?"</strong></p>
+<p>Model answer: consequential steps in detail, trivial steps summarised; tune by completion and trust metrics, not aesthetics.</p>
+<p><strong>Q: "What metrics judge agent interaction quality?"</strong></p>
+<p>Model answer: completion rate, gate precision, interrupt frequency, correction rates, time to first visible progress.</p>
+<h2 id="applying-it">Applying it</h2>
+<p>Accessibility and localisation belong in the protocol conversation early, not as retrofit. Streamed activity needs screen-reader-friendly summaries rather than token-by-token announcements; generated components must meet contrast, focus-order, and labelling standards; confirmation cards must render amounts, dates, and names correctly across locales. Products that bake these requirements into their component catalogue avoid the common outcome where the agent interface is powerful for some users and unusable for others.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Primitives: event stream, shared state (snapshot/delta), interrupts, lifecycle; generative UI is built on top.</li>
+<li>Show consequential activity; summarise trivial steps.</li>
+<li>Approval bound to exactly what was displayed, with audit record.</li>
+<li>Constrain generated UI to vetted components for consequential actions.</li>
+<li>Cancellation and resume are product requirements, not edge cases.</li>
+<li>Measure completion, gate precision, interrupts, corrections.</li>
+</ul>
+<h2 id="sources">Sources</h2>
+<ul>
+<li>AG-UI documentation, Events (lifecycle, state snapshot/delta, interrupt outcome and resume): https://docs.ag-ui.com/concepts/events</li>
+<li>CopilotKit, "Introducing AG-UI 1.0": https://www.copilotkit.ai/blog/ag-ui-1.0</li>
 </ul></article><nav class='pager'><a href='0291-a2a-and-agent-to-agent-delegation.html'>&larr; A2A and agent-to-agent delegation</a><a class='next' href='0293-agent-skills-skill-md.html'>Agent Skills (SKILL.md) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#applying-it'>Applying it</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#sources'>Sources</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

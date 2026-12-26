@@ -468,59 +468,67 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="recruiter-outreach-and-referral-asks">recruiter outreach and referral asks</h1>
-<blockquote>E4. Job-search operating system [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>recruiter outreach and referral asks is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>recruiter outreach and referral asks — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state recruiter outreach and referral asks in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break recruiter outreach and referral asks into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Recruiter outreach and referral asks are the two human channels into hiring processes: proactive, tailored messages to recruiters (internal or agency) who own relevant roles, and requests to contacts who can refer you internally. Both work when they make the recipient's decision easy — clear fit, specific evidence, minimal effort to say yes — and fail when they are generic pleas for help.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Recruiters are pattern-matchers under time pressure, and referrers are lending you their reputation. Your message must therefore do three things fast: establish the match (role family, domain, level), provide proof (two or three specific results or artefacts), and make the next step trivial (CV attached, portfolio linked, availability stated). A referral ask additionally needs an exit ramp — language that lets the contact decline without awkwardness, which paradoxically makes them more likely to help.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Outreach: subject (role + proof) -&gt; 1 line who -&gt; 2-3 proof bullets
+  -&gt; why this firm -&gt; CV + portfolio link -&gt; low-friction ask</code></pre>
+<h2 id="how-it-works">How it works</h2>
+<p>For recruiter outreach, target recruiters who actually hire your family — check their recent postings and team focus — and write short:</p>
+<pre><code>Subject: AI PM - fraud/risk decisioning - [one proof point]
+Body:    1 line: who you are, family, domain, level
+         2-3 bullets: quantified results matching their roles
+         1 line: why this firm/team specifically
+         Close: CV attached, portfolio link, happy to talk this week
+Length:  under 150 words; follow up once after 7-10 days, then stop</code></pre>
+<p>For referral asks, sequence matters: reconnect or give value first if the relationship is cold, then ask specifically. Provide a forwardable blurb — three sentences the referrer can paste into their internal system — plus the exact role link and your CV, so helping takes them two minutes. State why you fit that role in terms they can repeat. Ask once, follow up once politely, and report back the outcome whatever happens; referrers who hear results help again and refer others.</p>
+<p>Warm paths beat cold volume: community contacts, alumni, former colleagues, and people whose work you have genuinely engaged with. Keep a log of outreach, replies, and outcomes to learn which messages and channels convert, feeding your funnel review.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply recruiter outreach and referral asks under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether recruiter outreach and referral asks is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical referral ask to a community contact: "Hi [Name] — enjoyed your talk on eval gates last month; I applied the golden-set approach to my dispute-drafter project and acceptance rose from 61% to 68%. I saw your team opened an AI PM role on risk decisioning, which matches my last three years owning fraud review queues (alert volume −30%, catch rate held at 82%). Would you be comfortable referring me? No pressure at all if you would rather not — either way I would value your view on the team. If yes, here is a forwardable blurb and my CV: [blurb]." Every element earns its place: specific appreciation, proof of engagement, quantified fit, explicit exit ramp, effort removed. Compare the common failure: "Hi, I am looking for AI PM roles, please refer me if anything opens" — no role, no proof, no blurb, all effort transferred to the recipient.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Channel</th><th>Conversion</th><th>Effort per attempt</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Internal referral (warm)</td><td>Highest</td><td>Medium; relationship first</td><td>Reputation lent; blurb essential</td></tr>
+<tr><td>Recruiter outreach (targeted)</td><td>Medium</td><td>Low-medium</td><td>Must match their actual hiring</td></tr>
+<tr><td>Alumni/community contact</td><td>Medium</td><td>Medium</td><td>Shared context opens doors</td></tr>
+<tr><td>Cold application</td><td>Lowest</td><td>Low</td><td>Baseline channel; cap volume</td></tr>
+<tr><td>Agency recruiter</td><td>Variable</td><td>Low</td><td>Check role exclusivity and fit</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-off: personalisation versus scale. Fully bespoke messages convert best but cap at a few per day; templates with genuinely customised proof and firm-specific lines are the sustainable middle. A message that could be sent to anyone converts like it was sent to no one.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain recruiter outreach and referral asks in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Generic blast messages</strong> with no role, proof, or firm-specific reason.</li>
+<li><strong>Asking strangers for referrals</strong> with no prior interaction or evidence.</li>
+<li><strong>Effort transfer:</strong> no CV, no blurb, no role link — recipient must do the work.</li>
+<li><strong>No exit ramp,</strong> making the ask socially expensive to decline.</li>
+<li><strong>Follow-up harassment:</strong> more than one polite nudge; silence is an answer.</li>
+<li><strong>Inflated claims</strong> in outreach that the CV and interview cannot support.</li>
+<li><strong>Wrong recruiters:</strong> messaging people who hire other functions or levels.</li>
+<li><strong>Never reporting back</strong> to referrers, burning future goodwill.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: "How did you hear about this role?"</strong></p>
+<p>Model answer: name the path honestly — referral, community, targeted outreach — and the specific reason you pursued this team.</p>
+<p><strong>Q: "Who referred you, and how do you know them?"</strong></p>
+<p>Model answer: the genuine relationship and shared context; never exaggerate closeness.</p>
+<p><strong>Q: "What other firms are you talking to?"</strong></p>
+<p>Model answer: stage and family fit without confidential detail; recruiters use this for timing, not judgement.</p>
+<p><strong>Q: "Why did you reach out to us specifically?"</strong></p>
+<p>Model answer: the firm-specific line from your outreach, expanded with research-brief detail.</p>
+<p><strong>Q: "What would your referrer say about your work?"</strong></p>
+<p>Model answer: align with what they actually know of you; consistency between referrer and candidate accounts is checked informally.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Message formula: match, proof bullets, firm-specific reason, trivial next step.</li>
+<li>Under 150 words; CV attached; portfolio linked; one follow-up, then stop.</li>
+<li>Referral asks: value first, specific role, forwardable blurb, exit ramp.</li>
+<li>Report outcomes to referrers whatever happens.</li>
+<li>Warm paths over cold volume; log outreach and conversion.</li>
+<li>Personalise proof and firm line in every message; templates alone do not convert.</li>
 </ul></article><nav class='pager'><a href='0281-application-funnel-metrics-and-weekly-review.html'>&larr; application funnel metrics and weekly review</a><a class='next' href='0283-interview-pipeline-management.html'>interview pipeline management &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

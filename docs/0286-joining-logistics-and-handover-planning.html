@@ -468,61 +468,74 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="joining-logistics-and-handover-planning">Joining logistics and handover planning</h1>
-<blockquote>E4. Job-search operating system [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Joining logistics and handover planning is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Professional transition planning: handover documentation, stakeholder communication, knowledge transfer, start-date coordination, and first-90-days preparation</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Professional transition planning</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Handover documentation</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Stakeholder communication</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Knowledge transfer</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Start-date coordination, and first-90-days preparation</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Joining logistics and handover planning into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Joining logistics and handover planning cover the operational transition between accepting an offer and starting productively: resignation and notice, handover of current responsibilities, paperwork and equipment, start-date coordination, and a first-weeks plan for the new role. Handled well, you leave a reputation intact behind you and arrive with momentum; handled badly, both employers remember the mess.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Transitions are where professionalism is most visible because incentives point the other way — you are leaving one team and have not yet earned standing in the next. A clean handover protects your references and network for years; a thoughtful joining plan converts the anxious first month into structured learning. The two halves also interact: notice-period length, start date, and any gap between roles are negotiated and planned together, not discovered sequentially.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Written offer + checks cleared -&gt; resign -&gt; handover plan (docs,
+  owners, access) -&gt; confirm start logistics with new employer</code></pre>
+<h2 id="how-it-works">How it works</h2>
+<p>Sequence the transition explicitly:</p>
+<pre><code>On written offer + checks cleared:
+  Resign in person/video first, then in writing; agree notice dates
+  Handover plan: responsibilities, documents, owners, open decisions,
+                 stakeholder introductions, access transfers
+  Confirm new role: start date, location/remote setup, equipment,
+                 payroll/tax forms, first-day schedule, manager contact
+Gap period (if any): rest, close personal admin, light preparation -
+                 product usage, domain reading, stakeholder map draft
+First 30 days: listen and learn - users, metrics, team rituals,
+                 decision history; small visible win; no reorganisation
+Days 31-60:    own a defined problem; build eval/metric baselines
+Days 61-90:    propose roadmap input with evidence; review with manager</code></pre>
+<p>Handover quality is specific: a document per responsibility with current state, key contacts, recurring obligations, risks, and where things live; live walkthroughs for the critical few; introductions that transfer relationships, not just names. Resist both extremes — working at full intensity until the final hour with no handover, and mentally leaving on resignation day. Agree priorities with your manager for the notice period and deliver exactly those.</p>
+<p>For joining, prepare questions rather than plans: What does success look like at six months? Which metrics does the team own? Who are the critical partners in engineering, risk, design, operations? What decisions are pending that I will inherit? Draft a stakeholder map and a learning backlog, but hold roadmap opinions until you have evidence. Arrange logistics early — equipment delivery, access requests, travel if relocation within your own arrangements is involved — so week one is spent on people and product, not forms.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Joining logistics and handover planning under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Joining logistics and handover planning is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical transition: four-week notice. Week one of notice: resign, agree handover priorities with manager — fraud-queue ownership, vendor relationship, quarterly risk review. Weeks two and three: handover documents written, two walkthrough sessions with the incoming PM, stakeholder introductions made, open decisions logged with recommendations. Week four: shadowing reversed — successor leads, you advise; farewell messages sent; access returned cleanly. One-week gap: rest, use the new employer's product daily, read their public risk and product materials, draft stakeholder map from the org chart your manager shared. First week in role: one-to-ones with manager, engineering lead, risk partner, operations lead; metric dashboards reviewed; success criteria confirmed in writing. By day thirty you present a learning summary and one small, evidence-backed improvement — the new team sees method before ambition.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Choice</th><th>Benefit</th><th>Cost</th></tr></thead><tbody>
+<tr><td>Long notice, thorough handover</td><td>Reputation, references</td><td>Delayed start, energy drain</td></tr>
+<tr><td>Short notice, fast start</td><td>Momentum in new role</td><td>Burned bridges, messy exit</td></tr>
+<tr><td>Gap between roles</td><td>Rest, preparation</td><td>Income pause, momentum loss</td></tr>
+<tr><td>Immediate start</td><td>Continuity</td><td>No recovery; admin under pressure</td></tr>
+<tr><td>Early roadmap opinions</td><td>Visible ambition</td><td>Credibility risk before evidence</td></tr>
+<tr><td>Listening-first 30 days</td><td>Trust, accurate map</td><td>Slower visible output</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-off: loyalty to the old team versus energy for the new one. The professional standard is a complete, documented handover within the agreed notice — not indefinite availability afterwards. Set a clear end, be reachable for genuine emergencies briefly if appropriate, and then commit fully to the new role.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Joining logistics and handover planning in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Resigning before written offer and checks</strong> are complete.</li>
+<li><strong>Handover as data dump:</strong> folders transferred with no owners, state, or walkthroughs.</li>
+<li><strong>Checking out visibly</strong> during notice; the team remembers.</li>
+<li><strong>Counter-offer chaos:</strong> accepting a counter without addressing why you were leaving.</li>
+<li><strong>Logistics left to week one:</strong> equipment, access, payroll forms delaying real work.</li>
+<li><strong>Arriving with a reorganisation plan</strong> before understanding users, metrics, or history.</li>
+<li><strong>No success criteria</strong> agreed with the new manager in the first fortnight.</li>
+<li><strong>Burning the gap</strong> on anxious over-preparation instead of rest plus light learning.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: "How soon could you start?"</strong></p>
+<p>Model answer: notice period stated honestly, handover commitment included; employers respect a clean exit as a preview of your conduct.</p>
+<p><strong>Q: "What would your first 90 days look like?"</strong></p>
+<p>Model answer: listen and learn, own a defined problem, propose with evidence — with success criteria agreed with the manager early.</p>
+<p><strong>Q: "How will you hand over your current role?"</strong></p>
+<p>Model answer: documents, walkthroughs, introductions, open-decision log; specific enough to signal professionalism.</p>
+<p><strong>Q: "What do you need from us to start well?"</strong></p>
+<p>Model answer: manager one-to-ones, stakeholder introductions, metric access, product immersion — reasonable, specific requests.</p>
+<p><strong>Q: "Would a counter-offer change your mind?"</strong></p>
+<p>Model answer: decision made on scope and growth, not only compensation; you are committed once you accept.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Written offer and checks first; resign in person, then in writing.</li>
+<li>Handover: state, owners, contacts, risks, walkthroughs, introductions.</li>
+<li>Confirm start logistics early — equipment, access, forms, first-day plan.</li>
+<li>First 30 days listen; 31–60 own a problem; 61–90 propose with evidence.</li>
+<li>Agree six-month success criteria with your manager in week one or two.</li>
+<li>Leave cleanly and completely; reputation outlasts any single role.</li>
 </ul></article><nav class='pager'><a href='0285-negotiation-basics-2.html'>&larr; negotiation basics</a><a class='next' href='0287-background-check-readiness-accurate-dates-titles-documents.html'>background-check readiness (accurate dates/titles/documents). --- &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
