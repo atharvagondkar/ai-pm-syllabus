@@ -468,59 +468,58 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="sme-finance-invoicing-reconciliation-accounting-integrations">SME finance (invoicing, reconciliation, accounting integrations)</h1>
-<blockquote>D3. Adjacent fintech [P1/L1–L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>SME finance (invoicing, reconciliation, accounting integrations) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>SME finance (invoicing, reconciliation, accounting integrations) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state SME finance (invoicing, reconciliation, accounting integrations) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break SME finance (invoicing, reconciliation, accounting integrations) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply SME finance (invoicing, reconciliation, accounting integrations) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether SME finance (invoicing, reconciliation, accounting integrations) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>SME finance products serve small and medium businesses' money workflows: invoicing (creating and sending bills), payment collection, reconciliation (matching payments received to invoices and ledger entries), accounting integrations (syncing with platforms such as Xero or QuickBooks), expense management, and working-capital finance. The product insight is that SMEs do not buy "banking" — they buy getting paid faster, knowing their cash position, and closing the month without spreadsheet pain. Finance embedded in those workflows earns distribution that standalone business banking struggles to match.</p>
+<h2 id="intuition">Intuition</h2>
+<p>For a small business, cash flow is survival and admin is the tax on it. An invoice paid 20 days late can mean missing payroll; an afternoon spent reconciling payments is an afternoon not selling. Products that shorten the invoice-to-cash cycle — embedded payment links, automated reminders, instant payout options — and that make the books reconcile themselves create measurable value owners feel weekly. That workflow position then earns the right to offer accounts, cards, and lending, underwritten on the very data the workflow generates.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Invoice -&gt; payment -&gt; auto-reconciliation -&gt; accounting sync
+DSO = receivables / revenue x days; cash conversion = DSO+DIO-DPO</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>The invoice-to-cash chain: quote/order → invoice issued with payment options (card, bank transfer, QR, payment link) → automated reminders before/after due date → payment received → auto-matching to invoice by reference/amount/payer → sync to accounting ledger with tax coding → cash-flow forecast updated. Reconciliation matching uses rules and ML: exact reference match, amount-plus-date fuzzy match, split payments, and partial payments, with exception queues for humans. Integrations via accounting-platform APIs must handle chart-of-accounts mapping, tax rates, multi-currency, and two-way sync conflicts. Working-capital offers (invoice finance, revenue-based advances) price from invoice/payment history observed in the workflow.</p>
+<pre><code>Days sales outstanding (DSO) = receivables / revenue x days in period
+Auto-match rate = payments reconciled without human touch / total payments
+Cash conversion = DSO + inventory days - payables days</code></pre>
+<p>Key metrics: time-to-pay by payment method, reminder effectiveness, auto-match rate, month-end close time, and attach rate of finance products among workflow users.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a wholesaler invoices $300,000 monthly with 45-day average payment times, tying up roughly $450,000 in receivables. Adding payment links and automated reminders cuts average payment to 32 days, freeing about $130,000 of working capital — worth roughly $10,400 annually at an assumed 8% borrowing cost, before counting owner time saved. Auto-reconciliation at 92% match rate removes most manual ledger work. The provider monetises payment fees and later offers invoice finance against the remaining receivables, priced accurately because it observes payer behaviour directly. Workflow value first, finance revenue second, is the sequence that works.</p>
+<p>Distribution through accountants and bookkeepers is a distinctive SME channel: advisers recommend tools that make client books cleaner, and their endorsement carries trust no advertisement buys. Products should therefore include accountant portals, multi-client views, and permission models that let advisers work efficiently across their portfolio. Pricing must align with SME cash sensitivity — transparent tiers, no surprise per-transaction stacking, and clear value at each level. Support quality on accounting-adjacent questions (tax coding, reconciliation breaks, year-end exports) differentiates retention. The workflow moat compounds: once invoicing, payments, reconciliation, and adviser collaboration live in one system, switching costs protect the finance products layered on top.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Strength</th><th>Weakness</th><th>Monetisation</th></tr></thead><tbody>
+<tr><td>Accounting-platform native</td><td>Ledger is home base</td><td>Payments/finance are add-ons</td><td>Subscriptions, payment fees</td></tr>
+<tr><td>Payments-led SME suite</td><td>Collection and payout strength</td><td>Accounting depth via integrations</td><td>Payment margin, FX, lending</td></tr>
+<tr><td>Neobank for business</td><td>Account + cards + app</td><td>Weak invoicing/reconciliation depth</td><td>Interchange, subscriptions, lending</td></tr>
+<tr><td>Vertical SaaS embedded</td><td>Workflow fit for one trade</td><td>Narrow market</td><td>SaaS + finance attach</td></tr>
+<tr><td>Traditional bank SME</td><td>Credit capacity, trust</td><td>Slow onboarding, weak UX</td><td>Interest, fees</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain SME finance (invoicing, reconciliation, accounting integrations) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Reconciliation automation that silently mis-matches, corrupting books owners rely on for tax.</li>
+<li>Integration sync conflicts creating duplicate invoices or payments across systems.</li>
+<li>Payment options that ignore how the SME's customers actually pay (bank transfer norms, local rails).</li>
+<li>Lending offers pushed before workflow trust and data quality justify them.</li>
+<li>Pricing that taxes success (per-invoice fees scaling painfully) without visible value.</li>
+<li>Support that cannot answer accounting questions, bouncing owners between provider and accountant.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Why do workflow products win SME finance distribution?</strong></p>
+<p>A: They solve weekly pain — getting paid, reconciling, closing books — generating data and trust that make accounts, cards, and lending natural extensions.</p>
+<p><strong>Q: What metric proves invoicing product value?</strong></p>
+<p>A: Days sales outstanding reduction and time-to-pay by method, plus auto-match rate and month-end close time — cash and hours, not feature usage.</p>
+<p><strong>Q: How do you handle reconciliation exceptions?</strong></p>
+<p>A: Confidence-tiered auto-matching, clear exception queues with suggested matches, and audit trails — never silent forced matches into the ledger.</p>
+<p><strong>Q: Where does SME lending fit in the sequence?</strong></p>
+<p>A: After workflow data establishes cash-flow visibility; underwrite on observed invoicing/payment behaviour and collect through the same flows.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>SME value = paid faster, cash position clear, books reconciled automatically.</li>
+<li>Chain: invoice → pay link/reminders → payment → auto-match → ledger sync → forecast.</li>
+<li>DSO and auto-match rate are the headline metrics; cash freed is the pitch.</li>
+<li>Accounting integrations: chart mapping, tax, multi-currency, conflict handling.</li>
+<li>Workflow first, finance attach second, underwritten on workflow data.</li>
 </ul></article><nav class='pager'><a href='0249-wealth-robo-advice-boundaries.html'>&larr; wealth/robo-advice boundaries</a><a class='next' href='0251-b2b-payments-and-erp-integration.html'>B2B payments and ERP integration &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

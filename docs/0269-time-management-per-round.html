@@ -468,59 +468,69 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="time-management-per-round">time management per round</h1>
-<blockquote>E2. Case and loop craft [P0/L2–L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>time management per round is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>time management per round — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state time management per round in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break time management per round into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Time management per interview round is the discipline of allocating a fixed slot — commonly 30, 45, or 60 minutes — across clarification, structure, depth, and closing, so that every scoring dimension gets covered before time expires. It applies differently by round type: product sense, execution, behavioural, technical, and hiring-manager conversations each have a natural internal budget.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Interviewers score what they hear, not what you intended to say. Candidates routinely spend twenty minutes on context and reach the metric or recommendation as the interviewer wraps up — the highest-value content never lands. Time budgeting is therefore score protection: it guarantees the decision, the numbers, and the risks are spoken aloud, and it signals the meeting discipline expected of a PM.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>45-min round budget: clarify -&gt; structure -&gt; deep dive -&gt; prioritise
+  -&gt; metrics/risk -&gt; close; protect the close, do not overrun early parts</code></pre>
+<h2 id="how-it-works">How it works</h2>
+<p>Budget by round type, and state your plan early so the interviewer can redirect you:</p>
+<pre><code>Product sense (45m): clarify 3, goal/segments 8, pains 8,
+                      solutions 12, prioritise 6, metrics/risk 5, close 3
+Execution (45m):     clarify 3, criteria 5, analysis 15,
+                      decision 8, stakeholders 7, risks 4, close 3
+Behavioural (45m):   3 stories x 12m + intro 4 + your questions 5
+Technical (45m):     clarify 4, architecture 15, trade-offs 12,
+                      eval/monitoring 8, close 6
+Hiring manager (30m): background 8, role fit 10, your questions 10, close 2</code></pre>
+<p>Practical mechanics: glance at a clock at natural transitions, not constantly. Use verbal signposts — "I have covered segments; moving to solutions, and I will leave five minutes for metrics." If a section runs long, cut breadth, not the ending: drop the third segment or fourth solution, never the recommendation. When the interviewer dives deep on one point, follow them — their interest is scoring information — but park and return: "Happy to go deeper here; I will note metrics to return to." Reserve the final minutes for your questions in every round; running over and skipping them reads as poor planning and loses due-diligence value.</p>
+<p>For behavioural rounds, the budget is per story: roughly ninety seconds of context maximum, the bulk on your actions and reasoning, and a crisp result plus lesson. If a story passes six minutes, you are narrating the project, not your decision.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply time management per round under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether time management per round is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: 45-minute product sense case, minute 25, and you are still listing pain points because the interviewer probed each one. Recovery move: summarise and cut explicitly — "Three pains identified; the matching problem is largest by frequency and severity, so I will design for that and leave the other two as noted opportunities." Then solutions in eight minutes, prioritisation in four, metrics in four, close in two. You finish with a decision and a guardrail spoken aloud. Compare the unrecovered path: pains until minute 38, rushed solutions, no metrics, interviewer ends the round. Same knowledge, very different score. The recovery sentence — naming the cut — is itself evidence of prioritisation skill.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Failure pattern</th><th>Cause</th><th>Fix</th></tr></thead><tbody>
+<tr><td>Context swamp</td><td>Over-clarifying, background stories</td><td>3-minute clarify cap, signposts</td></tr>
+<tr><td>Breadth without depth</td><td>Listing everything, analysing nothing</td><td>Pick one segment/option, go deep</td></tr>
+<tr><td>Depth without decision</td><td>Analysis as avoidance</td><td>Protect final 5 minutes for recommendation</td></tr>
+<tr><td>No questions asked</td><td>Overrunning the slot</td><td>Reserve closing minutes explicitly</td></tr>
+<tr><td>Story sprawl</td><td>Project narration, not decision</td><td>90-second context cap per story</td></tr>
+<tr><td>Clock-watching anxiety</td><td>Checking time constantly</td><td>Check at section transitions only</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>The trade-off is responsiveness versus coverage. Following an interviewer's deep dive builds rapport and may be where the scoring rubric's depth points live; rigidly returning to your plan can feel scripted. Balance: follow for a few minutes, then bridge back with a summary sentence.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain time management per round in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>No stated plan:</strong> interviewer cannot help steer, and structure is invisible.</li>
+<li><strong>Spending the close:</strong> recommendation and questions squeezed out by early sections.</li>
+<li><strong>Equal time for unequal value:</strong> five minutes on company background, two on the decision.</li>
+<li><strong>Refusing to cut:</strong> trying to cover every segment and solution at shallow depth.</li>
+<li><strong>Ignoring time cues:</strong> interviewer says "we have ten minutes left" and you open a new topic.</li>
+<li><strong>Behavioural monologues</strong> with no pauses for follow-up; interaction is part of the test.</li>
+<li><strong>Speed-talking</strong> to fit everything instead of cutting scope; comprehension drops.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: "We are short on time — give me the short version."</strong></p>
+<p>Model answer: decision first, one supporting number, one risk, in under a minute. Practise this compression for every case type.</p>
+<p><strong>Q: "You have covered a lot; what matters most?"</strong></p>
+<p>Model answer: rank your own points and defend the top one; this tests judgement about your own analysis.</p>
+<p><strong>Q: "What would you explore with another thirty minutes?"</strong></p>
+<p>Model answer: name the highest-uncertainty area — sizing, eval design, or a segment you cut — and what decision it informs.</p>
+<p><strong>Q: "Summarise your recommendation."</strong></p>
+<p>Model answer: one sentence of decision, one of expected metric movement, one of guardrail. No new content in the summary.</p>
+<p><strong>Q: "Anything you want to add before we finish?"</strong></p>
+<p>Model answer: the one scoring dimension you under-covered, briefly — often risk or measurement — rather than repeating strengths.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Budget by round type; state the plan in the first minutes.</li>
+<li>Cut breadth when running long; never cut the decision, metrics, or your questions.</li>
+<li>Signpost transitions; check the clock only at boundaries.</li>
+<li>Behavioural stories: 90 seconds context, decision-centred, crisp result.</li>
+<li>Follow interviewer deep dives briefly, then bridge back with a summary.</li>
+<li>Practise a one-minute compression of every answer type.</li>
 </ul></article><nav class='pager'><a href='0268-whiteboard-virtual-collaboration.html'>&larr; whiteboard/virtual collaboration</a><a class='next' href='0270-handling-hints-and-pushback.html'>handling hints and pushback &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

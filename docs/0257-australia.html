@@ -468,57 +468,62 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="australia">Australia</h1>
-<blockquote>D4. Regional market depth [P0/L2 for Singapore, P1 elsewhere]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Australia is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Australia: New Payments Platform (NPP), Consumer Data Right and open banking, APRA prudential expectations, AI governance in regulated financial services</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>New Payments Platform (NPP), Consumer Data Right and open banking, APRA prudential expectations, AI governance in regulated financial services</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Australia into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Australia under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Australia is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Australia as a fintech market combines a concentrated banking sector, the New Payments Platform (NPP) for real-time payments including PayID alias addressing, the Consumer Data Right (CDR) giving customers rights to share their banking (and expanding sector) data with accredited providers, and prudential supervision by APRA alongside conduct regulation by ASIC. AI governance expectations in regulated financial services emphasise accountability, risk management, and consumer outcomes within existing prudential and conduct frameworks.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Australia pairs advanced infrastructure with high consumer expectations and a regulator set that cares about governance substance. Real-time payments are normal, data-sharing rights are legislated rather than voluntary, and large incumbent banks set the service benchmark while fintechs compete on experience and niches. Product work succeeds when it treats CDR consent design, NPP payment confirmation (to fight scams), and model/AI governance as core features — because customers and regulators both notice their absence.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Australia: NPP/PayID instant payments + CDR consented data
+  + APRA resilience + ASIC conduct + scam-confirmation design</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>NPP enables instant, 24x7 account-to-account payments with rich data, addressed by BSB/account or PayID (mobile, email, ABN), with confirmation-of-payee style checks expanding to reduce mistaken and scam payments. CDR requires banks (data holders) to share customer data with accredited data recipients on consent, enabling account aggregation, comparison, lending assessment, and switching services; accreditation, consent dashboards, and data-minimisation duties structure product design. APRA prudential standards cover governance, risk management, outsourcing, and information security (such as CPS 234) for regulated entities; ASIC oversees conduct, disclosure, and consumer protection including design-and-distribution obligations. AI adoption in banks and insurers is governed through existing risk frameworks plus emerging guidance: accountable executives, model risk management, data quality, and customer-outcome monitoring.</p>
+<pre><code>Australia product stack = NPP/PayID instant payments + CDR consented data
+                        + APRA prudential resilience + ASIC conduct outcomes
+                        + scam-prevention confirmation design</code></pre>
+<p>Scams are a central policy theme: payment confirmation, warnings, and industry anti-scam measures shape payment UX design.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a lending fintech uses CDR data with customer consent to assess affordability from real transaction history, approving thin-file applicants banks' bureau-only processes decline. Disbursement and repayments run over NPP for instant funding and reliable collection. Consent UX shows exactly which data, for how long, with one-tap revocation; data retention is minimised to assessment needs. The credit model sits under documented model-risk governance with bias testing and adverse-action explanations. Each regulatory feature doubles as a trust feature in marketing — the pattern that works in this market.</p>
+<p>Market structure shapes strategy: four major banks hold large shares, a long tail of mutuals and fintechs compete on service and niches, and payment and data infrastructure is increasingly treated as shared national utility. Partnership and white-label routes — fintech experience on bank balance sheet and licence — are common, requiring clear allocation of customer ownership, compliance duties, and economics. Consumer expectations set by instant payments and CDR data rights generalise: customers ask why any payment takes days or why data cannot move with consent. Product teams should design for that expectation frontier while respecting the governance standards that make the system trusted.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Element</th><th>What it provides</th><th>Product implication</th></tr></thead><tbody>
+<tr><td>NPP/PayID</td><td>Instant A2A, alias addressing, rich data</td><td>Real-time disbursement, payout, confirmation UX</td></tr>
+<tr><td>Consumer Data Right</td><td>Legislated consented data sharing</td><td>Aggregation, affordability, switching products</td></tr>
+<tr><td>APRA prudential</td><td>Governance, resilience, security standards</td><td>Outsourcing/cloud/AI risk documentation</td></tr>
+<tr><td>ASIC conduct</td><td>Disclosure, design/distribution, consumer outcomes</td><td>Target-market and fair-value evidence</td></tr>
+<tr><td>Scam-prevention focus</td><td>Confirmation of payee, warnings</td><td>Friction designed at manipulation moments</td></tr>
+<tr><td>Concentrated banks</td><td>High service benchmark, partnership routes</td><td>Differentiate on experience/niche, or partner</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Australia in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>CDR consent journeys that bury scope and duration, undermining trust and accreditation standing.</li>
+<li>Instant payments without confirmation/warning design, importing scam losses at NPP speed.</li>
+<li>AI/model deployment without accountable ownership and outcome monitoring acceptable to prudential supervisors.</li>
+<li>Underestimating incumbent response: large banks match features with distribution advantages.</li>
+<li>Data retention beyond CDR consent purpose, breaching minimisation duties.</li>
+<li>Treating APRA/ASIC expectations as post-launch compliance rather than design constraints.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How does CDR differ from voluntary open banking?</strong></p>
+<p>A: It is a legislated consumer right with accreditation of recipients, standardised consent, and expanding sector coverage — data sharing as entitlement, not bank goodwill.</p>
+<p><strong>Q: What does NPP change for product design?</strong></p>
+<p>A: Instant final payments as baseline: disbursement, payout, and collection design assume seconds, and scam/mistake prevention must happen before sending, not via reversal after.</p>
+<p><strong>Q: How is AI governed in Australian financial services?</strong></p>
+<p>A: Through prudential/conduct frameworks: accountable executives, model risk management, data governance, and consumer-outcome monitoring, with guidance evolving — substance over labels.</p>
+<p><strong>Q: Where do fintechs win against concentrated incumbents?</strong></p>
+<p>A: Focused segments, superior experience, CDR-enabled data products, and partnerships — rarely by out-banking the majors across the board.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>NPP + PayID: instant 24x7 A2A payments; confirmation design fights scams.</li>
+<li>CDR: legislated, accredited, consent-based data sharing.</li>
+<li>APRA = prudential/resilience; ASIC = conduct/consumer outcomes.</li>
+<li>AI governance via accountability, model risk, and outcome monitoring.</li>
+<li>Trust features (consent clarity, confirmation, explanations) are competitive features.</li>
+<li>Partnership/white-label routes are common; allocate customer ownership, compliance duties, and economics explicitly.</li>
+<li>Design for the expectation frontier: instant payments and consented data portability as defaults.</li>
+<li>Scam prevention, consent clarity, and model governance are competitive trust features, not compliance overhead.</li>
 </ul></article><nav class='pager'><a href='0256-europe.html'>&larr; Europe</a><a class='next' href='0258-explaining-career-transitions-and-role-changes.html'>Explaining career transitions and role changes &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

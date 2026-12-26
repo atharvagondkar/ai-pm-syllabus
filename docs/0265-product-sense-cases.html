@@ -468,59 +468,68 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="product-sense-cases">Product sense cases</h1>
-<blockquote>E2. Case and loop craft [P0/L2–L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Product sense cases is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Product sense cases — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Product sense cases in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Product sense cases into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>A product sense case is an interview exercise that tests how you identify user problems, segment users, generate and prioritise solutions, and define success — usually for a familiar product or a new feature area, in 30 to 45 minutes, with no data provided. For AI PM roles, the same exercise adds a second layer: where a model genuinely helps, what its errors cost, and how you would evaluate quality before and after launch.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Product sense is not taste; it is structured empathy plus trade-off discipline. Interviewers listen for whether you start from a specific user's painful moment or from features you happen to like, whether your segments differ in behaviour rather than demographics alone, and whether you can kill your own ideas with criteria. The AI layer separates candidates who sprinkle "add a chatbot" from those who ask what decision the model makes, what happens when it is wrong, and how anyone would know.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Clarify -&gt; goal + metric -&gt; segments -&gt; pain points (freq x severity)
+  -&gt; solutions -&gt; prioritise -&gt; metrics + risks -&gt; recommendation</code></pre>
+<h2 id="how-it-works">How it works</h2>
+<p>A reliable structure, timed for a 40-minute round:</p>
+<pre><code>Clarify        3 min   product, platform, goal of the exercise, constraints
+Goal &amp; metric  4 min   company goal, north-star and guardrail metrics
+Segments       6 min   3-4 behavioural segments, pick one with rationale
+Pain points    8 min   journey walk-through, rank pains by frequency x severity
+Solutions      10 min  3+ options incl. non-AI; AI only where it earns its place
+Prioritise     5 min   impact/effort/confidence + error cost for AI options
+Metrics &amp; risk 4 min   success metric, guardrail, eval plan, rollout</code></pre>
+<p>Segment by behaviour and need, not age bands: for a payments app, "first-time senders anxious about errors", "frequent small-value senders", and "small merchants reconciling receipts" imply different pains and features. Rank pains explicitly — frequency multiplied by severity, discounted by how well current workarounds serve. When proposing AI solutions, state the model's job in one sentence ("extract payee details from a photo of an invoice"), its input, its output, the failure mode, and the human fallback. Prioritisation for AI features must include error cost: a wrong song recommendation and a wrong payment amount are not comparable risks, and saying so scores points.</p>
+<p>Close with measurement: primary metric, guardrail, and for AI features an offline eval set plus online acceptance/edit rates before any claim of success.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Product sense cases under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Product sense cases is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical prompt: "Improve our banking app for small merchants." Clarify: goal is retention of merchants who also hold personal accounts; mobile only. Segments: market-stall sellers (cash-heavy, phone-only), online sellers (need reconciliation), service providers (invoice and chase payment). Pick online sellers: highest transaction volume, clearest pain. Journey pains: matching incoming payments to orders (daily, severe), chasing late payers, tax records. Solutions: (1) rule-based auto-matching on amount plus reference text; (2) model-based matching using payer name, timing, and history with a confidence score and one-tap confirm below threshold; (3) AI-drafted payment reminders. Prioritise (2) with (1) as fallback: hypothetical impact — reconciliation time from 40 to 10 minutes weekly for the segment; error cost contained because low-confidence matches require confirmation and every match is reversible. Metrics: weekly reconciled-transaction share, merchant retention at 90 days; guardrails: false-match rate under 0.5%, support contacts per merchant flat. Eval: 500 labelled historical transactions before launch, then acceptance rate of suggested matches.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Strength</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>Feature-first brainstorm</td><td>Fast, energetic</td><td>No user, no prioritisation logic</td></tr>
+<tr><td>Segment-then-pain structure</td><td>Clear rationale, defensible cuts</td><td>Slower start; needs time discipline</td></tr>
+<tr><td>AI for every pain</td><td>Sounds modern</td><td>Ignores error cost and simpler rules</td></tr>
+<tr><td>Rules before models</td><td>Cheap, predictable, auditable</td><td>Caps out on messy real-world inputs</td></tr>
+<tr><td>Model with confidence + fallback</td><td>Scales, contains errors</td><td>Needs eval set and UX for uncertainty</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>The key trade-off to voice: depth on one segment versus breadth across many. Interviewers reward an explicit choice with a reason ("I will go deep on online sellers because volume and pain concentrate there; flag me if you want the stall-seller view") over shallow coverage of everything.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Product sense cases in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Solutioneering:</strong> opening with features before naming a user or pain.</li>
+<li><strong>Demographic segments</strong> ("millennials", "Gen Z") with no behavioural difference.</li>
+<li><strong>No prioritisation:</strong> five solutions, all "important", no criteria or cut.</li>
+<li><strong>AI as magic:</strong> no input, output, error mode, or eval; "the model will personalise it."</li>
+<li><strong>Vanity metrics:</strong> downloads or clicks with no retention, revenue, or task-success link.</li>
+<li><strong>Ignoring the business model:</strong> proposals that cost more per user than the segment is worth.</li>
+<li><strong>Forgetting trust in finance:</strong> auto-actions on money with no confirmation, undo, or audit trail.</li>
+<li><strong>Running out of time</strong> before metrics; protect the last four minutes.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: "How would you validate this pain exists?"</strong></p>
+<p>Model answer: triangulate — support-ticket themes, funnel drop-off at the reconciliation step, five merchant interviews, and a concierge test manually matching transactions for ten merchants to measure time saved.</p>
+<p><strong>Q: "Your model is wrong 5% of the time. Acceptable?"</strong></p>
+<p>Model answer: depends on error type and reversibility. False matches that misstate records are costly, so gate by confidence and confirm; measure false-match rate as a guardrail with a pre-agreed ceiling.</p>
+<p><strong>Q: "Engineering says the model takes two quarters. What ships first?"</strong></p>
+<p>Model answer: rule-based matching plus a clean manual-match UX; it captures the clearest cases, generates labelled data, and de-risks the model investment.</p>
+<p><strong>Q: "How do you know this segment is worth it?"</strong></p>
+<p>Model answer: size it — merchants in segment, transactions per month, retention delta needed to cover build and inference cost — with assumptions labelled.</p>
+<p><strong>Q: "What would you measure in the first two weeks?"</strong></p>
+<p>Model answer: suggestion acceptance rate, false-match reports, time-to-reconcile in a sampled diary study, and support contacts; retention is a 90-day read, not a launch metric.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Structure: clarify, goal/metric, segments, pains, solutions, prioritise, measure.</li>
+<li>Segments differ by behaviour and need; pick one and say why.</li>
+<li>Rank pains by frequency × severity, minus workaround quality.</li>
+<li>Every AI idea: job, input, output, error cost, fallback, eval.</li>
+<li>Include a non-AI option; rules often ship first and generate labels.</li>
+<li>Protect final minutes for primary metric, guardrail, and rollout.</li>
 </ul></article><nav class='pager'><a href='0264-reference-readiness.html'>&larr; reference readiness</a><a class='next' href='0266-execution-prioritisation.html'>execution/prioritisation &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

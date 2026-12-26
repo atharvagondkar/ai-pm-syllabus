@@ -468,59 +468,69 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="execution-prioritisation">execution/prioritisation</h1>
-<blockquote>E2. Case and loop craft [P0/L2–L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>execution/prioritisation is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>execution/prioritisation — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state execution/prioritisation in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break execution/prioritisation into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Execution and prioritisation interviews test how you decide what to build, in what order, with limited engineering capacity and imperfect information. Typical prompts: a metric dropped, two teams want the same engineers, a launch must be cut to hit a date, or a roadmap must be defended against a senior stakeholder's pet feature. The interviewer is scoring judgement under constraint — criteria, sequencing, communication, and what you deliberately do not do.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Prioritisation is the visible part of strategy. Anyone can rank a list when impact is free; the skill is pricing opportunity cost. Every yes is a no to something else, and senior PMs say the no out loud, with the metric consequence attached. Execution questions similarly probe whether you manage dependencies, risks, and stakeholders proactively or discover problems at the deadline.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>RICE = (Reach x Impact x Confidence) / Effort
+Execution case: diagnose metric move -&gt; segment -&gt; cause -&gt; action</code></pre>
+<h2 id="how-it-works">How it works</h2>
+<p>Use an explicit scoring frame, then sanity-check it against strategy. A common form is RICE:</p>
+<pre><code>RICE score = (Reach x Impact x Confidence) / Effort
+Reach      = users or transactions affected per quarter
+Impact     = expected movement per user (use a 0.25-3 scale or a metric delta)
+Confidence = 0-100%, based on evidence quality
+Effort     = person-months across eng, design, data, risk review</code></pre>
+<p>For AI features, add two terms the generic frame misses: <strong>error cost</strong> (expected loss from wrong outputs at launch quality) and <strong>eval readiness</strong> (whether you can even measure quality before shipping). A feature with high RICE but no eval set is not ready to rank first; its first milestone is the eval.</p>
+<p>For metric-drop prompts, use a decomposition before proposing fixes: segment by platform, geography, cohort, and funnel step; check instrumentation and external events; only then hypothesise causes ranked by evidence. For resource-conflict prompts, sequence by dependency and reversibility: unblock other teams first, ship reversible slices early, and negotiate scope before dates. Communication is part of the answer: who hears what, when, in which forum, with what decision ask.</p>
+<p>State your criteria before your ranking. Interviewers forgive a debatable ranking; they do not forgive an unexplained one.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply execution/prioritisation under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether execution/prioritisation is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: you have one squad for a quarter and three candidates. (A) AI dispute-evidence summariser for operations: reach 40,000 cases/quarter, saves 6 minutes each, confidence 70% from a pilot, effort 2 person-months. (B) Onboarding document-check improvement: reach 120,000 applicants, completion +2 points expected, confidence 50%, effort 3 person-months. (C) Merchant dashboard redesign: reach 8,000 merchants, impact unclear, confidence 30%, effort 4 person-months.</p>
+<p>Rough value maths, labelled hypothetical: A saves 40,000 × 6 min = 4,000 hours/quarter at 70% confidence. B yields 2,400 extra completed onboardings/quarter at 50% confidence. If an operations hour costs 25 and a completed onboarding is worth 60 in expected margin, A ≈ 70,000 expected value, B ≈ 72,000 — close. Tie-break on risk and sequencing: A has a pilot and an eval set, ships in half the time, and frees operations capacity; B depends on a vendor model update. Sequence A first, run B's discovery and eval build in parallel with remaining capacity, defer C with a written rationale to its stakeholder. That sequencing story is the answer, not the arithmetic alone.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Frame</th><th>Best for</th><th>Blind spot</th></tr></thead><tbody>
+<tr><td>RICE</td><td>Comparing features on one roadmap</td><td>Ignores strategy, dependencies, error cost</td></tr>
+<tr><td>Impact/effort matrix</td><td>Fast workshop alignment</td><td>Vague axes, gaming by advocates</td></tr>
+<tr><td>Kano</td><td>Delight vs hygiene features</td><td>Needs survey data; weak on cost</td></tr>
+<tr><td>MoSCoW</td><td>Scope cuts against a fixed date</td><td>"Must" inflation without a forcing limit</td></tr>
+<tr><td>Cost of delay / WSJF</td><td>Sequencing, queue economics</td><td>Needs credible delay estimates</td></tr>
+<tr><td>North-star decomposition</td><td>Metric-drop diagnosis</td><td>Not a feature-ranking tool</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-off to name explicitly: optimisation versus option value. A slightly lower-scoring platform or eval investment may unlock three future features; pure RICE ranking starves it. Say when you are paying for options and what would prove the option worthless.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain execution/prioritisation in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Ranking without criteria,</strong> or inventing criteria after choosing favourites.</li>
+<li><strong>False precision:</strong> scores to two decimal places built on guessed inputs; use ranges and sensitivity.</li>
+<li><strong>Ignoring dependencies</strong> — the top item blocks on another team's quarter.</li>
+<li><strong>No cut line:</strong> everything is priority one; capacity maths absent.</li>
+<li><strong>Metric-drop panic:</strong> proposing fixes before segmenting and checking instrumentation.</li>
+<li><strong>Stakeholder amnesia:</strong> no plan for telling the team whose feature lost.</li>
+<li><strong>AI readiness blindness:</strong> ranking a model feature first with no eval set, no fallback, no error-cost estimate.</li>
+<li><strong>Date-first thinking:</strong> committing to a launch date before scope and risk are priced.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: "A senior leader insists their feature goes first. What do you do?"</strong></p>
+<p>Model answer: understand the underlying goal, show the opportunity cost in their metric's terms, offer a smaller slice or a dated slot, and escalate with a written trade-off if still blocked — then commit to the final call.</p>
+<p><strong>Q: "Your top metric dropped 8% week on week. First hour?"</strong></p>
+<p>Model answer: verify instrumentation, segment by platform/cohort/funnel step, check releases and external events, then form ranked hypotheses with owners.</p>
+<p><strong>Q: "How do you handle estimates that keep slipping?"</strong></p>
+<p>Model answer: reference-class forecasting, slicing scope, explicit risk buffers on dependencies, and early-warning checkpoints with pre-agreed scope cuts.</p>
+<p><strong>Q: "When do you ship something you know is imperfect?"</strong></p>
+<p>Model answer: when the imperfection is bounded, reversible, monitored, and the cost of delay exceeds the error cost — with guardrails and a rollback trigger stated in advance.</p>
+<p><strong>Q: "How do you say no to a good idea?"</strong></p>
+<p>Model answer: acknowledge value, show the queue and the cut line, give the condition or date for reconsideration, and record it so it is not relitigated weekly.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Criteria first, ranking second; show capacity maths and the cut line.</li>
+<li>RICE = (Reach × Impact × Confidence) / Effort; add error cost and eval readiness for AI.</li>
+<li>Metric drop: instrumentation, segmentation, external events, then hypotheses.</li>
+<li>Sequence by dependency and reversibility; negotiate scope before dates.</li>
+<li>Name opportunity cost in the stakeholder's own metric.</li>
+<li>Pay for platform/eval options deliberately, with a kill criterion.</li>
 </ul></article><nav class='pager'><a href='0265-product-sense-cases.html'>&larr; Product sense cases</a><a class='next' href='0267-take-home-structure-and-presentation.html'>take-home structure and presentation &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

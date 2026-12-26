@@ -468,59 +468,59 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="consumer-protection-and-complaints-handling">consumer protection and complaints handling</h1>
-<blockquote>D2. Risk, fraud, credit, compliance [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>consumer protection and complaints handling is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>consumer protection and complaints handling — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state consumer protection and complaints handling in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break consumer protection and complaints handling into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply consumer protection and complaints handling under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether consumer protection and complaints handling is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Consumer protection in financial services is the body of rules and practices ensuring customers are treated fairly: clear disclosure of fees, risks, and terms; products suitable for their target market; honest marketing; accessible complaints handling with defined timelines; redress when firms err; and extra care for vulnerable customers. Complaints handling is the operational front line — receiving, investigating, resolving, and learning from complaints, with escalation to ombudsman schemes where they exist and regulatory reporting of complaint volumes and root causes.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Financial products are credence goods: customers often cannot judge quality until something goes wrong, and by then money is lost. Protection rules substitute for the judgement customers cannot exercise, and complaints are the sensor network revealing where products, disclosures, or operations fail real people. A firm that treats complaints as a cost to minimise learns slowly and pays later in redress, fines, and churn; a firm that mines them as product research fixes causes while they are cheap.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Disclosure + product governance -&gt; complaints -&gt; uphold/redress
+Cost of failure = redress + handling + ombudsman + churn + regulator</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Core mechanisms: disclosure standards (key-facts documents, APR/fee transparency, risk warnings), product governance (target-market definition, fair-value assessment, distribution oversight — exemplified by the UK Consumer Duty's outcomes focus), sales-practice rules (suitability/appropriateness for advised and complex products), and post-sale duties (statements, rate-change notice, easy exit/cancellation). Complaints processes typically require acknowledgement within days, investigation and final response within a set period (for example eight weeks under UK FCA rules, with ombudsman referral rights thereafter), root-cause analysis, and proactive redress where a systemic issue affected non-complaining customers too. Vulnerability frameworks consider health, life events, resilience, and capability, requiring adjusted communication and support.</p>
+<pre><code>Complaint rate = complaints / active customers (per 1,000, by product)
+Uphold rate    = complaints upheld / complaints resolved
+Cost of failure = redress + handling + ombudsman fees + regulatory risk + churn</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a lender's complaints spike after a fee change; analysis shows 60% come from customers who never saw the notification email, which landed in spam or went to stale addresses. The firm pauses the fee for affected customers, re-notifies through app and SMS with plain-language summaries, refunds fees charged without effective notice, and adds delivery-confirmation checks to future changes. Complaint volume falls below baseline and, more importantly, the root-cause fix prevents the regulator finding that disclosure was formally sent but practically ineffective — the difference between compliance on paper and fair outcomes in fact.</p>
+<p>Complaints data should feed product governance directly. Recurring root causes — fee surprise, failed payments, inaccessible cancellation, poor vulnerability handling — belong on product roadmaps with owners and deadlines, tracked like defects. Fair-value assessments should incorporate complaint and uphold rates by segment, since a product profitable only because customers misunderstand it is a regulatory liability in waiting. Staff incentives matter too: rewarding complaint closure speed alone produces rushed, wrong outcomes, while rewarding correct resolution and root-cause elimination produces learning. The mature posture treats every complaint as a free audit finding, cheaper than the regulator's version of the same discovery.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Mechanism</th><th>Protects against</th><th>Product implication</th></tr></thead><tbody>
+<tr><td>Disclosure/key facts</td><td>Hidden fees, misunderstood risk</td><td>Plain language, tested comprehension</td></tr>
+<tr><td>Product governance/fair value</td><td>Products sold to wrong market</td><td>Target-market definition, value reviews</td></tr>
+<tr><td>Suitability rules</td><td>Inappropriate complex products</td><td>Advice/appropriateness journeys</td></tr>
+<tr><td>Easy exit/cancellation</td><td>Trapped customers, dark patterns</td><td>Cancellation as easy as sign-up</td></tr>
+<tr><td>Complaints + ombudsman</td><td>Unresolved harm</td><td>Timelines, root-cause, redress budgets</td></tr>
+<tr><td>Vulnerability support</td><td>Harm to customers in difficulty</td><td>Adjusted comms, hardship pathways</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain consumer protection and complaints handling in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Disclosure as liability shield: technically complete documents no customer can understand.</li>
+<li>Complaint handling optimised for closure speed over correct outcomes, driving ombudsman overturns.</li>
+<li>Root causes logged as "customer misunderstanding" when design caused the misunderstanding.</li>
+<li>Redress limited to complainers while identically affected silent customers keep the loss.</li>
+<li>Vulnerability flags collected but not acted on in collections, marketing, or service design.</li>
+<li>Marketing claims (rates, approval odds, "instant") that operations cannot consistently honour.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Complaints are rising in your product. First steps?</strong></p>
+<p>A: Segment by root cause, product, channel, and customer type; quantify uphold rate and redress; fix the top cause in design or operations; check for silent affected customers needing proactive redress.</p>
+<p><strong>Q: How does Consumer Duty-style regulation change PM work?</strong></p>
+<p>A: Outcomes evidence becomes a deliverable: target market, fair value, comprehension testing, and post-sale support quality must be demonstrated, not asserted.</p>
+<p><strong>Q: Speed versus quality in complaint resolution?</strong></p>
+<p>A: Fast acknowledgement and clear timelines, but resolution quality measured by uphold/ombudsman overturn rates; rushing wrong answers costs more than careful ones.</p>
+<p><strong>Q: How do you design for vulnerable customers without singling them out?</strong></p>
+<p>A: Universal design first — plain language, multiple contact channels, hardship options visible to all — plus trained support and flags used to help, never to exclude unfairly.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Protection = disclosure + product governance + suitability + easy exit + complaints/redress.</li>
+<li>Complaint metrics: rate per 1,000 customers, uphold rate, ombudsman overturns, root-cause mix.</li>
+<li>Formal disclosure ≠ fair outcome; test comprehension and delivery.</li>
+<li>Systemic issue → proactive redress for non-complainers too.</li>
+<li>Vulnerability: health, life events, resilience, capability — design support accordingly.</li>
+<li>Complaints are product research with legal deadlines attached.</li>
 </ul></article><nav class='pager'><a href='0244-model-risk-governance-in-banks.html'>&larr; model risk governance in banks</a><a class='next' href='0246-financial-crime-ops-and-analyst-workflows-where-ai-copilots-agents-fit.html'>financial crime ops and analyst workflows (where AI copilots/agents fit) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

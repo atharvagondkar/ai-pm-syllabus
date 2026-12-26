@@ -468,59 +468,67 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="whiteboard-virtual-collaboration">whiteboard/virtual collaboration</h1>
-<blockquote>E2. Case and loop craft [P0/L2–L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>whiteboard/virtual collaboration is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>whiteboard/virtual collaboration — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state whiteboard/virtual collaboration in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break whiteboard/virtual collaboration into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Whiteboard and virtual collaboration rounds ask you to solve a problem while visibly structuring your thinking on a shared surface — a physical whiteboard or a digital canvas, document, or diagramming tool. The artefact matters less than the process it reveals: how you frame, decompose, calculate, and revise in front of others, and how you incorporate an interviewer's input without losing the thread.</p>
+<h2 id="intuition">Intuition</h2>
+<p>In real product work, thinking happens on shared surfaces: roadmaps, funnel diagrams, architecture sketches, metric trees. Interviewers use the board to see whether your structure survives contact with an audience. A clean, labelled diagram that grows in an organised way signals someone whose meetings produce clarity. A chaotic board, or a candidate who talks for twenty minutes without writing anything, signals the opposite — however good the spoken content.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Whiteboard layout: prompt+goal | structure | working area
+  | risks/assumptions | decision + next steps (visible thinking)</code></pre>
+<h2 id="how-it-works">How it works</h2>
+<p>Set up the board before solving. Reserve zones and label them:</p>
+<pre><code>Top-left:    Prompt restated + goal/metric
+Left column: Structure (segments, funnel steps, components)
+Centre:      Working area - calculations, flows, trade-offs
+Right:       Risks, assumptions, open questions
+Bottom:      Decision / recommendation + next steps</code></pre>
+<p>Narrate as you write: "I am putting the metric tree here; I will size the segments next." Write numbers with units and label assumptions with a marker such as "(assumed)". Keep handwriting or text boxes legible and large; in virtual rounds, type rather than draw freehand where possible, use shapes for flows, and share a clean canvas rather than a cluttered desktop. Check the tool beforehand — screen sharing, permissions, and a backup (a plain document) if the canvas fails.</p>
+<p>Invite collaboration deliberately: pause at decision points and ask, "Does this segmentation match how the team thinks about it, or should I adjust?" Incorporate hints visibly — write the hint down, say what it changes. If you make an error, cross out cleanly and correct; visible revision is a strength, not a flaw. Manage space: if the board fills, summarise into the decision zone rather than shrinking text into illegibility. Finish by walking the board top to bottom in sixty seconds: goal, structure, key numbers, decision, risks.</p>
+<p>For system or AI architecture sketches, draw boxes for user, interface, model/service, data sources, evaluation/monitoring, and human review, with arrows labelled by what flows. That one diagram answers half the follow-ups before they are asked.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply whiteboard/virtual collaboration under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether whiteboard/virtual collaboration is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical prompt: "Design an AI feature to help users dispute a card transaction." Board setup: goal zone — "increase successful dispute resolution, guardrail: false dispute rate." Left: journey steps (notice charge, gather evidence, submit, track, resolution). Centre: pain at evidence-gathering; solution sketch — photo/receipt upload, model extracts merchant, amount, date; user confirms; case summary drafted for the bank; status tracker with plain-language updates. Numbers zone: hypothetical 50,000 disputes/month, 35% currently abandoned mid-form, target abandonment 20%. Right: risks — fabricated evidence, model misreading amounts (mitigation: user confirmation screen, amounts cross-checked against transaction record), advice boundaries. Bottom: decision — ship evidence-extraction plus tracker first; auto-submission without confirmation rejected. The interviewer can see the whole argument at a glance and probe any zone.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Medium</th><th>Strength</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Physical whiteboard</td><td>Fast sketching, natural pointing</td><td>Handwriting legibility, space limits</td></tr>
+<tr><td>Digital canvas (diagram tool)</td><td>Clean shapes, easy rearrangement</td><td>Tool friction, slow typing</td></tr>
+<tr><td>Shared document</td><td>Great for lists, calculations</td><td>Weak for flows and architecture</td></tr>
+<tr><td>Slides prepared live</td><td>Polished</td><td>Slow; looks like avoiding discussion</td></tr>
+<tr><td>Talking only, no board</td><td>Fastest speech</td><td>Structure invisible; forgettable</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-off: polish versus pace. Spending three minutes aligning boxes wastes solving time; spending zero on structure wastes the audience. Aim for labelled zones and legible keywords, not artwork.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain whiteboard/virtual collaboration in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Silent solving:</strong> head down, writing without narrating; interviewer cannot follow or help.</li>
+<li><strong>No structure zones:</strong> calculations, risks, and ideas intermixed until nothing is findable.</li>
+<li><strong>Illegible or tiny writing,</strong> especially on camera in virtual rounds.</li>
+<li><strong>Tool fumbling:</strong> untested screen share, login walls, notifications popping up.</li>
+<li><strong>Ignoring hints:</strong> interviewer offers a correction; board and answer continue unchanged.</li>
+<li><strong>Filling the board</strong> with low-value detail and running out of room for the decision.</li>
+<li><strong>No closing walk-through:</strong> time expires mid-calculation with no recommendation stated.</li>
+<li><strong>Unlabelled assumptions</strong> presented as facts in the numbers zone.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: "Walk me through your board."</strong></p>
+<p>Model answer: sixty-second top-to-bottom summary — goal, structure, key numbers, decision, top risk — pointing at each zone.</p>
+<p><strong>Q: "What would you change with twice the time?"</strong></p>
+<p>Model answer: name the zone you would deepen — usually sizing or eval design — and what decision it could change.</p>
+<p><strong>Q: "Where is the weakest part of this design?"</strong></p>
+<p>Model answer: point to the risk zone, name the assumption with least evidence, and the test that would firm it up.</p>
+<p><strong>Q: "How would engineering react to this sketch?"</strong></p>
+<p>Model answer: identify the hardest box — often data access or model quality — and what you would ask engineering first.</p>
+<p><strong>Q: "Summarise without the board."</strong></p>
+<p>Model answer: the same sixty-second version from memory; structure should live in your head, not only on the surface.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Zone the board first: goal, structure, working area, risks, decision.</li>
+<li>Narrate while writing; label assumptions and units.</li>
+<li>Virtual: type, use shapes, test sharing, keep a document backup.</li>
+<li>Write hints down and show what they change.</li>
+<li>Architecture sketch: user, interface, model, data, eval/monitoring, human review.</li>
+<li>Close with a sixty-second walk of the board, ending on the decision.</li>
 </ul></article><nav class='pager'><a href='0267-take-home-structure-and-presentation.html'>&larr; take-home structure and presentation</a><a class='next' href='0269-time-management-per-round.html'>time management per round &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

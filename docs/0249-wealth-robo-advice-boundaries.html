@@ -468,59 +468,57 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="wealth-robo-advice-boundaries">wealth/robo-advice boundaries</h1>
-<blockquote>D3. Adjacent fintech [P1/L1–L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>wealth/robo-advice boundaries is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>wealth/robo-advice boundaries — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state wealth/robo-advice boundaries in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break wealth/robo-advice boundaries into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply wealth/robo-advice boundaries under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether wealth/robo-advice boundaries is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Wealth and robo-advice products help customers invest: robo-advisers use questionnaires and algorithms to recommend and manage diversified portfolios, usually low-cost ETFs, with automated rebalancing. The advice boundary is the regulatory line between guidance/information (general education, tools, non-personalised content), simplified or restricted advice, and full regulated financial advice — a personal recommendation considering the individual's circumstances, carrying suitability obligations and liability. Where a product sits on that boundary determines licensing, disclosures, record-keeping, and who is responsible when investments disappoint.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Investing help scales beautifully until it becomes a promise. Showing a customer a model portfolio for "balanced investors" is information; telling this customer, given her income, debts, and goals, to invest this amount in that portfolio is advice. Algorithms blur the line because personalisation feels like advice even when disclaimers deny it. Product design must choose a side deliberately: either stay clearly in guidance with guardrails against personalised recommendations, or embrace advice regulation with suitability assessment, qualified oversight, and audit trails — the worst position is advice-like experience with guidance-level compliance.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Robo-advice: goals + risk profile -&gt; portfolio -&gt; rebalancing
+Boundary: guidance vs regulated advice; total cost = platform+fund+advice</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Robo-advice flow: goals and horizon capture → risk-profiling questionnaire (capacity for loss as well as attitude to risk) → suitability mapping to a model portfolio → disclosure of costs, risks, and projections with uncertainty → automated investment, rebalancing bands, tax-wrapper optimisation where applicable → periodic review as circumstances change. Regulation varies: advisers typically need licensing/authorisation, must assess suitability, disclose total costs (platform, fund, advice), manage conflicts, and keep records; execution-only platforms must avoid personal recommendations and often run appropriateness tests for complex products. AI assistants add boundary risk: a chatbot answering "what should I do with my bonus?" with specific allocations is functionally advising, whatever the terms of service say, so guardrails, refusal/redirect design, and human-adviser escalation are product requirements.</p>
+<pre><code>Total cost of investing = platform fee + fund charges (TER) + advice fee + dealing/FX
+Suitability = objectives + horizon + capacity for loss + knowledge/experience</code></pre>
+<p>Behavioural design matters as much as portfolios: default contributions, loss-aversion-aware communication during drawdowns, and preventing panic-selling are where robo-advice earns its fee.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a customer invests $20,000 via a robo-adviser charging 0.50% annually plus 0.20% fund charges — $140 a year. A traditional adviser at 1% plus platform and fund costs might total 1.7%, or $340. The robo value case is cost, automation, and discipline, not market-beating returns. During a 15% market fall, the product's job is communication: showing goal progress over horizon, rebalancing into cheaper assets automatically, and offering human conversation before the customer sells at the bottom. If the app instead pushes leveraged thematic products to this cautious customer for revenue, it has crossed both suitability and trust lines.</p>
+<p>Trust architecture is the commercial foundation of robo-advice. Customers must understand who holds their assets (custodian arrangements and client-asset protection), what happens if the provider fails, total costs in pounds-and-pence terms on their balance, and the limits of algorithmic advice for complex situations such as tax planning, protection needs, or concentrated employer stock. Human escalation paths — even if rarely used — materially increase willingness to invest larger sums. Providers should also plan for advice-gap honesty: clearly signposting when a customer's situation exceeds the service's scope and where to get fuller advice builds the credibility that retention and referrals depend on.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Model</th><th>Personalisation</th><th>Regulatory burden</th><th>Revenue</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Guidance/tools</td><td>Low, generic</td><td>Light</td><td>Subscriptions, referrals</td><td>Users misread as advice</td></tr>
+<tr><td>Robo-advice</td><td>Algorithmic suitability</td><td>Advice licensing, records</td><td>% of assets</td><td>Mis-profiling, boundary drift</td></tr>
+<tr><td>Hybrid (robo + humans)</td><td>Algorithm + adviser</td><td>Full advice</td><td>Higher % / flat fees</td><td>Cost of human capacity</td></tr>
+<tr><td>Execution-only platform</td><td>None</td><td>Appropriateness for complex products</td><td>Dealing, FX, subscriptions</td><td>Customers self-harm with products</td></tr>
+<tr><td>Traditional adviser</td><td>Deep, holistic</td><td>Full advice</td><td>% of assets</td><td>Cost excludes small investors</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain wealth/robo-advice boundaries in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Risk questionnaires measuring bravado in bull markets, not capacity for loss in drawdowns.</li>
+<li>AI chat drifting into personalised recommendations without advice licensing or records.</li>
+<li>Performance marketing cherry-picking periods, understating total costs across layers.</li>
+<li>Portfolios unsuitable due to ignored debts, emergency funds, or short horizons outside the questionnaire.</li>
+<li>Gamified trading features undermining the long-term investing proposition and attracting conduct scrutiny.</li>
+<li>No review process as customers' circumstances change, leaving stale suitability.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Where is the advice boundary for an AI investing assistant?</strong></p>
+<p>A: Personalised recommendation based on individual circumstances is advice in substance. Design either stays generic with clear guardrails and redirects, or operates under advice permissions with suitability and records.</p>
+<p><strong>Q: How do robo-advisers make money sustainably?</strong></p>
+<p>A: Percentage-of-assets fees at scale, subscriptions, and adjacent products — requiring large assets under management because per-customer revenue is small at starter balances.</p>
+<p><strong>Q: What makes risk profiling valid?</strong></p>
+<p>A: Separating attitude to risk from capacity for loss, anchoring to goals and horizon, testing comprehension, and re-profiling on life changes — not a five-question quiz in a bull market.</p>
+<p><strong>Q: How do you help customers through a market crash?</strong></p>
+<p>A: Pre-set expectations, goal-based progress framing, automatic rebalancing, friction before panic-selling, and human access — measured by behaviour gap versus portfolio return.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Guidance (generic) vs advice (personal recommendation): different licensing, liability, records.</li>
+<li>Robo flow: goals → risk profile (capacity + attitude) → suitable portfolio → costs disclosed → rebalance/review.</li>
+<li>Total cost = platform + fund TER + advice + dealing/FX; disclose the stack.</li>
+<li>AI assistants must not drift across the advice boundary unlicensed.</li>
+<li>Value is cost, automation, and behaviour discipline — not promised outperformance.</li>
 </ul></article><nav class='pager'><a href='0248-lending-bnpl-sme.html'>&larr; lending (BNPL, SME)</a><a class='next' href='0250-sme-finance-invoicing-reconciliation-accounting-integrations.html'>SME finance (invoicing, reconciliation, accounting integrations) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

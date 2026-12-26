@@ -468,59 +468,59 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="financial-inclusion-in-southeast-asia">financial inclusion in Southeast Asia</h1>
-<blockquote>D3. Adjacent fintech [P1/L1–L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>financial inclusion in Southeast Asia is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>financial inclusion in Southeast Asia — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state financial inclusion in Southeast Asia in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break financial inclusion in Southeast Asia into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply financial inclusion in Southeast Asia under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether financial inclusion in Southeast Asia is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Financial inclusion in Southeast Asia means extending usable, affordable financial services — payments, savings, credit, insurance, remittances — to populations historically served by cash and informal providers: rural communities, informal workers, micro-merchants, and first-time smartphone users across markets such as Indonesia, the Philippines, Vietnam, Thailand, Malaysia, and Myanmar. Inclusion is measured not by accounts opened but by active, beneficial usage: transacting, saving safely, borrowing at fair cost, and recovering from shocks.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Cash is not the enemy; cash is the incumbent product — instant, universal, no fees, no paperwork, works without connectivity. Digital services win only where they beat cash on the user's actual job: receiving remittances without a day of travel, paying suppliers without carrying money, saving beyond the reach of daily demands, proving income to borrow. Agent networks, QR payments, and mobile wallets succeeded in the region because they met users where they are — small merchants, feature phones or cheap smartphones, local languages — rather than demanding bank-branch behaviour.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Registered users -&gt; active transactors (30/90d) -&gt; 2+ product types
+Inclusion depth + cost to serve, not just account openings</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>The inclusion stack has four layers. Identity: tiered KYC letting users open low-limit accounts with basic ID or phone verification, upgrading limits with stronger verification — essential where formal documents are scarce. Access: agent banking (local shops handling cash-in/cash-out), mobile money/wallets, and QR acceptance for micro-merchants with printed codes and no terminal cost. Rails: domestic real-time payment systems and interoperable QR standards (for example Thailand's PromptPay, Malaysia's DuitNow, Indonesia's QRIS, the Philippines' InstaPay/PESONet) that let wallets and banks transact with each other. Products: micro-savings, micro-insurance, small-ticket credit scored on transaction and mobile data, and remittance corridors. Unit economics depend on tiny transactions at massive scale, agent commissions balanced against cash-handling cost, and fraud/AML controls proportionate to tiered limits.</p>
+<pre><code>Active usage rate = users transacting in last 30/90 days / registered users
+Cost to serve     = agent commission + processing + support, per transaction
+Inclusion depth    = share using 2+ product types (pay + save, pay + credit)</code></pre>
+<p>Regulators drive much of the architecture: national QR standards, e-money licensing, agent-banking rules, and consumer-protection requirements for fees and recourse.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a wallet provider serves a province where micro-merchants accept QR payments and agents handle cash conversion. A market seller receiving the equivalent of $15 daily in QR payments no longer carries cash home, builds a transaction history, and after six months qualifies for a small working-capital loan scored on that history at far below informal-lender rates. The provider earns small payment margins plus lending spread; the agent earns commission on cash-out when the seller pays suppliers in cash. Inclusion value is visible in the chain: payments created data, data created credit access, and neither required a bank branch visit.</p>
+<p>Consumer protection must scale with inclusion. First-time digital users face scams, mistaken transfers to wrong numbers, agent fraud, and opaque fees, often with low literacy or shared-device constraints. Design responses include confirmation screens with recipient names, transaction limits by tier, clear fee disclosure in local language, accessible dispute channels that do not require written English, and agent monitoring with mystery shopping. Regulators increasingly expect these safeguards as licensing conditions. Providers that build protection early earn the trust that converts trial usage into habitual usage; providers that treat fraud losses as user error discover that communities share bad experiences faster than marketing can repair them.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Model</th><th>Reach mechanism</th><th>Strength</th><th>Constraint</th></tr></thead><tbody>
+<tr><td>Mobile money/wallet + agents</td><td>Phone + local cash points</td><td>Rural reach, low cost</td><td>Agent liquidity, trust</td></tr>
+<tr><td>QR merchant acceptance</td><td>Printed code, any phone</td><td>Near-zero merchant cost</td><td>Connectivity, settlement trust</td></tr>
+<tr><td>Digital bank</td><td>App + licence</td><td>Full products, deposits</td><td>Smartphone/document requirements</td></tr>
+<tr><td>Microfinance institutions</td><td>Group lending, field officers</td><td>Credit for informal borrowers</td><td>High operating cost</td></tr>
+<tr><td>Platform-embedded (e-commerce, ride-hailing)</td><td>Existing user base</td><td>Data, distribution</td><td>Ecosystem lock-in, regulation</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain financial inclusion in Southeast Asia in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Counting registered wallets while active usage is minimal; dormant accounts are not inclusion.</li>
+<li>Agent illiquidity: customers unable to cash out when agents lack float, destroying trust instantly.</li>
+<li>Fees and FX margins opaque to low-literacy users; small print is not disclosure.</li>
+<li>Credit scoring on thin data pushing unaffordable loans; over-indebtedness follows inclusion done badly.</li>
+<li>Fraud and scams targeting first-time digital users with weak recourse channels.</li>
+<li>Designing for capital-city smartphone users and calling it a rural product.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: What does financial inclusion success look like beyond account numbers?</strong></p>
+<p>A: Active usage, product depth (payments plus savings/credit/insurance), affordability, resilience outcomes, and consumer-protection quality — measured by segment and geography.</p>
+<p><strong>Q: Why did QR payments spread so fast in the region?</strong></p>
+<p>A: Near-zero merchant acceptance cost, national interoperable standards, wallet/bank competition, and pandemic-era contactless demand meeting cheap smartphones.</p>
+<p><strong>Q: How does tiered KYC balance inclusion and AML?</strong></p>
+<p>A: Low limits and monitoring for basic-verified accounts, higher limits with stronger verification — risk contained by caps while access expands.</p>
+<p><strong>Q: What is the agent network's role and risk?</strong></p>
+<p>A: Cash-in/out bridge between cash and digital; risks are agent liquidity, fraud, and commission economics that must work for agents, provider, and users simultaneously.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Inclusion = active, beneficial usage, not accounts opened.</li>
+<li>Stack: tiered identity → agents/wallets/QR access → interoperable real-time rails → savings/credit/insurance.</li>
+<li>Regional rails/QR: PromptPay (TH), DuitNow (MY), QRIS (ID), InstaPay (PH).</li>
+<li>Payments history becomes credit-scoring data for informal borrowers.</li>
+<li>Agent liquidity and fee transparency make or break trust.</li>
+<li>Beat cash on the user's job, or users rationally stay with cash.</li>
 </ul></article><nav class='pager'><a href='0252-loyalty-offers-card-linked.html'>&larr; loyalty/offers (card-linked)</a><a class='next' href='0254-singapore.html'>Singapore &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

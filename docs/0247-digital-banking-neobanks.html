@@ -468,59 +468,59 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="digital-banking-neobanks">Digital banking/neobanks</h1>
-<blockquote>D3. Adjacent fintech [P1/L1–L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Digital banking/neobanks is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Digital banking/neobanks — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Digital banking/neobanks in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Digital banking/neobanks into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Digital banking/neobanks under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Digital banking/neobanks is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Digital banking and neobanks deliver banking primarily through mobile and web channels without branch networks. Neobanks/challenger banks typically hold their own banking licence or operate under a partner bank's licence, offering accounts, cards, payments, and increasingly lending, savings, and investing in one app. Incumbent banks' digital arms pursue the same experience with existing licences and balance sheets. The business model rests on low cost-to-serve, interchange and subscription revenue, interest margin on deposits and lending, and cross-sell — against the hard economics of acquiring customers who may keep their salary and savings elsewhere.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A beautiful app wins downloads; primary-account status wins economics. The customer who receives salary, pays bills, and holds savings generates balances, interchange, and lending data; the customer with a travel-money side account generates costs. Neobank history is the struggle to convert the second into the first while funding compliance, support, and fraud operations that do not shrink just because branches do. Product strategy therefore obsesses over salary-account capture, everyday payment habits, and trust signals — deposit protection clarity, reliability, human support when money is stuck.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Neobank: app + licence/partner bank -&gt; deposits, cards, payments
+Revenue/user vs servicing + fraud/credit + acquisition amortisation</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Revenue per active user decomposes as interchange on card spend, net interest margin on deposits lent or placed, subscription tiers, FX and payment fees, and lending/insurance distribution. Costs decompose as acquisition (marketing, incentives), onboarding/KYC, card issuing and processing, support, fraud and credit losses, compliance, and core-banking technology — increasingly rented from BaaS/core providers rather than built. Unit economics only work when primary-account share and balances rise faster than servicing cost per account.</p>
+<pre><code>Revenue per user = interchange + deposit margin + subscriptions + fees + lending share
+Contribution     = revenue - servicing - fraud/credit losses - amortised acquisition
+Primary-account rate = users receiving regular income / active users</code></pre>
+<p>Licence choice shapes everything: own licence brings deposit-taking, lending margin, and credibility, plus capital requirements and full regulatory burden; partner-bank models launch faster but share margin and inherit sponsor risk. Trust and safety operations — scam prevention, dispute handling, outage communication — are retention features, not back-office detail, because a single frozen-account story travels further than any feature launch.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a neobank has 1 million registered users, 400,000 monthly active, and 80,000 receiving salary. Card spend averages $500 monthly per active user; at an assumed 1.5% interchange the bank earns $7.50 per active user before scheme/processing costs. Average balances are $1,200, earning an assumed 2% net margin, about $2 monthly. Subscriptions convert 5% at $8, adding $0.40 averaged. Total revenue near $9.90 per active user monthly against assumed servicing, support, fraud, and compliance costs of $7 — thin contribution that turns healthy only if salary-account share doubles balances and spend. Hence product investment in salary switching, bill-pay reliability, and savings automation outranks novelty features.</p>
+<p>Partnership strategy shapes neobank trajectories as much as product. Card issuing processors, core-banking providers, KYC vendors, and sponsor banks each introduce dependency and margin share; negotiating portability and exit rights early preserves optionality as volumes grow. Distribution partnerships — employers for salary accounts, platforms for embedded accounts, telcos or retailers for acquisition — can lower customer-acquisition cost below paid marketing. International expansion multiplies licensing and localisation work, so successful neobanks typically deepen primary-account penetration at home before replicating abroad. The strategic question throughout is whether each partnership builds durable balances, spend, and trust, or merely rents growth that churns when incentives end.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Model</th><th>Strengths</th><th>Weaknesses</th><th>Watch metric</th></tr></thead><tbody>
+<tr><td>Licensed neobank</td><td>Full margin, deposit trust</td><td>Capital, regulatory burden</td><td>Primary-account rate, balances/user</td></tr>
+<tr><td>Partner-bank (BaaS)</td><td>Fast launch, lower fixed cost</td><td>Margin share, sponsor dependency</td><td>Revenue share, sponsor health</td></tr>
+<tr><td>Incumbent digital arm</td><td>Existing customers, balance sheet</td><td>Legacy tech, cannibalisation politics</td><td>Digital active rate, cost-to-serve</td></tr>
+<tr><td>Niche/segment bank</td><td>Focused needs, community trust</td><td>Small addressable market</td><td>Retention within segment</td></tr>
+<tr><td>Super-app finance</td><td>Distribution, frequent engagement</td><td>Complexity, regulatory perimeter</td><td>Finance attach rate</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Digital banking/neobanks in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Vanity metrics: registered users and downloads celebrated while active and primary rates stagnate.</li>
+<li>Free-everything pricing that trains users to extract FX/interchange value while holding balances elsewhere.</li>
+<li>Support and dispute operations underfunded until frozen-account stories define the brand.</li>
+<li>Growth through weak onboarding that imports fraud, mule accounts, and later remediation.</li>
+<li>Lending launched for revenue before underwriting and collections capability exists.</li>
+<li>Sponsor-bank dependency discovered as existential only when the partner exits.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How does a neobank make money?</strong></p>
+<p>A: Interchange, deposit margin, subscriptions, fees, and lending share — viable only with primary-account behaviour: salary in, everyday spend, growing balances. Quote revenue and cost per active user.</p>
+<p><strong>Q: Own licence versus partner bank?</strong></p>
+<p>A: Licence captures margin and trust at capital and compliance cost; partner model buys speed and lower fixed cost with margin share and sponsor risk. Scale and strategy decide.</p>
+<p><strong>Q: What feature most increases primary-account conversion?</strong></p>
+<p>A: Reliable salary capture and bill payment, instant notifications, savings automation, and trustworthy support — boring reliability beats novelty for money's home base.</p>
+<p><strong>Q: Why do neobanks struggle with profitability?</strong></p>
+<p>A: Acquisition cost, low balances per user, interchange dependence, and fixed compliance/support costs that do not scale down with app-only distribution.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Economics hinge on primary-account rate: salary, spend, balances per active user.</li>
+<li>Revenue: interchange + deposit margin + subscriptions + fees + lending share.</li>
+<li>Costs: acquisition, KYC, processing, support, fraud/credit, compliance, core tech.</li>
+<li>Licence = margin + burden; BaaS = speed + sponsor dependency.</li>
+<li>Trust operations (disputes, scams, outages) are retention features.</li>
+<li>Registered users are vanity; active/primary/balance metrics are truth.</li>
 </ul></article><nav class='pager'><a href='0246-financial-crime-ops-and-analyst-workflows-where-ai-copilots-agents-fit.html'>&larr; financial crime ops and analyst workflows (where AI copilots/agents fit)</a><a class='next' href='0248-lending-bnpl-sme.html'>lending (BNPL, SME) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

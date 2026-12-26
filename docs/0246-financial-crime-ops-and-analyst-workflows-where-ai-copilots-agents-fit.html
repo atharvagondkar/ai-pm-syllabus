@@ -468,59 +468,59 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="financial-crime-ops-and-analyst-workflows-where-ai-copilots-agents-fit">financial crime ops and analyst workflows (where AI copilots/agents fit)</h1>
-<blockquote>D2. Risk, fraud, credit, compliance [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>financial crime ops and analyst workflows (where AI copilots/agents fit) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>financial crime ops and analyst workflows (where AI copilots/agents fit) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state financial crime ops and analyst workflows (where AI copilots/agents fit) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break financial crime ops and analyst workflows (where AI copilots/agents fit) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply financial crime ops and analyst workflows (where AI copilots/agents fit) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether financial crime ops and analyst workflows (where AI copilots/agents fit) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Financial crime operations are the analyst teams and workflows that investigate alerts from transaction monitoring, screening, and fraud systems; review customer documentation; decide whether activity is legitimate or suspicious; file regulatory reports; and exit relationships where risk is unacceptable. AI copilots and agents fit into this work by summarising cases, gathering evidence across systems, drafting narratives, prioritising queues, and automating routine checks — while accountable human analysts retain decisions that carry legal and customer consequences.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Analysts spend most of their time not judging but fetching: pulling transactions, screening results, KYC documents, and prior case history into one picture, then writing it up. That fetching and drafting is exactly what copilots do well, and it is why AI value here shows up as capacity and consistency rather than headcount headlines. The judgement — is this layering or a legitimate business pattern, does this explanation hold together — remains human, both because accountability requires a person and because adversaries adapt to automated decision rules faster than to thoughtful investigators.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Alert queue -&gt; analyst copilot fetches + drafts -&gt; analyst decides
+Guardrails: QA pass rate, SAR acceptance, overturned closures</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>A typical alert workflow: alert generated by monitoring scenario or screening hit → triage and prioritisation by risk score → investigation (customer profile, transaction analysis, counterparty research, document review) → disposition: close with rationale, request information from customer, escalate to SAR/STR filing, or recommend exit → quality assurance sampling of decisions. Copilot patterns by stage: entity summarisation across systems, transaction-pattern visualisation and anomaly explanation, adverse-media synthesis with citations, draft case narratives from structured evidence, and checklist completeness checks before filing. Agent patterns go further — autonomously gathering data from multiple tools — and therefore need strict guardrails: read-only access by default, full audit trails of sources consulted, no customer contact or filing without human approval, and evaluation on historical cases measuring agreement with analyst dispositions and QA outcomes.</p>
+<pre><code>Analyst capacity gain = (fetch + draft time saved) / total case time
+Quality guardrails    = QA pass rate, SAR acceptance, overturned closures
+Unit cost per alert   = (analyst + tooling cost) / alerts dispositioned</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a team dispositions 20,000 alerts monthly at an average 45 minutes each, of which investigation judgement is 15 minutes and evidence-gathering plus write-up is 30. A copilot that assembles the evidence pack and drafts the narrative cuts handling to 25 minutes, a 44% capacity gain, letting the same team clear backlog and spend longer on complex cases. QA sampling shows closure rationale quality improves because drafts force structured evidence citation. The failure mode to watch: analysts rubber-stamping fluent drafts, so QA specifically samples copilot-assisted closures and measures disagreement rates, and the copilot must cite sources for every factual claim so verification is fast.</p>
+<p>Workforce design determines whether AI assistance improves or degrades investigation quality. Analysts need training on copilot limitations, verification habits for cited evidence, and escalation routes when AI output conflicts with their judgement — with those disagreements logged as evaluation data. Career paths should evolve toward complex investigations, typology research, and quality assurance as routine assembly automates, retaining institutional knowledge that pure automation would lose. Metrics must be balanced at team level: handling time, QA pass rate, SAR quality feedback, and analyst wellbeing under alert-volume pressure. Financial crime operations that invest in people alongside copilots compound both; those that only cut cost per alert eventually pay in missed crime and regulatory findings.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>AI pattern</th><th>Value</th><th>Risk</th><th>Guardrail</th></tr></thead><tbody>
+<tr><td>Case summarisation</td><td>Faster orientation</td><td>Omitting exculpatory/inculpatory facts</td><td>Source citations, structured template</td></tr>
+<tr><td>Evidence gathering agent</td><td>Removes fetch work</td><td>Wrong-entity data, privacy breach</td><td>Read-only tools, audit trail</td></tr>
+<tr><td>Narrative drafting</td><td>Consistency, speed</td><td>Fluent but unsupported claims</td><td>Citation requirement, analyst sign-off</td></tr>
+<tr><td>Queue prioritisation</td><td>Risk-first working</td><td>Starving low-score true positives</td><td>Random sampling of low band</td></tr>
+<tr><td>Auto-closure of clear false positives</td><td>Big capacity gain</td><td>Missing true suspicion, regulatory breach</td><td>Narrow criteria, QA, back-testing</td></tr>
+<tr><td>Customer outreach drafting</td><td>Faster RFI handling</td><td>Tipping off, poor tone</td><td>Human review before sending</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain financial crime ops and analyst workflows (where AI copilots/agents fit) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Automation bias: analysts deferring to copilot summaries and missing contradictory evidence.</li>
+<li>Hallucinated facts in draft narratives entering regulatory filings.</li>
+<li>Auto-closure criteria expanding quietly under backlog pressure beyond validated bounds.</li>
+<li>Training or prompting on case data without privacy, retention, and access controls.</li>
+<li>Measuring only handling time while QA pass rates and SAR quality deteriorate.</li>
+<li>Agents with write access (freezing accounts, sending customer messages) before evaluation justifies it.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Where does AI create most value in financial crime ops first?</strong></p>
+<p>A: Evidence assembly and narrative drafting — the fetch-and-write majority of case time — with citations and human sign-off, measured by handling time and QA quality together.</p>
+<p><strong>Q: Would you let an agent auto-close alerts?</strong></p>
+<p>A: Only for narrow, back-tested false-positive patterns with sampling QA and immediate rollback criteria; suspicion decisions and filings stay with accountable analysts.</p>
+<p><strong>Q: How do you evaluate a copilot for investigators?</strong></p>
+<p>A: Historical-case replay measuring factual accuracy of summaries, agreement with dispositions, QA outcomes, and time saved — plus live sampling for automation-bias effects.</p>
+<p><strong>Q: What audit trail do you require?</strong></p>
+<p>A: Sources consulted, data retrieved, draft versions, analyst edits and final rationale — reconstructable for regulators and internal QA.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Workflow: alert → triage → investigate → disposition/SAR/exit → QA sampling.</li>
+<li>Copilot sweet spot: evidence packs, summaries, draft narratives with citations.</li>
+<li>Humans keep suspicion, filing, exit, and customer-contact decisions.</li>
+<li>Measure handling time with QA pass rate and SAR quality, never alone.</li>
+<li>Guard automation bias: sample assisted closures, force source citation.</li>
+<li>Agents: read-only by default, full audit trail, approval gates for actions.</li>
 </ul></article><nav class='pager'><a href='0245-consumer-protection-and-complaints-handling.html'>&larr; consumer protection and complaints handling</a><a class='next' href='0247-digital-banking-neobanks.html'>Digital banking/neobanks &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

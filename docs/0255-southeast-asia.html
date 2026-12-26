@@ -468,60 +468,60 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="southeast-asia">Southeast Asia</h1>
-<blockquote>D4. Regional market depth [P0/L2 for Singapore, P1 elsewhere]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Southeast Asia is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Southeast Asia: wallets/QR ecosystems, licensing fragmentation, language/localisation</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Southeast Asia</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Wallets/QR ecosystems</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Licensing fragmentation</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Language/localisation</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Southeast Asia into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Southeast Asia under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Southeast Asia is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Southeast Asia as a fintech region is a collection of distinct national markets — Indonesia, Philippines, Vietnam, Thailand, Malaysia, Singapore, and others — each with its own regulator, licensing regime, currency, language, and dominant payment habits, connected by trade, remittances, and regional platforms. Common threads include mobile-first users, wallet and QR payment ecosystems, large informal economies, and rapid real-time payment adoption; the differences decide product strategy country by country.</p>
+<h2 id="intuition">Intuition</h2>
+<p>There is no single Southeast Asian market to launch into; there are several large markets that reward local depth. Indonesia's scale, the Philippines' remittance and wallet penetration, Vietnam's bank-transfer and QR growth, Thailand's PromptPay ubiquity, Malaysia's DuitNow and bank-led digitisation — each has different rails, competitors, and consumer trust anchors. Regional winners sequence markets deliberately, localise language and payment methods properly, and build platform capabilities (risk, ledger, compliance tooling) once while adapting licences, partnerships, and go-to-market per country.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>Shared core (ledger, risk, data) + local adapters (licence, rails,
+  language, partners, pricing, support) per Southeast Asian market</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Structural features: licensing fragmentation means e-money, payments, lending, and banking permissions are national, often requiring local entities, capital, and sometimes local partnership; payment-method fragmentation means wallets, QR schemes, bank transfers, cash-on-delivery, and agent networks vary in dominance by market; language and localisation span Bahasa Indonesia, Filipino, Vietnamese, Thai, Malay, and English in business contexts, with support and disclosure quality affecting trust and compliance. Regional infrastructure is emerging: cross-border QR acceptance linkages between national schemes, real-time payment linkages, and ASEAN-level frameworks, but domestic rails remain the foundation. Credit and insurance penetration remain lower than payments, leaving growth headroom where data and distribution exist.</p>
+<pre><code>Regional product architecture = shared core (ledger, risk, data platform)
+                              + local adapters (licence, rails, language,
+                                partners, pricing, support)
+Market entry score = population x digital readiness x regulatory clarity
+                     / competitive intensity x localisation cost</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a payments firm expands from one market into two neighbours. The shared core — ledger, fraud models, reconciliation — transfers; almost everything else is rebuilt per country: e-money licence application with local capital, integration to the national QR standard and real-time rail, wallet partnerships, local-language onboarding and support, agent or merchant acquisition playbooks, and pricing in local currency with local fee norms. Timelines differ by a year between the two markets due to licensing. The lesson for planning: regional roadmaps are portfolios of national launches with shared technology, and headcount plans must fund local compliance and partnerships, not only engineering.</p>
+<p>Partnerships are the region's operating system. Local banks provide licences, rails access, and trust; wallet platforms provide distribution; agent networks provide cash conversion; logistics and e-commerce platforms provide transaction flow. Foreign or regional entrants rarely succeed by replicating these assets; they succeed by integrating with them under clear commercial and compliance terms. Due diligence must cover partner licensing, financial strength, data practices, and exit arrangements, because partner failure becomes the product's failure in customers' eyes. Roadmaps should sequence partnership development alongside engineering, since signed agreements and regulatory approvals, not code, usually sit on the critical path to launch in each new market.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Market</th><th>Payment character</th><th>Notable rails/habits</th><th>Product note</th></tr></thead><tbody>
+<tr><td>Indonesia</td><td>Wallets, QRIS, bank transfer</td><td>QRIS national QR, large e-commerce</td><td>Scale, archipelago logistics, agent reach</td></tr>
+<tr><td>Philippines</td><td>Wallet-heavy, remittances</td><td>GCash/Maya ecosystems, InstaPay</td><td>Remittance corridors, cash-in/out networks</td></tr>
+<tr><td>Vietnam</td><td>Bank transfer, QR growth</td><td>VietQR, napas rails</td><td>Young mobile population, cash still strong</td></tr>
+<tr><td>Thailand</td><td>PromptPay ubiquity</td><td>PromptPay, Thai QR</td><td>Bank-led instant payments norm</td></tr>
+<tr><td>Malaysia</td><td>Bank-led, DuitNow</td><td>DuitNow QR/transfer</td><td>High banking penetration</td></tr>
+<tr><td>Singapore</td><td>Regulated hub</td><td>FAST/PayNow</td><td>Regional HQ and governance centre</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Southeast Asia in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>One regional launch plan ignoring licensing timelines that differ by years per country.</li>
+<li>English-only product and support in markets where trust and disclosure require local language.</li>
+<li>Assuming wallet dominance transfers; bank-transfer or QR habits may rule the next market.</li>
+<li>Pricing and fee models copied across currencies and competitive sets without local validation.</li>
+<li>Underfunding local compliance, partnerships, and merchant/agent operations relative to engineering.</li>
+<li>Data-residency and outsourcing rules discovered late in architecture design.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How would you sequence Southeast Asian market entry?</strong></p>
+<p>A: Score markets on size, digital readiness, licensing clarity and timeline, competitive intensity, and synergy with existing corridors/partners; enter where the shared core gives advantage and local investment is fundable.</p>
+<p><strong>Q: What transfers regionally and what must be rebuilt?</strong></p>
+<p>A: Core ledger, risk models, and platform tooling transfer; licences, rail integrations, language, partnerships, pricing, and support are local builds.</p>
+<p><strong>Q: Why are wallets and QR so dominant in much of the region?</strong></p>
+<p>A: Mobile-first populations, large informal economies, low card penetration, agent networks, and national QR standards making acceptance nearly free for micro-merchants.</p>
+<p><strong>Q: How do cross-border linkages change strategy?</strong></p>
+<p>A: QR/RTP linkages ease tourist and remittance flows, but domestic licensing and rails still govern core operations; design for linkage as an extension, not a substitute.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Region = portfolio of national markets; licences, rails, languages are local.</li>
+<li>Shared core + local adapters is the sustainable architecture.</li>
+<li>QR/wallet ecosystems and real-time rails define consumer payments.</li>
+<li>Localisation includes disclosure, support, and trust-building, not only UI strings.</li>
+<li>Sequence entry by readiness, licensing timeline, and competitive intensity.</li>
 </ul></article><nav class='pager'><a href='0254-singapore.html'>&larr; Singapore</a><a class='next' href='0256-europe.html'>Europe &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

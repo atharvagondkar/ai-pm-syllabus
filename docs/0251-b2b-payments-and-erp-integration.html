@@ -468,59 +468,60 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="b2b-payments-and-erp-integration">B2B payments and ERP integration</h1>
-<blockquote>D3. Adjacent fintech [P1/L1–L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>B2B payments and ERP integration is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>B2B payments and ERP integration — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state B2B payments and ERP integration in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break B2B payments and ERP integration into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply B2B payments and ERP integration under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether B2B payments and ERP integration is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>B2B payments are payments between businesses — supplier payments, payroll, contractor payouts, intercompany transfers, marketplace seller settlements — typically larger, less frequent, and more information-rich than consumer payments. ERP integration connects payment execution to enterprise resource planning systems (SAP, Oracle, NetSuite, Microsoft Dynamics) where purchase orders, invoices, approvals, and ledgers live, so payments are initiated, approved, executed, and reconciled inside business workflows rather than re-keyed into bank portals.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Consumer payments optimise for seconds and simplicity; B2B payments optimise for control, data, and certainty. A finance team paying 500 suppliers cares that each payment carries the right remittance information, passed approval policy, hit the correct bank account (fraudsters target changed supplier bank details), and reconciles automatically. The money movement itself is often the easy part — the workflow, controls, and data around it are the product.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>PO -&gt; goods receipt -&gt; invoice -&gt; three-way match -&gt; approval
+  -&gt; payment run (local rails / SWIFT / cards) -&gt; reconciliation</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>The procure-to-pay chain: purchase order → goods receipt → invoice → three-way match → approval per delegation-of-authority policy → payment run (batch or API-triggered) → bank/PSP execution via local rails, SWIFT, or card/virtual-card → remittance advice to supplier → reconciliation back into ERP. Payment methods trade off cost, speed, data capacity, and acceptance: ACH/bank transfer (cheap, data-limited in some formats), real-time payments (fast, growing B2B use), wires (expensive, international), virtual cards (rich controls, interchange cost to supplier), and checks (persisting in some markets despite cost). ISO 20022 messaging improves remittance data richness across rails. Controls include segregation of duties (creator vs approver), bank-account validation and change verification (callback procedures against invoice fraud/BEC), sanctions screening, and duplicate-payment detection.</p>
+<pre><code>Cost per payment = bank/PSP fees + internal processing (labour, exceptions)
+Straight-through rate = payments reconciled without manual touch / total
+Early-payment discount value = discount % x 365 / days accelerated (annualised)</code></pre>
+<p>AP automation and embedded payments in ERP/procurement platforms compete with bank portals on workflow integration and supplier onboarding.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a manufacturer pays 2,000 supplier invoices monthly, average $4,000. Manual processing costs an assumed $12 per payment in labour and exceptions; ERP-integrated automation with straight-through reconciliation at 90% cuts that to $3, saving $18,000 monthly. Capturing 2%/10 net-30 early-payment discounts on a quarter of volume earns an annualised return above 30% on accelerated cash — attractive if liquidity allows. The same automation must verify supplier bank-detail changes out-of-band: a single diverted $200,000 payment erases a year of processing savings, which is why controls are features, not friction.</p>
+<p>Supplier onboarding is the hidden bottleneck of B2B payment automation. Collecting and validating bank details, tax information, and remittance preferences for thousands of suppliers — and keeping them current — determines straight-through rates more than payment-rail choice. Network models that verify supplier identity once and reuse it across buyers attack this cost directly. Payment-method strategy should segment suppliers: strategic vendors on negotiated terms and bank transfer, long-tail suppliers on virtual cards or payment platforms, international suppliers through specialised cross-border providers. Measuring supplier experience — payment visibility, remittance clarity, query resolution — alongside buyer efficiency keeps the programme balanced, because suppliers who cannot reconcile payments eventually price that pain back into contracts.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Method</th><th>Cost</th><th>Speed</th><th>Data/remittance</th><th>Fits</th></tr></thead><tbody>
+<tr><td>ACH/local bank transfer</td><td>Low</td><td>Same/next day</td><td>Limited-moderate</td><td>Domestic supplier runs</td></tr>
+<tr><td>Real-time payments</td><td>Low-moderate</td><td>Seconds</td><td>Moderate, improving</td><td>Urgent, payroll, refunds</td></tr>
+<tr><td>Wire/SWIFT</td><td>High</td><td>Hours-days</td><td>Moderate</td><td>Cross-border, large value</td></tr>
+<tr><td>Virtual card</td><td>Supplier bears interchange</td><td>Instant authorisation</td><td>Rich controls per payment</td><td>Travel, ad-hoc suppliers, rebates</td></tr>
+<tr><td>Check</td><td>High internal cost</td><td>Days</td><td>Stub remittance</td><td>Legacy supplier bases</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain B2B payments and ERP integration in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Supplier bank-detail change fraud (BEC/invoice fraud) bypassing email-based approval.</li>
+<li>Duplicate payments from invoice re-submission across channels; duplicate detection is core value.</li>
+<li>Remittance data truncated by rail formats, breaking supplier reconciliation and relationships.</li>
+<li>Approval policies configured in ERP but bypassed via bank-portal payments outside the system.</li>
+<li>ERP integration treated as file transfer rather than workflow: exceptions have no owner or queue.</li>
+<li>Sanctions screening gaps on supplier master data that changes after onboarding.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Why is B2B payments slower to digitise than consumer?</strong></p>
+<p>A: Approval controls, ERP diversity, remittance-data needs, supplier onboarding, and fraud risk make workflow integration the hard part; the rail is comparatively easy.</p>
+<p><strong>Q: How do you prevent supplier payment fraud?</strong></p>
+<p>A: Bank-account validation, out-of-band verification of detail changes, segregation of duties, anomaly detection on amounts/timing, and screening — layered, since email compromise defeats single checks.</p>
+<p><strong>Q: Virtual cards for supplier payments — when do they win?</strong></p>
+<p>A: Where control, instant issuance, and rebate economics outweigh supplier interchange resistance; not for large strategic suppliers with negotiating power.</p>
+<p><strong>Q: What metrics define AP automation success?</strong></p>
+<p>A: Cost per payment, straight-through reconciliation rate, duplicate/fraud losses prevented, discount capture, and supplier query volume.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>B2B = control, data, certainty; consumer = speed, simplicity.</li>
+<li>Chain: PO → invoice → three-way match → approval → payment → remittance → reconciliation.</li>
+<li>ISO 20022 enriches remittance data; straight-through rate is the efficiency metric.</li>
+<li>Bank-detail change fraud is the headline risk; verify out-of-band.</li>
+<li>Early-payment discounts annualise surprisingly high; compare against liquidity cost.</li>
+<li>Supplier experience metrics — payment visibility, remittance clarity, query volume — belong beside buyer efficiency in programme reporting.</li>
+<li>Duplicate-payment detection and approval-policy enforcement inside the ERP, not around it, prevent the costliest B2B errors.</li>
 </ul></article><nav class='pager'><a href='0250-sme-finance-invoicing-reconciliation-accounting-integrations.html'>&larr; SME finance (invoicing, reconciliation, accounting integrations)</a><a class='next' href='0252-loyalty-offers-card-linked.html'>loyalty/offers (card-linked) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
