@@ -468,66 +468,56 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="fdpm-interview-prep-customer-case-product-sense-under-deployment-constraints">FDPM interview prep: customer case &amp; product sense under deployment constraints</h1>
-<blockquote>L14. Forward Deployed Product Manager (FDPM) syllabus (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>FDPM interview prep: customer case &amp; product sense under deployment constraints is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Interview formats: ambiguous customer case (discover, scope, prototype plan), product sense constrained by customer data/systems/politics, architecture trade-offs with follow-ups. Metrics/risk: mock scores on structure, customer empathy, technical depth, commercial judgement. Interview: walk through a fuzzy enterprise AI ask end-to-end (with follow-up chains). Learn focus: case frameworks tailored to deployment, storytelling from field evidence. Source: Scale AI careers, Forward Deployed Product Manager, Enterprise (accessed Dec 2026) https://scale.com/careers/4644742005 Source: Ode with Anthropic, Forward Deployed Product Manager posting (accessed Dec 2026) https://verith.co/job/6a864e61-f871-4a81-8ef8-f5ed2e657244</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Interview formats</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Ambiguous customer case (discover</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Scope, prototype plan), product sense constrained by customer data/systems/politics, architecture trade-offs with follow-ups. Metrics/risk</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Mock scores on structure</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Customer empathy</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Technical depth, commercial judgement. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Walk through a fuzzy enterprise AI ask end-to-end (with follow-up chains). Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Case frameworks tailored to deployment, storytelling from field evidence. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Scale AI careers, Forward Deployed Product Manager, Enterprise (accessed Dec 2026) https://scale.com/careers/4644742005 Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Ode with Anthropic, Forward Deployed Product Manager posting (accessed Dec 2026) https://verith.co/job/6a864e61-f871-4a81-8ef8-f5ed2e657244</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break FDPM interview prep: customer case &amp; product sense under deployment constraints into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>FDPM interview preparation for customer cases tests whether a candidate can take an ambiguous enterprise AI request and drive it to a scoped, measurable deployment plan under real constraints: messy data, legacy systems, organisational politics and commercial pressure. Interviewers probe structure, customer empathy, technical judgement and commercial sense in one conversation, with follow-up chains that tighten constraints. Product sense here differs from consumer product sense: the user, buyer, data owner and blocker are different people, and the best solution is the one that survives their combined reality.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A strong FDPM case answer sounds like a deployment plan, not a feature brainstorm. It starts by discovering whose problem this is and what outcome pays for the work, interrogates data and workflow reality, scopes a pilot with eval gates, chooses architecture by error cost, and ends with adoption, value measurement and expansion logic. Weak answers jump to agent design, assume clean data and enthusiastic users, and never mention who signs, who blocks or how success is proven. Follow-ups exist to find where the candidate's plan breaks — and whether they notice.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>interview case: customer context --&gt; discovery questions
+  --&gt; scoped pilot + eval gates --&gt; deployment constraints
+  --&gt; expansion path (answer under constraints, not greenfield)</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Use a deployment case structure. Clarify: sponsor, users, outcome metric, timeline, constraints, what has been tried. Discover: real workflow, exception rate, data readiness, systems to integrate, champions and blockers. Scope: one workflow slice, pilot cohort, ground truth, eval gates, kill criteria. Design: architecture by error cost — retrieval, tools, autonomy level, human approval — with cost per successful task. Deliver: phased rollout, training, champions, support. Prove: baseline, outcome measurement, net value, expansion path. State assumptions, quantify with labelled hypothetical numbers, and name risks with mitigations.</p>
+<pre><code>case_maths: volume x unit_time_saved x loaded_rate x adoption = gross_benefit
+            minus platform, inference, review and deployment costs = net value
+pilot_gate: quality threshold + adoption floor + guardrails, agreed before building</code></pre>
+<p>Prepare stories from real experience mapped to this structure: ambiguous entry, discovery insight, scoping decision, architecture trade-off, adoption obstacle, measured outcome, generalisation into product. Interviewers score structure, empathy, technical depth, commercial judgement and honesty about what did not work.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply FDPM interview prep: customer case &amp; product sense under deployment constraints under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether FDPM interview prep: customer case &amp; product sense under deployment constraints is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical case prompt: a regional bank wants AI to 'modernise loan processing' in one quarter. Clarifying questions surface the sponsor (head of lending), pain (nine-day cycle time, 30% rework), constraint (core banking system cannot change) and data (scanned documents, inconsistent labels). Your plan: two-week embedded discovery, intake-completeness agent as first use case because rework concentrates there, ground truth from 300 historical files, pilot in one region with gates on extraction accuracy and rework reduction, hybrid architecture with human approval on credit decisions. Quantified: suppose 20,000 applications monthly, rework reduction saves 25 minutes on 30% of files at $30/hour loaded — roughly $75,000 monthly gross benefit at full adoption, sensitivity-tested at half. Closing summary restates outcome, pilot, gates and risks in ninety seconds.</p>
+<p>Follow-up chains reward candidates who update visibly. When an interviewer tightens a constraint — budget halved, timeline compressed, data access denied — restate what changes in scope, gates or sequencing rather than defending the original plan. That responsiveness mirrors real deployment work, where constraints arrive weekly. Conversely, hold firm where evidence supports it, such as refusing full autonomy without quality proof, and explain the gate that would change your mind.</p>
+<p>Practise aloud with timed structure: two minutes clarifying, then discovery, scope, design, delivery and proof, closing with a ninety-second summary. Record mock performance against a rubric — structure, empathy, technical depth, commercial judgement, quantification — and drill the weakest dimension. Candidates who rehearse the closing summary separately sound decisive even when the middle of the case was exploratory.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Case phase</th><th>Interviewer probes</th><th>Strong signal</th></tr></thead><tbody>
+<tr><td>Clarify</td><td>Sponsor, outcome, constraints</td><td>Asks who pays, who blocks, what success pays for</td></tr>
+<tr><td>Discover</td><td>Workflow, data, politics</td><td>Exceptions, data readiness, champions/blockers</td></tr>
+<tr><td>Scope</td><td>Pilot design</td><td>Ground truth, eval gates, kill criteria</td></tr>
+<tr><td>Design</td><td>Architecture trade-offs</td><td>Error-cost reasoning, autonomy levels, unit cost</td></tr>
+<tr><td>Deliver</td><td>Rollout and adoption</td><td>Champions, training, phased waves</td></tr>
+<tr><td>Prove</td><td>Value measurement</td><td>Baseline, net value, expansion logic</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain FDPM interview prep: customer case &amp; product sense under deployment constraints in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Solution-first answers:</strong> agent design before problem, sponsor or data is understood.</li>
+<li><strong>Clean-data assumption:</strong> no questions about data quality, access or labelling.</li>
+<li><strong>Single-user fiction:</strong> ignoring buyer, data owner and blocker as distinct actors.</li>
+<li><strong>Unquantified value:</strong> benefits asserted without volume, unit cost or adoption assumptions.</li>
+<li><strong>No kill criteria:</strong> plans that cannot fail, therefore cannot prove anything.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Walk through a fuzzy enterprise AI ask end to end.</strong> A: Clarify sponsor and outcome, discover workflow/data/politics, scope a gated pilot, design by error cost, plan adoption, prove net value against baseline, then expand.</p>
+<p><strong>Q: Customer data is far worse than promised — now what?</strong> A: Re-scope to data remediation or a narrower slice, reset gates and timeline with the sponsor, and price the additional work honestly.</p>
+<p><strong>Q: Sponsor wants full autonomy immediately.</strong> A: Propose autonomy ladder by action reversibility, with eval evidence required at each rung and approval gates meanwhile.</p>
+<p><strong>Q: How do you close a case answer?</strong> A: Ninety-second summary: outcome, pilot scope, gates, economics, top risks and next decision.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Structure: clarify, discover, scope, design, deliver, prove.</li>
+<li>Buyer, user, data owner and blocker are different people; map all four.</li>
+<li>Quantify with labelled assumptions; sensitivity-test adoption.</li>
+<li>Architecture by error cost; autonomy by reversibility.</li>
+<li>Prepare stories: ambiguity, insight, trade-off, obstacle, measured outcome.</li>
 </ul></article><nav class='pager'><a href='0435-pricing-packaging-forward-deployed-services-outcome-based-pricing.html'>&larr; Pricing &amp; packaging forward-deployed services; outcome-based pricing</a><a class='next' href='0437-fdpm-interview-prep-metrics-evals-stakeholder-scenarios-with-follow-ups.html'>FDPM interview prep: metrics/evals &amp; stakeholder scenarios with follow-ups &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

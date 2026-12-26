@@ -468,63 +468,55 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="pricing-packaging-forward-deployed-services-outcome-based-pricing">Pricing &amp; packaging forward-deployed services; outcome-based pricing</h1>
-<blockquote>L14. Forward Deployed Product Manager (FDPM) syllabus (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Pricing &amp; packaging forward-deployed services; outcome-based pricing is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Package deployment services (fixed-fee pilot, platform + services, outcome-based) with margin discipline; price risk when outcomes depend on customer data/adoption. Metrics/risk: services gross margin, outcome-pricing win rate, write-offs. Interview: price a deployment where value is proven only in production. Learn focus: services pricing models, risk sharing, contract structures.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Package deployment services (fixed-fee pilot, platform + services, outcome-based) with margin discipline</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Price risk when outcomes depend on customer data/adoption. Metrics/risk</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Services gross margin</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Outcome-pricing win rate, write-offs. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Price a deployment where value is proven only in production. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Services pricing models</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Risk sharing, contract structures</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Pricing &amp; packaging forward-deployed services; outcome-based pricing into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Pricing and packaging forward deployed services is structuring how deployment work is charged — fixed-fee pilots, platform subscription plus services, time-and-materials, or outcome-based pricing tied to measured results — while protecting delivery margin and sharing risk appropriately. Deployment value is proven only in production, yet costs are incurred from week one, so packaging must bridge that gap: enough commitment from the customer to fund serious work, enough risk-sharing to make buying rational, and margins that survive realistic delivery effort.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Forward deployed services sit awkwardly between software and consulting. Priced as pure consulting, they cap margin and signal that value is hours; priced as pure software, they ignore that each deployment consumes scarce expert capacity. Outcome-based pricing sounds aligned but transfers risks the vendor does not control — customer data quality, adoption effort, sponsor attention — onto the vendor's P&amp;L. The craft is matching price structure to uncertainty: fixed fees where scope is knowable, staged commitments where value must be proven, outcome components only where measurement and control are genuine.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>forward-deployed services pricing: day rate / fixed pilot /
+outcome-based -- align price with value, cap bespoke scope creep</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Design packages by phase. Paid discovery/pilot: fixed fee, bounded scope, success criteria, fee creditable against production contract to reward progression. Platform plus services: subscription for software, deployment fee scaled by complexity — integrations, data readiness, deployment model — with margin targets per engagement. Outcome-based: a base fee covering delivery cost plus a variable component on measured outcome delta, with baseline, measurement method, caps and floors agreed contractually. Time-and-materials only for genuinely exploratory work with burn-rate transparency.</p>
+<pre><code>engagement_margin = (fees - delivery_cost) / fees          # target band set by policy
+outcome_fee       = share x max(0, measured_outcome_delta - baseline)  capped and floored
+risk_adjustment   = price uplift for data, adoption and timeline risks outside vendor control
+break_even_scope  = fixed_fee / blended_daily_cost          # days the fee actually funds</code></pre>
+<p>Price risk explicitly: poor data readiness, air-gapped deployment, compressed timelines and weak sponsor access all raise delivery cost or failure probability. Track services gross margin, outcome-pricing win rate, write-offs and pilot-to-production conversion by package type.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Pricing &amp; packaging forward-deployed services; outcome-based pricing under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Pricing &amp; packaging forward-deployed services; outcome-based pricing is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a deployment's value — claims cycle-time reduction — is provable only after production adoption. You package a $60,000 fixed-fee pilot with gate criteria, creditable against year-one platform fees; production pricing is $240,000 annual platform plus $90,000 deployment services; an outcome component pays 10% of measured handling-cost savings above baseline, capped at $120,000 annually, with baseline and measurement audited jointly. Suppose delivery cost runs $150,000 against $330,000 first-year fees before outcome payments, margin near 55%, and the outcome component aligns expansion incentives without betting the engagement on adoption the customer controls.</p>
+<p>Discount governance should treat services and platform as one economic system. Waiving deployment fees to win a logo may be rational if expansion probability and reference value justify it, but the decision should be explicit, time-bounded and recorded against account economics rather than discovered in margin reports. Similarly, outcome components should be reviewed after the first measurement cycle to confirm baselines and attribution still reflect reality as volumes and case mix evolve.</p>
+<p>Packaging also shapes customer behaviour. Paid pilots attract committed sponsors and expert labellers; free pilots attract curiosity. Minimum terms encourage adoption investment; monthly cancellability invites half-hearted rollout. Designing packages with these behavioural effects in mind — not only margin arithmetic — is part of the FDPM's commercial craft and a differentiator interviewers and customers both recognise.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Package</th><th>Wins when</th><th>Risk allocation</th></tr></thead><tbody>
+<tr><td>Fixed-fee pilot</td><td>Bounded scope, proof needed</td><td>Vendor bears estimation risk within scope</td></tr>
+<tr><td>Platform + services</td><td>Production deployment, known complexity</td><td>Shared; complexity priced in services fee</td></tr>
+<tr><td>Outcome-based component</td><td>Measurable baseline, vendor influence real</td><td>Vendor shares outcome risk, capped/floored</td></tr>
+<tr><td>Time-and-materials</td><td>Exploratory, unknowable scope</td><td>Customer bears effort risk</td></tr>
+<tr><td>Free pilot</td><td>Rarely; strategic logo with strict bounds</td><td>Vendor bears all; weak customer commitment</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Pricing &amp; packaging forward-deployed services; outcome-based pricing in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Free pilots:</strong> no customer commitment, scarce pod capacity consumed, weak conversion signal.</li>
+<li><strong>Outcome pricing without control:</strong> vendor paid on results driven by customer adoption and data it does not govern.</li>
+<li><strong>Unpriced complexity:</strong> air-gapped, integration-heavy deployments sold at standard services fees.</li>
+<li><strong>Margin-blind discounting:</strong> services fees waived to close platform deals, destroying delivery economics.</li>
+<li><strong>Baseline disputes:</strong> outcome fees without pre-agreed measurement method and audit rights.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Price a deployment where value is proven only in production.</strong> A: Fixed-fee gated pilot creditable to production, platform plus complexity-priced services, and a capped outcome component on jointly measured delta above an agreed baseline.</p>
+<p><strong>Q: When is outcome-based pricing wise?</strong> A: When baseline is measurable, vendor influence on the outcome is real, and caps, floors and audit rights bound the risk.</p>
+<p><strong>Q: How do you protect services margin?</strong> A: Price complexity and risk explicitly, track margin per engagement, and refuse unpriced scope through change control.</p>
+<p><strong>Q: Why charge for pilots?</strong> A: Commitment filters seriousness, funds expert capacity and makes gate criteria commercially meaningful.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Packages: fixed-fee pilot, platform + services, outcome component, T&amp;M for exploration.</li>
+<li>Match structure to uncertainty; share only risks you influence.</li>
+<li>Outcome fees need baseline, measurement method, caps, floors, audit rights.</li>
+<li>Price complexity: data readiness, deployment model, timeline, sponsor access.</li>
+<li>Track services margin, write-offs, pilot conversion by package.</li>
 </ul></article><nav class='pager'><a href='0434-executive-communication-difficult-trade-offs-saying-no-to-paying-customers.html'>&larr; Executive communication &amp; difficult trade-offs: saying no to paying customers</a><a class='next' href='0436-fdpm-interview-prep-customer-case-product-sense-under-deployment-constraints.html'>FDPM interview prep: customer case &amp; product sense under deployment constraints &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

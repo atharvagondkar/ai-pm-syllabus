@@ -468,64 +468,55 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="partnering-sales-success-partner-engineering-shaping-scope-pre-signature">Partnering sales, success &amp; partner engineering; shaping scope pre-signature</h1>
-<blockquote>L14. Forward Deployed Product Manager (FDPM) syllabus (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Partnering sales, success &amp; partner engineering; shaping scope pre-signature is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Shape deals before signature: qualify use case/data/readiness, set honest expectations, define success criteria in SOWs, avoid selling undeployable scope; align incentives across sales/CS/engineering. Metrics/risk: pre-signature qualification accuracy, scope-change rate, margin per engagement. Interview: sales sold an impossible timeline — renegotiate without losing trust. Learn focus: deal shaping, SOW design, cross-functional operating rhythm.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Shape deals before signature</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Qualify use case/data/readiness</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Set honest expectations, define success criteria in SOWs, avoid selling undeployable scope</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Align incentives across sales/CS/engineering. Metrics/risk</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Pre-signature qualification accuracy</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Scope-change rate, margin per engagement. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Sales sold an impossible timeline — renegotiate without losing trust. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Deal shaping, SOW design, cross-functional operating rhythm</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Partnering sales, success &amp; partner engineering; shaping scope pre-signature into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Partnering with sales, customer success and partner engineering means shaping deals before signature so that what is sold can actually be deployed: qualifying use case, data readiness and sponsor strength, setting honest expectations on timeline and quality, writing success criteria into statements of work, and aligning incentives across functions. The forward deployed PM brings deployment reality into commercial conversations early, when scope is still negotiable, rather than inheriting impossible commitments after signature. Pre-signature shaping is cheaper than post-signature rescue by an order of magnitude.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Most deployment failures are sold before they are built. A timeline promised to close a quarter, a use case scoped without seeing the data, success criteria left vague because precision might slow signature — each becomes the deployment team's problem with interest. The FDPM in the deal cycle is not there to say no to revenue; it is there to make revenue real, by qualifying readiness, pricing risk, and writing SOWs whose success criteria both sides can measure. Sales teams learn to welcome this when shaped deals renew and expand instead of churning.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>sales + success + partner engineering shape scope pre-signature
+  FDPM guards: feasible scope, eval criteria, no unbuildable promises</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Insert deployment checkpoints into the sales process. Qualification: use-case value, data access path, sponsor and champion identified, security-review requirements known. Technical validation with partner or solutions engineering: integration feasibility, data inspection sample, eval approach. SOW design: scope boundaries, customer dependencies with owners and dates, success metrics and gates, change-control process, pricing that reflects deployment effort and risk. Operating rhythm after signature: joint account plan across sales, success and deployment, shared outcome dashboard, escalation paths agreed before they are needed.</p>
+<pre><code>qualification_accuracy = deployments_meeting_plan / deployments_sold
+scope_change_rate      = post_signature_scope_changes / engagements
+margin_per_engagement  = (contract_value - delivery_cost) / contract_value
+expectation_gap        = promised_timeline - realistic_timeline_at_signature</code></pre>
+<p>Track qualification accuracy, scope-change rate and engagement margin, and feed misses back into qualification criteria. Incentive alignment matters: if sales compensation ignores deployment success, shaping will be bypassed; clawbacks or renewal-linked components change behaviour more than exhortation.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Partnering sales, success &amp; partner engineering; shaping scope pre-signature under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Partnering sales, success &amp; partner engineering; shaping scope pre-signature is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: sales is closing a deployment promising production in four weeks, but data access requires a security review the customer estimates at six weeks, and no champion is named. The FDPM reshapes rather than blocks: phase one is a paid discovery and shadow evaluation on sampled data, with success criteria and a production timeline triggered by data-access approval; the SOW names customer dependencies and a change-control clause. Signature slips by two weeks, but the deployment then runs to plan and expands. Suppose the alternative — signing the original promise — would have burned the first month idle, missed the date, and spent credibility needed for renewal.</p>
+<p>Partner engineering deserves explicit inclusion where integrations or cloud platforms are involved: joint architecture reviews, shared success criteria and clear division of support responsibilities prevent customers being bounced between vendors during incidents. Where a hyperscaler co-sell motion brought the deal, align on account roles early so the customer experiences one team. Document these arrangements in the account plan rather than relying on personal relationships that rotate away.</p>
+<p>Expectation-setting continues after signature through the operating rhythm: weekly deployment reviews with the sponsor, a shared risk register, and early warning when dependencies slip. Customers forgive revised timelines communicated with evidence and options; they do not forgive surprises. The FDPM's commercial credibility is built in these moments, and it is what allows honest scope conversations at expansion and renewal time.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Function</th><th>Brings</th><th>Needs from FDPM</th><th>Shared artefact</th></tr></thead><tbody>
+<tr><td>Sales</td><td>Commercial access, negotiation</td><td>Readiness honesty, scoped promises</td><td>Qualified deal, realistic SOW</td></tr>
+<tr><td>Customer success</td><td>Adoption, health, renewal</td><td>Deployment outcomes, value evidence</td><td>Joint account plan</td></tr>
+<tr><td>Partner/solutions engineering</td><td>Technical validation</td><td>Use-case and eval framing</td><td>Feasibility assessment</td></tr>
+<tr><td>Deployment pod</td><td>Delivery, outcome ownership</td><td>Qualified scope, customer dependencies</td><td>Success criteria and gates</td></tr>
+<tr><td>Customer sponsor</td><td>Budget, authority</td><td>Honest timeline, measured value</td><td>Signed outcome commitments</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Partnering sales, success &amp; partner engineering; shaping scope pre-signature in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Signature-first scoping:</strong> commitments made before data, sponsor or security path is examined.</li>
+<li><strong>Vague success criteria:</strong> SOW language both sides interpret differently at acceptance time.</li>
+<li><strong>Unpriced customer dependencies:</strong> timelines assuming instant data access and expert labelling time.</li>
+<li><strong>Incentive mismatch:</strong> sales rewarded on signature alone, deployment absorbing the consequences.</li>
+<li><strong>Rescue heroics normalised:</strong> repeated post-signature saves instead of fixing qualification.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Sales sold an impossible timeline — renegotiate without losing trust.</strong> A: Present the constraint evidence, reframe into phased commitments with dependencies and gates, protect the customer's outcome date where possible, and fix qualification so it does not recur.</p>
+<p><strong>Q: How do you shape scope pre-signature?</strong> A: Qualify value, data, sponsor and security path; validate feasibility; write SOW success criteria, dependencies and change control; price deployment risk.</p>
+<p><strong>Q: What belongs in an SOW?</strong> A: Scope boundaries, customer dependencies with owners/dates, measurable success metrics, gates, change process and acceptance procedure.</p>
+<p><strong>Q: How do you align incentives?</strong> A: Shared outcome dashboards, renewal-linked compensation components and qualification accuracy reviewed jointly.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Shape before signature: qualify value, data, sponsor, security path.</li>
+<li>SOWs carry success criteria, dependencies, gates and change control.</li>
+<li>Track qualification accuracy, scope-change rate, engagement margin.</li>
+<li>Incentives must reward deployable deals, not just signatures.</li>
+<li>Phased commitments rescue impossible timelines honestly.</li>
 </ul></article><nav class='pager'><a href='0430-reusable-playbooks-eval-templates-deployment-assets.html'>&larr; Reusable playbooks, eval templates &amp; deployment assets</a><a class='next' href='0432-handoff-to-steady-state-operations-support-ownership-transfer.html'>Handoff to steady state: operations, support, ownership transfer &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

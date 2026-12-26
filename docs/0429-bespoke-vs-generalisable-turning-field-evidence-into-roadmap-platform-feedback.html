@@ -468,64 +468,57 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="bespoke-vs-generalisable-turning-field-evidence-into-roadmap-platform-feedback">Bespoke vs generalisable: turning field evidence into roadmap &amp; platform feedback</h1>
-<blockquote>L14. Forward Deployed Product Manager (FDPM) syllabus (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Bespoke vs generalisable: turning field evidence into roadmap &amp; platform feedback is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Core FDPM judgement: which customer needs change the product for everyone vs stay bespoke/configured. Bring patterns with evidence (frequency, value, cost) to core PM/platform teams. Metrics/risk: % field requests generalised, bespoke maintenance burden, roadmap influence. Interview: three customers ask for variants of one feature — decide. Learn focus: pattern synthesis, productisation criteria, feedback loops to core teams.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Core FDPM judgement</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Which customer needs change the product for everyone vs stay bespoke/configured. Bring patterns with evidence (frequency</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Value, cost) to core PM/platform teams. Metrics/risk</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>% field requests generalised</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Bespoke maintenance burden, roadmap influence. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Three customers ask for variants of one feature — decide. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Pattern synthesis</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Productisation criteria, feedback loops to core teams</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Bespoke vs generalisable: turning field evidence into roadmap &amp; platform feedback into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>The bespoke-versus-generalisable judgement decides which customer needs become product capability for everyone, which become configuration, and which stay one-off services work. Forward deployed PMs sit on the evidence stream: every deployment surfaces requests, workarounds and integration patterns. Turning that stream into roadmap input requires synthesis — frequency across customers, value, build and maintenance cost, strategic fit — rather than forwarding the loudest request. Done well, field evidence is the product team's highest-quality discovery source; done badly, the roadmap becomes a patchwork of single-customer features.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Each customer believes their workflow is unique, and each is partly right. The FDPM's job is finding the shared skeleton under local variation: three insurers asking for different approval chains may all need configurable confidence-based routing. Building each chain bespoke triples maintenance; building the routing primitive once serves all three and the next ten. The discipline is distinguishing surface variation, which configuration should absorb, from structural patterns, which deserve platform investment, and true one-offs, which should be priced as services or declined.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>field evidence (one customer) --&gt; pattern across customers?
+        |  bespoke fix vs generalisable product capability
+        v
+roadmap / platform feedback with evidence attached</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Classify every field request. Configuration: variation expressible in settings, prompts, thresholds or workflow rules — no code. Platform capability: pattern recurring across customers or segments with clear value. Bespoke: unique to one customer, justified only by contract value and priced accordingly. Decline: conflicts with product direction or economics. Evidence for promotion to platform: independent requests from multiple customers, quantified value, workaround cost in the field, and strategic alignment.</p>
+<pre><code>generalisability_score = customers_affected x avg_value_per_customer
+                         / (build_cost + annual_maintenance_cost x years)
+bespoke_burden         = maintenance_hours_on_customer_specific_code / total_engineering_hours
+field_to_roadmap_rate  = platform_features_sourced_from_field / total_platform_features</code></pre>
+<p>Bring patterns to core PM and platform teams as evidence packs: customer quotes, frequency, measured workaround cost, proposed primitive, and what stays configuration. Track percentage of field requests generalised, bespoke maintenance burden and roadmap influence. Review bespoke inventory quarterly with sunset or productisation plans.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Bespoke vs generalisable: turning field evidence into roadmap &amp; platform feedback under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Bespoke vs generalisable: turning field evidence into roadmap &amp; platform feedback is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: three customers request variants of document-approval logic. Customer A wants dual approval above a value threshold, B wants approval by document type, C wants escalation after 48 hours. Built separately, each is a small feature with permanent maintenance. Synthesised, they are one configurable routing-rules engine: conditions on value, type and age, actions approve, escalate or dual-approve. Suppose the engine costs six engineer-weeks versus two weeks each bespoke — equal build cost, but one maintenance surface and a sellable capability for future customers. The FDPM's evidence pack shows request frequency, workaround hours in each deployment and the primitive design; core PM prioritises it next quarter.</p>
+<p>Timing is part of the judgement. A pattern seen twice may warrant a configurable workaround now and platform investment when a third customer confirms it; building the full primitive on first sighting wastes capacity, while waiting for perfect evidence leaves field teams maintaining hacks. Set explicit promotion triggers — number of independent requests, workaround hours per month, revenue attached — so the decision is revisited on evidence rather than re-argued from preference each quarter.</p>
+<p>Communication back to customers closes the loop. When a field request becomes platform capability, tell the originating customers; when it stays bespoke or is declined, explain the reasoning and alternatives. Customers who see their evidence shape the product invest more in the relationship, share better data and tolerate honest refusals. Silence, by contrast, teaches them that requests disappear into a void and encourages escalation through commercial channels.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Category</th><th>Signal</th><th>Treatment</th></tr></thead><tbody>
+<tr><td>Configuration</td><td>Variation in thresholds, prompts, rules</td><td>Settings, no code, customer-owned</td></tr>
+<tr><td>Platform capability</td><td>Recurring pattern, multiple customers</td><td>Roadmap feature, evidence pack</td></tr>
+<tr><td>Bespoke</td><td>Unique, high contract value</td><td>Services-priced, sunset plan</td></tr>
+<tr><td>Decline</td><td>Off-strategy or uneconomic</td><td>Honest no with alternatives</td></tr>
+<tr><td>Workaround pattern</td><td>Field teams hacking around a gap</td><td>Investigate: often hidden platform need</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Bespoke vs generalisable: turning field evidence into roadmap &amp; platform feedback in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Loudest-customer roadmap:</strong> single-account requests promoted without frequency or value evidence.</li>
+<li><strong>Bespoke accumulation:</strong> one-offs never reviewed, maintenance burden quietly consuming platform capacity.</li>
+<li><strong>Over-generalising early:</strong> building a flexible platform for a pattern seen once.</li>
+<li><strong>Configuration sprawl:</strong> settings so complex that configuration becomes untested code.</li>
+<li><strong>Evidence-free forwarding:</strong> passing raw requests to core PM without synthesis or quantification.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Three customers ask for variants of one feature — decide.</strong> A: Synthesise the shared primitive, check frequency and value, propose configurable platform capability with an evidence pack, and keep true variation in configuration.</p>
+<p><strong>Q: When is bespoke acceptable?</strong> A: When contract value covers build plus maintenance, it does not distort architecture, and a sunset or productisation review is scheduled.</p>
+<p><strong>Q: How do you influence core roadmap from the field?</strong> A: Evidence packs — frequency, quantified workaround cost, customer voices, proposed primitive — not anecdote forwarding.</p>
+<p><strong>Q: Metrics for this judgement?</strong> A: Percentage of requests generalised, bespoke maintenance burden, field-to-roadmap rate and reuse across deployments.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Classify: configuration, platform capability, bespoke, decline.</li>
+<li>Surface variation goes to configuration; structural patterns to platform.</li>
+<li>generalisability_score weighs customers x value against build plus maintenance.</li>
+<li>Evidence packs, not anecdotes, move core roadmap.</li>
+<li>Review bespoke inventory quarterly; sunset or productise.</li>
 </ul></article><nav class='pager'><a href='0428-expansion-motions-from-first-use-case-to-account-growth.html'>&larr; Expansion motions: from first use case to account growth</a><a class='next' href='0430-reusable-playbooks-eval-templates-deployment-assets.html'>Reusable playbooks, eval templates &amp; deployment assets &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

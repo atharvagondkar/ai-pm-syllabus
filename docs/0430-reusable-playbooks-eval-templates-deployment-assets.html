@@ -468,65 +468,56 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="reusable-playbooks-eval-templates-deployment-assets">Reusable playbooks, eval templates &amp; deployment assets</h1>
-<blockquote>L14. Forward Deployed Product Manager (FDPM) syllabus (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Reusable playbooks, eval templates &amp; deployment assets is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Codify repeatable deployment: discovery playbooks, ground-truth/eval templates, integration patterns, security-review packs — so each engagement starts further ahead. Metrics/risk: time-to-first-value trend, asset reuse rate, delivery margin. Interview: make the fifth deployment twice as fast as the first. Learn focus: playbook design, template libraries, knowledge management.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Codify repeatable deployment</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Discovery playbooks</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Ground-truth/eval templates</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Integration patterns, security-review packs — so each engagement starts further ahead. Metrics/risk</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Time-to-first-value trend</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Asset reuse rate, delivery margin. Interview</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Make the fifth deployment twice as fast as the first. Learn focus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Playbook design</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Template libraries, knowledge management</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Reusable playbooks, eval templates &amp; deployment assets into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Reusable playbooks, eval templates and deployment assets are the codified residue of forward deployed engagements: discovery guides, stakeholder maps, ground-truth and eval templates, integration patterns, security-review packs, training materials and rollout checklists that let each new deployment start further ahead. They convert individual expertise into organisational capability, compress time-to-first-value, and raise delivery margin. The craft is codifying at the right level — principles, templates and worked examples that adapt to context, rather than rigid scripts that break on contact with a different customer.</p>
+<h2 id="intuition">Intuition</h2>
+<p>The first deployment is exploration; the fifth should be execution. Without codification, every engagement repays the same tuition: rediscovering which questions surface blockers, rebuilding eval spreadsheets, rewriting security answers. Playbooks are how a forward deployed organisation compounds. But over-codification has its own failure mode — templates treated as compliance checklists, filled in without thinking, while the customer's actual exception pattern goes unexamined. Good assets encode judgement: what to look for, what good looks like, and where adaptation is expected.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>engagement artefacts --&gt; reusable playbooks, eval templates,
+deployment assets --&gt; next customer starts further ahead</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Build assets from real engagements, immediately after each phase while memory is fresh. Discovery playbook: stakeholder mapping, shadowing guides, data-inspection checklist, readout template. Eval templates: ground-truth sampling and labelling guides, metric definitions, gate criteria, failure-cluster taxonomy. Deployment assets: integration patterns per common system, identity and security-review packs, training decks by role, rollout and adoption dashboards. Each asset needs an owner, version, last-validated date and feedback channel from the field.</p>
+<pre><code>time_to_first_value_trend = weeks from kickoff to first measured outcome, per engagement
+asset_reuse_rate          = engagements_using_asset / total_engagements
+delivery_margin           = (services_revenue - delivery_cost) / services_revenue
+playbook_freshness        = assets_validated_within_2_quarters / total_assets</code></pre>
+<p>Measure whether assets actually compress timelines; an unused playbook is documentation theatre. Incentivise contribution in performance reviews, rotate asset ownership to recent field practitioners, and retire assets that no longer match product or market reality.</p>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Reusable playbooks, eval templates &amp; deployment assets under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Reusable playbooks, eval templates &amp; deployment assets is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a forward deployed team compares its first and fifth insurance deployments. The first took eleven weeks to first measured outcome, with eval design improvised and security review consuming four weeks. By the fifth, discovery follows a playbook surfacing data-access needs in week one, ground-truth templates cut labelling setup from days to hours, and the security pack answers most questionnaire items pre-emptively. Time-to-first-value falls to five weeks, delivery margin rises as senior hours shift from reinvention to judgement, and quality gates are more consistent. The assets did not remove customer-specific discovery; they removed repeated invention around it.</p>
+<p>Asset creation should be budgeted inside engagements, not treated as spare-time work. Reserve a small percentage of deployment capacity — for example half a day per phase — for codifying what was learned while context is fresh. Managers who squeeze every hour into billable delivery get short-term utilisation and long-term reinvention. Review asset contributions in retrospectives with the same seriousness as customer outcomes, because they determine whether the organisation's capability grows with its headcount or merely its costs.</p>
+<p>Distribution matters as much as creation. Assets buried in a wiki nobody searches during a live engagement might as well not exist. Link them from the project templates, onboarding paths and tooling where work actually starts, and track which assets are opened during engagements. Search analytics and reuse data reveal gaps — repeated questions in internal channels are unmet asset demand — and should drive the next codification priorities.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Asset type</th><th>Contents</th><th>Value</th></tr></thead><tbody>
+<tr><td>Discovery playbook</td><td>Stakeholder map, shadowing guide, data checklist</td><td>Faster, deeper first two weeks</td></tr>
+<tr><td>Eval templates</td><td>Sampling, labelling, gates, failure taxonomy</td><td>Consistent quality evidence</td></tr>
+<tr><td>Integration patterns</td><td>Per-system connectors, identity setup</td><td>Predictable engineering estimates</td></tr>
+<tr><td>Security-review pack</td><td>Data flows, controls, questionnaire answers</td><td>Shorter procurement cycles</td></tr>
+<tr><td>Training &amp; rollout kit</td><td>Role training, champion guide, dashboards</td><td>Adoption without reinvention</td></tr>
+<tr><td>Business-case template</td><td>Baseline, ROI model, sensitivity tables</td><td>Finance-ready value cases</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Reusable playbooks, eval templates &amp; deployment assets in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Playbook as script:</strong> rigid steps followed while customer reality diverges unnoticed.</li>
+<li><strong>Write-only assets:</strong> created for completeness, never used or measured for reuse.</li>
+<li><strong>Stale templates:</strong> last year's product and compliance answers shipped to this year's review.</li>
+<li><strong>Hero knowledge hoarding:</strong> expertise staying in individuals because contribution is unrewarded.</li>
+<li><strong>Over-templating judgement:</strong> checklists replacing the diagnostic thinking they were meant to support.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Make the fifth deployment twice as fast as the first.</strong> A: Codify discovery, eval, integration, security and training assets from early engagements with owners and freshness dates; measure time-to-first-value and reuse; keep adaptation points explicit.</p>
+<p><strong>Q: What belongs in an eval template?</strong> A: Sampling strategy, labelling guide, metric and gate definitions, failure taxonomy and hill-climbing procedure, with worked examples.</p>
+<p><strong>Q: How do you keep playbooks alive?</strong> A: Field feedback channels, quarterly validation, contribution recognised in reviews, retirement of stale assets.</p>
+<p><strong>Q: How do you prove assets work?</strong> A: Time-to-first-value trend, reuse rate and delivery margin across successive engagements.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Codify discovery, evals, integrations, security, training, business cases.</li>
+<li>Assets encode judgement and adaptation points, not rigid scripts.</li>
+<li>Every asset: owner, version, last-validated date, feedback channel.</li>
+<li>Measure time-to-first-value trend, reuse rate, delivery margin.</li>
+<li>Reward contribution; retire stale assets quarterly.</li>
 </ul></article><nav class='pager'><a href='0429-bespoke-vs-generalisable-turning-field-evidence-into-roadmap-platform-feedback.html'>&larr; Bespoke vs generalisable: turning field evidence into roadmap &amp; platform feedback</a><a class='next' href='0431-partnering-sales-success-partner-engineering-shaping-scope-pre-signature.html'>Partnering sales, success &amp; partner engineering; shaping scope pre-signature &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
