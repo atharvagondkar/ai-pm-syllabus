@@ -469,58 +469,57 @@
 </aside>
 <main><article><h1 id="build-buy-partner-and-platform-strategy">Build/buy/partner and platform strategy</h1>
 <blockquote>L4. AI economics, strategy &amp; governance (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Build/buy/partner and platform strategy is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Build/buy/partner and platform strategy: gateways, MCP ecosystems, lock-in and exit plans, vendor risk</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Build/buy/partner and platform strategy</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Gateways, MCP ecosystems</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Lock-in and exit plans</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Build/buy/partner and platform strategy into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Build/buy/partner and platform strategy under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Build/buy/partner and platform strategy is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Build/buy/partner strategy decides which AI capabilities a company creates itself, purchases as products or APIs, or accesses through partnerships and ecosystems — including gateways, MCP tool ecosystems, model providers and data partners. Platform strategy is the adjacent choice: whether to expose your own capabilities as a platform others build on, and on what terms. Both decisions trade speed, differentiation, lock-in and exit costs, vendor risk, and control over data, quality and roadmap.</p>
+<h2 id="intuition">Intuition</h2>
+<p>In AI, the layers commoditise at different speeds. Foundation models improve monthly and are rentable by anyone; your proprietary data, workflow embedding, distribution and trust are not. Building what vendors will give away next quarter wastes scarce talent; buying the layer that differentiates you rents your moat from a landlord who can raise rent or compete. The PM skill is placing each capability on the right side of that line and keeping the exit door unlocked.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>layer by layer:  model | runtime | retrieval | evals | gateway
+                    |        |          |         |        |
+                 build / buy / partner  (decide per layer, not once)</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Assess each capability on: differentiation (does it win customers?), data sensitivity, rate of external improvement, total cost at scale, switching cost, and organisational capability. A working rule:</p>
+<pre><code>build if differentiation x data_advantage is high AND external pace is manageable
+buy if commodity, fast-moving externally, or compliance-heavy
+partner if ecosystem access/distribution matters more than ownership</code></pre>
+<p>Architecture for optionality: an internal AI gateway abstracting model providers (routing, policy, metering, audit), standard interfaces such as MCP for tools, portable prompts/evals, and data stored in your formats. Lock-in hides in fine-tunes on vendor formats, proprietary agent frameworks, embeddings that cannot be exported, and pricing tiers that punish exit. Vendor-risk review covers viability, security posture, data terms (training use, retention, residency), deprecation policy, rate limits, and roadmap conflicts — including the vendor building your product. Contracts should secure version pinning, notice periods, data export/deletion, price protections, and termination assistance.</p>
+<p>Platform strategy: exposing APIs/MCP servers can turn your product into infrastructure others depend on — distribution and switching costs in your favour — but commits you to versioning discipline, developer support, abuse prevention and pricing that shares value with builders. Decide what to open (commodity capabilities, integrations) versus keep proprietary (core workflow, data). Ecosystem participation — being present in marketplaces, agent registries and partner directories — is increasingly where AI distribution happens, as agents rather than humans do the discovering.</p>
+<p>Governance keeps the strategy alive after the decision memo. Maintain a capability register: owner, vendor, data shared, contract renewal, exit plan status, and measured quality/cost versus alternatives. Review it quarterly because AI vendor quality, pricing and viability move faster than annual procurement cycles. Pilot discipline helps: time-boxed evaluations on real tasks with pre-agreed success criteria and exit criteria, rather than open-ended proofs of concept that drift into production by inertia. For partnerships, define data-sharing boundaries, co-marketing, support responsibilities and what happens to shared customers if the partnership ends — before launch, while goodwill is high.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a fintech considers its AI stack. Models: buy via gateway with two providers routed by task, avoiding single-vendor dependence. Fraud-signal features from proprietary transaction data: build, because data advantage is the moat. Document OCR: buy, commodity and fast-improving. Customer-facing agent tools: expose an MCP server so enterprise clients' agents can check payment status — platform distribution — while keeping risk decisioning proprietary. Contract terms secured: no training on customer data, 12-month deprecation notice, export of prompts/evals/logs, price cap on renewal. When one model provider raises prices 35% (hypothetical), routing shifts volume within a week; the exit plan is exercised as a negotiation, not a crisis.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Choice</th><th>Speed</th><th>Differentiation</th><th>Lock-in risk</th><th>Best for</th></tr></thead><tbody>
+<tr><td>Build</td><td>Slow</td><td>High if data/workflow unique</td><td>Low vendor, high maintenance</td><td>Core moat capabilities</td></tr>
+<tr><td>Buy API/product</td><td>Fast</td><td>Low-medium</td><td>Medium-high without abstraction</td><td>Commodity, fast-moving layers</td></tr>
+<tr><td>Partner/ecosystem</td><td>Medium</td><td>Distribution-led</td><td>Shared roadmap risk</td><td>Reach, integrations, data access</td></tr>
+<tr><td>Open-source self-host</td><td>Medium</td><td>Medium, customisable</td><td>Low vendor, ops burden</td><td>Data control, unit cost at scale</td></tr>
+<tr><td>Platform (expose yours)</td><td>Slow to mature</td><td>Ecosystem moat</td><td>Commitment to builders</td><td>Infrastructure plays</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Build/buy/partner and platform strategy in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Building commodities:</strong> a year replicating what vendors ship quarterly.</li>
+<li><strong>Renting the moat:</strong> core differentiation dependent on one vendor's roadmap/pricing.</li>
+<li><strong>Lock-in by format:</strong> fine-tunes, embeddings, frameworks that cannot leave.</li>
+<li><strong>Data-terms surprise:</strong> vendor training on your/customer data by default.</li>
+<li><strong>Platform without discipline:</strong> public APIs/MCP with no versioning, support or abuse controls.</li>
+<li><strong>No exit plan:</strong> renewal shock with no tested alternative.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Build or buy an AI support agent?</strong> A: Buy commodity model/agent plumbing, build on proprietary data, workflows and evals; gateway abstraction for provider optionality.</p>
+<p><strong>Q2. How do you manage vendor lock-in?</strong> A: Standard interfaces (MCP, portable prompts/evals), data in our formats, dual-provider routing, contractual export/deprecation terms, tested exit.</p>
+<p><strong>Q3. When become a platform?</strong> A: When others building on us creates distribution and switching costs exceeding support/versioning burden; open commodity layers, keep core proprietary.</p>
+<p><strong>Q4. Vendor-risk checklist?</strong> A: Viability, security, data terms, residency, deprecation, capacity, roadmap conflict, exit assistance.</p>
+<p><strong>Q5. Partner versus build for distribution?</strong> A: Partner where ecosystem access beats ownership; define data boundaries and end-of-partnership terms upfront.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Build differentiation + data advantage; buy commodities; partner for distribution.</li>
+<li>Gateway + standard interfaces (MCP) keep providers interchangeable.</li>
+<li>Lock-in hides in formats: fine-tunes, embeddings, frameworks.</li>
+<li>Contract for no-training, export, deprecation notice, price protection.</li>
+<li>Capability register reviewed quarterly; exit plans tested, not filed.</li>
 </ul></article><nav class='pager'><a href='0316-model-selection-and-bake-offs.html'>&larr; Model selection and bake-offs</a><a class='next' href='0318-ai-moats-after-model-commoditisation.html'>AI moats after model commoditisation &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

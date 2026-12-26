@@ -469,59 +469,58 @@
 </aside>
 <main><article><h1 id="data-flywheel-design">Data flywheel design</h1>
 <blockquote>L2. Context, memory &amp; data products (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Data flywheel design is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Data flywheel design: feedback capture, labelling, eval-set refresh, training-data rights and consent</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Data flywheel design</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Feedback capture</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Eval-set refresh</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Training-data rights and consent</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Data flywheel design into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Data flywheel design under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Data flywheel design is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>A data flywheel is a product loop in which usage generates signals — corrections, selections, outcomes, labels — that improve the model, evals or retrieval, which improves the product, which attracts more usage. Designing one means deciding what feedback to capture, at what friction cost, how it is labelled and quality-checked, how it refreshes eval sets and training data, and what rights and consent cover its use. A flywheel is an asset only if the data is proprietary, relevant, consented and actually fed back into improvements on a cadence.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Most "flywheels" in pitch decks are circles drawn around a database. The real question is whether each turn makes the next answer measurably better in a way competitors cannot copy by buying the same foundation model. Implicit signals (clicks, edits, acceptance) are abundant but noisy and biased toward what the current model already surfaces; explicit labels are clean but expensive. The PM's craft is harvesting high-information signals at moments users naturally provide them — an edit, a rejection with reason, a resolved ticket — without taxing the experience.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>more users --&gt; more usage data --&gt; better evals / training
+    ^                                        |
+    |                                        v
+    +----------- better product &lt;------------+
+        (only if data is consented, labelled, representative)</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Loop stages: capture (events with full context: input, model/version, output, user action, outcome), label (human review, outcome ground truth, LLM-assisted pre-labelling with human audit), curate (dedupe, balance, decontaminate from eval sets, PII scrubbing), improve (fine-tune, retrieval index, prompt/rubric updates, routing rules), evaluate (held-out golden set refreshed from recent production), ship, repeat.</p>
+<p>Signal quality hierarchy: verified outcomes (payment succeeded, ticket stayed resolved, code merged and survived) &gt; expert labels &gt; user edits/corrections &gt; thumbs up/down &gt; clicks/dwell. Edit distance between model draft and user-sent version is a rich, free label. Beware feedback bias:</p>
+<pre><code>observed_feedback = f(model_output, user_effort, UI_position)  # not pure quality</code></pre>
+<p>Users only rate what they were shown; acceptance can mean "good enough" or "too tired to fix." Counter with random exploration, sampled human review of unrated traffic, and outcome metrics independent of the UI. Rights and consent: terms must cover training use, enterprise customers often forbid it, regional law (GDPR, DPDP) constrains purpose and retention; segment data by consent status from day one because retrofitting is near-impossible. Cadence matters: weekly eval refresh and monthly model/prompt updates beat an annual retrain. Track flywheel health: labelled examples per week, label cost, golden-set freshness, quality delta per loop iteration, percentage of traffic with outcome labels.</p>
+<p>Economics decide whether the loop is a moat or a cost centre. Labelling budgets should be allocated by expected quality gain per rupee: hard, high-volume, high-value slices first; easy cases the model already nails add little. Active learning — labelling examples where the model is uncertain or where versions disagree — concentrates spend. Also count the hidden costs: storage, PII review, consent management, and the engineering to keep pipelines reproducible. A flywheel that cannot show a measured quality delta per iteration is just data collection with good branding.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a support-copilot drafts replies; agents edit before sending. The team captures draft, edit, send, and 7-day reopen outcome. Edit distance plus reopen gives a quality label on 100% of traffic at zero extra agent effort. Weekly, 300 heavily-edited cases go to human labellers; recurring failure classes become new golden-set cases and retrieval fixes. Over a hypothetical quarter, draft acceptance without major edit rises from 44% to 61%, and reopen rate falls 12%. The moat is not the base model — competitors rent the same one — but 1.2M outcome-labelled, domain-specific reply pairs no one else has, collected under consent terms negotiated with customers.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Signal source</th><th>Volume</th><th>Label quality</th><th>Bias risk</th><th>Cost</th></tr></thead><tbody>
+<tr><td>Verified outcomes</td><td>Medium</td><td>Highest</td><td>Low</td><td>Instrumentation effort</td></tr>
+<tr><td>User edits/corrections</td><td>High</td><td>High</td><td>Effort bias</td><td>Near zero</td></tr>
+<tr><td>Thumbs/ratings</td><td>Low (1–3% rate)</td><td>Medium</td><td>Extreme-opinion bias</td><td>UI friction</td></tr>
+<tr><td>Clicks/dwell</td><td>Very high</td><td>Low</td><td>Position/model bias</td><td>Near zero</td></tr>
+<tr><td>Paid expert labelling</td><td>Low</td><td>High</td><td>Guideline drift</td><td>High per example</td></tr>
+<tr><td>Synthetic generation</td><td>Unlimited</td><td>Variable</td><td>Model's own blind spots</td><td>Compute + validation</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Data flywheel design in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Consent gap:</strong> training on enterprise or personal data without rights; legal exposure and customer churn.</li>
+<li><strong>Eval contamination:</strong> production data leaking into the golden set, inflating scores.</li>
+<li><strong>Feedback-loop bias:</strong> model amplifies its own suggestions; diversity and quality collapse.</li>
+<li><strong>Vanity collection:</strong> logging everything, labelling nothing, improving nothing.</li>
+<li><strong>Stale loop:</strong> data from an old product version teaching obsolete behaviour.</li>
+<li><strong>PII in the pipeline:</strong> raw transcripts in training sets without scrubbing or retention limits.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Design a flywheel for an AI support product.</strong> A: Capture draft/edit/outcome, label by reopen and edit distance, human-review hard cases, refresh golden set weekly, ship retrieval/prompt/model fixes, measure acceptance and reopen deltas.</p>
+<p><strong>Q2. Is your flywheel a moat?</strong> A: Only if data is proprietary, consented, outcome-labelled and compounding faster than rivals; otherwise it is table stakes.</p>
+<p><strong>Q3. Thumbs-down rate is 2%. Useful?</strong> A: As a smoke alarm, not a label set; pair with edits, outcomes and sampled human review to avoid bias.</p>
+<p><strong>Q4. Enterprise customer forbids training use.</strong> A: Segment by consent, exclude from training, still allow their own private adaptation/evals; price accordingly.</p>
+<p><strong>Q5. How do you prove the loop works?</strong> A: Quality delta per iteration on a clean held-out set, label volume/cost, time from failure discovery to fix shipped.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Capture context + output + user action + verified outcome, or the signal is weak.</li>
+<li>Edits and outcomes beat ratings; ratings beat clicks.</li>
+<li>Consent-segment data from day one; scrub PII; decontaminate evals.</li>
+<li>Refresh golden sets from recent production on a cadence.</li>
+<li>Moat test: proprietary, consented, outcome-labelled, measurably compounding.</li>
 </ul></article><nav class='pager'><a href='0303-enterprise-knowledge-products.html'>&larr; Enterprise knowledge products</a><a class='next' href='0305-synthetic-data-products-and-risks.html'>Synthetic data products and risks &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

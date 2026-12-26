@@ -469,58 +469,56 @@
 </aside>
 <main><article><h1 id="proactive-agents-and-ambient-ai">Proactive agents and ambient AI</h1>
 <blockquote>L1. Agentic products &amp; harness era (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Proactive agents and ambient AI is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Proactive agents and ambient AI: triggers, consent, notification fatigue, trust and opt-out design</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Proactive agents and ambient AI</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Notification fatigue</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Trust and opt-out design</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Proactive agents and ambient AI into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Proactive agents and ambient AI under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Proactive agents and ambient AI is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>A proactive agent initiates contact or action without being asked in the moment: it watches triggers — calendar changes, price moves, deadlines, sensor or account events — and decides whether to notify, prepare work, or act. Ambient AI is the broader posture: assistance woven into background context rather than a chat window the user must open. The defining product problems are consent (what may it watch and do), timing (when is an interruption worth it), notification fatigue, and trust calibration through transparent opt-out and undo.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A reactive assistant is judged on answer quality; a proactive one is judged on judgement — mostly on the messages it chose not to send. Every unsolicited ping spends trust; a useful one earns it back with interest. Think of a good chief of staff: they interrupt rarely, batch the rest into a briefing, explain why now, and never book the flight without a standing rule. The design centre is therefore the interruption policy, not the generation quality.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>signals (calendar, inbox, sensors, deadlines)
+        |
+        v
+trigger rules --&gt; agent prepares action --&gt; notify / ask / act
+                                              (by autonomy level)</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>The system has four parts: triggers (event streams, schedules, thresholds), a relevance model (is this important to this user now), a policy layer (consent scope, quiet hours, frequency caps, action authority), and delivery (silent preparation, batched digest, immediate alert, or autonomous action with undo). A useful decision rule:</p>
+<pre><code>interrupt if P(important) x value_if_timely  &gt;  interruption_cost + P(wrong) x harm</code></pre>
+<p>Estimate these from behaviour: open/act rate, dismiss rate, opt-out rate, and time-to-act. Tier authority explicitly: Level 0 observe and summarise; Level 1 suggest; Level 2 prepare (draft, hold, pre-fill); Level 3 act within pre-approved bounds (pay bills under a limit, rebook within policy); Level 4 act broadly — rarely justified. Consent must be granular per data source and per action class, revocable in one tap, with a visible log of what the agent did and why. Batching into a morning brief converts many low-value interruptions into one high-value ritual; immediate alerts should be reserved for expiring value (fraud, gate change, price error).</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a finance app launches proactive alerts. Version one sends an average of 3.1 pushes/day; open rate 6%, opt-out 22% in a month. The team introduces tiers: fraud and failed payments immediate; spending insights batched into a Sunday digest; bill reminders only when balance is projected insufficient. Pushes fall to 0.4/day, open rate rises to 31%, opt-out drops to 5% (all hypothetical). The insight: projected-insufficiency reminders prevented a hypothetical 1,900 failed payments monthly, while generic "you spent more on dining" alerts had near-zero action rate and most of the fatigue. Value concentrated in a few trigger types; the rest was noise wearing a smart costume.</p>
+<p>Cold start is the fragile phase. With no behavioural history, relevance estimates are guesses, so launch with explicit user-set triggers and high-confidence event types, then earn broader latitude as action and dismissal data accumulate. Onboarding should let users pick alert categories and quiet hours in plain language, preview example messages, and set authority limits before the first interruption arrives. Early opt-outs are disproportionately informative: interview or survey a sample, classify whether timing, relevance, accuracy or creepiness drove the exit, and fix the dominant class before scaling volume. A proactive system that survives its first month with trust intact has usually found its few valuable triggers.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Mode</th><th>User effort</th><th>Trust risk</th><th>Value timing</th><th>Example</th></tr></thead><tbody>
+<tr><td>Reactive chat</td><td>High, must ask</td><td>Low</td><td>On demand</td><td>"Summarise my week"</td></tr>
+<tr><td>Batched digest</td><td>Low, one ritual</td><td>Low</td><td>Delayed but predictable</td><td>Morning brief</td></tr>
+<tr><td>Immediate alert</td><td>Interruption</td><td>Medium-high if wrong</td><td>Expiring value</td><td>Fraud, flight change</td></tr>
+<tr><td>Autonomous action + undo</td><td>Minimal</td><td>High without bounds</td><td>Immediate</td><td>Auto-pay under limit</td></tr>
+<tr><td>Silent preparation</td><td>None until needed</td><td>Low</td><td>At moment of need</td><td>Draft reply waiting</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Proactive agents and ambient AI in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Notification fatigue:</strong> volume kills the channel; users disable notifications and lose fraud alerts too.</li>
+<li><strong>Creepy inference:</strong> acting on data the user forgot they shared; always show the trigger ("because your flight lands at 6pm").</li>
+<li><strong>Wrong-but-confident action:</strong> autonomous booking/payment errors with no undo.</li>
+<li><strong>Consent dark patterns:</strong> bundled permissions, buried opt-out; regulators and users punish both.</li>
+<li><strong>Alert inequity:</strong> relevance models trained on power users spam everyone else.</li>
+<li><strong>Feedback blindness:</strong> no dismiss-reason capture, so the relevance model never learns.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Design a proactive agent for banking.</strong> A: Start with high-value, low-ambiguity triggers — fraud, failed payments, insufficient-balance projection — immediate; insights batched; action authority tiered with limits and undo; measure opt-out and prevented harm.</p>
+<p><strong>Q2. How do you decide to interrupt?</strong> A: Expected value rule using P(important), timeliness value, interruption cost and harm-if-wrong; tune with open/dismiss/opt-out data and frequency caps.</p>
+<p><strong>Q3. How do you earn trust?</strong> A: Explain the trigger, show the log, granular consent, easy opt-out per category, start at suggest-level and promote authority after demonstrated accuracy.</p>
+<p><strong>Q4. Metrics?</strong> A: Action rate per alert type, opt-out and notification-disable rate, prevented-loss value, digest engagement, complaint rate. Never raw sends.</p>
+<p><strong>Q5. Biggest risk?</strong> A: Fatigue destroying the channel for critical alerts, and autonomous action without bounds; both are policy failures, not model failures.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Proactive value = judgement about when not to speak.</li>
+<li>Interrupt only if P(important) × timely value &gt; interruption cost + harm risk.</li>
+<li>Tier authority: observe → suggest → prepare → act-within-bounds.</li>
+<li>Batch low-urgency into digests; reserve pushes for expiring value.</li>
+<li>Show trigger, log actions, granular consent, one-tap opt-out, undo.</li>
 </ul></article><nav class='pager'><a href='0299-voice-and-multimodal-agents-as-products.html'>&larr; Voice and multimodal agents as products</a><a class='next' href='0301-context-engineering-for-pms.html'>Context engineering for PMs &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

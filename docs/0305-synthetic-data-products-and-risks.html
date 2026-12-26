@@ -469,58 +469,58 @@
 </aside>
 <main><article><h1 id="synthetic-data-products-and-risks">Synthetic data products and risks</h1>
 <blockquote>L2. Context, memory &amp; data products (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Synthetic data products and risks is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Synthetic data products and risks: generation, contamination, quality gates</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Synthetic data products and risks</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Contamination</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Quality gates</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Synthetic data products and risks into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Synthetic data products and risks under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Synthetic data products and risks is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Synthetic data is artificially generated training, evaluation or test data — produced by models, simulators, or rule-based generators — used where real data is scarce, expensive, sensitive, or imbalanced. As a product, it may be sold as datasets, generated inside a platform for fine-tuning and evals, or used internally to bootstrap cold-start domains. The risks define the category: contamination (synthetic data leaking test answers or memorised real data), quality collapse when models train on their own output, hidden bias amplification, and legal exposure if generation reproduces copyrighted or personal data.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Synthetic data is a photocopier for patterns: excellent for multiplying the shape of what you already understand, useless for discovering what you do not. It fills gaps — rare fraud patterns, edge-case phrasings, under-represented languages — but every generated example carries the generator's assumptions. Treat it like a powerful amplifier with a quality gate, not like found ground truth. The scarcer and stranger the real phenomenon, the more validation each synthetic batch needs.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>real data (scarce / sensitive) --&gt; generator + filters
+        |                                |
+        v                                v
+   synthetic dataset --&gt; validate vs real holdout --&gt; train/eval
+                              |  fails? discard / regenerate</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Generation methods: LLM prompting with seed examples and personas/scenarios; self-instruct style expansion; simulation (user simulators, environment rollouts for agents); programmatic generation from schemas and rules; privacy-preserving synthesis from real data via differential-privacy mechanisms. A responsible pipeline: define the target distribution and gaps from real data analysis; generate with diversity controls (temperature, scenario matrices, deduplication by embedding); filter with classifiers, rule checks, and human audit samples; validate by training/evaluating on held-out real data only; track provenance per example (generator, prompt, seed sources).</p>
+<p>Key quantities:</p>
+<pre><code>value = quality_gain_on_real_holdout - generation_cost - validation_cost - risk_cost
+collapse risk rises as synthetic_share -&gt; 1 and real_data_anchor -&gt; 0</code></pre>
+<p>Model collapse: training successive generations on synthetic output narrows distribution tails — rare but important cases vanish first. Mitigations: keep real data in the mix, cap synthetic proportion, preserve tail examples, and monitor diversity metrics (distinct n-grams, embedding spread, per-slice recall). Contamination checks: n-gram/embedding overlap against eval sets and known benchmarks; synthetic data derived from test sets invalidates measurement. For privacy claims, "synthetic" is not automatically anonymous: models memorise, so test membership inference and near-duplicate regeneration of real records before claiming safety.</p>
+<p>Productisation adds packaging decisions: dataset cards documenting provenance, licence, known biases and intended uses; versioning so customers can reproduce training runs; quality tiers (raw generated, filtered, human-audited) at different prices; and refresh cadence as the underlying distribution drifts. Buyers increasingly ask for contamination warranties and indemnity — a PM should expect legal review of generator terms, since some model licences restrict using outputs to train competing models. The durable business is rarely the data alone; it is the validation harness, domain scenario design and trust that the data is what the label says.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a fraud team has 800 confirmed examples of a new scam pattern but needs 50,000 training cases. They generate synthetic variants from scenario templates (channel × script × amount band), filter with rules (valid account formats, plausible amounts) and human-audit 500. A model trained on real+synthetic improves recall on a held-out real set from 71% to 82% at fixed false-positive rate (hypothetical). A second experiment training on synthetic only scores 96% on synthetic validation but 63% on real holdout — the generator's artefacts became the lesson. The PM ships the mixed recipe with a 30% synthetic cap, provenance tags, and monthly real-data revalidation.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Source</th><th>Scarcity solved</th><th>Realism</th><th>Privacy</th><th>Main risk</th></tr></thead><tbody>
+<tr><td>Real labelled data</td><td>No</td><td>Ground truth</td><td>Consent/retention burden</td><td>Cost, imbalance</td></tr>
+<tr><td>LLM-generated</td><td>Yes, fast</td><td>Plausible, artefact-prone</td><td>Memorisation possible</td><td>Collapse, contamination</td></tr>
+<tr><td>Simulation/rollouts</td><td>Yes for agents</td><td>As good as simulator</td><td>High</td><td>Simulator-reality gap</td></tr>
+<tr><td>Rule/programmatic</td><td>Structured cases</td><td>Narrow but exact</td><td>High</td><td>Coverage gaps</td></tr>
+<tr><td>DP synthesis from real</td><td>Sharing sensitive data</td><td>Statistical fidelity</td><td>Formal guarantee</td><td>Utility loss at strong privacy</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Synthetic data products and risks in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Model collapse:</strong> recursive synthetic training erases tails and rare cases.</li>
+<li><strong>Contamination:</strong> generated data containing eval/benchmark answers; inflated scores, false confidence.</li>
+<li><strong>Artefact learning:</strong> model learns generator quirks instead of the real phenomenon.</li>
+<li><strong>Bias amplification:</strong> stereotypes in prompts become "data" at scale.</li>
+<li><strong>False privacy:</strong> near-duplicates of real personal records regenerated.</li>
+<li><strong>Licence breach:</strong> generator terms forbidding training use of outputs.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. When is synthetic data the right call?</strong> A: Cold start, rare/edge cases, privacy-constrained sharing, eval scenario coverage — always validated on real holdout.</p>
+<p><strong>Q2. How do you quality-gate it?</strong> A: Scenario-matrix generation, dedupe, rule/classifier filters, human audit sample, provenance tags, real-holdout gain as the acceptance test.</p>
+<p><strong>Q3. What is model collapse and your defence?</strong> A: Distribution narrowing from training on own output; keep real anchor data, cap synthetic share, monitor tail-slice recall and diversity.</p>
+<p><strong>Q4. Customer asks if synthetic data is privacy-safe.</strong> A: Not by assertion — test memorisation/membership inference, consider DP methods, document in a dataset card.</p>
+<p><strong>Q5. Pricing a synthetic data product?</strong> A: By validated quality tier and domain specificity, not raw row count; include provenance and contamination warranty.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Synthetic multiplies known patterns; it does not discover new truth.</li>
+<li>Validate only on held-out real data; synthetic validation lies.</li>
+<li>Cap synthetic share, keep real anchor, watch tail slices for collapse.</li>
+<li>Provenance, dedupe, contamination checks per batch.</li>
+<li>"Synthetic" ≠ anonymous; test memorisation before privacy claims.</li>
 </ul></article><nav class='pager'><a href='0304-data-flywheel-design.html'>&larr; Data flywheel design</a><a class='next' href='0306-personalisation-vs-privacy.html'>Personalisation vs privacy &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

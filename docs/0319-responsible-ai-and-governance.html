@@ -469,58 +469,56 @@
 </aside>
 <main><article><h1 id="responsible-ai-and-governance">Responsible AI and governance</h1>
 <blockquote>L4. AI economics, strategy &amp; governance (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Responsible AI and governance is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Responsible AI and governance: EU AI Act, India DPDP, Singapore MAS FEAT, model inventory, risk tiers, audit trails, red-teaming</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Responsible AI and governance</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>EU AI Act, India DPDP, Singapore MAS FEAT</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Model inventory</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Responsible AI and governance into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Responsible AI and governance under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Responsible AI and governance is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Responsible AI and governance is the system of policies, risk tiers, model inventory, audit trails, human oversight, red-teaming and accountability that keeps AI products lawful, safe and trustworthy. Regulatory anchors include the EU AI Act (risk-based obligations, bans and high-risk requirements), India's DPDP Act for personal data, and Singapore MAS FEAT principles — fairness, ethics, accountability, transparency — for financial AI. Governance is product infrastructure: it determines what may ship, to whom, with what oversight and evidence.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Governance fails when it is a PDF nobody reads or a committee that meets after launch. It works when risk classification happens at intake, controls are built into the platform (logging, approval gates, eval requirements), and evidence is generated as a by-product of building. The goal is not to slow every feature equally; it is to move fast on low-risk uses and be deliberately rigorous where harm, rights or money are at stake.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>risk tier --&gt; policy --&gt; controls (eval, HITL, audit) --&gt; launch
+    ^                                                    |
+    +----------- incidents / drift feed back ------------+</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Operating model: (1) Intake and risk tiering — classify use cases by harm potential, autonomy, data sensitivity, affected rights; EU AI Act categories (unacceptable, high, limited, minimal) are a useful scaffold even outside Europe. (2) Model/use-case inventory — every model, version, owner, data sources, purpose, risk tier, review date; no shadow AI in production. (3) Controls by tier — eval gates, bias/fairness testing across segments, human-in-the-loop requirements, transparency disclosures (AI interaction, generated content), data protection impact assessments. (4) Audit trails — inputs, outputs, decisions, overrides, versions, retained per policy. (5) Red-teaming and incident response — adversarial testing pre-launch and periodically, severity-graded incident process, user redress channels. (6) Lifecycle monitoring — drift, complaint patterns, periodic re-approval; models expire, they do not retire themselves.</p>
+<p>A tiering sketch:</p>
+<pre><code>risk = harm_severity x autonomy x scale x irreversibility x data_sensitivity
+high risk -&gt; mandatory evals, human oversight, audit, named accountable owner</code></pre>
+<p>Fairness work needs segment-level metrics and a chosen fairness definition appropriate to context — equal outcomes, equal error rates and equal treatment conflict mathematically, so the choice must be explicit and documented. Accountability means a named human owner per high-risk system; "the model decided" is never an answer to a regulator or a harmed user. Vendor models enter the same inventory: their documentation, data terms and limitations are governance inputs, not exemptions.</p>
+<p>Implementation pragmatics decide whether governance helps or hinders. Embed checks into existing product rituals — intake form in the PRD template, risk tier in the launch checklist, eval evidence in the release gate — rather than parallel bureaucracy. Provide paved roads: approved model catalogue, standard logging and disclosure components, template impact assessments, so compliant paths are the easiest paths. Measure governance health: percentage of production systems inventoried, overdue reviews, red-team findings closed, incident time-to-response, audit evidence completeness. Report these to leadership with the same seriousness as revenue metrics; in enterprise sales, demonstrable governance is increasingly a buying criterion, not merely a cost.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a lender deploys AI for credit-document summarisation (low risk, human decides) and pre-screening recommendations (high risk, affects access to credit). Governance tiers them differently: summarisation ships with accuracy evals and logging; pre-screening requires fairness testing across gender, region and language segments, explainability of top factors, human review of declines, audit retention, and quarterly re-approval. Fairness testing finds approval-rate disparity driven by a proxy variable (pin-code cluster); feature removed, disparity narrows, accuracy cost 0.6 points (hypothetical). When a regulator asks how decisions are governed, the inventory, eval reports and audit logs answer in days rather than months.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Framework</th><th>Lens</th><th>Key obligations</th><th>PM implication</th></tr></thead><tbody>
+<tr><td>EU AI Act</td><td>Risk tiers by use case</td><td>Bans, high-risk conformity, transparency</td><td>Classify early; evidence by design</td></tr>
+<tr><td>India DPDP</td><td>Personal data rights</td><td>Consent, purpose, erasure, breach notice</td><td>Data flows and consent architecture</td></tr>
+<tr><td>MAS FEAT</td><td>Financial AI principles</td><td>Fairness, ethics, accountability, transparency</td><td>Segment fairness, named owners</td></tr>
+<tr><td>Internal policy</td><td>Company risk appetite</td><td>Tiers, gates, inventory, red-teaming</td><td>Paved roads, launch checklists</td></tr>
+<tr><td>Vendor assurances</td><td>Model-level claims</td><td>Documentation, data terms</td><td>Verify; accountability stays yours</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Responsible AI and governance in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Shadow AI:</strong> teams shipping uninventoried models and tools.</li>
+<li><strong>Governance theatre:</strong> policies without gates, evidence or owners.</li>
+<li><strong>One-size controls:</strong> low-risk features strangled, high-risk under-controlled.</li>
+<li><strong>Fairness by assertion:</strong> no segment metrics, undefined fairness notion.</li>
+<li><strong>Audit gaps:</strong> decisions unreconstructable after an incident or complaint.</li>
+<li><strong>Vendor exemption fallacy:</strong> assuming provider compliance covers your use case.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. How do you govern AI launches?</strong> A: Risk-tier at intake, inventory everything, tier-proportional evals/oversight/audit, red-teaming, named owner, lifecycle re-approval.</p>
+<p><strong>Q2. EU AI Act impact on your roadmap?</strong> A: Classify use cases, design transparency and human oversight for high-risk, generate conformity evidence as we build.</p>
+<p><strong>Q3. Fairness testing approach?</strong> A: Segment error/outcome metrics, explicit fairness definition, proxy-variable hunt, documented trade-offs.</p>
+<p><strong>Q4. Incident: agent gave harmful advice.</strong> A: Severity process, contain/rollback, audit reconstruction, user redress, root cause into evals and gates.</p>
+<p><strong>Q5. Governance versus speed?</strong> A: Paved roads and tiering — fast lane for low risk, rigour where harm lives; measure both cycle time and control health.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Tier by harm × autonomy × scale × irreversibility × sensitivity.</li>
+<li>Inventory every model/use case with owner and review date.</li>
+<li>Controls: eval gates, fairness by segment, human oversight, audit trails.</li>
+<li>Red-team before launch and periodically; incident process with redress.</li>
+<li>Named human accountability; vendor compliance never transfers yours.</li>
 </ul></article><nav class='pager'><a href='0318-ai-moats-after-model-commoditisation.html'>&larr; AI moats after model commoditisation</a><a class='next' href='0320-ai-security-for-pms.html'>AI security for PMs &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

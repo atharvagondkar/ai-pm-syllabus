@@ -469,56 +469,56 @@
 </aside>
 <main><article><h1 id="ai-pricing">AI pricing</h1>
 <blockquote>L4. AI economics, strategy &amp; governance (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>AI pricing is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>AI pricing: seat vs usage vs outcome/resolution-based pricing, gross margin under AI COGS, FinOps budgets</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Seat vs usage vs outcome/resolution-based pricing, gross margin under AI COGS, FinOps budgets</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break AI pricing into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply AI pricing under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether AI pricing is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>AI pricing is choosing what unit the customer pays for — seat, usage (tokens, calls, minutes), outcome (resolved ticket, completed task, recovered revenue), or hybrid — while protecting gross margin under variable AI COGS. Unlike classic SaaS, every additional use costs real money, heavy users can be loss-making, and value correlates with outcomes rather than logins. Pricing design, packaging, fair-use limits and FinOps budgets are therefore core product decisions, not finance afterthoughts.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Seat pricing assumes near-zero marginal cost and value per human; AI breaks both. An agent working overnight for one seat creates value no headcount metric captures, while a power user burning frontier-model tokens on trivial tasks destroys margin. Outcome pricing aligns price with value and transfers performance risk to the vendor — attractive, but only if outcomes are measurable, attributable and hard to game. The right model depends on how measurable value is and how variable cost is.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>seat  ------ flat, predictable, weak link to value
+usage ------ per token/call, aligns cost, bill shock risk
+outcome ---- per resolution/task, aligns value, metering burden</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Unit economics first:</p>
+<pre><code>gross_margin_per_customer = price - (inference + tools + infra + support + review)
+margin_at_p90_usage must stay positive, not just margin_at_mean</code></pre>
+<p>Model options. Seat: predictable, familiar procurement, misaligned when agents replace seats or usage varies wildly; needs fair-use caps. Usage: aligns with COGS, transparent for API-like products, but customers hate bill shock and may underuse value-creating features; needs budgets, alerts, committed tiers. Outcome/resolution: strongest value alignment (per resolved ticket, per booked meeting), requires agreed outcome definition, repeat-contact windows, attribution rules and audit rights. Hybrid: platform/seat base plus usage or outcome component, often the enterprise landing pattern. Value-based packaging tiers by capability, autonomy level, data access and support rather than raw tokens where possible.</p>
+<p>FinOps as product surface: usage dashboards, per-team budgets, alerts at thresholds, model-tier controls for admins, and cost-per-outcome reporting customers can verify. Pricing experiments must watch quality perception: charging per resolution incentivises the vendor to resolve, but customers will audit definitions; charging per token incentivises verbosity nobody wants. Price declines in inference should be planned: share some with customers to expand usage, bank some as margin, and avoid contracts that freeze today's COGS assumptions for years.</p>
+<p>Segmentation sharpens the design. Enterprises want predictability, procurement simplicity and budget caps; startups accept usage volatility for low entry cost; regulated buyers pay premiums for audit, residency and human oversight. Land-and-expand works when the entry tier proves outcome value cheaply and expansion units — more teams, channels, autonomy — are obvious. Grandfathering and price-change communication deserve planning before the first discount is signed, because AI COGS and model quality move fast enough that today's generous unlimited plan becomes tomorrow's margin emergency. Every pricing page promise is also an engineering requirement: metering accuracy, dispute handling and invoice explainability must be built, not improvised.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a support-agent vendor charges $50/seat/month; a 20-seat customer pays $1,000 while the agent resolves 9,000 tickets monthly at $0.35 inference+tool cost each — COGS $3,150, deeply negative, and the customer plans to cut seats because the agent works. Repriced as $0.90 per verified resolution (no repeat contact in 7 days) with a $500 platform minimum: revenue $8,100 on 9,000 resolutions, COGS $3,150 plus support, healthy margin, and the customer's cost per resolution beats their $4.20 human baseline (all hypothetical). Contract defines resolution, exclusions, audit sampling and a monthly cap with alerts. Sales cycle lengthens over definitions, but renewals strengthen because value is on the invoice.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Model</th><th>Value alignment</th><th>Margin risk</th><th>Customer friction</th><th>Best for</th></tr></thead><tbody>
+<tr><td>Seat</td><td>Low when agents scale</td><td>Heavy-user losses</td><td>Low, familiar</td><td>Copilots augmenting staff</td></tr>
+<tr><td>Usage (tokens/calls)</td><td>Medium</td><td>Low, COGS passed through</td><td>Bill shock, underuse</td><td>APIs, developer products</td></tr>
+<tr><td>Outcome/resolution</td><td>High</td><td>Performance risk on vendor</td><td>Definition/audit disputes</td><td>Support, sales, ops agents</td></tr>
+<tr><td>Hybrid base + variable</td><td>High</td><td>Balanced</td><td>Moderate complexity</td><td>Enterprise platforms</td></tr>
+<tr><td>Unlimited flat</td><td>High perceived</td><td>Severe adverse selection</td><td>None until repricing</td><td>Rarely; only with tight scope</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain AI pricing in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Unlimited AI on seat pricing:</strong> adverse selection by heaviest users; margin collapse.</li>
+<li><strong>Mean-margin planning:</strong> profitable on average, loss-making at p90 usage.</li>
+<li><strong>Outcome definition games:</strong> resolutions that re-contact, cherry-picked easy cases.</li>
+<li><strong>Bill shock churn:</strong> usage pricing without budgets/alerts.</li>
+<li><strong>Token-price pass-through:</strong> exposing COGS structure and inviting commoditisation.</li>
+<li><strong>Frozen contracts:</strong> multi-year prices while model costs and usage patterns shift.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Price an AI support agent.</strong> A: Outcome per verified resolution with repeat window, platform minimum, caps/alerts; fallback usage tier for unmeasurable work.</p>
+<p><strong>Q2. When is seat pricing still right?</strong> A: Copilot value tied to individual productivity, usage variance modest, fair-use caps protecting p90 margin.</p>
+<p><strong>Q3. Protect gross margin?</strong> A: Model COGS at p90 usage, routing/caching discipline, budgets, tiered autonomy, contract repricing clauses.</p>
+<p><strong>Q4. Customer fears bill shock.</strong> A: Committed tiers, budget alerts, caps with graceful degradation, cost-per-outcome dashboards.</p>
+<p><strong>Q5. Inference prices fall 40%. Response?</strong> A: Split between margin, price/usage expansion and quality upgrades; pre-plan in contract terms.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Price the unit of value: seat, usage, outcome, or hybrid — deliberately.</li>
+<li>Margin must hold at p90 usage, not the mean.</li>
+<li>Outcome pricing needs definition, repeat window, attribution, audit.</li>
+<li>Budgets, alerts and caps are product features.</li>
+<li>Never unlimited frontier inference on a flat seat.</li>
 </ul></article><nav class='pager'><a href='0314-inference-economics-2.html'>&larr; Inference economics</a><a class='next' href='0316-model-selection-and-bake-offs.html'>Model selection and bake-offs &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

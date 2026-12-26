@@ -469,59 +469,55 @@
 </aside>
 <main><article><h1 id="voice-and-multimodal-agents-as-products">Voice and multimodal agents as products</h1>
 <blockquote>L1. Agentic products &amp; harness era (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Voice and multimodal agents as products is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Voice and multimodal agents as products: realtime latency, turn-taking/interruption, telephony, containment vs repeat-contact and cost trade-offs</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Voice and multimodal agents as products</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Realtime latency</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Turn-taking/interruption</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Containment vs repeat-contact and cost trade-offs</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Voice and multimodal agents as products into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Voice and multimodal agents as products under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Voice and multimodal agents as products is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>A voice agent conducts a spoken conversation — listening, reasoning, speaking, and usually calling tools — over phone, app or device, while a multimodal agent additionally uses images, documents, screen state or video. The product is defined less by model intelligence than by conversational physics: realtime latency, turn-taking and interruption (barge-in), speech recognition under noise and accents, telephony integration, and the economics of containment (resolving without a human) versus repeat contact when containment is fake. A brilliant answer delivered after four seconds of silence is a failed product.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Text forgives; voice exposes. In chat, users tolerate a spinner and re-read; on a call, a pause reads as a dropped line, talking over the user reads as rudeness, and mishearing an account number has no visual correction unless you design read-back. Design voice as a performance with timing budgets, not as chat with a microphone attached. Multimodality helps where speech is weak — reading a bill photo, showing a confirmation screen — so the best products hand off between channels mid-task.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>mic --&gt; ASR --&gt; agent (plan + tools) --&gt; TTS --&gt; speaker
+                  ^        |
+                  |        v
+            barge-in   screen / camera context (multimodal)</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>The pipeline is audio capture → voice activity detection → speech-to-text (streaming, partial hypotheses) → dialogue/model reasoning with tools → text-to-speech (streaming) → playback, with endpointing deciding when the user has finished. Latency budgets are additive:</p>
+<pre><code>response_latency = endpointing + ASR_finalisation + model_TTFT + tool_time + TTS_first_audio
+target: first audio within ~600-900 ms of user finishing (hypothetical budget)</code></pre>
+<p>Human turn gaps average roughly 200 ms, so every extra 500 ms feels broken; techniques include streaming partials, filler/backchannel audio ("mm-hm, checking"), speculative tool calls, and small fast models for acknowledgement with a larger model for substance. Barge-in requires echo cancellation and instant TTS stop when the user speaks. Key metrics: containment rate, repeat contact within 7 days, average handle time, ASR word error rate by accent/language segment, interruption success, escalation rate, CSAT, and cost per resolved contact. Telephony adds PSTN/SIP integration, number provisioning, call recording consent, DTMF fallback and carrier costs per minute.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a lender's voice agent handles balance and due-date queries, 100,000 calls/month. Containment is 62%, but 18% of "contained" callers ring back within a week, so true resolution is nearer 51%. Latency analysis shows p95 first-audio at 2.1s, driven by a slow account lookup; adding a spoken acknowledgement at 400 ms and caching the lookup cuts hang-ups during silence from 9% to 4% (hypothetical). Cost: agent at a hypothetical ₹6/minute for 2.4 minutes ≈ ₹14.4 per call versus ₹95 for a human call; even after repeat contacts, cost per resolved query falls by roughly two-thirds. The PM's next lever is not a bigger model but read-back of amounts and a WhatsApp confirmation, attacking repeat contact.</p>
+<p>Channel design deserves equal billing with the agent itself. Phone suits urgent, hands-busy and low-literacy contexts; in-app voice can pair speech with screen confirmation; messaging follow-ups provide receipts and links that voice cannot. Decide per task which channel starts, which confirms, and how context carries across — a caller who must repeat an account number after switching channels experiences one broken product, however good each leg is. Accessibility cuts both ways: voice serves users who cannot type easily, while deaf or speech-impaired users need text parity for every voice flow. Language coverage should follow real caller distribution, including code-switching, rather than a marketing list of supported languages with uneven quality.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Design</th><th>Latency feel</th><th>Accuracy</th><th>Cost</th><th>Best for</th></tr></thead><tbody>
+<tr><td>Cascaded ASR→LLM→TTS</td><td>Tunable, modular</td><td>Each stage debuggable</td><td>Moderate</td><td>Enterprise, compliance, tool use</td></tr>
+<tr><td>Speech-to-speech model</td><td>Most natural, low latency</td><td>Harder to constrain/audit</td><td>Higher per minute</td><td>Open conversation, companions</td></tr>
+<tr><td>IVR + DTMF</td><td>Instant, rigid</td><td>High for digits</td><td>Lowest</td><td>Menus, authentication steps</td></tr>
+<tr><td>Voice + screen companion</td><td>Voice pace, visual proof</td><td>High (read-back on screen)</td><td>App dependency</td><td>Payments, bookings, documents</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Voice and multimodal agents as products in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Fake containment:</strong> deflecting callers who then re-contact; always pair containment with repeat-contact and resolution.</li>
+<li><strong>Latency death spiral:</strong> slow tools plus no filler equals hang-ups counted as "contained."</li>
+<li><strong>Accent and language bias:</strong> aggregate WER hides failure for specific regions or code-switching (e.g., Hinglish).</li>
+<li><strong>No barge-in:</strong> the agent monologues over corrections, destroying trust.</li>
+<li><strong>Sensitive data spoken aloud:</strong> balances read in public; offer masking and channel switch.</li>
+<li><strong>Recording/consent gaps:</strong> telephony recording, retention and disclosure rules vary by jurisdiction.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. How would you improve a voice agent's CSAT?</strong> A: Segment by latency, WER and task; fix endpointing and acknowledgement first, add read-back for numbers, then model quality. Measure repeat contact, not just containment.</p>
+<p><strong>Q2. Cascaded pipeline or speech-to-speech?</strong> A: Cascaded for auditability, tool control and cost in enterprise; speech-to-speech where naturalness dominates and guardrails can be tested.</p>
+<p><strong>Q3. How do you price it?</strong> A: Per resolved contact or per minute with containment guarantees tied to repeat-contact windows, so incentives align.</p>
+<p><strong>Q4. Handling noisy, multilingual users?</strong> A: Language ID per turn, code-switch tolerant ASR, DTMF/screen fallback for digits, per-segment WER gates before launch.</p>
+<p><strong>Q5. When escalate to human?</strong> A: Repeated misunderstanding (two failed repairs), emotional distress, high-value or irreversible actions, explicit request — with transcript and state handed over.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Budget first-audio latency; stream everything; acknowledge while tools run.</li>
+<li>Containment without repeat-contact is a vanity metric.</li>
+<li>Barge-in, endpointing and read-back are product features, not polish.</li>
+<li>Segment WER/CSAT by accent, language, noise.</li>
+<li>Cost per resolved contact = (minutes × rate + repeats) / true resolutions.</li>
 </ul></article><nav class='pager'><a href='0298-computer-use-and-browser-agents.html'>&larr; Computer-use and browser agents</a><a class='next' href='0300-proactive-agents-and-ambient-ai.html'>Proactive agents and ambient AI &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

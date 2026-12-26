@@ -469,58 +469,63 @@
 </aside>
 <main><article><h1 id="ai-prd-writing">AI PRD writing</h1>
 <blockquote>L4. AI economics, strategy &amp; governance (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>AI PRD writing is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>AI PRD writing: data, evals, autonomy envelope, fallbacks, guardrails, cost/latency budgets, launch gates</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>AI PRD writing</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Autonomy envelope</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Cost/latency budgets</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break AI PRD writing into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply AI PRD writing under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether AI PRD writing is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>An AI PRD specifies a probabilistic product: beyond problem, users and scope, it defines data requirements, eval plan and quality thresholds, autonomy envelope, fallbacks, guardrails, cost and latency budgets, human oversight, and launch gates. Where a classic PRD describes deterministic behaviour, an AI PRD describes acceptable behaviour distributions — what good looks like, how often, on which slices, what failure costs, and what the system does when unsure.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Engineers cannot build "smart assistant that handles refunds well." They can build to a spec that says: resolve refund-status queries with 90% verified success on a 600-case golden set, never issue refunds above ₹5,000 without approval, abstain and escalate on policy ambiguity, p95 latency under 3 seconds, cost per resolution under ₹25. The AI PRD converts vibes into testable commitments and surfaces the hard decisions — autonomy, risk, data rights — before code makes them implicitly.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>problem + users + non-goals
+        |
+        v
+behaviour spec: examples, failure modes, eval thresholds
+        |
+        v
+launch gates + rollback + cost/latency budgets</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Sections that earn their place. (1) Problem, users, jobs, non-goals, success metrics with guardrails. (2) Task specification: inputs, outputs, examples of good/bad behaviour, edge cases, languages/segments. (3) Data: sources, permissions, freshness, consent/training rights, retention, known gaps. (4) Model/agent design constraints: tools and their privilege levels, autonomy envelope (observe/suggest/prepare/act-within-bounds), human-in-the-loop points. (5) Evals: golden-set construction, slice thresholds, reliability (Pass^k where relevant), judge calibration, regression suite. (6) Guardrails and safety: policy rules, injection/exfiltration controls, approval gates, kill switch. (7) Fallbacks: low-confidence behaviour, tool failure, model outage, escalation UX with state handoff. (8) Budgets: cost per successful task, latency p50/p95, rate limits. (9) Launch plan: offline gate, shadow, canary, rollback triggers, monitoring dashboards. (10) Risks, open questions, decision log.</p>
+<p>Write requirements as measurable statements:</p>
+<pre><code>MUST: &gt;=90% verified success on golden set v3 (n=600), no high-risk slice &lt;85%
+MUST: 0 unauthorised money movements in red-team suite (n=200 attacks)
+SHOULD: p95 first response &lt;3s; cost/resolution &lt; budget B at p90 usage</code></pre>
+<p>Examples are specifications: include 10–20 representative input/output pairs, including refusals and escalations, because teams align on examples faster than abstractions. Version the PRD with the eval set; when thresholds change, record why.</p>
+<p>Collaboration pattern matters. Draft the PRD with engineering, data, design, risk/compliance and operations in the room for the autonomy, data and eval sections; late discovery that data rights or approval workflows do not exist is the classic AI schedule killer. Keep the document living but change-controlled: a decision log with dates and owners beats silent edits. Attach artefacts rather than pasting them — golden-set link, trace examples, cost model, threat model — each versioned. Finally, define done beyond launch: monitoring ownership, eval refresh cadence, incident process and the review date at which autonomy may expand or must contract based on evidence. An AI PRD that ends at ship date abandons the product at its riskiest moment.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a PRD for a claims-intake agent specifies document extraction accuracy ≥96% field-level on 500 labelled claims, abstention when confidence is low, human review for all declines, no customer-facing decision language without approval, p95 processing under 60 seconds, cost per claim under a stated budget. During build, the eval gate catches accuracy of 91% on handwritten forms — a slice the PRD named explicitly — triggering a routing rule to human review for that slice rather than a launch delay for everything. The PRD's slice thresholds turned a potential quality incident into a scoped product decision, and its fallback section already defined the reviewer queue UX.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Element</th><th>Classic PRD</th><th>AI PRD addition</th></tr></thead><tbody>
+<tr><td>Behaviour spec</td><td>Deterministic flows</td><td>Behaviour distribution + examples</td></tr>
+<tr><td>Acceptance</td><td>Feature checklist</td><td>Eval thresholds per slice</td></tr>
+<tr><td>Data</td><td>Schema/integrations</td><td>Rights, freshness, consent, gaps</td></tr>
+<tr><td>Risk</td><td>Edge cases</td><td>Autonomy envelope, guardrails, red-teaming</td></tr>
+<tr><td>Fallback</td><td>Error states</td><td>Low-confidence, abstention, escalation</td></tr>
+<tr><td>Economics</td><td>Infra estimate</td><td>Cost per success, latency budgets</td></tr>
+<tr><td>Launch</td><td>Date + rollout</td><td>Eval gates, shadow, canary, rollback</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain AI PRD writing in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Vibe requirements:</strong> "high accuracy" with no set, slice or threshold.</li>
+<li><strong>Autonomy by default:</strong> agent authority never explicitly bounded.</li>
+<li><strong>Data assumed:</strong> rights, permissions or freshness discovered missing mid-build.</li>
+<li><strong>No fallback design:</strong> low confidence produces confident wrong answers.</li>
+<li><strong>Cost discovered at scale:</strong> no per-success budget until the invoice arrives.</li>
+<li><strong>Launch-date gating:</strong> shipping because the date arrived, evals be damned.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. How does an AI PRD differ from a classic PRD?</strong> A: Behaviour distributions, eval thresholds, data rights, autonomy envelope, guardrails, fallbacks, cost/latency budgets, gated launch.</p>
+<p><strong>Q2. Specify quality for an agent.</strong> A: Golden set with slice floors, reliability runs, safety/red-team gates, online guardrails — all measurable.</p>
+<p><strong>Q3. Autonomy envelope example?</strong> A: Suggest and prepare freely, act within monetary/scope bounds, approval beyond, never for named irreversible actions.</p>
+<p><strong>Q4. Fallback design?</strong> A: Abstain/escalate on low confidence with state handoff; graceful degradation on tool/model failure.</p>
+<p><strong>Q5. Who co-authors?</strong> A: Engineering, data, design, risk/compliance, operations — early, for data/autonomy/eval sections.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Specify distributions: success thresholds per slice on a named golden set.</li>
+<li>Autonomy envelope, approval gates, kill switch — explicit.</li>
+<li>Data rights, freshness, retention before build starts.</li>
+<li>Fallbacks for low confidence, tool failure, outage.</li>
+<li>Cost per success and latency budgets; launch by eval gate, not date.</li>
 </ul></article><nav class='pager'><a href='0321-ai-transformation.html'>&larr; AI transformation</a><a class='next' href='0323-ai-pm-interviews-2026.html'>AI PM interviews 2026 &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

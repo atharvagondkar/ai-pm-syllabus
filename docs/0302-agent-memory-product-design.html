@@ -469,59 +469,58 @@
 </aside>
 <main><article><h1 id="agent-memory-product-design">Agent memory product design</h1>
 <blockquote>L2. Context, memory &amp; data products (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Agent memory product design is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Agent memory product design: short-term state, long-term/episodic/semantic/procedural memory, user-visible memory controls, memory poisoning</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Agent memory product design</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Short-term state, long-term/episodic/semantic/procedural memory</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>User-visible memory controls</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Memory poisoning</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Agent memory product design into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Agent memory product design under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Agent memory product design is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Agent memory is the persisted state an AI product carries across turns and sessions so it does not start from zero each time. It spans short-term working state (current task, open slots), episodic memory (what happened in past interactions), semantic memory (stable facts and preferences about the user or domain), and procedural memory (learned routines, templates, how this user likes work done). Product design questions dominate the technical ones: what gets written, who can see and edit it, how it decays, how conflicts resolve, and how poisoning — false memories planted by users, tools or attackers — is prevented.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Memory is what turns a clever stranger into a colleague — and what makes errors feel like betrayal. A human assistant who remembers your aisle-seat preference delights; one who confidently "remembers" a medical condition you never mentioned, or repeats a preference you revoked, destroys trust. The design goal is not maximum recall but correct, inspectable, revocable recall: memory the user can view, correct and delete, written only when the signal is strong enough.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>conversation --&gt; extract facts --&gt; memory store (scoped, expiring)
+                                      |
+   next session --&gt; retrieve relevant + show/edit/delete controls
+                                      |
+                              personalised response</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>A memory system has write, store, retrieve, and forget paths. Writes come from explicit user statements ("remember I prefer morning flights"), inferred signals (repeated choices), and task outcomes. Each memory should carry metadata: source, timestamp, confidence, scope (this workspace, this user, global), and expiry. Retrieval is usually embedding similarity plus recency and importance weighting, injected into context under a token budget. Forgetting is a feature: TTLs for volatile facts, decay for inferred preferences, hard deletion on request including derived summaries and embeddings.</p>
+<p>A simple write policy:</p>
+<pre><code>write if explicit OR (repeated_signal &gt;= 3 AND confidence &gt;= 0.8 AND not sensitive)
+retrieve score = similarity x recency_decay x importance x scope_match</code></pre>
+<p>Sensitive categories — health, finances, identity documents, precise location — need explicit consent, encryption, and often should never be inferred. User-visible controls are core UX: a memory page listing stored facts in plain language, edit/delete per item, pause memory, and "why did you say that?" provenance linking an answer to the memory used. Multi-user and enterprise settings add scope isolation: one employee's memory must never surface for another, and shared workspace memory needs ownership and moderation. Evaluation: recall precision (memories used that were correct and relevant), false-memory rate, correction rate by users, and task success lift versus no-memory baseline.</p>
+<p>Memory also interacts with context engineering: retrieved memories compete for the same token budget as documents and history. Injecting twenty loosely related memories recreates context rot and can crowd out the actual task evidence. Cap memory injection, rank by task relevance, and prefer a small number of high-confidence items. When a memory and a fresh user statement conflict, the fresh statement wins and should trigger a memory update, not an argument. When two stored memories conflict, prefer explicit over inferred, newer over older, and surface the conflict if the stakes are high rather than silently choosing.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a travel assistant adds memory. Explicit preferences (aisle seat, vegetarian meals, home airport) are stored with one-tap confirmation; inferred ones (prefers boutique hotels) require three consistent bookings before writing. In a hypothetical trial, repeat-booking time falls 38% and correction clicks are 2.1% of memory uses. The failure that matters: the agent inferred "travels with partner" from one shared itinerary and began suggesting couple packages after a breakup — a sensitive inference from weak signal. Fix: relationship and health-adjacent inferences are banned from automatic writing; inferred memories expire in 180 days unless reinforced; every memory shows its source ("from your March booking") with delete beside it.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Memory type</th><th>Stored content</th><th>Write trigger</th><th>Decay</th><th>Main risk</th></tr></thead><tbody>
+<tr><td>Working state</td><td>Current task slots</td><td>Every turn</td><td>End of task</td><td>Stale slots carried over</td></tr>
+<tr><td>Episodic</td><td>Past events, outcomes</td><td>Task completion</td><td>Slow, summarised</td><td>Recalling sensitive episodes unprompted</td></tr>
+<tr><td>Semantic</td><td>Facts, preferences</td><td>Explicit or repeated signal</td><td>TTL by volatility</td><td>False or outdated facts</td></tr>
+<tr><td>Procedural</td><td>Routines, templates</td><td>Repeated workflow</td><td>Versioned</td><td>Automating a bad habit</td></tr>
+<tr><td>Shared/workspace</td><td>Team knowledge</td><td>Curated contribution</td><td>Governed</td><td>Cross-user leakage, poisoning</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Agent memory product design in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Memory poisoning:</strong> malicious documents or other users plant false facts the agent later treats as trusted.</li>
+<li><strong>Confident false recall:</strong> hallucinated memories presented as history; provenance links expose this.</li>
+<li><strong>Scope leakage:</strong> personal memory surfacing in a work workspace or another user's session.</li>
+<li><strong>Zombie preferences:</strong> revoked or outdated facts keep steering answers because deletion missed summaries/embeddings.</li>
+<li><strong>Creepy inference:</strong> sensitive traits inferred from behaviour without consent.</li>
+<li><strong>Write-everything bloat:</strong> storing transcripts wholesale makes retrieval noisy and privacy review impossible.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Design memory for a banking assistant.</strong> A: Explicit preferences and product holdings from authoritative systems, not inference; no inferred health/relationship data; visible memory page, per-item delete, short TTLs for volatile facts, audit log.</p>
+<p><strong>Q2. When should the agent write a memory?</strong> A: Explicit request always with confirmation; inference only after repeated strong signals, never for sensitive categories; show what was saved.</p>
+<p><strong>Q3. User says "forget that." What must happen?</strong> A: Delete source, summaries and embeddings, confirm completion, and stop using it immediately — including in the current session's context.</p>
+<p><strong>Q4. How do you measure memory quality?</strong> A: Task lift vs no-memory, false-memory and correction rates, memory-use precision, deletion compliance tests.</p>
+<p><strong>Q5. Memory poisoning defence?</strong> A: Source tagging, trust tiers (user-stated &gt; system &gt; tool &gt; web), quarantine for untrusted writes, conflict surfacing.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Types: working, episodic, semantic, procedural — different write/decay rules each.</li>
+<li>Every memory: source, timestamp, confidence, scope, expiry.</li>
+<li>Explicit &gt; repeated inference; never infer sensitive traits.</li>
+<li>Visible, editable, deletable memory is the trust feature.</li>
+<li>Fresh user statement beats stored memory; update, don't argue.</li>
 </ul></article><nav class='pager'><a href='0301-context-engineering-for-pms.html'>&larr; Context engineering for PMs</a><a class='next' href='0303-enterprise-knowledge-products.html'>Enterprise knowledge products &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

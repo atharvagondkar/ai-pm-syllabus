@@ -469,60 +469,58 @@
 </aside>
 <main><article><h1 id="enterprise-knowledge-products">Enterprise knowledge products</h1>
 <blockquote>L2. Context, memory &amp; data products (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Enterprise knowledge products is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Enterprise knowledge products: permission-aware retrieval, authoritative sources, data freshness/deletion, citations and groundedness</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Enterprise knowledge products</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Permission-aware retrieval</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Authoritative sources</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Data freshness/deletion</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Citations and groundedness</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Enterprise knowledge products into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Enterprise knowledge products under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Enterprise knowledge products is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>An enterprise knowledge product answers employee or customer questions from an organisation's own corpus — policies, tickets, wikis, contracts, code, chats — with permission-aware retrieval, authoritative-source ranking, freshness and deletion handling, and citations that let users verify groundedness. It is retrieval-augmented generation under enterprise constraints: access control lists, data residency, audit, and the reality that the corpus contains duplicates, drafts, and confidently wrong pages. The product succeeds when users trust it enough to stop asking colleagues, which requires being right, current, and visibly sourced.</p>
+<h2 id="intuition">Intuition</h2>
+<p>The hard part is not finding text that looks relevant; it is knowing which of five similar documents is the current policy, whether this user is allowed to see it, and whether the answer is actually supported by what was retrieved. A search engine can show ten links and let the human judge. A knowledge agent gives one answer and absorbs the judgement itself — so its ranking, permissioning and citation discipline must be better than the wiki's, or it becomes a faster way to spread stale policy.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>sources (docs, tickets, CRM, code) --&gt; ingest + ACLs + freshness
+        |                                      |
+        v                                      v
+   index / graph ---------------------&gt; permission-aware answers
+                                              + citations</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Pipeline: connectors ingest sources with metadata (owner, ACL, updated-at, version, source authority tier); chunking preserves structure (headings, tables); embeddings plus keyword (BM25) hybrid retrieval; reranking; permission filtering applied before or during retrieval — never after generation; generation constrained to retrieved evidence with inline citations; feedback capture per answer.</p>
+<p>Quality decomposes multiplicatively:</p>
+<pre><code>P(correct answer) ≈ P(relevant doc retrieved) x P(current version ranked first)
+                    x P(model grounded in evidence) x P(user permitted &amp; shown source)</code></pre>
+<p>Each term needs its own metric: recall@k on labelled queries, stale-answer rate, citation precision (does the cited chunk support the claim), groundedness/faithfulness scoring, and permission-leak tests. Freshness is an SLA per source: HR policy synced hourly, tickets in minutes, with deletion propagation — when a document is deleted or access revoked, chunks, embeddings and caches must go too. Authority tiers resolve conflicts: signed policy &gt; team wiki &gt; chat message; when top sources conflict materially, the product should say so rather than pick silently. Answer design matters: short answer, citations, source dates, confidence/abstention ("not in the corpus — here's who owns this"), and escalation to a human owner.</p>
+<p>Governance is part of the product surface, not back-office plumbing. Admins need connector health, sync lag, coverage gaps by department, top unanswered questions, and content-owner workflows to fix the source rather than patch the answer. Analytics on failed queries become a knowledge-management roadmap: every abstention is either a missing document, a permission problem, or a retrieval miss, and each has a different owner. Pricing and packaging often follow seats plus indexed volume, but value is proven in deflection of internal tickets and time-to-answer for new joiners.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a 5,000-employee firm deploys a policy assistant over 120k documents. Initial accuracy on 400 labelled questions is 68%; error analysis shows 40% of failures are stale versions outranking current policy, 25% retrieval misses on acronyms, 20% ungrounded synthesis, 15% permission-filtered sources the user could not see. Fixes: version-aware ranking with effective dates, hybrid keyword search for acronyms and codes, citation-required generation with abstention, and "request access" flow instead of silent omission. Accuracy rises to a hypothetical 87%, HR ticket deflection 34%, and stale-answer rate becomes a tracked SLO under 1%. The model never changed.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Trust</th><th>Freshness</th><th>Permission safety</th><th>Cost/effort</th></tr></thead><tbody>
+<tr><td>Enterprise search (links)</td><td>User judges</td><td>Source-dependent</td><td>Mature ACLs</td><td>Low</td></tr>
+<tr><td>RAG assistant with citations</td><td>High if grounded</td><td>Sync SLA dependent</td><td>Must filter pre-generation</td><td>Medium</td></tr>
+<tr><td>Fine-tuned model on corpus</td><td>Low, no citations</td><td>Frozen at training</td><td>Poor, memorises restricted text</td><td>High, risky</td></tr>
+<tr><td>Curated FAQ bot</td><td>High within scope</td><td>Manual updates</td><td>Simple</td><td>Narrow coverage</td></tr>
+<tr><td>Agent with live tool queries</td><td>High, current data</td><td>Real-time</td><td>Per-tool auth needed</td><td>Integration heavy</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Enterprise knowledge products in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Permission leakage:</strong> retrieving restricted chunks and paraphrasing them to unauthorised users.</li>
+<li><strong>Stale policy answers:</strong> old versions with better keyword match beating current ones.</li>
+<li><strong>Citation theatre:</strong> citations present but not supporting the claim.</li>
+<li><strong>Deletion lag:</strong> removed documents living on in embeddings and caches.</li>
+<li><strong>Corpus garbage:</strong> drafts, duplicates and chat speculation treated as authority.</li>
+<li><strong>Silent abstention failure:</strong> answering from general knowledge when the corpus has no answer, in company voice.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Design an internal knowledge assistant.</strong> A: Connectors with ACL/metadata, hybrid retrieval, authority/version ranking, citation-grounded answers with abstention, feedback loop, per-source freshness SLAs, leak testing.</p>
+<p><strong>Q2. Accuracy is 68%. Where do you look?</strong> A: Decompose retrieval, ranking/freshness, grounding, permissions with labelled queries; fix the largest term before touching the model.</p>
+<p><strong>Q3. How do you prevent data leaks?</strong> A: ACL filter inside retrieval, per-user permission checks, red-team with restricted documents, deletion propagation tests, audit logs.</p>
+<p><strong>Q4. Conflicting sources?</strong> A: Authority tiers and effective dates; surface material conflicts with both citations instead of silently choosing.</p>
+<p><strong>Q5. Success metrics?</strong> A: Answer accuracy, citation precision, stale rate, deflection, time-to-answer, abstention quality, repeat usage by department.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Correctness = retrieval × current-version ranking × grounding × permissions.</li>
+<li>Filter by ACL before generation, never after.</li>
+<li>Citations must support claims; show source dates; abstain when absent.</li>
+<li>Freshness and deletion are SLAs with owners, not hopes.</li>
+<li>Failed queries are a content roadmap: missing doc, access, or retrieval miss.</li>
 </ul></article><nav class='pager'><a href='0302-agent-memory-product-design.html'>&larr; Agent memory product design</a><a class='next' href='0304-data-flywheel-design.html'>Data flywheel design &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -469,59 +469,59 @@
 </aside>
 <main><article><h1 id="benchmark-literacy">Benchmark literacy</h1>
 <blockquote>L3. Evals, quality &amp; AI operations for PMs (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Benchmark literacy is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Benchmark literacy: contamination, saturation, harness effects on scores, building task-specific benchmarks</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Benchmark literacy</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Contamination</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Harness effects on scores</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Building task-specific benchmarks</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Benchmark literacy into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Benchmark literacy under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Benchmark literacy is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Benchmark literacy is the ability to read AI benchmark claims critically — understanding contamination, saturation, harness effects, task representativeness and variance — and to build task-specific benchmarks that predict production performance. Public benchmarks (knowledge, coding, reasoning, agent-task suites) measure something real but narrow; vendors optimise for them, scores saturate, and the gap between leaderboard rank and your users' outcomes is where PM judgement lives.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A benchmark is a standardised exam. It tells you the student prepared well for that exam, in that format, possibly having seen the questions. Your product is a job with different questions, tools, stakes and users. Literate PMs ask: what exactly was tested, under what harness, with what variance, how old and leaked is the set, and does any of it resemble my top five user tasks? Then they build the exam that matters: their own.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>public benchmark score
+   |  contamination? saturation? harness? variance? fit to my task?
+   v
+discounted signal + own task benchmark --&gt; production prediction</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Failure modes of public scores. Contamination: benchmark items or near-duplicates in training data inflate scores; detection via canary strings, overlap analysis, and performance drops on refreshed/private variants. Saturation: top models cluster near ceiling, differences become noise; a 0.4-point lead may be within run-to-run variance. Harness effects: prompt format, few-shot count, temperature, tool access, retry policy and scoring code can swing results by several points on the same model — agent benchmarks are especially harness-sensitive because scaffolding, step limits and environment versions dominate. Representativeness: multiple-choice knowledge does not predict multi-step tool use with your APIs, policies and failure costs.</p>
+<p>Reading a claim, demand: benchmark version and date, harness/settings, number of runs and variance/confidence intervals, contamination controls, and slice results. Building your own:</p>
+<pre><code>private_benchmark = stratified real tasks + hard/risk slices + adversarial cases
+report: success, Pass^k, cost per success, latency, per-slice floors
+refresh: rotating fresh cases; retire leaked ones; version every change</code></pre>
+<p>Treat vendor numbers as a prior for shortlisting, your benchmark as the decision, and online metrics as the verdict. Beware benchmark-driven procurement: contracts should reference performance on customer task sets, not public leaderboards.</p>
+<p>Statistical discipline helps: differences smaller than the confidence interval are ties; with 500 tasks at 80% success, the standard error is roughly 1.8 points, so a 1-point "win" is noise. Demand paired comparisons on identical tasks, which are far more sensitive than comparing independent runs. Also inspect qualitative failures behind scores — two models at 82% can fail in opposite ways, one safely abstaining, one confidently fabricating — and for many products the failure style matters more than the point estimate. Finally, track benchmark half-life: public sets leak into training corpora over time, so their discriminative power decays even as scores climb; private, rotating sets are the only durable yardstick.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: two models are shortlisted for a claims agent. Model X leads a public agent benchmark 71% to 68%. The PM runs a private benchmark: 600 real claims tasks, 5 runs each. Model X: single-run success 74%, Pass^3 41%, cost per success $0.52, policy violations 2.8%. Model Y: success 79%, Pass^3 52%, cost per success $0.38, violations 0.9% (hypothetical). The public gap reversed on representative tasks, largely because X's harness-tuned verbosity hurt tool-argument accuracy in this workflow. Y ships. The private benchmark, refreshed monthly, becomes the regression gate for every subsequent model or prompt change.</p>
+<p>Internal communication is part of literacy. Executives and customers will cite leaderboard movements; PMs should translate them into expected product impact with explicit uncertainty, and show private-benchmark and online evidence alongside. Sales material must never promise benchmark-derived accuracy for customer workflows. When a public benchmark is used in procurement, record exactly which version and harness were referenced, so later score changes are interpretable. Over time, an organisation that consistently predicts production quality from its own measurements — and says so with data — builds credibility that no leaderboard screenshot provides.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Source</th><th>Strength</th><th>Weakness</th><th>Use for</th></tr></thead><tbody>
+<tr><td>Public benchmarks</td><td>Comparable, broad capability signal</td><td>Contamination, saturation, harness games</td><td>Shortlisting, priors</td></tr>
+<tr><td>Vendor evals</td><td>Product-specific detail</td><td>Cherry-picking incentive</td><td>Questions to verify</td></tr>
+<tr><td>Private task benchmark</td><td>Representative, decision-grade</td><td>Build/refresh cost</td><td>Selection, release gates</td></tr>
+<tr><td>Online A/B + metrics</td><td>Real outcomes</td><td>Slow, exposure risk</td><td>Final verdict, attribution</td></tr>
+<tr><td>Human expert review</td><td>Nuance, failure style</td><td>Scale, consistency</td><td>Calibration, high-risk slices</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Benchmark literacy in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Leaderboard procurement:</strong> buying the top-ranked model for an unrelated workflow.</li>
+<li><strong>Contamination blindness:</strong> leaked items inflating scores, discovered after launch.</li>
+<li><strong>Noise-chasing:</strong> treating sub-confidence-interval differences as wins.</li>
+<li><strong>Harness mismatch:</strong> benchmark scaffolding unlike your production agent.</li>
+<li><strong>Saturation misread:</strong> ceiling-clustered scores hiding real capability gaps elsewhere.</li>
+<li><strong>Static private set:</strong> your own benchmark leaking into prompts/training and going stale.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Vendor touts benchmark leadership. Response?</strong> A: Ask version, harness, variance, contamination controls; then run my private task benchmark with Pass^k and cost per success.</p>
+<p><strong>Q2. What is contamination and why care?</strong> A: Test items in training data inflate scores and destroy predictive value; use private/rotating sets and overlap checks.</p>
+<p><strong>Q3. Two models within 1 point on 500 tasks?</strong> A: Statistically a tie; use paired comparisons, slice results, failure style and cost to decide.</p>
+<p><strong>Q4. Build your own benchmark how?</strong> A: Stratified real tasks, hard/risk/adversarial slices, multiple runs, per-slice floors, monthly refresh, versioning.</p>
+<p><strong>Q5. Harness effects example?</strong> A: Same model, different prompt format/tool limits/retry policy, several points apart — always compare under production-like harness.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Public benchmarks shortlist; private task benchmarks decide; online metrics verdict.</li>
+<li>Ask: version, harness, runs, variance, contamination controls.</li>
+<li>Small gaps on small sets are noise — check confidence intervals.</li>
+<li>Failure style can matter more than the score.</li>
+<li>Refresh private sets; retire leaked cases; version everything.</li>
 </ul></article><nav class='pager'><a href='0312-online-ai-metrics.html'>&larr; Online AI metrics</a><a class='next' href='0314-inference-economics-2.html'>Inference economics &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

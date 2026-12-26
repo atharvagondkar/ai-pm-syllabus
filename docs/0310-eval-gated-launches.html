@@ -469,58 +469,57 @@
 </aside>
 <main><article><h1 id="eval-gated-launches">Eval-gated launches</h1>
 <blockquote>L3. Evals, quality &amp; AI operations for PMs (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Eval-gated launches is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Eval-gated launches: offline gates, shadow mode, canary, rollback triggers, regression suites in CI</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Eval-gated launches</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Offline gates</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Rollback triggers, regression suites in CI</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Eval-gated launches into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Eval-gated launches under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Eval-gated launches is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>An eval-gated launch makes release conditional on measured quality thresholds rather than dates or demos: offline evals on golden sets, shadow mode on live traffic without user impact, canary rollout to a small percentage with online metrics, and pre-agreed rollback triggers. Regression suites run in CI so prompt, model, retrieval or policy changes cannot silently degrade quality. The gate is a contract agreed before results arrive — what must pass, on which slices, with what sample sizes, and who can override.</p>
+<h2 id="intuition">Intuition</h2>
+<p>AI changes are not like code changes: swapping a model or editing a prompt can improve average quality while breaking a critical slice, and nobody can eyeball ten thousand behaviours. Eval gates replace launch-day optimism with staged evidence. Each stage buys information at increasing realism and risk: offline is safe but artificial, shadow is real but consequence-free, canary is real with bounded blast radius. Skipping stages is borrowing confidence you have not earned.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>change --&gt; offline evals --&gt; shadow --&gt; canary --&gt; full rollout
+              | fail            | fail     | fail
+              +---- block / rollback triggers (pre-agreed) ----+</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Stage 1, offline gate: golden-set scores per slice (task, segment, risk tier) must meet thresholds and not regress beyond tolerance versus the current production version; cost/latency budgets included. Stage 2, shadow: new version processes mirrored live traffic, outputs logged and compared, no user exposure; measures distribution match, disagreement rate, latency under real load. Stage 3, canary: 1–5% of users, online metrics — task success, acceptance/edit/override rates, escalation, complaints, cost per success — with statistical guardrails and minimum sample sizes before promotion. Stage 4, progressive rollout with automatic rollback triggers.</p>
+<p>Gate design specifics:</p>
+<pre><code>promote if: slice_quality &gt;= threshold AND regression &lt;= tolerance
+            AND cost_per_success &lt;= budget AND safety_violations == 0 (high-risk)
+rollback if: error_rate or complaint_rate exceeds trigger for T minutes</code></pre>
+<p>Regression suites in CI run on every prompt/model/tool change; a failing suite blocks merge like a failing unit test. Include adversarial and policy cases, not only happy paths. Define override process in advance: who can waive a gate, with what written risk acceptance, because schedule pressure will test it. Feature flags decouple deployment from exposure and enable instant rollback without redeploy. Post-launch, production failures feed back into the golden set, closing the loop.</p>
+<p>Sample-size honesty separates real gates from ritual. A canary of 200 users cannot detect a 2-point quality drop; compute required samples from baseline rates and the smallest regression worth catching, and let the canary run until it has power or accept a wider tolerance explicitly. Sequential monitoring with pre-set stopping rules prevents both premature promotion on lucky early data and endless canaries. Also gate the whole system, not just the model: retrieval index changes, tool schema updates, policy edits and judge changes all alter behaviour and belong behind the same regression suite. Version the full bundle — model, prompt, tools, index, policy — so rollback restores a known-good combination, not a guess.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a support agent v2 scores +4 points offline overall but −6 on refund-policy cases, a high-risk slice. The gate blocks launch despite the headline gain. After a retrieval fix, offline passes; shadow mode on 100% mirrored traffic shows disagreement with v1 on 11% of cases, sampled review favouring v2, latency p95 within budget. Canary at 3% for four days: resolution rate +2.1 points, escalation flat, cost per resolution +6% within the 10% budget. Rollout proceeds to 25%, then 100%, with rollback trigger armed at complaint rate 1.5× baseline. Two weeks later a prompt tweak fails the CI regression suite on policy cases and is blocked before users see it — the gate working as designed.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Stage</th><th>Realism</th><th>User risk</th><th>Catches</th><th>Misses</th></tr></thead><tbody>
+<tr><td>Offline golden set</td><td>Low-medium</td><td>None</td><td>Regressions, slice failures</td><td>Distribution shift</td></tr>
+<tr><td>Shadow mode</td><td>High</td><td>None</td><td>Real-traffic disagreement, latency</td><td>User reaction, outcomes</td></tr>
+<tr><td>Canary 1–5%</td><td>Full</td><td>Bounded</td><td>Online metrics, complaints</td><td>Rare-event failures</td></tr>
+<tr><td>Full launch + monitoring</td><td>Full</td><td>Full</td><td>Everything, late</td><td>Prevention</td></tr>
+<tr><td>A/B test</td><td>Full</td><td>Half exposed</td><td>Causal lift</td><td>Safety absolutes</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Eval-gated launches in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Gate theatre:</strong> thresholds set after seeing results, or waived routinely under deadline pressure.</li>
+<li><strong>Mean-only gates:</strong> overall pass hiding high-risk slice regression.</li>
+<li><strong>Underpowered canary:</strong> tiny sample, promotion on noise.</li>
+<li><strong>No rollback plan:</strong> triggers undefined, flags missing, rollback untested.</li>
+<li><strong>CI suite rot:</strong> regression cases stale or leaked into prompts, always green.</li>
+<li><strong>Shadow without review:</strong> disagreement logged, never sampled or judged.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Design a launch process for a new agent version.</strong> A: Offline slice gates, shadow comparison, powered canary with online guardrails, progressive rollout, automatic rollback, CI regression suite.</p>
+<p><strong>Q2. Overall +4, one critical slice −6. Ship?</strong> A: No. High-risk slices have absolute floors; fix or scope-exclude that slice with routing to the old version/human.</p>
+<p><strong>Q3. How big a canary?</strong> A: Sized from baseline rates and minimum detectable regression; run until powered, with pre-set stopping rules.</p>
+<p><strong>Q4. Who can override a gate?</strong> A: Named owner with written risk acceptance and expiry; overrides logged and reviewed.</p>
+<p><strong>Q5. What runs in CI?</strong> A: Golden-set regression, policy/adversarial cases, cost/latency checks on every model/prompt/tool/index change.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Offline → shadow → canary → progressive rollout, each stage gated.</li>
+<li>Slice floors for high-risk categories; means do not override them.</li>
+<li>Power the canary; pre-agree thresholds, triggers, override owner.</li>
+<li>Regression suite in CI blocks merges like failing tests.</li>
+<li>Flags + tested rollback; production failures refresh the golden set.</li>
 </ul></article><nav class='pager'><a href='0309-golden-sets-rubrics-human-eval-ops-inter-rater-agreement-llm-as-judge-calibratio.html'>&larr; Golden sets, rubrics, human eval ops, inter-rater agreement, LLM-as-judge calibration and biases</a><a class='next' href='0311-observability-for-pms.html'>Observability for PMs &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -469,58 +469,57 @@
 </aside>
 <main><article><h1 id="context-engineering-for-pms">Context engineering for PMs</h1>
 <blockquote>L2. Context, memory &amp; data products (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Context engineering for PMs is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Context engineering for PMs: what enters context, order, freshness, authority, compaction/summarisation, context rot</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Context engineering for PMs</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>What enters context</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Compaction/summarisation</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Context engineering for PMs into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Context engineering for PMs under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Context engineering for PMs is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Context engineering is deciding what information enters a model's context window for each call — system instructions, retrieved documents, tool results, conversation history, user state, examples — in what order, with what freshness and authority, and what gets compacted or dropped. It replaces naive "prompt engineering" for real products: the prompt is one line item in a budget. PMs own the policy questions: which sources are authoritative, how stale data may be, whose data may appear, and how quality degrades as context fills (context rot).</p>
+<h2 id="intuition">Intuition</h2>
+<p>The context window is a desk, not a warehouse. Piling every document on it does not make the model smarter; relevant items get buried, contradictory versions compete, and attention dilutes — empirically, models use information at the start and end of long contexts better than the middle. A good PM treats context like a newsroom front page: few items, ranked, dated, sourced, with the most authoritative version unmistakable.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>system prompt + tools + memory + retrieved docs + history
+        |        (selected, ordered, compressed)
+        v
+   context window  --&gt;  model  --&gt;  output / tool call
+        ^                                  |
+        +--------- observations -----------+</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>A context budget allocates tokens across components:</p>
+<pre><code>total = system + instructions + retrieved + history + tool_results + reserve_for_output</code></pre>
+<p>Design levers: (1) Selection — retrieval, filtering by permission and recency, deduplication. (2) Ordering — instructions first, key evidence near the question, freshest last where appropriate. (3) Authority labelling — tag sources (policy doc v12, user statement, tool output, web page) so the model weights them correctly and treats tool/web content as data, not instruction. (4) Freshness — timestamps and TTLs; a price from yesterday must not answer today's question. (5) Compaction — summarise history into structured state (goals, decisions, open items) rather than raw transcript; summarisation loses detail, so keep pointers to source. (6) Examples — few-shot cases chosen for similarity to the current task. Context rot: as irrelevant tokens grow, accuracy on the relevant fact falls and cost/latency rise; measure quality against context size, not just model choice. Caching stable prefixes (system + policy) cuts cost; volatile content goes after the cache boundary.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a support agent stuffs 40 retrieved articles (60k tokens) into every call; answer accuracy on a golden set is 71%, cost a hypothetical $0.11/call. The PM re-ranks to top 5 chunks with dates and source tags, compacts history to a 300-token state summary, and moves policy text into a cached prefix. Context falls to about 9k tokens, accuracy rises to 83%, cost falls to $0.03 (hypothetical). The gain came from removing context, not adding it: duplicate and superseded refund policies had been contradicting each other mid-window. A freshness rule — policy chunks older than the latest version date are excluded — removed a whole class of wrong answers.</p>
+<p>Testing context policy deserves its own eval discipline. Hold the model constant and vary one context decision at a time — top-k, ordering, authority labels, compaction style — measuring accuracy, cost and latency on the golden set. Ablations routinely show that a cheaper context recipe beats a model upgrade, and they give PMs evidence for roadmap trade-offs. Production monitoring should track context composition per request (tokens by component, source ages, cache hit rate) so quality regressions can be traced to a retrieval or freshness change. Treat context recipes as versioned product artefacts with owners and changelogs, reviewed like pricing or policy changes, because their blast radius is comparable.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Strategy</th><th>Quality effect</th><th>Cost/latency</th><th>Risk</th><th>When it wins</th></tr></thead><tbody>
+<tr><td>Stuff everything</td><td>Rot, contradictions</td><td>Highest</td><td>Stale/unauthorised data leaks in</td><td>Tiny corpora, prototypes</td></tr>
+<tr><td>Top-k retrieval + rerank</td><td>Focused evidence</td><td>Moderate</td><td>Missed chunk = wrong answer</td><td>Most RAG products</td></tr>
+<tr><td>Structured state + summaries</td><td>Coherent long tasks</td><td>Low</td><td>Summary loses nuance</td><td>Agents, long conversations</td></tr>
+<tr><td>Tool-on-demand fetching</td><td>Fresh, minimal</td><td>Extra round trips</td><td>Tool errors mid-task</td><td>Volatile data: prices, status</td></tr>
+<tr><td>Cached stable prefix</td><td>Same quality</td><td>Much cheaper</td><td>Stale if policy changes silently</td><td>High-volume, stable instructions</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Context engineering for PMs in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Context rot:</strong> more tokens, worse answers; teams blame the model instead of the pile.</li>
+<li><strong>Authority inversion:</strong> a web page or tool result overrides system policy because it arrived last and loudest.</li>
+<li><strong>Stale-as-current:</strong> undated chunks answering time-sensitive questions.</li>
+<li><strong>Permission bleed:</strong> retrieval ignoring ACLs puts another customer's data in context.</li>
+<li><strong>Compaction amnesia:</strong> summaries dropping constraints ("never offer refunds over ₹X") mid-task.</li>
+<li><strong>Cache poisoning by change:</strong> policy updated but cached prefix serves the old version.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Answer quality dropped after adding more documents. Why?</strong> A: Context rot and contradictions; I would rerank, dedupe, date-filter, shrink to top-k, and evaluate accuracy versus context size.</p>
+<p><strong>Q2. How do you handle conflicting sources?</strong> A: Authority hierarchy with labels and version dates; authoritative source wins, conflict surfaced to user when material.</p>
+<p><strong>Q3. Long agent task, context filling up?</strong> A: Structured state compaction — goal, decisions, constraints, artefacts — with source pointers; keep constraints verbatim.</p>
+<p><strong>Q4. Cost optimisation?</strong> A: Cache stable prefix, retrieve less but better, route simple calls to small models, fetch volatile data via tools only when needed.</p>
+<p><strong>Q5. Security angle?</strong> A: Permission-aware retrieval, treat retrieved/tool content as untrusted data, never let it outrank system instructions.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Context is a budget: system + retrieved + history + tools + output reserve.</li>
+<li>Rank, date, label authority; dedupe; exclude superseded versions.</li>
+<li>Fresh data via tools; stable policy in cached prefix.</li>
+<li>Compact history into structured state, keep constraints verbatim.</li>
+<li>Measure accuracy vs context size — rot is real and measurable.</li>
 </ul></article><nav class='pager'><a href='0300-proactive-agents-and-ambient-ai.html'>&larr; Proactive agents and ambient AI</a><a class='next' href='0302-agent-memory-product-design.html'>Agent memory product design &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -469,58 +469,60 @@
 </aside>
 <main><article><h1 id="golden-sets-rubrics-human-eval-ops-inter-rater-agreement-llm-as-judge-calibration-and-biases">Golden sets, rubrics, human eval ops, inter-rater agreement, LLM-as-judge calibration and biases</h1>
 <blockquote>L3. Evals, quality &amp; AI operations for PMs (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Golden sets, rubrics, human eval ops, inter-rater agreement, LLM-as-judge calibration and biases is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Golden sets, rubrics, human eval ops, inter-rater agreement, LLM-as-judge calibration and biases — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Golden sets, rubrics, human eval ops, inter-rater agreement, LLM-as-judge calibration and biases in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Golden sets, rubrics, human eval ops, inter-rater agreement, LLM-as-judge calibration and biases into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Golden sets, rubrics, human eval ops, inter-rater agreement, LLM-as-judge calibration and biases under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Golden sets, rubrics, human eval ops, inter-rater agreement, LLM-as-judge calibration and biases is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>A golden set is a curated, labelled collection of representative tasks with expected outcomes or scoring criteria, used to measure AI quality consistently across versions. Rubrics define what good means per dimension; human eval operations produce trustworthy labels; inter-rater agreement measures whether humans applying the rubric actually agree; and LLM-as-judge uses a model to score at scale, calibrated against those human labels with known biases. Together they are the measurement system every other AI claim depends on.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Without a golden set, every model change is an opinion contest. With a bad one — too easy, stale, leaked into training, labelled inconsistently — it is worse: false confidence with charts. Think of it as your product's weighing scale: it must cover the real distribution including hard and high-risk cases, be recalibrated as the product evolves, and never be quietly adjusted to make the current release look good.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>golden set (tasks + expected outcomes)
+        |
+        v
+rubric --&gt; human labels (agreement checked) --&gt; calibrate LLM judge
+        |                                              |
+        +---------------- score every version ---------+</code></pre>
+<p>Primary source: Zheng et al., Judging LLM-as-a-Judge, https://arxiv.org/html/2306.05685</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Build the set from production sampling (stratified by task, segment, difficulty, risk), known failure cases, adversarial/red-team cases, and synthetic edge cases validated by humans. Size follows statistics: to detect a 3-point quality change around 85% with reasonable confidence you need several hundred cases per slice, not thirty demos. Rubrics score dimensions separately — correctness, groundedness, tone, policy compliance, completeness — with anchored examples per score level; binary pass/fail per dimension often beats vague 1–5 scales.</p>
+<p>Human ops: trained raters, blind double-labelling on a sample, adjudication of disagreements, rater drift checks. Inter-rater agreement via Cohen's kappa:</p>
+<pre><code>kappa = (observed_agreement - chance_agreement) / (1 - chance_agreement)
+kappa &gt; 0.8 strong; 0.6-0.8 usable; &lt; 0.4 rubric or training is broken</code></pre>
+<p>LLM-as-judge: prompt a strong model with rubric and reference where available; calibrate on human-labelled data, reporting judge-human agreement per dimension; use pairwise comparisons for relative quality and pointwise for gates. Known judge biases: position bias (prefers first/last answer), verbosity bias (longer = better), self-preference (favours its own model family's outputs), style-over-substance, and leniency drift across judge versions. Mitigations: randomise order, length controls, judge from a different family, anchored rubrics, periodic recalibration, and human audit of judge-passed samples. Version everything: golden set, rubric, judge model/prompt — a score change must be attributable to the product, not the ruler.</p>
+<p>Operating cadence keeps the system honest. Refresh a portion of the golden set monthly from recent production so it tracks distribution shift, while keeping a frozen core for longitudinal comparison; report both. Quarantine any case that enters training or prompt examples — leaked cases must be retired from measurement. Budget for labelling as a permanent cost of goods, roughly proportional to release velocity and risk: high-risk domains need expert raters, not generic crowd labels. Publish an internal eval card per release: set version, slice sizes, kappa, judge calibration, known blind spots. When stakeholders dispute a score, the eval card turns the argument into a checkable claim about cases, not taste.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a team claims quality rose from 81% to 88% after a model swap. Audit finds the golden set had 120 easy cases, judge was the same model family as the product, and answers got 40% longer — verbosity bias. Rebuilt system: 900 stratified cases including 150 hard/risk cases, rubric with five binary dimensions, double-labelled sample with kappa 0.74, judge from a different family calibrated to 89% human agreement, order randomised. True quality: 84% → 85.5%, with groundedness down 2 points on finance cases. The launch decision changes from celebrate to fix groundedness first. Measurement quality, not model quality, was the bottleneck.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Method</th><th>Scale</th><th>Trust</th><th>Cost</th><th>Blind spot</th></tr></thead><tbody>
+<tr><td>Human expert labels</td><td>Low</td><td>Highest</td><td>High</td><td>Slow, drift without ops</td></tr>
+<tr><td>Crowd raters + rubric</td><td>Medium</td><td>Medium if kappa tracked</td><td>Medium</td><td>Domain nuance</td></tr>
+<tr><td>LLM-as-judge calibrated</td><td>High</td><td>Medium-high per dimension</td><td>Low</td><td>Biases, judge version drift</td></tr>
+<tr><td>Deterministic checks</td><td>High</td><td>High for checkable facts</td><td>Low</td><td>Only what is formalisable</td></tr>
+<tr><td>User feedback signals</td><td>Very high</td><td>Low-medium</td><td>Low</td><td>Selection and effort bias</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Golden sets, rubrics, human eval ops, inter-rater agreement, LLM-as-judge calibration and biases in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Golden-set leakage:</strong> eval cases in training/prompts; scores inflate silently.</li>
+<li><strong>Easy-set complacency:</strong> demos and happy paths only; hard slices unmeasured.</li>
+<li><strong>Rubric mush:</strong> "rate quality 1–5" with no anchors; kappa near zero.</li>
+<li><strong>Judge self-preference and verbosity bias</strong> mistaken for product improvement.</li>
+<li><strong>Stale set:</strong> last year's distribution judging this year's product.</li>
+<li><strong>Single-number reporting:</strong> mean hiding a failing high-risk slice.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. How do you build a golden set?</strong> A: Stratified production sample plus failures, adversarial and risk slices; sized for the delta I need to detect; versioned and refreshed.</p>
+<p><strong>Q2. Raters disagree constantly. Fix?</strong> A: Measure kappa per dimension, tighten rubric anchors with examples, retrain, adjudicate; low kappa means the definition of good is unclear.</p>
+<p><strong>Q3. Can we just use LLM-as-judge?</strong> A: Yes with calibration against humans, bias controls (order, length, different family), and ongoing audit; report judge-human agreement.</p>
+<p><strong>Q4. Score jumped 7 points overnight?</strong> A: Suspect the ruler first: set, rubric, judge version, leakage, verbosity shift; then believe the product improved.</p>
+<p><strong>Q5. How often refresh?</strong> A: Frozen core for trend plus rotating fresh production slice; retire leaked cases immediately.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Golden set: stratified, hard cases included, versioned, leak-free.</li>
+<li>Rubric: separate dimensions, anchored examples, binary where possible.</li>
+<li>Kappa &gt;0.8 strong, &lt;0.4 fix rubric/training.</li>
+<li>Judge biases: position, verbosity, self-preference — control and calibrate.</li>
+<li>Report slices, not just the mean; version the ruler with the product.</li>
 </ul></article><nav class='pager'><a href='0308-pass-k-vs-pass-k-reliability-thinking.html'>&larr; Pass@k vs Pass^k reliability thinking</a><a class='next' href='0310-eval-gated-launches.html'>Eval-gated launches &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

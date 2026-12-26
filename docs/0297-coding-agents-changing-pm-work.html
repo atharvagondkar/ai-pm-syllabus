@@ -469,59 +469,57 @@
 </aside>
 <main><article><h1 id="coding-agents-changing-pm-work">Coding agents changing PM work</h1>
 <blockquote>L1. Agentic products &amp; harness era (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Coding agents changing PM work is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Coding agents changing PM work: spec quality, prototyping velocity, code review, evals for generated work, build-vs-buy shifts</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Coding agents changing PM work</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Prototyping velocity</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Evals for generated work</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Build-vs-buy shifts</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Coding agents changing PM work into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Coding agents changing PM work under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Coding agents changing PM work is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>A coding agent is a model plus a harness — file access, shell, test runner, browser, version control — that can plan, edit, execute and iterate on a codebase toward a stated goal, rather than merely completing the next line. For product managers the shift is not "engineers type faster." It is that the cost of producing a plausible implementation collapses, so the scarce inputs become a precise problem statement, acceptance criteria that can be checked automatically, and judgement about which of several generated solutions deserves to ship. Spec quality, prototyping velocity, review of generated work and build-versus-buy economics all move at once.</p>
+<h2 id="intuition">Intuition</h2>
+<p>When implementation was expensive, a vague PRD was partly rescued by engineers asking questions over weeks. An agent fills ambiguity instantly and silently, producing working-looking software that encodes the wrong assumption at full speed. Think of the agent as an extremely fast, literal contractor with no product memory: it optimises exactly what the brief and tests reward. The PM's leverage therefore moves upstream (framing, constraints, examples, non-goals) and downstream (evals, diff review, rollout criteria), while the middle — writing boilerplate — is increasingly delegated.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>PM spec (problem, acceptance criteria, evals)
+        |
+        v
+coding agent --&gt; branch/PR --&gt; tests + review --&gt; merge
+        ^                              |
+        +---- PM feedback on behaviour, not just code ----+</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>A useful PM workflow has five artefacts. First, a task brief: user, job, scope, non-goals, data constraints, and examples of correct and incorrect behaviour. Second, executable acceptance criteria: unit/integration tests, eval cases, performance budgets, accessibility checks. Third, a prototype branch the agent produces, often several variants in parallel worktrees. Fourth, review: a human reads the diff for security, data handling and hidden scope creep, because tests only cover what was specified. Fifth, a decision record of what was accepted, rejected and why, which becomes context for the next task.</p>
+<p>Throughput is bounded by review, not generation. A simple queueing view:</p>
+<pre><code>accepted_changes_per_week = min(generated_PRs, reviewer_hours / hours_per_review)
+value = accepted_changes x avg_impact - rework_cost - incident_cost</code></pre>
+<p>If generation triples but review capacity is fixed, cycle time and defect escape rate rise. Metrics to own: lead time from brief to merged change, PR acceptance rate without major rewrite, escaped-defect rate, rework ratio (lines changed again within 30 days), cost per merged PR including model spend, and prototype-to-decision time. Build-versus-buy also shifts: internal tools, admin panels, migrations and one-off integrations that were previously bought or deferred become buildable in days, while anything requiring deep reliability, compliance or network effects remains a buy/partner candidate.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a payments team needs an internal dispute-triage dashboard. Previously estimated at six engineer-weeks, it was deferred. A PM writes a two-page brief with 14 acceptance tests (filter by scheme, export audit log, role-based access, p95 load under 2s on 100k rows). The agent produces three variants in one day; the team picks one, spends three days hardening auth and queries, and ships in week two. Model spend is a hypothetical $180; engineer time falls from 240 hours to about 40. The saving is real, but only because the brief specified audit and access rules up front — the first variant, generated from a one-line prompt, let any employee export cardholder data.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Mode</th><th>Speed</th><th>PM effort</th><th>Risk</th><th>Best for</th></tr></thead><tbody>
+<tr><td>Autocomplete</td><td>Moderate</td><td>Low</td><td>Low, human writes logic</td><td>Familiar code, small edits</td></tr>
+<tr><td>Agent with brief + tests</td><td>High</td><td>High up front</td><td>Medium, review-bound</td><td>Prototypes, internal tools, migrations</td></tr>
+<tr><td>Agent, prompt only</td><td>Very high</td><td>Minimal</td><td>High: silent wrong assumptions</td><td>Throwaway exploration only</td></tr>
+<tr><td>Human-only build</td><td>Slow</td><td>Standard PRD</td><td>Lowest novelty risk</td><td>Core ledger, security-critical paths</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Coding agents changing PM work in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Prototype mistaken for product:</strong> a generated demo lacks auth, observability, error handling and data retention; quoting its timeline for production misleads stakeholders.</li>
+<li><strong>Spec debt:</strong> vague briefs produce confident, wrong software faster; ambiguity is now a defect multiplier.</li>
+<li><strong>Review collapse:</strong> approving large diffs unread because "tests pass" — tests encode the same misunderstanding as the code.</li>
+<li><strong>Security leakage:</strong> agents copy patterns from the repo, including hardcoded secrets or overly broad permissions.</li>
+<li><strong>Skill atrophy and ownership gaps:</strong> nobody can explain or maintain generated subsystems.</li>
+<li><strong>Cost blindness:</strong> parallel agents burning tokens on low-value variants; track cost per accepted change.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. How does your PM job change with coding agents?</strong> A: Less time writing feature lists, more time writing testable briefs, curating evals, reviewing diffs for product intent, and deciding among generated options. I measure lead time and rework, not lines produced.</p>
+<p><strong>Q2. When would you not use a coding agent?</strong> A: Irreversible, regulated or security-critical logic without strong tests and senior review; also where the problem itself is undefined — discovery first, generation second.</p>
+<p><strong>Q3. How do you keep quality up?</strong> A: Acceptance tests before generation, small PRs, mandatory human review of auth/data paths, escaped-defect tracking by authorship type, and rollback flags.</p>
+<p><strong>Q4. Build or buy now?</strong> A: Re-price internal and differentiating-but-simple tools as build; keep buying commodity, compliance-heavy or network-effect capabilities. Include maintenance and review cost, not just generation cost.</p>
+<p><strong>Q5. What metric proves value?</strong> A: Cost and lead time per accepted, still-alive change after 30–90 days, net of rework and incidents.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Agent = model + harness (files, shell, tests, VCS) + brief + review.</li>
+<li>Scarce resources: problem framing, executable criteria, reviewer attention.</li>
+<li>Track: lead time, acceptance rate, rework ratio, escaped defects, cost/merged PR.</li>
+<li>Brief must contain non-goals, data rules, examples of wrong behaviour.</li>
+<li>Generation is cheap; being wrong at scale is the new expensive failure.</li>
 </ul></article><nav class='pager'><a href='0296-multi-agent-product-patterns.html'>&larr; Multi-agent product patterns</a><a class='next' href='0298-computer-use-and-browser-agents.html'>Computer-use and browser agents &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

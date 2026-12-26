@@ -469,58 +469,57 @@
 </aside>
 <main><article><h1 id="model-selection-and-bake-offs">Model selection and bake-offs</h1>
 <blockquote>L4. AI economics, strategy &amp; governance (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Model selection and bake-offs is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Model selection and bake-offs: frontier vs open-weight vs small/specialised models, latency-cost-quality-reliability frontier</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Model selection and bake-offs</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Frontier vs open-weight vs small/specialised models</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Latency-cost-quality-reliability frontier</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Model selection and bake-offs into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Model selection and bake-offs under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Model selection and bake-offs is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Model selection is choosing among frontier proprietary models, open-weight models, and small or specialised models for a given product task; a bake-off is the structured evaluation that justifies the choice. The decision sits on a latency–cost–quality–reliability frontier, with additional axes PMs ignore at their peril: data residency and privacy terms, rate limits and capacity, licence constraints, tool-use competence, multilingual performance, and vendor viability. There is rarely one best model — there is a portfolio routed by task.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Leaderboards rank models; products need fitness for a workflow. A frontier model may reason beautifully and still be wrong for a high-volume classification step where a small fine-tuned model is faster, cheaper, more consistent and easier to govern. Conversely, saving money with a weak model on the one step that determines user trust is false economy. Bake-offs convert vendor claims into evidence on your tasks, your harness, your slices and your cost model.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>candidate models --&gt; same golden set + same harness
+        |
+        v
+quality | latency | cost/task | failure modes --&gt; pick + fallback</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Process: define tasks and slices (including high-risk and multilingual), assemble a private benchmark with golden labels, run candidates under production-like harness (same prompts adapted fairly, same tools, same step limits), multiple runs for reliability, and score:</p>
+<pre><code>score = quality + reliability(Pass^k) - lambda1*cost_per_success - lambda2*latency_p95
+        subject to: safety/policy floors, data terms, capacity, licence</code></pre>
+<p>Evaluate failure style, not only scores: abstention versus fabrication, tool-argument errors, format compliance. Include total cost: tokens, retries, human review triggered, integration and migration effort, eval maintenance. Test operational properties: rate limits under peak, latency variance, uptime/SLA, version-pinning and deprecation policy, data retention/training terms. Open-weight options add hosting, quantisation, fine-tuning control and data sovereignty, at the cost of operating GPUs and safety tooling yourself. Specialised small models (classifiers, extractors, rerankers, domain fine-tunes) often dominate narrow steps. Re-run bake-offs on a cadence and on major releases; model rankings decay quickly, and routing tables should be versioned like code.</p>
+<p>Decision hygiene prevents bake-off theatre. Pre-register tasks, metrics, slice floors and the decision rule before seeing results, so the winner is not chosen by whichever metric flatters a favourite. Blind human review where feasible, since brand expectations bias scoring. Include a "do nothing" incumbent baseline and a simple-rules baseline; occasionally the best model is no model for a deterministic step. Document the decision with evidence, trade-offs accepted and revisit triggers — new release, price change, volume threshold, quality drift — so future teams inherit reasoning, not folklore. Procurement should negotiate version pinning, deprecation notice, data terms and exit assistance while leverage exists, which is before signature.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a document-processing product bake-off across three models on 800 real documents. Frontier model: extraction accuracy 93%, $0.21/doc, p95 9s. Mid model: 91%, $0.06/doc, p95 4s. Small fine-tuned open model: 90% on standard forms, 71% on messy scans, $0.015/doc self-hosted. Chosen architecture: small model for standard forms (70% of volume), mid model for messy scans, frontier only for low-confidence escalations (6%). Blended accuracy 92.4%, blended cost about $0.045/doc versus $0.21 all-frontier (hypothetical), with per-slice floors monitored. The bake-off's product was not a winner; it was a routing table.</p>
+<p>Migration readiness should be scored as part of selection. Portable prompts, standard tool schemas, exportable evals and logs, and an abstraction layer over provider APIs determine how painful the next switch will be. Estimate switching cost explicitly and include it in total cost of ownership; a marginally better model that traps prompts, fine-tunes and data in proprietary formats may be the expensive choice over two years. Dual-running finalists in shadow mode before committing exposes latency, rate-limit and failure-style differences that offline bake-offs miss, at modest cost.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Option</th><th>Quality ceiling</th><th>Cost/latency</th><th>Control/privacy</th><th>Operational burden</th></tr></thead><tbody>
+<tr><td>Frontier proprietary</td><td>Highest, broad</td><td>Highest</td><td>Vendor terms, retention questions</td><td>Low</td></tr>
+<tr><td>Mid-tier proprietary</td><td>High for most tasks</td><td>Moderate</td><td>Vendor terms</td><td>Low</td></tr>
+<tr><td>Open-weight self-hosted</td><td>High, tunable</td><td>Low at utilisation</td><td>Full data control</td><td>High: GPUs, safety, updates</td></tr>
+<tr><td>Small specialised/fine-tuned</td><td>Narrow but excellent</td><td>Lowest, fastest</td><td>Full</td><td>Medium: training data, drift</td></tr>
+<tr><td>Rules/deterministic</td><td>Exact within scope</td><td>Near zero</td><td>Full</td><td>Brittle outside scope</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Model selection and bake-offs in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Leaderboard selection:</strong> public rank substituting for task fitness.</li>
+<li><strong>Unfair harness:</strong> prompts tuned for one candidate, handicapping others — or vice versa.</li>
+<li><strong>Mean-only scoring:</strong> high-risk or language slice failure hidden.</li>
+<li><strong>Ignoring terms:</strong> training-use, retention, residency or licence surprises post-launch.</li>
+<li><strong>Capacity blindness:</strong> rate limits and latency collapse at peak volume.</li>
+<li><strong>One-model dogma:</strong> frontier everywhere (margin death) or small everywhere (trust death).</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. How do you run a model bake-off?</strong> A: Private benchmark, production harness, multiple runs, slice floors, cost per success, latency, failure style, terms and capacity checks; pre-registered decision rule.</p>
+<p><strong>Q2. Frontier vs open-weight?</strong> A: Frontier for ceiling and speed to market; open-weight for data control, customisation and unit cost at volume, if we can operate it.</p>
+<p><strong>Q3. When small specialised models?</strong> A: Narrow, high-volume, well-labelled steps — classification, extraction, reranking — with escalation paths.</p>
+<p><strong>Q4. How often re-evaluate?</strong> A: On major releases, price/volume shifts, quality drift; scheduled quarterly review of routing.</p>
+<p><strong>Q5. Vendor deprecates your model version?</strong> A: Version pinning and notice in contract, portable prompts/evals, tested fallback model, migration runbook.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Decide on your tasks, harness, slices — not leaderboards.</li>
+<li>Score quality + Pass^k reliability − cost per success − latency, with safety floors.</li>
+<li>Portfolio routing beats one-model dogma.</li>
+<li>Check data terms, licence, rate limits, deprecation policy before signing.</li>
+<li>Pre-register the decision rule; document trade-offs and revisit triggers.</li>
 </ul></article><nav class='pager'><a href='0315-ai-pricing.html'>&larr; AI pricing</a><a class='next' href='0317-build-buy-partner-and-platform-strategy.html'>Build/buy/partner and platform strategy &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

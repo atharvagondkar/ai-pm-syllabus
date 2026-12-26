@@ -469,60 +469,59 @@
 </aside>
 <main><article><h1 id="ai-moats-after-model-commoditisation">AI moats after model commoditisation</h1>
 <blockquote>L4. AI economics, strategy &amp; governance (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>AI moats after model commoditisation is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>AI moats after model commoditisation: proprietary data/feedback, workflow embedding, distribution, trust/regulatory position, unit-cost edge</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>AI moats after model commoditisation</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Proprietary data/feedback</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Workflow embedding</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Trust/regulatory position</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Unit-cost edge</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break AI moats after model commoditisation into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply AI moats after model commoditisation under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether AI moats after model commoditisation is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>As foundation-model capability commoditises — frontier quality available to all via API, prices falling, open-weight models closing gaps — durable AI moats shift to assets models cannot copy: proprietary data and feedback loops, workflow embedding and switching costs, distribution, trust and regulatory position, and unit-cost advantage. An AI moat analysis asks, for each claimed advantage, whether a competitor with the same models and enough capital could replicate it within a year, and what compounds with scale.</p>
+<h2 id="intuition">Intuition</h2>
+<p>If your product is a prompt wrapped around a rented model, your competitor is one weekend and the same API key away. Features demo well and defend badly. What defends is accumulation: outcome-labelled data from real usage, deep integration into how a customer's team actually works, being the default in a channel, licences and audit history that take years, and a cost structure that lets you price profitably where others bleed. Moats are stocks that build over time, not flows you can buy this quarter.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>commodity model (anyone can call it)
+        +
+proprietary data + workflow embedding + distribution + trust
+        =
+defensible product (moat is around the model, not in it)</code></pre>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Evaluate five moat sources. (1) Proprietary data/feedback: consented, outcome-labelled, refreshed by usage; value depends on exclusivity, relevance and loop speed, not raw volume. (2) Workflow embedding: integrations, stored state, team habits, approvals and records inside your system; switching means migrating process, not just data. (3) Distribution: default placement, partnerships, marketplace/agent-registry presence, brand search demand. (4) Trust/regulatory: licences, certifications, audit trails, safety record, enterprise procurement approval — slow to earn, slow to lose. (5) Unit-cost edge: routing, caching, small-model specialisation and infrastructure that sustain margin at prices rivals cannot match.</p>
+<p>Test each claim:</p>
+<pre><code>moat_strength ≈ exclusivity x compounding_rate x relevance_to_buying_decision
+                / replication_cost_and_time</code></pre>
+<p>Network effects exist in some AI products (shared templates, community evals, multi-sided agent marketplaces) but are rarer than claimed; data flywheels similarly need proof of measured quality gain per loop. Model access itself is a moat only with exclusive rights or capability leads that persist — historically brief. Strategy follows: invest engineering in data capture, workflow depth and distribution; rent model capability through abstraction layers; price to capture value while funding the compounding assets.</p>
+<p>Defensibility also has a time dimension. Ask how the moat behaves under three shocks: the model layer gets ten times cheaper, a platform giant bundles your feature free, and regulation raises compliance bars. Data and workflow moats strengthen under the first, distribution and trust under the second and third; feature and prompt moats die under all three. Capital allocation should follow that stress test. Equally, moats can be bought only slowly: acquiring data assets, licences or distribution takes time and integration care, which is precisely why they defend. PMs should report moat metrics alongside growth — feedback-labelled volume, workflow depth per account, default-channel share, audit pass rate, cost-per-success gap versus market — so strategy reviews see accumulation, not just revenue.</p>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: two AI contract-review startups use identical frontier models. Startup A competes on interface polish; churn is high, pricing pressured. Startup B embeds into law firms' document systems, accumulates 400k outcome-labelled clause decisions under client consent (accepted, edited, rejected with reasons), passes enterprise security reviews, and routes routine clauses to a specialised small model at one-fifth the cost. B's accuracy on firm-specific playbooks measurably improves each quarter, switching would mean losing playbook history and re-auditing a vendor, and B can price 20% below A at better margin (hypothetical). Same models; entirely different defensibility. B's moat is data plus workflow plus trust plus cost — none purchasable off the shelf.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Claimed moat</th><th>Replication difficulty</th><th>Compounds?</th><th>Failure mode</th></tr></thead><tbody>
+<tr><td>Prompt/feature wrapper</td><td>Trivial</td><td>No</td><td>Copied in a release cycle</td></tr>
+<tr><td>Proprietary outcome data</td><td>High if consented/exclusive</td><td>Yes, with usage</td><td>Consent gaps, stale data</td></tr>
+<tr><td>Workflow embedding</td><td>High</td><td>Yes, with depth</td><td>Shallow integration, export ease</td></tr>
+<tr><td>Distribution/default</td><td>Medium-high</td><td>Yes</td><td>Platform bundling</td></tr>
+<tr><td>Trust/regulatory</td><td>High, time-based</td><td>Slowly</td><td>Single incident can crack it</td></tr>
+<tr><td>Unit-cost edge</td><td>Medium</td><td>With scale/optimisation</td><td>Rivals optimise too</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain AI moats after model commoditisation in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Wrapper delusion:</strong> interface and prompts mistaken for defensibility.</li>
+<li><strong>Data-volume vanity:</strong> terabytes of unlabelled, unconsented, irrelevant data.</li>
+<li><strong>Flywheel without proof:</strong> loop claimed, quality gain never measured.</li>
+<li><strong>Model-exclusivity dependence:</strong> moat expiring with the next model release.</li>
+<li><strong>Distribution rented, not owned:</strong> single channel partner can reprice or compete.</li>
+<li><strong>Trust as slogan:</strong> no audit, certification or incident record behind the claim.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Models commoditise — where is your moat?</strong> A: Proprietary outcome data, workflow embedding, distribution, trust/regulatory position, unit-cost edge; evidence and compounding rate for each.</p>
+<p><strong>Q2. Is a data flywheel automatically a moat?</strong> A: No — needs exclusivity, consent, outcome labels, measured quality gain and loop speed rivals cannot match.</p>
+<p><strong>Q3. Platform giant bundles your feature free. Response?</strong> A: Deepen workflow/data/trust where bundling is shallow, own a segment, integrate rather than fight on feature parity.</p>
+<p><strong>Q4. How do you measure moat building?</strong> A: Labelled feedback volume, workflow depth per account, default-channel share, audit/certification status, cost-per-success gap.</p>
+<p><strong>Q5. Where invest next engineering rupee?</strong> A: In compounding assets — capture, embedding, distribution — while renting model capability behind abstraction.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Rented models defend nothing; accumulation defends.</li>
+<li>Five moats: data/feedback, workflow, distribution, trust/regulatory, unit cost.</li>
+<li>Stress-test: 10× cheaper models, free bundling, higher regulation.</li>
+<li>Prove flywheel gain on held-out quality, or it is a slogan.</li>
+<li>Report moat metrics beside growth metrics.</li>
 </ul></article><nav class='pager'><a href='0317-build-buy-partner-and-platform-strategy.html'>&larr; Build/buy/partner and platform strategy</a><a class='next' href='0319-responsible-ai-and-governance.html'>Responsible AI and governance &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
