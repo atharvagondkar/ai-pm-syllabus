@@ -7,63 +7,78 @@ order: 303
 
 > L2. Context, memory & data products (2026)
 
-## Why this matters
+## Definition
 
-Enterprise knowledge products is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+An enterprise knowledge product answers employee or customer questions from an organisation's own corpus — policies, tickets, wikis, contracts, code, chats — with permission-aware retrieval, authoritative-source ranking, freshness and deletion handling, and citations that let users verify groundedness. It is retrieval-augmented generation under enterprise constraints: access control lists, data residency, audit, and the reality that the corpus contains duplicates, drafts, and confidently wrong pages. The product succeeds when users trust it enough to stop asking colleagues, which requires being right, current, and visibly sourced.
 
-## Core intuition
+## Intuition
 
-Enterprise knowledge products: permission-aware retrieval, authoritative sources, data freshness/deletion, citations and groundedness
+The hard part is not finding text that looks relevant; it is knowing which of five similar documents is the current policy, whether this user is allowed to see it, and whether the answer is actually supported by what was retrieved. A search engine can show ten links and let the human judge. A knowledge agent gives one answer and absorbs the judgement itself — so its ranking, permissioning and citation discipline must be better than the wiki's, or it becomes a faster way to spread stale policy.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+sources (docs, tickets, CRM, code) --> ingest + ACLs + freshness
+        |                                      |
+        v                                      v
+   index / graph ---------------------> permission-aware answers
+                                              + citations
+```
 
-- **Enterprise knowledge products** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Permission-aware retrieval** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Authoritative sources** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Data freshness/deletion** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Citations and groundedness** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+## How it works / Formal theory
 
-## How to reason about it in an interview
+Pipeline: connectors ingest sources with metadata (owner, ACL, updated-at, version, source authority tier); chunking preserves structure (headings, tables); embeddings plus keyword (BM25) hybrid retrieval; reranking; permission filtering applied before or during retrieval — never after generation; generation constrained to retrieved evidence with inline citations; feedback capture per answer.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Enterprise knowledge products into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Quality decomposes multiplicatively:
 
-## Worked example (hypothetical)
+```
+P(correct answer) ≈ P(relevant doc retrieved) x P(current version ranked first)
+                    x P(model grounded in evidence) x P(user permitted & shown source)
+```
 
-Suppose a team must apply Enterprise knowledge products under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Each term needs its own metric: recall@k on labelled queries, stale-answer rate, citation precision (does the cited chunk support the claim), groundedness/faithfulness scoring, and permission-leak tests. Freshness is an SLA per source: HR policy synced hourly, tickets in minutes, with deletion propagation — when a document is deleted or access revoked, chunks, embeddings and caches must go too. Authority tiers resolve conflicts: signed policy > team wiki > chat message; when top sources conflict materially, the product should say so rather than pick silently. Answer design matters: short answer, citations, source dates, confidence/abstention ("not in the corpus — here's who owns this"), and escalation to a human owner.
 
-## Follow-up questions to expect
+Governance is part of the product surface, not back-office plumbing. Admins need connector health, sync lag, coverage gaps by department, top unanswered questions, and content-owner workflows to fix the source rather than patch the answer. Analytics on failed queries become a knowledge-management roadmap: every abstention is either a missing document, a permission problem, or a retrieval miss, and each has a different owner. Pricing and packaging often follow seats plus indexed volume, but value is proven in deflection of internal tickets and time-to-answer for new joiners.
 
-- How would you measure whether Enterprise knowledge products is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: a 5,000-employee firm deploys a policy assistant over 120k documents. Initial accuracy on 400 labelled questions is 68%; error analysis shows 40% of failures are stale versions outranking current policy, 25% retrieval misses on acronyms, 20% ungrounded synthesis, 15% permission-filtered sources the user could not see. Fixes: version-aware ranking with effective dates, hybrid keyword search for acronyms and codes, citation-required generation with abstention, and "request access" flow instead of silent omission. Accuracy rises to a hypothetical 87%, HR ticket deflection 34%, and stale-answer rate becomes a tracked SLO under 1%. The model never changed.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Approach | Trust | Freshness | Permission safety | Cost/effort |
+|---|---|---|---|---|
+| Enterprise search (links) | User judges | Source-dependent | Mature ACLs | Low |
+| RAG assistant with citations | High if grounded | Sync SLA dependent | Must filter pre-generation | Medium |
+| Fine-tuned model on corpus | Low, no citations | Frozen at training | Poor, memorises restricted text | High, risky |
+| Curated FAQ bot | High within scope | Manual updates | Simple | Narrow coverage |
+| Agent with live tool queries | High, current data | Real-time | Per-tool auth needed | Integration heavy |
+
+## Failure modes & traps
+
+- **Permission leakage:** retrieving restricted chunks and paraphrasing them to unauthorised users.
+- **Stale policy answers:** old versions with better keyword match beating current ones.
+- **Citation theatre:** citations present but not supporting the claim.
+- **Deletion lag:** removed documents living on in embeddings and caches.
+- **Corpus garbage:** drafts, duplicates and chat speculation treated as authority.
+- **Silent abstention failure:** answering from general knowledge when the corpus has no answer, in company voice.
+
+## Interview follow-ups
+
+**Q1. Design an internal knowledge assistant.** A: Connectors with ACL/metadata, hybrid retrieval, authority/version ranking, citation-grounded answers with abstention, feedback loop, per-source freshness SLAs, leak testing.
+
+**Q2. Accuracy is 68%. Where do you look?** A: Decompose retrieval, ranking/freshness, grounding, permissions with labelled queries; fix the largest term before touching the model.
+
+**Q3. How do you prevent data leaks?** A: ACL filter inside retrieval, per-user permission checks, red-team with restricted documents, deletion propagation tests, audit logs.
+
+**Q4. Conflicting sources?** A: Authority tiers and effective dates; surface material conflicts with both citations instead of silently choosing.
+
+**Q5. Success metrics?** A: Answer accuracy, citation precision, stale rate, deflection, time-to-answer, abstention quality, repeat usage by department.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Enterprise knowledge products in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Correctness = retrieval × current-version ranking × grounding × permissions.
+- Filter by ACL before generation, never after.
+- Citations must support claims; show source dates; abstain when absent.
+- Freshness and deletion are SLAs with owners, not hopes.
+- Failed queries are a content roadmap: missing doc, access, or retrieval miss.

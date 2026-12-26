@@ -7,65 +7,62 @@ order: 371
 
 > L9. Evals as product specification (2026)
 
-## Why this matters
+## Definition
+LLM-as-judge calibration is the process of validating an automated model grader against trusted human labels before its scores are allowed to gate launches, rank prompts, or trigger alerts. A judge receives an input, a candidate output (sometimes two), and a rubric, then emits a score, a preference, or a pass/fail verdict with a rationale. Calibration measures how often that verdict matches adjudicated human judgement, overall and per slice, and quantifies systematic biases: position bias (favouring the first or second answer), verbosity bias (rewarding length), self-preference (favouring outputs from its own model family), and style bias (rewarding confident formatting over correctness). An uncalibrated judge is not a metric; it is an opinion with an API.
 
-LLM-as-judge calibration: agreement with humans, biases, judge model selection is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Think of the judge as a new analyst hired to grade thousands of answers a day. You would not trust their grades on day one. You give them a marked answer key, watch where they disagree with senior reviewers, discover they reward long answers, retrain them, and only then let them grade unsupervised — with spot checks forever. Calibration is that onboarding, repeated every time the judge model, rubric, or task distribution changes.
 
-## Core intuition
+## Diagram
 
-[P0] Judges have position/verbosity/self-preference biases. PM practice: calibrate against human labels, pairwise vs rubric scoring, judge versioning, cost per judgement. Metrics: judge–human agreement (kappa), bias audits. Interview: trust a judge score? Learn focus: eval design, calibration, thresholds, and operating the quality loop in production.
+```text
+human labels (adjudicated) --> measure judge agreement
+        |  biases: position, verbosity, self-preference
+        v
+calibrated LLM judge --> scores at scale (recalibrate on drift)
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Primary source: Zheng et al., Judging LLM-as-a-Judge (position/verbosity/self-enhancement biases), https://arxiv.org/html/2306.05685
 
-## Deep dive
+## How it works / Formal theory
+Build a calibration set of 200–500 items with double human labels and adjudication, stratified by task type, difficulty, language, and known failure modes. Run the judge blind to which system produced each output. Report agreement beyond chance, not raw accuracy:
 
-- **[P0] Judges have position/verbosity/self-preference biases. PM practice** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Calibrate against human labels** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Pairwise vs rubric scoring** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Judge versioning, cost per judgement. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Judge–human agreement (kappa), bias audits. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Trust a judge score? Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Thresholds, and operating the quality loop in production** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```
+Cohen's kappa = (p_observed - p_chance) / (1 - p_chance)
+pairwise accuracy = correct preferences / total pairs (ties excluded or half-counted)
+position-flip rate = verdicts that change when A/B order is swapped / total pairs
+```
 
-## How to reason about it in an interview
+Rules of thumb: kappa above 0.6 is usable for trend tracking, above 0.75 for launch gating on low-risk surfaces; below 0.4 the rubric or judge is broken. Audit bias directly: swap answer order and require flip rate under ~5%; pad a correct answer with filler and check the score does not rise; test outputs from the judge's own family against equally good rivals. Prefer pairwise comparison for ranking (humans and judges are both more reliable choosing than scoring absolutely) and rubric-based pointwise scoring for pass/fail gates, with each rubric criterion scored separately — groundedness, correctness, tone — rather than one blended 1–5. Decompose: a single score hides which dimension regressed. Pin judge model version, temperature (0 where supported), and rubric version on every score; a silent judge upgrade invalidates trend lines. Cost per judgement matters: a frontier judge at a few cents per call is fine for 500-item regression suites and ruinous for grading every production trace, so tier judges — cheap judge for volume, strong judge for calibration audits.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break LLM-as-judge calibration: agreement with humans, biases, judge model selection into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Worked example
+Hypothetical: a support-answer feature grades 400 calibration items. Humans pass 72%. The judge passes 84%, agreeing on 82% of items. Chance agreement given those base rates is about 0.72×0.84 + 0.28×0.16 ≈ 0.65, so kappa = (0.82−0.65)/(1−0.65) ≈ 0.49 — too weak to gate. Slice analysis shows the judge passes long answers at 93% versus humans' 70%, a verbosity gap. After rewriting the rubric to score correctness and completeness separately, adding length-matched exemplars, and switching to a stronger judge, agreement rises to 90% and kappa to ~0.71. Order-swap flip rate is 4%. The team now gates launches on judge pass rate but keeps a weekly 100-item human audit; if kappa on the audit drops below 0.6, gating reverts to humans until recalibrated.
 
-## Worked example (hypothetical)
+## Comparisons & trade-offs
+| Approach | Strength | Weakness | Use when |
+|---|---|---|---|
+| Pairwise judge | Reliable ranking, less scale drift | No absolute quality bar; O(n²) for many candidates | Prompt/model A-vs-B decisions |
+| Rubric pointwise | Pass/fail gates, per-dimension diagnosis | Score inflation, rubric gaming | Regression suites, launch gates |
+| Human grading | Ground truth, catches novel failures | Slow, costly, inter-rater variance | Calibration sets, high-risk slices |
+| Deterministic checks | Exact for format, citations, tool args | Blind to semantics | Schema, policy, numeric correctness |
 
-Suppose a team must apply LLM-as-judge calibration: agreement with humans, biases, judge model selection under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Failure modes & traps
+- **Judge–generator collusion:** the same model family generating and grading inflates scores; use a different family or prove parity on the calibration set.
+- **Rubric leakage into training:** optimising prompts against one judge overfits its quirks (Goodhart); rotate held-out human audits.
+- **Base-rate illusion:** 90% agreement means little when 90% of items pass; always report kappa or per-class agreement.
+- **Calibration decay:** product or user mix shifts, judge agreement silently rots; recalibrate on fresh production samples quarterly or after major launches.
+- **Rationale theatre:** fluent judge explanations are post-hoc and can contradict the score; trust the verdict statistics, not the prose.
 
-## Follow-up questions to expect
-
-- How would you measure whether LLM-as-judge calibration: agreement with humans, biases, judge model selection is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Would you trust a judge score to block a launch?** A: Only with a current calibration: kappa ≥0.7 on a stratified, adjudicated set, flip rate under 5%, per-slice agreement checked, judge version pinned — plus a human appeal path for borderline blocks.
+**Q: Judge says quality rose 6 points after a prompt change. Real?** A: Check whether outputs got longer or more formatted (verbosity/style bias), rerun order-swapped, and confirm on a human-labelled subsample before claiming the gain.
+**Q: How many calibration items do you need?** A: Enough for the decision: ~200 gives roughly ±7-point confidence on agreement; high-stakes gates or many slices push toward 500+ with at least 30–50 items per critical slice.
+**Q: Cheap judge or frontier judge?** A: Calibrate both. If the cheap judge holds kappa within ~0.05 of the frontier one on your task, use it for volume and reserve the frontier judge for audits and disputed items.
+**Q: The judge and humans disagree mainly on tone. What now?** A: That is a rubric-definition problem, not a model problem: tighten tone criteria with exemplars, or drop tone from the gate and measure it separately.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain LLM-as-judge calibration: agreement with humans, biases, judge model selection in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Kappa: >0.75 gate-worthy, 0.6–0.75 trend-only, <0.4 broken.
+- Always audit: order-swap flips, verbosity padding, self-preference.
+- Pairwise for ranking; decomposed rubric scores for gates.
+- Pin judge model + rubric version on every score; recalibrate after any change.
+- 200–500 adjudicated, stratified items; weekly human spot audit in production.

@@ -7,68 +7,82 @@ order: 325
 
 > L5. Agent protocols & interoperability deep dive (2026)
 
-## Why this matters
+## Definition
 
-MCP 2026-07-28 stateless core: no handshake/sessions, server/discover, MRTR, cache hints is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+The MCP 2026-07-28 specification reworks the protocol core toward statelessness: no initialisation handshake or protocol-level sessions, per-request version and capability information, a `server/discover` method for learning what a server offers, Multi Round-Trip Requests (MRTR) for elicitation and other server-initiated needs, and cache hints making list results cacheable. Tasks move to an extension; Roots, Sampling and Logging are deprecated. For PMs this is about scalability, gateway routing, migration planning and what breaks for existing servers. Source: MCP project, "The 2026-07-28 Specification" (2026-07-28), https://blog.modelcontextprotocol.io/posts/2026-07-28/
 
-## Core intuition
+## Intuition
 
-[P0] What changed: stateless request/response core, per-request version/capabilities, Multi Round-Trip Requests for elicitation, cacheable list results, Tasks moved to an extension, Roots/Sampling/Logging deprecated. PM angle: scalability, gateway routing on headers, migration/deprecation planning. Interview: what breaks for existing servers? Source: MCP project, 'The 2026-07-28 Specification' (2026-07-28) https://blog.modelcontextprotocol.io/posts/2026-07-28/ Learn focus: protocol mechanics at PM depth, composition boundaries, auth/trust and ecosystem strategy.
+Stateful sessions are comfortable for a desktop app talking to a local server and painful for a cloud gateway fronting thousands of tenants: sticky routing, session storage, awkward failover. A stateless core treats each request as self-describing, so any server replica can answer, load balancers stay dumb, and caching becomes possible. The cost is that context once implied by the session must now be carried explicitly, and interactive patterns need a defined multi-round-trip shape instead of server push.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+before: initialize handshake + Mcp-Session-Id (sticky session)
+after (2026-07-28):
+  request {_meta: version, identity, capabilities}
+        |
+        v
+  any server instance (round-robin LB, no shared session)
+        |  needs input? MRTR: input_required -> client retries
+        v
+  result (+ ttlMs / cacheScope hints on list/read)
+```
 
-- **[P0] What changed** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Stateless request/response core** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Per-request version/capabilities, Multi Round-Trip Requests for elicitation** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Cacheable list results, Tasks moved to an extension, Roots/Sampling/Logging deprecated. PM angle** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Gateway routing on headers, migration/deprecation planning. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **What breaks for existing servers? Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **MCP project, 'The 2026-07-28 Specification' (2026-07-28) https://blog.modelcontextprotocol.io/posts/2026-07-28/ Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Protocol mechanics at PM depth** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Composition boundaries** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Auth/trust and ecosystem strategy** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+## How it works / Formal theory
 
-## How to reason about it in an interview
+What changed, mechanically. (1) No handshake/sessions: clients no longer negotiate once and rely on server-side session state; each request carries protocol version and relevant capabilities, letting servers and gateways route, validate and meter per request — including on headers at the gateway layer. (2) `server/discover`: a standard way to fetch server identity, capabilities and supported features without a session, enabling registries, health checks and capability-based routing. (3) MRTR: when a server needs more input mid-operation — elicitation from the user, confirmation, additional parameters — it returns a structured request for another round trip rather than holding a session open; the client fulfils it and retries with the added input, keeping each exchange stateless and auditable. (4) Cache hints: list results (tools, resources, prompts) carry cacheability/TTL guidance so hosts and gateways can cache discovery data instead of re-listing constantly. (5) Lifecycle moves: long-running Tasks become an extension rather than core; Roots, Sampling and Logging are deprecated, signalling where the ecosystem should stop building.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break MCP 2026-07-28 stateless core: no handshake/sessions, server/discover, MRTR, cache hints into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+PM implications: horizontal scaling and multi-tenant hosting get cheaper; gateway products can route and enforce policy per request; migration requires servers to drop session assumptions, handle per-request capability variance, implement MRTR flows in UX (elicitation prompts mid-task), and respect deprecations before removal. Compatibility strategy — dual support during transition, version telemetry, clear sunset dates — becomes a product deliverable.
 
-## Worked example (hypothetical)
+```
+stateful:  connect -> handshake -> session state -> requests depend on server memory
+stateless: request(version, capabilities, auth, params) -> any replica -> response
+           need input? -> MRTR response -> client adds input -> new request
+```
 
-Suppose a team must apply MCP 2026-07-28 stateless core: no handshake/sessions, server/discover, MRTR, cache hints under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Operationally, statelessness changes failure and observability patterns for the better: retries are safer when requests are self-contained and idempotency keys are honoured; tracing can follow a request across replicas without session affinity; capacity planning becomes requests-per-second rather than concurrent sessions. It also raises the bar on request size and auth validation per call, since nothing is pre-negotiated. PMs should ask engineering for migration telemetry — percentage of traffic on the new core, MRTR completion rates, cache hit rates on list results, error classes by version — and plan customer communication around behaviour changes users can feel, such as elicitation prompts appearing mid-task.
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether MCP 2026-07-28 stateless core: no handshake/sessions, server/discover, MRTR, cache hints is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a vendor hosts MCP servers for 300 enterprise tenants. Under sessions, traffic needs sticky load balancing; a replica deploy drops in-flight sessions and support tickets spike. After migrating to the stateless core, any replica serves any request, deploys are rolling without session loss, and gateway routing uses per-request headers to enforce tenant policy and metering. Cache hints cut tool-list traffic by 80% (hypothetical). Migration cost: two servers relied on Sampling for server-initiated model calls — now deprecated — and must be redesigned to return MRTR elicitations or move logic host-side. The PM sequences customer communication by dependency: discover/MRTR support first, deprecation removal last, with version telemetry proving adoption before cutover.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Aspect | Stateful core | Stateless core (2026-07-28) |
+|---|---|---|
+| Scaling | Sticky sessions, session stores | Any-replica, horizontal |
+| Gateway routing | Connection-level | Per-request headers/policy |
+| Server-initiated input | Session push patterns | MRTR round trips |
+| Discovery | Handshake-time negotiation | `server/discover`, cacheable lists |
+| Long-running work | Core Tasks | Tasks as extension |
+| Migration burden | Existing servers comfortable | Drop session assumptions, handle deprecations |
+
+## Failure modes & traps
+
+- **Hidden session dependence:** servers assuming remembered context break under any-replica routing.
+- **MRTR UX gaps:** elicitation prompts confusing users mid-task; abandonment rises.
+- **Cache staleness:** tool lists cached past schema changes; models call removed tools.
+- **Deprecation denial:** building new features on Roots/Sampling/Logging.
+- **Version fragmentation:** hosts and servers on mixed cores without telemetry or sunset plan.
+- **Per-request auth cost:** validation overhead ignored in latency budgets.
+
+## Interview follow-ups
+
+**Q1. What changed in MCP 2026-07-28?** A: Stateless core, no handshake/sessions, per-request version/capabilities, `server/discover`, MRTR elicitation, cache hints; Tasks to extension; Roots/Sampling/Logging deprecated.
+
+**Q2. Why stateless?** A: Horizontal scaling, gateway routing/policy per request, caching, cleaner failover for multi-tenant hosting.
+
+**Q3. What breaks for existing servers?** A: Session-state assumptions, Sampling/Roots/Logging dependence, discovery and elicitation flows needing MRTR redesign.
+
+**Q4. Migration plan as PM?** A: Dual support, version telemetry, customer sequencing by dependency, sunset dates, UX design for elicitation.
+
+**Q5. Gateway implications?** A: Route/meter/enforce on per-request headers; cache list results per hints; validate auth per call.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain MCP 2026-07-28 stateless core: no handshake/sessions, server/discover, MRTR, cache hints in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Stateless core: no handshake, no sessions; version/capabilities per request.
+- `server/discover` for capability discovery; cache hints for list results.
+- MRTR handles elicitation via structured round trips.
+- Tasks → extension; Roots/Sampling/Logging deprecated.
+- PM work: migration sequencing, telemetry, elicitation UX, sunset comms.

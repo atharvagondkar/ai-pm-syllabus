@@ -7,67 +7,58 @@ order: 407
 
 > L13. Cloud deployment for AI PMs: AWS vs Google Cloud vs Azure (2026)
 
-## Why this matters
+## Definition
+For AI PMs, AWS's AI stack splits into Amazon Bedrock — managed access to foundation models (first-party and third-party such as Anthropic Claude) with knowledge bases, guardrails, and evaluation features — and Bedrock AgentCore, the managed runtime for deploying agents: Runtime (serverless agent/tool hosting with session isolation), Identity (agent authentication integrated with corporate identity providers), Memory (managed short- and long-term agent memory), and Gateway (turning APIs and services into agent-accessible tools). Together they are AWS's answer to "run agents inside the customer's AWS account with enterprise controls".
 
-AWS for AI PMs: Amazon Bedrock + Bedrock AgentCore (Runtime, Identity, Memory, Gateway) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Bedrock is the model showroom and rental desk; AgentCore is the serviced office building where agents live: secure rooms per session, a front desk checking identity, filing cabinets for memory, and a switchboard connecting agents to company tools. Enterprises buy the building's security and address as much as the rooms.
 
-## Core intuition
+## Diagram
 
-[P0] Bedrock for model access; AgentCore Runtime hosts agents/tools serverlessly with session isolation, MCP/A2A protocol support, long-running sessions and consumption pricing; Identity integrates corporate IdPs. Metrics/risk: cost per session/task, session isolation, VPC/private-resource access. Interview: design an agent deployment inside a customer's AWS account. Learn focus: runtime/identity/memory/gateway components and when AWS-native beats portable stacks. Source: AWS docs, Amazon Bedrock AgentCore Runtime (accessed Dec 2026) https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html
+```text
+Bedrock (models, KBs, guardrails, evals)
+   +
+AgentCore: Runtime | Identity | Memory | Gateway (APIs->MCP tools)
+   = run agents in customer AWS account with enterprise controls
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Primary source: Amazon Bedrock AgentCore overview, https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html
 
-## Deep dive
+## How it works / Formal theory
+Bedrock decisions: model selection from the catalogue by eval quality, price, latency, and regional availability; provisioned throughput versus on-demand pricing for predictable volume; guardrails and knowledge-base (managed RAG) features versus building your own. AgentCore decisions: Runtime hosts agent code/frameworks serverlessly with per-session isolation, support for long-running sessions, and MCP/A2A protocol support, priced on consumption — the PM metrics are cost per session/task, cold-start and session latency, and concurrency limits. Identity integrates corporate IdPs so agents act with scoped, auditable permissions rather than shared API keys; Gateway exposes existing APIs/Lambda functions as tools with authentication handled centrally; Memory provides managed conversation and long-term memory with the governance questions that follow (retention, deletion, per-tenant isolation). Networking is often decisive: VPC integration and private access to customer resources let agents reach internal systems without public exposure. Design pattern for customer-account deployment: agent in AgentCore Runtime, tools via Gateway to customer APIs, identity federated to the customer's IdP, data staying in the customer's account and region, traces exported to the customer's observability stack. Lock-in assessment: AgentCore-specific APIs and memory formats versus portable agent code and standard protocols; exit plan stated upfront. Verify current service details against AWS documentation when making commitments — capabilities and pricing evolve quickly.
 
-- **[P0] Bedrock for model access** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **AgentCore Runtime hosts agents/tools serverlessly with session isolation, MCP/A2A protocol support** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Long-running sessions and consumption pricing** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Identity integrates corporate IdPs. Metrics/risk** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Cost per session/task** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Session isolation, VPC/private-resource access. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Design an agent deployment inside a customer's AWS account. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Runtime/identity/memory/gateway components and when AWS-native beats portable stacks. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **AWS docs, Amazon Bedrock AgentCore Runtime (accessed Dec 2026) https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+## Worked example
+Hypothetical: a vendor sells a claims-processing agent to an insurer standardised on AWS. Deployment: models via Bedrock (Claude-class model selected by eval), agent hosted in AgentCore Runtime inside the insurer's account, Gateway exposing the claims API as tools with scoped permissions, Identity federated to the insurer's IdP so every tool call is attributable, Memory retaining case context with 90-day retention and deletion tooling. Cost model: model tokens plus Runtime consumption per session; at 40,000 claims/month the platform portion is a hypothetical $0.11 per claim against $0.38 model cost. The insurer's security review passes on VPC-private access and in-account data residency — the deciding factors, ahead of a rival platform's marginally cheaper tokens.
 
-## How to reason about it in an interview
+## Comparisons & trade-offs
+| Layer | AWS service | PM decision | Watch out |
+|---|---|---|---|
+| Model access | Amazon Bedrock | Catalogue choice, throughput pricing, guardrails | Regional availability, version pinning |
+| Agent hosting | AgentCore Runtime | Consumption cost/session, session isolation | Cold starts, concurrency limits |
+| Agent identity | AgentCore Identity | IdP federation, scoped permissions | Permission design per tool |
+| Agent memory | AgentCore Memory | Retention, isolation, deletion | Lock-in of memory format |
+| Tool access | AgentCore Gateway | API-to-tool conversion, auth | Tool schema quality still yours |
+| Self-managed alternative | ECS/EKS + own harness | Control vs operations burden | On-call, scaling, security patching |
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break AWS for AI PMs: Amazon Bedrock + Bedrock AgentCore (Runtime, Identity, Memory, Gateway) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Failure modes & traps
+- **Shared API keys instead of identity:** unattributable agent actions fail enterprise security review; federate identity with scoped permissions.
+- **Memory governance gap:** managed memory without retention/deletion/isolation policy becomes a compliance liability.
+- **Consumption-cost surprise:** per-session runtime plus model tokens unmodelled at volume; cost per task includes both.
+- **Public-network shortcuts:** agent reaching customer systems over public endpoints when VPC-private access was the requirement.
+- **Lock-in by convenience:** proprietary memory/gateway features adopted without export plan or portable agent code.
 
-## Worked example (hypothetical)
+Operating the stack well means treating AgentCore configuration as product surface: session timeouts, memory retention, gateway tool scopes, and identity policies are versioned, reviewed, and eval-gated like prompts. Cost dashboards split model, runtime, memory, and gateway charges per customer so enterprise contracts price the whole system. Support readiness matters too — when an agent fails inside a customer's account, trace access and responsibility boundaries between vendor and customer must be agreed before the first incident, not negotiated during it.
 
-Suppose a team must apply AWS for AI PMs: Amazon Bedrock + Bedrock AgentCore (Runtime, Identity, Memory, Gateway) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether AWS for AI PMs: Amazon Bedrock + Bedrock AgentCore (Runtime, Identity, Memory, Gateway) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Design an agent deployment inside a customer's AWS account.** A: Bedrock for models, AgentCore Runtime for hosting with session isolation, Identity federated to their IdP, Gateway for scoped tool access, Memory with retention/deletion policy, VPC-private networking, traces exported to their stack.
+**Q: Bedrock versus AgentCore — what is each for?** A: Bedrock is model access and related managed features; AgentCore is the agent runtime layer — hosting, identity, memory, tool gateway.
+**Q: What metrics do you track?** A: Cost per session/task split model versus runtime, session latency and cold starts, tool-call success, and quality by model version.
+**Q: When is AWS-native the wrong choice?** A: Customer estate elsewhere, portability requirements, or model/runtime needs the catalogue cannot meet; multi-cloud honesty beats forced fit.
+**Q: How do you manage lock-in?** A: Standard protocols (MCP/A2A), portable agent code, exportable memory/traces, and an exit plan in the contract conversation.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain AWS for AI PMs: Amazon Bedrock + Bedrock AgentCore (Runtime, Identity, Memory, Gateway) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Bedrock = models; AgentCore = agent runtime (Runtime, Identity, Memory, Gateway).
+- Session isolation, IdP federation, VPC-private access are the enterprise selling points.
+- Cost per task = model tokens + runtime consumption; model both.
+- Memory needs retention, isolation, deletion policy from day one.
+- Verify current capabilities/pricing in AWS docs before committing.

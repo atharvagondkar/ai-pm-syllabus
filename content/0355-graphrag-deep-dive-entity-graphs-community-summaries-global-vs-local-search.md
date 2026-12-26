@@ -5,66 +5,82 @@ order: 355
 ---
 # GraphRAG deep dive: entity graphs, community summaries, global vs local search
 
-> L8. RAG family & knowledge architectures (2026)
+## Definition
 
-## Why this matters
+GraphRAG augments retrieval with a knowledge graph extracted from the corpus: entities and relationships are identified by an LLM during indexing, clustered into communities, and summarised at multiple levels. At query time, **local search** traverses the graph around specific entities for detailed questions, while **global search** reasons over community summaries to answer corpus-level, thematic questions ("what are the main risks across these reports?") that chunk retrieval cannot answer because no single chunk contains the answer.
 
-GraphRAG deep dive: entity graphs, community summaries, global vs local search is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Vector RAG reads pages; GraphRAG also draws the map of who connects to whom and writes chapter summaries of each region. Ask "what did the contract say about termination?" and page retrieval wins. Ask "how are these forty companies, people and lawsuits interconnected, and what themes recur?" and you need the map. The catch is cartography is expensive: extracting entities, resolving duplicates, building communities and summarising them costs many LLM calls per document, and redrawing the map when documents change is the operational pain that decides real deployments.
 
-[P1] GraphRAG builds entity/relationship graphs and community summaries for corpus-level questions. PM fit: thematic/global queries, high indexing cost, freshness pain. Metrics: global-question quality vs indexing cost per document. Interview: GraphRAG vs vector RAG for enterprise search. Learn focus: how it works, where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+documents --> entities + relations --> knowledge graph
+                                          |  community summaries
+        global question ------------------+--> map-reduce answer
+        local question --> neighbourhood of named entities
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P1] GraphRAG builds entity/relationship graphs and community summaries for corpus-level questions. PM fit** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Thematic/global queries** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **High indexing cost, freshness pain. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Global-question quality vs indexing cost per document. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **GraphRAG vs vector RAG for enterprise search. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Indexing pipeline: chunk documents, extract entities/relationships/claims with an LLM, merge duplicate entities, build the graph, detect communities (e.g. Leiden clustering), generate community summaries bottom-up. Query paths: local search combines graph neighbourhood traversal with chunk retrieval around matched entities; global search map-reduces over community summaries, scoring partial answers and synthesising. Hybrid products route by question type: specific/factual to vector or local, thematic/aggregate to global.
 
-## How to reason about it in an interview
+```
+indexing cost approx docs x chunks x extraction calls
+                + communities x summarisation calls
+global query cost approx community summaries scanned (map-reduce)
+value case: share of questions that are global/thematic
+  x quality lift on those questions
+  > indexing + freshness maintenance cost
+freshness lag = time for a changed document to reflect
+  in graph + affected community summaries
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break GraphRAG deep dive: entity graphs, community summaries, global vs local search into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+PM evaluation must slice by question type: GraphRAG typically ties or slightly trails vector RAG on specific factoid questions while winning clearly on global sensemaking. Reporting one blended score hides the entire decision. Entity resolution quality caps everything — if "J. Smith", "John Smith" and "Smith, John" remain three nodes, traversal fragments. Privacy and permissions are harder than in vector stores: community summaries blend content across documents, so per-user ACL filtering of a precomputed summary is genuinely difficult.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply GraphRAG deep dive: entity graphs, community summaries, global vs local search under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: an investigative-desk assistant over 12,000 leaked and public documents. Question analysis: 55% specific ("did X meet Y?"), 45% thematic ("what networks connect these firms?"). Vector RAG scores 82% on specific, 41% on thematic. GraphRAG local+global scores 80% specific, 68% thematic. Indexing costs a hypothetical $4,800 in LLM extraction plus engineering time; weekly document additions require incremental graph updates costing $300/week and a day of freshness lag. The desk ships GraphRAG because thematic questions are its differentiating work, routing factoids to the cheaper vector path. A hypothetical HR-policy corpus with 95% factoid questions reaches the opposite conclusion with the same technology.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether GraphRAG deep dive: entity graphs, community summaries, global vs local search is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Approach | Global/thematic Qs | Specific Qs | Indexing cost | Freshness |
+|---|---|---|---|---|
+| Vector RAG | Weak | Strong | Low | Easy, incremental |
+| GraphRAG local | Medium | Strong | High | Graph updates needed |
+| GraphRAG global | Strong | Weak–medium | High | Summaries go stale |
+| RAPTOR trees | Medium–strong | Medium | Medium | Tree rebuilds |
+| Long-context | Medium | Medium | None | Reload per query |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Blended-score decisions:** averaging factoid and thematic quality hides where GraphRAG wins and loses.
+- **Entity-resolution debt:** duplicate/fragmented nodes quietly destroy traversal quality.
+- **Stale summaries:** documents update, community summaries keep asserting last quarter's themes.
+- **ACL leakage via summaries:** blended summaries expose content users may not see in source documents.
+- **Indexing-cost surprise:** extraction calls per chunk make large-corpus builds a budget event.
+
+## Interview follow-ups
+
+**Q: GraphRAG versus vector RAG for enterprise search?** A: Slice questions first. Mostly factoid with strict ACLs/freshness: vector/hybrid. Substantial thematic/sensemaking load over a relatively stable corpus: GraphRAG earns its indexing cost.
+
+**Q: Local versus global search?** A: Local traverses entity neighbourhoods plus chunks for specific questions; global map-reduces community summaries for corpus-level themes.
+
+**Q: What breaks first operationally?** A: Freshness and permissions — updating graphs/summaries incrementally and filtering blended summaries by user rights.
+
+**Q: How do you evaluate it fairly?** A: Separate factoid and thematic eval sets, compare per slice against vector baseline, include indexing/maintenance cost in the decision.
+
+**Q: Cheaper alternatives for thematic questions?** A: RAPTOR-style summary trees, precomputed topic summaries, or long-context over curated subsets — each with its own freshness trade-off.
+
+## Operating notes
+
+Plan GraphRAG operations before the first index build: extraction cost per document, incremental update procedure, summary regeneration triggers, and ACL handling for blended summaries. Track entity-resolution quality with sampled duplicate audits, since graph value decays as fragmentation grows. Route queries by type and measure local versus global path quality separately in production, not only in offline evals. Revisit the build-versus-simplify decision annually against improving long-context and summary-tree alternatives; GraphRAG's advantage is real but not permanent, and its maintenance bill arrives every month regardless.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain GraphRAG deep dive: entity graphs, community summaries, global vs local search in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- GraphRAG = entity graph + community summaries; local search for specifics, global for themes.
+- Wins on sensemaking questions; ties/trails on factoids — always slice evals.
+- Indexing cost and freshness maintenance are the real price.
+- Entity resolution quality caps traversal value.
+- Blended summaries complicate ACLs; plan permissions before building.

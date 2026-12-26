@@ -7,67 +7,63 @@ order: 380
 
 > L10. Telemetry & observability for PMs (2026)
 
-## Why this matters
+## Definition
+Token, cost, and latency telemetry is the attribution layer that records, for every AI task, how many input and output tokens were consumed, what they cost, and how long each phase took — broken down by user, feature, task type, model, and customer. It converts inference from an undifferentiated cloud bill into unit economics a PM can price against: cost per task, cost per successful task, margin by customer cohort, and latency percentiles by slice.
 
-Token, cost & latency telemetry: attribution by user, feature, task and customer is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A restaurant that knows its monthly food bill but not the cost per dish cannot price the menu. Token telemetry is the per-dish costing: which features, customers, and task types consume expensive ingredients, and which menu items lose money on every sale.
 
-## Core intuition
+## Diagram
 
-[P0] Unit economics need attribution: tokens/cost/latency (TTFT, per-token, end-to-end) by feature/customer/task type. PM use: pricing, budgets, abuse detection, margin alerts. Metrics: cost per successful task, p95 latency by slice. Interview: specify the telemetry and SLOs you would require before launching an AI feature. Learn focus: trace/metric design, attribution, SLOs, privacy controls and vendor evaluation.
+```text
+every task: input/output tokens + latency per phase
+        |  attributed by user / feature / model / customer
+        v
+cost per task, cost per successful task, margin by cohort
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Capture at the model-call span: input tokens, output tokens, cached tokens, model and version, price per token applied, time to first token (TTFT), time per output token (TPOT), and end-to-end task latency including tool time and queueing. Aggregate with attribution keys — tenant, user cohort, feature, task type, experiment arm — stamped at request time, because retrofitting attribution onto anonymous usage logs is impossible. Core derived metrics:
 
-## Deep dive
+```
+cost per task            = Σ (input_tokens×p_in + output_tokens×p_out + tool costs)
+cost per successful task = total spend / successful tasks
+gross margin per cohort  = (revenue_cohort − inference_cohort) / revenue_cohort
+latency: report p50/p95/p99 of TTFT and end-to-end, by slice — never means alone
+```
 
-- **[P0] Unit economics need attribution** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Tokens/cost/latency (TTFT** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Per-token, end-to-end) by feature/customer/task type. PM use** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Abuse detection, margin alerts. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Cost per successful task, p95 latency by slice. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Specify the telemetry and SLOs you would require before launching an AI feature. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Trace/metric design** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Attribution, SLOs** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Privacy controls and vendor evaluation** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Latency means hide tails; a feature with 800ms mean and 9s p95 feels broken to one user in twenty. Cost distributions are similarly skewed: a small share of users or tasks (long documents, agent loops, abuse) often drives a large share of spend, so track cost concentration — top 1% of customers' share of inference cost — and set per-user and per-task budgets with graceful degradation. Telemetry feeds decisions: pricing tiers, model routing (cheap model where quality allows), caching investment, rate limits, and abuse detection (token burn inconsistent with human use). Reconcile telemetry totals against provider invoices monthly; attribution that does not sum to the bill will not be trusted by finance. Include non-model costs where material: retrieval, tool API fees, human review — cost per successful task should be fully loaded or margin claims are fiction.
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a document-QA feature spends $18,000/month on inference. Attribution shows: 62% of cost from 4% of customers uploading very long documents; median cost per task $0.04 but p95 $0.61; cost per successful task $0.09 against a price allocation of $0.06 per task in the current tier — the feature loses money on heavy users while profiting on light ones. Latency p95 TTFT is 6.2s for long documents versus 0.9s overall. Actions: chunked retrieval instead of full-document context for large files (cost per long task down 55%), a fair-use tier boundary with overage pricing, and progress streaming to mask TTFT. Blended cost per successful task falls to $0.05, restoring margin without a headline price rise.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Token, cost & latency telemetry: attribution by user, feature, task and customer into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Attribution level | Enables | Cost/complexity |
+|---|---|---|
+| Provider invoice only | Total spend | No pricing or margin decisions possible |
+| By feature | Feature P&L, routing decisions | Misses customer-level abuse/concentration |
+| By customer/task type | Tiering, fair-use limits, margin by cohort | Needs identity stamping on every span |
+| Per-task fully loaded | Cost per successful task, outcome pricing | Must join outcome labels to traces |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- **Mean latency/cost reporting:** tails are where users churn and margin dies; report percentiles and concentration.
+- **Unattributed shared calls:** embeddings, judges, and background jobs left in an "other" bucket that quietly becomes 30% of spend.
+- **Price-table staleness:** provider price changes or cached-token discounts not reflected, so telemetry diverges from invoices.
+- **Success-free costing:** cost per task without joining outcomes rewards cheap failures; cost per successful task is the honest unit.
+- **Telemetry as surveillance creep:** per-user attribution used beyond product/economics purposes; govern access and retention.
 
-Suppose a team must apply Token, cost & latency telemetry: attribution by user, feature, task and customer under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Attribution quality itself needs monitoring: the share of spend landing in unattributed buckets, spans missing tenant or feature stamps, and price-table freshness should be dashboard metrics with owners. When attribution coverage slips, every downstream margin and pricing decision inherits the error silently. Finance partnership helps: agree the cost taxonomy — model, tools, retrieval, judges, review, platform — once, map telemetry to it, and review the reconciliation monthly so product and finance argue from the same numbers.
 
-## Follow-up questions to expect
-
-- How would you measure whether Token, cost & latency telemetry: attribution by user, feature, task and customer is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Specify telemetry for a new AI feature.** A: Per-span tokens/cost/TTFT/TPOT with tenant, feature, task-type, model-version, and cohort stamps; outcome join for cost per successful task; percentile dashboards; monthly invoice reconciliation.
+**Q: Inference bill doubled, usage up only 20%. Diagnose.** A: Slice cost by feature, model, task type, and customer concentration; check output-token growth, agent loop step counts, cache-hit rate, and any model-version change.
+**Q: How do you price an AI add-on?** A: From cost per successful task by segment plus target margin, with tier boundaries where cost concentration sits, and budgets protecting the tail.
+**Q: p50 latency is fine, users complain it's slow. Why?** A: The tail: p95/p99 TTFT and end-to-end by slice, especially long-input and peak-hour cohorts.
+**Q: What do you alert on?** A: Cost-per-task and spend-rate anomalies by feature/customer, cache-hit collapse, and latency SLO burn — with owners, not just charts.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Token, cost & latency telemetry: attribution by user, feature, task and customer in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Stamp tenant/feature/task/model/cohort on every model span at request time.
+- Cost per successful task (fully loaded) is the pricing unit.
+- Percentiles for latency and cost; track top-1% cost concentration.
+- Include judges, embeddings, tools, and review in fully loaded cost.
+- Reconcile telemetry to provider invoices monthly.

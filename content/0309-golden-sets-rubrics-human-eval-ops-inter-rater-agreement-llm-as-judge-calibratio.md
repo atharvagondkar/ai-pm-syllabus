@@ -7,61 +7,81 @@ order: 309
 
 > L3. Evals, quality & AI operations for PMs (2026)
 
-## Why this matters
+## Definition
 
-Golden sets, rubrics, human eval ops, inter-rater agreement, LLM-as-judge calibration and biases is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+A golden set is a curated, labelled collection of representative tasks with expected outcomes or scoring criteria, used to measure AI quality consistently across versions. Rubrics define what good means per dimension; human eval operations produce trustworthy labels; inter-rater agreement measures whether humans applying the rubric actually agree; and LLM-as-judge uses a model to score at scale, calibrated against those human labels with known biases. Together they are the measurement system every other AI claim depends on.
 
-## Core intuition
+## Intuition
 
-Golden sets, rubrics, human eval ops, inter-rater agreement, LLM-as-judge calibration and biases — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Without a golden set, every model change is an opinion contest. With a bad one — too easy, stale, leaked into training, labelled inconsistently — it is worse: false confidence with charts. Think of it as your product's weighing scale: it must cover the real distribution including hard and high-risk cases, be recalibrated as the product evolves, and never be quietly adjusted to make the current release look good.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+golden set (tasks + expected outcomes)
+        |
+        v
+rubric --> human labels (agreement checked) --> calibrate LLM judge
+        |                                              |
+        +---------------- score every version ---------+
+```
 
-- **Definition** — state Golden sets, rubrics, human eval ops, inter-rater agreement, LLM-as-judge calibration and biases in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Primary source: Zheng et al., Judging LLM-as-a-Judge, https://arxiv.org/html/2306.05685
 
-## How to reason about it in an interview
+## How it works / Formal theory
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Golden sets, rubrics, human eval ops, inter-rater agreement, LLM-as-judge calibration and biases into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Build the set from production sampling (stratified by task, segment, difficulty, risk), known failure cases, adversarial/red-team cases, and synthetic edge cases validated by humans. Size follows statistics: to detect a 3-point quality change around 85% with reasonable confidence you need several hundred cases per slice, not thirty demos. Rubrics score dimensions separately — correctness, groundedness, tone, policy compliance, completeness — with anchored examples per score level; binary pass/fail per dimension often beats vague 1–5 scales.
 
-## Worked example (hypothetical)
+Human ops: trained raters, blind double-labelling on a sample, adjudication of disagreements, rater drift checks. Inter-rater agreement via Cohen's kappa:
 
-Suppose a team must apply Golden sets, rubrics, human eval ops, inter-rater agreement, LLM-as-judge calibration and biases under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```
+kappa = (observed_agreement - chance_agreement) / (1 - chance_agreement)
+kappa > 0.8 strong; 0.6-0.8 usable; < 0.4 rubric or training is broken
+```
 
-## Follow-up questions to expect
+LLM-as-judge: prompt a strong model with rubric and reference where available; calibrate on human-labelled data, reporting judge-human agreement per dimension; use pairwise comparisons for relative quality and pointwise for gates. Known judge biases: position bias (prefers first/last answer), verbosity bias (longer = better), self-preference (favours its own model family's outputs), style-over-substance, and leniency drift across judge versions. Mitigations: randomise order, length controls, judge from a different family, anchored rubrics, periodic recalibration, and human audit of judge-passed samples. Version everything: golden set, rubric, judge model/prompt — a score change must be attributable to the product, not the ruler.
 
-- How would you measure whether Golden sets, rubrics, human eval ops, inter-rater agreement, LLM-as-judge calibration and biases is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Operating cadence keeps the system honest. Refresh a portion of the golden set monthly from recent production so it tracks distribution shift, while keeping a frozen core for longitudinal comparison; report both. Quarantine any case that enters training or prompt examples — leaked cases must be retired from measurement. Budget for labelling as a permanent cost of goods, roughly proportional to release velocity and risk: high-risk domains need expert raters, not generic crowd labels. Publish an internal eval card per release: set version, slice sizes, kappa, judge calibration, known blind spots. When stakeholders dispute a score, the eval card turns the argument into a checkable claim about cases, not taste.
 
-## Common traps
+## Worked example
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+Hypothetical: a team claims quality rose from 81% to 88% after a model swap. Audit finds the golden set had 120 easy cases, judge was the same model family as the product, and answers got 40% longer — verbosity bias. Rebuilt system: 900 stratified cases including 150 hard/risk cases, rubric with five binary dimensions, double-labelled sample with kappa 0.74, judge from a different family calibrated to 89% human agreement, order randomised. True quality: 84% → 85.5%, with groundedness down 2 points on finance cases. The launch decision changes from celebrate to fix groundedness first. Measurement quality, not model quality, was the bottleneck.
+
+## Comparisons & trade-offs
+
+| Method | Scale | Trust | Cost | Blind spot |
+|---|---|---|---|---|
+| Human expert labels | Low | Highest | High | Slow, drift without ops |
+| Crowd raters + rubric | Medium | Medium if kappa tracked | Medium | Domain nuance |
+| LLM-as-judge calibrated | High | Medium-high per dimension | Low | Biases, judge version drift |
+| Deterministic checks | High | High for checkable facts | Low | Only what is formalisable |
+| User feedback signals | Very high | Low-medium | Low | Selection and effort bias |
+
+## Failure modes & traps
+
+- **Golden-set leakage:** eval cases in training/prompts; scores inflate silently.
+- **Easy-set complacency:** demos and happy paths only; hard slices unmeasured.
+- **Rubric mush:** "rate quality 1–5" with no anchors; kappa near zero.
+- **Judge self-preference and verbosity bias** mistaken for product improvement.
+- **Stale set:** last year's distribution judging this year's product.
+- **Single-number reporting:** mean hiding a failing high-risk slice.
+
+## Interview follow-ups
+
+**Q1. How do you build a golden set?** A: Stratified production sample plus failures, adversarial and risk slices; sized for the delta I need to detect; versioned and refreshed.
+
+**Q2. Raters disagree constantly. Fix?** A: Measure kappa per dimension, tighten rubric anchors with examples, retrain, adjudicate; low kappa means the definition of good is unclear.
+
+**Q3. Can we just use LLM-as-judge?** A: Yes with calibration against humans, bias controls (order, length, different family), and ongoing audit; report judge-human agreement.
+
+**Q4. Score jumped 7 points overnight?** A: Suspect the ruler first: set, rubric, judge version, leakage, verbosity shift; then believe the product improved.
+
+**Q5. How often refresh?** A: Frozen core for trend plus rotating fresh production slice; retire leaked cases immediately.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Golden sets, rubrics, human eval ops, inter-rater agreement, LLM-as-judge calibration and biases in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Golden set: stratified, hard cases included, versioned, leak-free.
+- Rubric: separate dimensions, anchored examples, binary where possible.
+- Kappa >0.8 strong, <0.4 fix rubric/training.
+- Judge biases: position, verbosity, self-preference — control and calibrate.
+- Report slices, not just the mean; version the ruler with the product.

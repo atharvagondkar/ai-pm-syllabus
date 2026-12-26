@@ -5,68 +5,79 @@ order: 354
 ---
 # Hybrid search & reranking as product trade-offs: BM25 + vectors + cross-encoders
 
-> L8. RAG family & knowledge architectures (2026)
+## Definition
 
-## Why this matters
+Hybrid search combines lexical retrieval (BM25 keyword matching) with semantic retrieval (vector embeddings), typically fused and then reordered by a cross-encoder reranker. Each component covers the others' blindness: BM25 excels at exact terms, identifiers, names and rare words; vectors capture meaning across paraphrase; cross-encoders, which read query and document together, judge relevance far more precisely than either first-stage method — at a per-pair compute cost that restricts them to reordering a shortlist.
 
-Hybrid search & reranking as product trade-offs: BM25 + vectors + cross-encoders is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Keyword search is a bloodhound for exact scent: give it a part number and it finds that part number. Vector search is a colleague who understands you mean "refund policy" when you ask "how do I get my money back". The reranker is the careful editor who reads the twenty candidate passages against your actual question and puts the genuinely answering one first. Products fail when one sense is asked to do all three jobs: pure vectors miss the error code, pure keywords miss the paraphrase, and no reranker leaves the best passage buried at position nine where the generator ignores it.
 
-[P0] Keyword catches exact terms/IDs, vectors catch meaning, rerankers reorder for relevance at latency/cost. PM maths: quality lift per millisecond/cent; when to rerank. Metrics: nDCG/recall, answer acceptance, p95 latency. Interview: choose and defend this knowledge architecture for a stated corpus, freshness and permission profile. Learn focus: how it works, where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+query --> BM25 (exact terms) --+
+      --> vectors (meaning) ---+--> merge --> cross-encoder rerank
+                                                    |
+                                              top-k to model
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P0] Keyword catches exact terms/IDs** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Vectors catch meaning, rerankers reorder for relevance at latency/cost. PM maths** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Quality lift per millisecond/cent** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **When to rerank. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Answer acceptance, p95 latency. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Choose and defend this knowledge architecture for a stated corpus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Freshness and permission profile. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+First stage retrieves candidates from both indexes in parallel — say top 50 lexical and top 50 vector — and fuses rankings, commonly by reciprocal rank fusion, which rewards documents ranked highly by either method without needing comparable scores. The reranker then scores each candidate pair (query, passage) with a cross-encoder and returns the top k for generation. Tuning knobs: candidate pool size, fusion weights, rerank depth, and score thresholds for "no good match".
 
-## How to reason about it in an interview
+```
+RRF score(doc) = sum over rankers 1 / (60 + rank_in_ranker)
+nDCG@k   measures ranking quality with position discount
+recall@k measures whether relevant docs survive to the shortlist
+rerank cost approx candidates x cross-encoder cost per pair
+latency budget: retrieval (parallel) + rerank + generation <= p95 target
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Hybrid search & reranking as product trade-offs: BM25 + vectors + cross-encoders into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+PM trade-offs are quantitative: reranking 50 candidates might add 150–400ms and a fraction of a cent, lifting answer correctness by several points; reranking 200 adds more of both for diminishing returns. Domain matters — code, legal citations, product SKUs and error codes are lexical-heavy; conversational support questions are semantic-heavy — so fusion weights should be tuned per corpus on labelled queries, not copied from a blog. Measure end-to-end answer quality, not just retrieval metrics, because the generator's use of context is part of the system.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply Hybrid search & reranking as product trade-offs: BM25 + vectors + cross-encoders under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a technical-support assistant over manuals and tickets. Vector-only: recall@10 78%, answers correct 71%, and exact error-code queries fail embarrassingly (the code "E-4471" embeds near other codes). BM25-only: recall@10 74%, paraphrased questions fail. Hybrid with RRF: recall@10 89%, correctness 79%. Adding a cross-encoder reranking top 50 to top 5: correctness 86%, p95 latency rises from 1.9s to 2.3s, cost per answer up $0.004. The team ships hybrid+rerank for support, but keeps a cheaper vector-only path for a low-stakes in-app tips feature where 71% correctness and 1.2s latency beat 86% at higher cost — same components, different product maths.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Hybrid search & reranking as product trade-offs: BM25 + vectors + cross-encoders is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Method | Strength | Weakness | Cost/latency | Role |
+|---|---|---|---|---|
+| BM25 | Exact terms, IDs, rare words | No paraphrase understanding | Very low | First-stage recall |
+| Vector search | Semantic similarity | Misses exact strings, numbers | Low | First-stage recall |
+| Hybrid + RRF | Both recalls combined | Fusion tuning needed | Low | Default first stage |
+| Cross-encoder rerank | Precise relevance judgement | Per-pair compute | Medium | Shortlist ordering |
+| LLM rerank | Reasoning about relevance | Slow, expensive, variable | High | Small shortlists, high value |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Vector-only for identifiers:** part numbers, error codes and names retrieved approximately — wrongly.
+- **Reranking a bad shortlist:** if recall@50 misses the document, no reranker can resurrect it.
+- **Untuned fusion weights:** lexical/semantic balance copied from another domain.
+- **Latency blindness:** rerank depth chosen for quality demos, p95 budget blown in production.
+- **Retrieval metrics only:** nDCG improves while answer correctness stagnates because generation ignores context.
+
+## Interview follow-ups
+
+**Q: Why hybrid rather than vectors alone?** A: Exact-term, identifier and rare-word queries are where vectors fail; BM25 covers them cheaply, and fusion keeps semantic recall too.
+
+**Q: What does the reranker buy, at what price?** A: Precise query–passage relevance on a shortlist, lifting correctness several points, for added latency and per-pair compute — size the shortlist to the budget.
+
+**Q: How do you tune fusion?** A: Labelled query set from real usage, grid-search weights and pool sizes against recall and end-to-end answer quality, per corpus.
+
+**Q: When skip reranking?** A: Latency-critical or low-stakes surfaces, tiny corpora, or when evals show first-stage ranking already places answers where the generator uses them.
+
+**Q: BM25 still relevant in the embedding era?** A: Yes — exactness, interpretability, cost and no index-embedding drift; hybrid is the production default for a reason.
+
+## Operating notes
+
+Maintain a labelled query set drawn from real usage, refreshed as products and vocabulary change, and re-tune fusion weights and rerank depth against it after corpus or model changes. Slice metrics by query type — identifier lookups, paraphrased questions, comparisons — because blended nDCG hides the exact failures hybrid search exists to fix. Monitor reranker score distributions in production; a shift signals corpus or query drift before answer quality visibly falls. Budget latency explicitly across retrieval, rerank and generation, and degrade rerank depth gracefully under load rather than timing out whole answers.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Hybrid search & reranking as product trade-offs: BM25 + vectors + cross-encoders in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- BM25 = exact terms/IDs; vectors = meaning; cross-encoder = precise relevance on shortlist.
+- Fuse with reciprocal rank fusion; tune weights per corpus on labelled queries.
+- Recall first: rerankers cannot fix a shortlist that missed the document.
+- Price rerank depth in milliseconds and cents against correctness lift.
+- Judge end-to-end answer quality, not retrieval metrics alone.

@@ -469,58 +469,73 @@
 </aside>
 <main><article><h1 id="product-market-fit-definition-signals-false-signals">product-market fit (definition, signals, false signals)</h1>
 <blockquote>A1. Product fundamentals and discovery [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>product-market fit (definition, signals, false signals) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>product-market fit (definition, signals, false signals) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state product-market fit (definition, signals, false signals) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
+<h2 id="definition">Definition</h2>
+<p>Product-market fit (PMF) is the degree to which a product satisfies a strong, specific market demand: a defined segment of customers repeatedly uses it, retains, pays (or otherwise sustains the business model) and would be genuinely disappointed if it disappeared. Marc Andreessen's 2007 formulation — being in a good market with a product that can satisfy it — emphasises that market quality dominates: in a great market, demand pulls product out of the startup. PMF is not a binary event or a launch milestone; it is segment-specific, degree-based, and can be lost when markets, competitors or platforms shift.</p>
+<p>Sean Ellis's survey operationalised one signal: ask active users "How would you feel if you could no longer use this product?" and treat roughly 40% answering "very disappointed" as a strong indicator, based on his work with startups that went on to grow.</p>
+<h2 id="intuition">Intuition</h2>
+<p>PMF feels like a boulder rolling downhill: you push less, it accelerates. Customers complain when it is down, pull it into new teams, tolerate rough edges and missing features because the core value is scarce. Without fit, every sale is uphill: long cycles, discounting, churn, and feature requests that never converge. The classic diagnostic is retention shape, not applause.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Assess PMF on converging evidence, never one metric:</p>
 <ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break product-market fit (definition, signals, false signals) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
+<li><strong>Retention curves flatten.</strong> Cohort retention that decays to a stable plateau (rather than zero) indicates a core of users for whom value recurs. A consumer product retaining, say, 25–30% of a cohort at month 6 with a flat tail is a very different animal from one decaying 100 → 40 → 18 → 7 → 2 (illustrative shapes, hypothetical).</li>
+<li><strong>Ellis score</strong> at or above ~40% "very disappointed" among active users in the target segment.</li>
+<li><strong>Organic pull:</strong> word-of-mouth share of new users rising, sales cycles shortening, win rates improving without heavier discounting.</li>
+<li><strong>Engagement depth:</strong> core action frequency per active user stable or rising as cohorts scale, not diluting.</li>
+<li><strong>Unit economics:</strong> payback period and LTV/CAC improving as retention compounds; PMF with negative contribution margin is a charity, not a business, unless deliberately subsidised with a path out.</li>
 </ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply product-market fit (definition, signals, false signals) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether product-market fit (definition, signals, false signals) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<pre><code>Ellis score = "very disappointed" / all survey respondents (active users)
+Retention plateau &gt; 0  =&gt;  a segment finds recurring value
+PMF(segment A) does not imply PMF(segment B)</code></pre>
+<p>Superhuman's published approach segmented the Ellis score by persona and built only for the high-scoring segment, lifting its score from 22% to 58% over iterations — a reminder to measure fit per segment, not blended.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Active users retain?]
+            |
+            v
+        [Ellis 'very disappointed']
+            |
+            v
+        [Willingness to pay?]
+            |
+            v
+        &lt; Organic pull / word of mouth &gt;
+            |
+            v
+        [PMF signal (segment-level)]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: an invoicing tool for freelancers surveys 412 weekly-active users; 173 say "very disappointed" if it vanished: 42% Ellis score. Cohort retention: month 1 58%, month 3 41%, month 6 36%, month 9 34% — flattening, suggesting a retained core. But segmenting shows solo freelancers score 51% with flat retention, while small agencies score 19% and churn by month 3. Paid acquisition CAC is ₹1,900, average monthly gross profit per user ₹260, so payback is about 7.3 months against a median lifetime beyond 12 months for the solo segment (all hypothetical). Conclusion: real but narrow PMF. Strategy: double down on solo freelancers, stop building agency multi-seat features, revisit agencies later with a different product motion.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Signal</th><th>Genuine PMF</th><th>False signal</th></tr></thead><tbody>
+<tr><td>Growth</td><td>Organic/referral share rising</td><td>Growth bought with ads, discounts, incentives</td></tr>
+<tr><td>Retention</td><td>Curve flattens above zero</td><td>High signups, cohorts decay to ~0</td></tr>
+<tr><td>Revenue</td><td>Renewals, expansion, low discounting</td><td>One large logo, prepaid multi-year masking churn</td></tr>
+<tr><td>Feedback</td><td>"Don't take it away", pull into new teams</td><td>Polite praise, awards, press, waitlist size</td></tr>
+<tr><td>Sales</td><td>Shortening cycles, inbound RFPs</td><td>Founder-led heroic deals, custom builds per client</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Trade-off: chasing a bigger segment before fit in a narrow one dilutes the product; staying narrow too long caps the market. The sequence is usually wedge first, expand from strength.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain product-market fit (definition, signals, false signals) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Surveying the wrong population: Ellis score among all signups (including dormant) understates; among hand-picked fans overstates. Survey active users in the target segment.</li>
+<li>Incentive-driven retention: cashback or free credits keep users "active" until subsidies stop; measure unsubsidised cohorts.</li>
+<li>Vanity launch spike: press signups mistaken for demand; watch week-4 retention of that cohort.</li>
+<li>Blended averages: one segment with fit hides two without; always segment retention and Ellis score.</li>
+<li>Declaring PMF then scaling spend: if payback exceeds cash runway, growth accelerates death.</li>
+<li>Assuming fit is permanent: platform shifts, regulation or a better-funded competitor can erode it; re-measure after major changes.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: How would you measure PMF for a B2B SaaS product?</strong> A: Logo and revenue retention by cohort and segment, Ellis-style survey of champion users, expansion rate, sales cycle length and win rate trend, plus qualitative "what would you do if we shut down?" answers.</p>
+<p><strong>Q2: Retention is strong but growth is flat. PMF?</strong> A: Possibly fit in a niche with weak distribution. That is a go-to-market problem, not necessarily a product problem; test channels and referral mechanics before rebuilding features.</p>
+<p><strong>Q3: Ellis score is 28%. What next?</strong> A: Segment respondents, find the highest-scoring persona, interview them for the must-have benefit, interview the disappointed-but-not-very group for blockers, and build the roadmap from that gap — the Superhuman playbook.</p>
+<p><strong>Q4: Can you have PMF with negative unit economics?</strong> A: Demand fit yes, business fit no. Unless there is a credible path — pricing power, cost curve, adjacent revenue — scaling just loses money faster.</p>
+<p><strong>Q5: When do you scale acquisition spend?</strong> A: When retention plateaus, payback is comfortably inside runway, and marginal CAC at higher spend still clears LTV with margin for error.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>PMF: specific segment, repeated use, retention plateau, would-be-disappointed users.</li>
+<li>Ellis benchmark ≈40% "very disappointed" among active target users.</li>
+<li>Segment everything; blended numbers hide the truth.</li>
+<li>False signals: bought growth, incentives, press, one big logo, polite praise.</li>
 </ul></article><nav class='pager'><a href='0003-empowered-product-teams.html'>&larr; empowered product teams</a><a class='next' href='0005-problem-vs-solution-space.html'>problem vs solution space &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

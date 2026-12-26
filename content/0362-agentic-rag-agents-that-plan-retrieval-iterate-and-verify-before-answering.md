@@ -5,69 +5,79 @@ order: 362
 ---
 # Agentic RAG: agents that plan retrieval, iterate, and verify before answering
 
-> L8. RAG family & knowledge architectures (2026)
+## Definition
 
-## Why this matters
+Agentic RAG puts an agent in control of retrieval: instead of one retrieve-then-generate pass, the agent plans what information it needs, issues searches, judges whether results suffice, reformulates queries, follows references, possibly calls tools, and only then answers — verifying claims against gathered evidence. It trades the predictability and low latency of fixed pipelines for quality on complex, multi-hop, ambiguous questions where the right retrieval strategy cannot be known in advance.
 
-Agentic RAG: agents that plan retrieval, iterate, and verify before answering is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A fixed RAG pipeline is a vending machine: insert question, receive top-k chunks, generate. Agentic RAG is a researcher: she reads the question, decides it has three parts, searches differently for each, notices a contradiction between sources, digs into the primary document, and writes the answer with receipts. Researchers are slower, costlier and occasionally wander down rabbit holes — which is why you send them the hard questions, not "what time does the office open?"
 
-[P0] Agent decides what to retrieve, reformulates queries, checks sufficiency and loops. PM trade-offs: quality on hard questions vs latency/cost variance and loop risk. Controls: retrieval budgets, stopping rules. Metrics: success vs steps, cost per resolved question. Interview: choose and defend this knowledge architecture for a stated corpus, freshness and permission profile. Learn focus: how it works, where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+agent plans retrieval --> search --> assess gaps --> search again
+        ^                                               |
+        +----------- verify before answering -----------+
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P0] Agent decides what to retrieve** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Reformulates queries** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Checks sufficiency and loops. PM trade-offs** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Quality on hard questions vs latency/cost variance and loop risk. Controls** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Retrieval budgets, stopping rules. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Success vs steps, cost per resolved question. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Choose and defend this knowledge architecture for a stated corpus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Freshness and permission profile. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+The loop: decompose question into information needs; retrieve per need (possibly across indexes/tools); assess sufficiency and conflicts; iterate with reformulated queries or deeper reads; synthesise with citations; self-verify claims against evidence. Controls make it a product rather than a research demo: retrieval/step budgets, stopping rules (sufficiency threshold, budget exhaustion, diminishing returns), per-step logging for audit, and fallback to a direct answer or honest insufficiency when evidence cannot be found.
 
-## How to reason about it in an interview
+```
+success vs steps curve: quality gains flatten after k iterations;
+  set budget near the knee, per question tier
+cost per resolved question = total retrieval+generation cost / resolved
+loop rate = questions hitting budget without sufficiency / total
+sufficiency precision = "enough evidence" judgements confirmed correct
+latency variance: p95/p50 ratio is the user-experience risk
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Agentic RAG: agents that plan retrieval, iterate, and verify before answering into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Routing decides which questions deserve the agent: complexity classifiers, or escalation when single-pass retrieval confidence is low. Variance management is a PM concern — a system answering in 2 seconds usually and 90 seconds sometimes needs progress UX and expectations set per tier. Evaluation must compare against strong fixed pipelines (hybrid + rerank) on the same hard-question set; agentic retrieval that merely matches a good pipeline at 5× cost is a failed product decision, however impressive the trace looks.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply Agentic RAG: agents that plan retrieval, iterate, and verify before answering under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a regulatory-research assistant. Fixed hybrid RAG: 88% correct on single-hop questions, 52% on multi-hop questions requiring three-plus documents. Agentic RAG with 6-step budget: multi-hop correctness 74%, single-hop unchanged, but median latency 18s versus 2.5s and cost per question $0.21 versus $0.03. Routing sends only classifier-flagged complex questions (22% of volume) to the agent; the rest use the pipeline. Hypothetical blended result: overall correctness up 7 points, blended cost up 60%, p95 latency contained by tiered progress UX ("researching — usually under a minute"). Loop rate 3%, mostly questions the corpus cannot answer, now ending in explicit insufficiency reports.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Agentic RAG: agents that plan retrieval, iterate, and verify before answering is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Approach | Hard-question quality | Latency/cost | Predictability | Fits |
+|---|---|---|---|---|
+| Fixed RAG pipeline | Medium | Low, stable | High | Most questions |
+| Agentic RAG | High | High, variable | Medium | Multi-hop, ambiguous |
+| Adaptive routing | High where needed | Blended | Medium | Mixed workloads |
+| Human research | Highest | Highest, slow | Medium | Highest stakes |
+| Long-context corpus | Medium–high | High per query | High | Small corpora |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Retrieval loops:** reformulating forever, budget burned, no sufficiency judgement.
+- **Wandering:** agent follows interesting tangents away from the actual question.
+- **Cost variance shock:** a few questions consume 50× median cost without caps.
+- **Evidence theatre:** many citations, none actually supporting the claims.
+- **Beating a weak baseline:** compared against naive RAG, not the hybrid pipeline users already have.
+
+## Interview follow-ups
+
+**Q: When does agentic RAG earn its cost?** A: Multi-hop, ambiguous, cross-source questions where fixed retrieval demonstrably fails — routed selectively, with budgets and stopping rules.
+
+**Q: How do you stop loops?** A: Step/token/time budgets, sufficiency thresholds, diminishing-returns detection, and honest insufficiency as a valid outcome.
+
+**Q: How do you handle latency variance?** A: Tiered expectations, progress visibility showing research steps, and routing simple questions to the fast pipeline.
+
+**Q: How do you evaluate it?** A: Hard-question eval sets against strong fixed-pipeline baselines; success versus steps/cost curves, loop rate, citation support rate.
+
+**Q: Verification before answering — how?** A: Claim-by-claim check against gathered evidence, conflict surfacing, and refusal/qualification when support is thin.
+
+## Operating notes
+
+Operate agentic retrieval with budgets visible in product analytics: steps, searches and cost per question, sliced by route and outcome, so expensive tails are managed rather than discovered on invoices. Sample traces weekly to classify loops, wandering and evidence theatre, and feed those classes back into stopping rules and prompts. Set user expectations by tier — instant answer, researched answer — and honour them with progress states. Re-benchmark against the fixed pipeline after every model upgrade; agentic advantage shrinks as base retrieval and reasoning improve, and routing thresholds should follow the evidence.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Agentic RAG: agents that plan retrieval, iterate, and verify before answering in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Agent plans retrieval, iterates, judges sufficiency, verifies, then answers.
+- Budgets and stopping rules are product features, not afterthoughts.
+- Route hard questions to the agent; keep simple ones on fast pipelines.
+- Compare against strong hybrid baselines on hard-question sets.
+- Watch loop rate, cost per resolved question, latency variance.

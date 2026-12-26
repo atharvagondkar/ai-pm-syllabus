@@ -5,63 +5,91 @@ order: 278
 ---
 # no fabricated metrics, ever
 
-> E3. Portfolio and personal brand [P1/L3]
+## Definition
 
-## Why this matters
+"No fabricated metrics, ever" is an absolute rule for career materials: every number on your CV, profile, portfolio, and in interviews must be real, attributable, and defensible — measured by you, reported by a system you can name, or clearly labelled as an estimate with its basis. Rounding honestly is fine; inventing, inflating, or borrowing numbers is disqualifying, particularly in finance where integrity is a regulated expectation.
 
-no fabricated metrics, ever is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Fabricated metrics feel like a victimless shortcut until they meet the verification machinery of hiring: reference checks, background screening, probing follow-ups, and colleagues who were on the same project. A single invented number, once doubted, contaminates every true claim beside it — the interviewer cannot know which others are invented. The expected value is therefore terrible: small short-term gain against catastrophic, permanent credibility loss in an industry that shares information.
 
-no fabricated metrics, ever — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+Claim -> source (your data / cited study) -> label estimates
+No source, no number: fabricated metrics end candidacies
+```
 
-## Deep dive
+## How it works
 
-- **Definition** — state no fabricated metrics, ever in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Classify every number you use into three tiers and handle each correctly:
 
-## How to reason about it in an interview
+```
+Measured:   from dashboards, experiments, finance reports you accessed
+            -> state value, period, and attribution method
+Estimated:  your calculation from partial data
+            -> label as estimate, show inputs, give a range
+Unknown:    team or company result you did not measure
+            -> describe scope and your contribution without a number,
+               or cite the public source if one exists
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break no fabricated metrics, ever into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Attribution honesty is the subtle part. "Completion rose 13 points during the quarter I led onboarding" may be true while implying sole causation. Stronger and safer: "Completion rose from 61% to 74% after the document-check redesign I led; a phased rollout let us attribute most of the gain to the change, with marketing mix as a checked confounder." That sentence survives a referee call.
+
+Maintain a private evidence file: for each public number, the source, date, definition, and who could confirm it. Review it before interviews. When a number is confidential, use percentages, ranges, or indexed values ("indexed to 100 at launch, reached 134") — or describe the method and direction without magnitude, saying plainly that the absolute figure is not yours to share. Interviewers respect that boundary; it signals exactly the conduct regulated firms want.
+
+If you discover an error in something published, correct it promptly and visibly. An honest correction is a credibility deposit.
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply no fabricated metrics, ever under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical temptation: your fraud-queue project coincided with company fraud losses falling 18%, driven mostly by a separate rules overhaul. Writing "reduced fraud losses 18%" would be fabrication by attribution. The honest version is stronger anyway: "Redesigned analyst review queue with model-scored prioritisation; alerts per analyst down 30%, confirmed-fraud catch rate held at 82% through phased rollout; estimated 4,000 analyst hours saved quarterly based on handle-time sampling." Every element is checkable: queue metrics, catch rate, sampling method. In the interview, follow-ups about method become opportunities rather than traps. Note also what the honest version does for your referee: they can confirm it without hesitation, which is precisely what reference checks reward.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether no fabricated metrics, ever is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Practice | Short-term effect | Verification outcome |
+| --- | --- | --- |
+| Invented metric | Impressive bullet | Collapses under probing or reference |
+| Inflated rounding (13% -> "over 20%") | Stronger claim | Mismatch with referee's memory |
+| Borrowed team/company result | Big number | Attribution questions expose it |
+| Labelled estimate with inputs | Slightly softer claim | Survives; shows analytical rigour |
+| Indexed/percentage for confidential | Signal preserved | Respected; conduct signal positive |
+| No number, clear scope/method | Modest bullet | Credible; invites good follow-ups |
 
-## Common traps
+The apparent trade-off — honesty versus competitiveness — is mostly illusory. Precise, method-backed numbers read as more senior than round, huge ones, because experienced interviewers know what real product metrics look like: specific baselines, defined periods, guardrails that held.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Attribution theft:** company or team results claimed as personal impact.
+- **Cherry-picked windows:** the best week presented as the sustained result.
+- **Denominator games:** percentage gains on tiny bases without stating the base.
+- **Metric invention under pressure** in a live interview when asked for a number you do not have; say you do not have it and explain how you would get it.
+- **Inconsistent numbers** across CV, profile, portfolio, and spoken answers.
+- **Confidential absolutes** shared to sound impressive, breaching employer trust.
+- **Estimate drift:** a labelled estimate hardening into a stated fact over retellings.
+- **Borrowed benchmarks** presented as your product's performance.
+
+## Interview follow-ups
+
+**Q: "How exactly was that metric measured?"**
+Model answer: definition, system of record, period, and segment — answered crisply because the evidence file exists.
+
+**Q: "How much of that improvement was you?"**
+Model answer: separate your decision from team execution and external factors; quantify attribution where the rollout design allows, admit where it does not.
+
+**Q: "What was the baseline and over what period?"**
+Model answer: baseline value, window, and whether the result sustained or decayed.
+
+**Q: "That number seems high for a team your size."**
+Model answer: walk the inputs calmly; if it is an estimate, show the calculation and range rather than defending false precision.
+
+**Q: "What metrics do you not have that you wish you did?"**
+Model answer: name the missing measurement and the instrumentation you would add — honesty about gaps is itself a senior signal.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain no fabricated metrics, ever in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Three tiers: measured (state method), estimated (label, show inputs), unknown (no number).
+- Attribution: separate your decision, team execution, external factors.
+- Keep a private evidence file: source, date, definition, confirmer per number.
+- Confidential figures become percentages, ranges, or indexed values.
+- Same numbers on every surface, every retelling.
+- Correct errors visibly and promptly; never invent under live pressure.

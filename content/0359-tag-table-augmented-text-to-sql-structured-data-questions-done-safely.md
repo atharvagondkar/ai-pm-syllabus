@@ -5,69 +5,79 @@ order: 359
 ---
 # TAG / table-augmented & text-to-SQL: structured data questions done safely
 
-> L8. RAG family & knowledge architectures (2026)
+## Definition
 
-## Why this matters
+Table-augmented generation (TAG) and text-to-SQL systems answer questions over structured data by generating queries — SQL or semantic-layer metric calls — executing them, and synthesising answers from results. The safe production form routes through a semantic layer or metrics store: certified metric definitions, governed joins and row-level permissions, so the model composes approved building blocks instead of inventing SQL against raw tables. The product promise is self-serve analytics; the product risk is confident, silent numeric wrongness.
 
-TAG / table-augmented & text-to-SQL: structured data questions done safely is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Asking a language model to eyeball a spreadsheet and report totals is asking for plausible arithmetic. Asking it to write a query that a database executes is delegating arithmetic to a machine that cannot hallucinate sums — but the query itself can be wrong in ways that still return a clean-looking number: wrong join, wrong filter, wrong definition of "active user", duplicated rows from a many-to-many join. The number arrives with no visible uncertainty. That is why the craft is not query generation; it is constraining, previewing and validating queries so wrongness becomes visible before decisions do.
 
-[P0] Table-augmented generation and text-to-SQL over semantic layers/metrics stores. PM risks: wrong joins, silent numeric errors, permission leakage. Controls: certified metrics, query preview, result validation. Metrics: query correctness, answer trust, analyst override rate. Interview: choose and defend this knowledge architecture for a stated corpus, freshness and permission profile. Learn focus: how it works, where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+question --> text-to-SQL over governed semantic layer (TAG)
+                  |  validate: tables, filters, row limits, ACLs
+                  v
+             execute read-only --> answer + query shown
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P0] Table-augmented generation and text-to-SQL over semantic layers/metrics stores. PM risks** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Silent numeric errors, permission leakage. Controls** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Certified metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Query preview, result validation. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Query correctness** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Answer trust, analyst override rate. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Choose and defend this knowledge architecture for a stated corpus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Freshness and permission profile. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Pipeline: schema/metric retrieval (relevant tables, certified metrics, definitions), query generation, static validation (parse, permission check, cost estimate, allowed-table enforcement), optional user preview of the interpreted question and query, execution with row/time limits, result validation (sanity ranges, row counts, null rates), and answer synthesis citing the query and definitions used. Semantic layers shrink the model's freedom productively: it selects metrics and dimensions; the layer generates correct joins and filters.
 
-## How to reason about it in an interview
+```
+query correctness = queries returning the intended result / total queries
+silent error rate = wrong answers presented confidently / total answers
+analyst override rate = answers corrected by analysts / answers reviewed
+cost guardrail: estimated scanned rows/bytes <= per-query budget
+permission rule: generated query inherits asker's row-level access, always
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break TAG / table-augmented & text-to-SQL: structured data questions done safely into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Ambiguity handling is a UX decision: "revenue last quarter" needs definition (booked vs recognised), timezone, and comparison basis. Good products show their interpretation ("Recognised revenue, Q3, excluding refunds — change?") rather than guessing silently. Evaluation needs golden question sets with verified results, sliced by complexity: single-metric lookups, joins, time comparisons, cohort logic. Execution accuracy on benchmarks overstates production readiness if definitions and permissions are ungoverned.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply TAG / table-augmented & text-to-SQL: structured data questions done safely under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a sales-analytics assistant. V1 generates raw SQL over warehouse tables: 71% query correctness on golden set, and the failures are silent — a many-to-many join inflates pipeline numbers 3× in one executive answer. V2 routes through the semantic layer (certified metrics: pipeline, bookings, churn), shows interpretation preview, enforces row-level permissions and scan budgets, and validates results against expected ranges. Hypothetical result: correctness 92%, silent error rate under 1%, analyst override rate 4% and falling as definitions improve, median latency 6s. The remaining errors are mostly ambiguous questions, now surfaced as clarifications instead of wrong numbers.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether TAG / table-augmented & text-to-SQL: structured data questions done safely is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Approach | Flexibility | Correctness | Governance | Fits |
+|---|---|---|---|---|
+| Raw text-to-SQL | Highest | Lowest, silent errors | Weak | Exploration, analysts |
+| Semantic-layer queries | Bounded by metrics | High | Strong | Business self-serve |
+| Prebuilt dashboards | Fixed questions | Highest | Strong | Recurring reporting |
+| RAG over reports | Narrative answers | Stale numbers | Medium | Documented analysis |
+| Analyst in loop | Full | Highest | Strong | High-stakes decisions |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Silent numeric errors:** wrong join/filter returns a clean, wrong number with no uncertainty signal.
+- **Definition drift:** "active user" computed three ways across answers; trust evaporates.
+- **Permission leakage:** generated query runs with service-account access beyond the asker's rights.
+- **Cost blowouts:** unfiltered scans over huge tables; no estimate or budget enforcement.
+- **Ambiguity guessing:** silently choosing definitions/timezones users would have corrected if shown.
+
+## Interview follow-ups
+
+**Q: How do you make text-to-SQL safe for executives?** A: Semantic layer with certified metrics, interpretation preview, permission inheritance, result validation, and query citation with every answer.
+
+**Q: Raw SQL versus semantic layer?** A: Raw for analyst exploration; semantic layer for business users, where correctness and definition consistency outweigh flexibility.
+
+**Q: How do you evaluate correctness?** A: Golden questions with verified results sliced by complexity; measure silent error rate and analyst overrides, not just execution success.
+
+**Q: What about ambiguous questions?** A: Show the interpretation and offer one-tap correction; clarify proactively when definitions materially change the answer.
+
+**Q: How do you control warehouse cost?** A: Pre-execution estimates, scan budgets, result caching, and query timeouts with graceful explanation.
+
+## Operating notes
+
+Operate the semantic layer as a governed product: metric definitions have owners, changes are versioned and announced, and deprecated metrics are removed rather than left to confuse generation. Log every generated query with its interpretation, result size and user corrections; correction patterns are the backlog for definition and prompt improvements. Audit permission inheritance with test users across roles, because a single over-privileged service account undoes the governance story. Review silent-error discoveries in a blameless forum with analysts — each one should become a golden-set case and, where possible, a validation rule.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain TAG / table-augmented & text-to-SQL: structured data questions done safely in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Delegate arithmetic to the database; constrain query generation with a semantic layer.
+- Certified metrics end definition drift; permissions inherit from the asker.
+- Preview interpretations; validate results; cite query and definitions.
+- Silent wrong numbers are the enemy — measure silent error rate.
+- Golden-question evals sliced by complexity before launch.

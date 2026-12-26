@@ -5,66 +5,75 @@ order: 437
 ---
 # FDPM interview prep: metrics/evals & stakeholder scenarios with follow-ups
 
-> L14. Forward Deployed Product Manager (FDPM) syllabus (2026)
+## Definition
 
-## Why this matters
+FDPM interview preparation on metrics, evals and stakeholder scenarios tests two linked abilities: defining success for a deployment in measurable terms — outcome metrics, eval gates, ROI proof — and handling the human conflicts deployments generate, from champion-versus-blocker tension to sales overpromises and executive impatience. Interviewers use follow-up chains: the pilot hits eval targets but business outcome lags; the sponsor demands autonomy the data cannot support; a blocker undermines adoption. Strong answers connect measurement rigour with stakeholder judgement rather than treating them as separate topics.
 
-FDPM interview prep: metrics/evals & stakeholder scenarios with follow-ups is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Metrics are how a deployment argues for its life, and stakeholders are who it argues with. A candidate who designs beautiful evals but cannot handle a threatened department head will watch adoption die; a candidate who charms executives but cannot define a gate will ship unprovable systems. The interview probes the junction: when numbers and politics collide, which do you move first, and how? Evidence is the bridge — measured outcomes give champions ammunition, expose blocker claims to daylight and convert executive impatience into decisions about scope and resources.
 
-[P0] Define success metrics and eval gates for a deployment, prove ROI, handle stakeholder conflict (champion vs blocker, sales overpromise, exec impatience) — each with follow-up probes. Metrics/risk: mock scores on metrics rigour, eval design, stakeholder handling. Interview: pilot hits eval targets but business outcome lags — next moves? Learn focus: metrics/eval design under customer constraints, scenario practice.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+scenario --> metrics/evals framing --> stakeholder conflict
+  --> decision with trade-offs --> follow-ups: what would change
+      your mind, what do you measure in week 1
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P0] Define success metrics and eval gates for a deployment, prove ROI, handle stakeholder conflict (champion vs blocker** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Sales overpromise, exec impatience) — each with follow-up probes. Metrics/risk** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Mock scores on metrics rigour** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Eval design, stakeholder handling. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Pilot hits eval targets but business outcome lags — next moves? Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Metrics/eval design under customer constraints, scenario practice** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Design metrics in layers and defend each. Outcome metric: the business number the sponsor owns — cycle time, cost per case, revenue, loss rate — with baseline measured pre-launch. Quality metrics: eval pass rate on expert-labelled ground truth, escalation and override rates, guardrail breaches. Adoption metrics: workflow share and active users by cohort. Economics: net value after platform, inference, review and support. Eval gates combine quality, adoption floor and guardrails into launch/expand/kill decisions agreed before building.
 
-## How to reason about it in an interview
+```
+gate = (eval_pass_rate >= Q) AND (adoption >= A) AND (guardrail_breaches == 0)
+ROI  = (outcome_delta_value - total_cost) / total_cost
+diagnosis_order when outcome lags: adoption -> workflow fit -> quality -> outcome definition
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break FDPM interview prep: metrics/evals & stakeholder scenarios with follow-ups into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Stakeholder scenarios follow a pattern: identify each actor's incentive and fear, bring evidence, offer options with trade-offs, secure a decision with owner and date. Champion versus blocker: give the blocker a role in governance and address legitimate risk. Sales overpromise: re-scope with the sponsor using constraint evidence and phased commitments. Exec impatience: show trend data, options to accelerate with costs, and what quality risk acceleration buys.
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply FDPM interview prep: metrics/evals & stakeholder scenarios with follow-ups under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical scenario: a pilot hits 93% eval accuracy against a 90% gate, but cycle time improves only 8% against a 30% target. Diagnosis by layers shows workflow share is 41% — two teams bypass the system — and reviewers check every output regardless of confidence. Your answer to the sponsor: quality gate passed, adoption and review design are the constraints; propose champion-led rollout to the bypassing teams, confidence-based review, and a four-week re-measurement before expansion decision. When the executive presses to expand immediately anyway, you price the risk: expanding a 41%-adopted workflow multiplies support cost without outcome, while the four-week fix targets the actual bottleneck. Evidence converts impatience into a sequenced decision.
 
-## Follow-up questions to expect
+Mock practice should pair every metrics question with its stakeholder sequel, because that is how interviews and deployments actually unfold. For each scenario, prepare the diagnosis order, the evidence you would bring, the options you would offer and the decision you need. Rehearse saying the uncomfortable sentence — the gate was missed, the timeline must move, the blocker has a point — in a tone that is direct without being defensive.
 
-- How would you measure whether FDPM interview prep: metrics/evals & stakeholder scenarios with follow-ups is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Scoring yourself against a rubric after each mock keeps preparation honest: metrics rigour, eval design, stakeholder handling, quantification and closing clarity. Track scores across sessions and drill the lowest dimension with targeted scenarios. Interviewers remember candidates whose numbers and people judgement reinforce each other, because that combination is precisely what enterprise deployments demand every week.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Scenario | Trap | Strong response |
+| --- | --- | --- |
+| Eval pass, outcome lags | Declaring victory on quality | Diagnose adoption, workflow, review burden by layers |
+| Champion vs blocker | Routing around the blocker | Address legitimate risk, governance role, evidence |
+| Sales overpromise | Silent heroics to meet it | Re-scope with sponsor, phased commitments |
+| Exec impatience | Accelerating past gates | Options with cost/risk, trend data, dated decision |
+| Sponsor demands autonomy | Compliance or flat refusal | Autonomy ladder gated by eval evidence |
+| Metrics disputed | Arguing definitions late | Baseline and measurement agreed pre-launch |
+
+## Failure modes & traps
+
+- **Quality-only success:** eval metrics celebrated while outcome and adoption go unexamined.
+- **Baseline-free ROI:** returns claimed against an unmeasured starting point.
+- **Blocker bypass:** excluding threatened stakeholders until they sabotage adoption.
+- **Gate erosion under pressure:** thresholds quietly lowered to declare launch readiness.
+- **Numbers without narrative:** dashboards presented with no diagnosis, options or decision ask.
+
+## Interview follow-ups
+
+**Q: Pilot hits eval targets but business outcome lags — next moves?** A: Diagnose by layers — adoption, workflow fit, review burden, then quality — fix the binding constraint, re-measure on a dated checkpoint before expansion.
+
+**Q: How do you define success metrics for a deployment?** A: Sponsor-owned outcome with pre-measured baseline, quality evals on ground truth, adoption by cohort, guardrails and net economics, combined into pre-agreed gates.
+
+**Q: A blocker is undermining adoption — handle it.** A: Understand the incentive and legitimate risk, involve them in governance and gate design, use champion evidence, escalate to sponsor only with documented impact.
+
+**Q: Sales overpromised scope and timeline — your move?** A: Constraint evidence to the sponsor, phased re-scope with dependencies and gates, protect the outcome date where possible, fix qualification upstream.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain FDPM interview prep: metrics/evals & stakeholder scenarios with follow-ups in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Metrics in layers: outcome, quality, adoption, guardrails, net economics.
+- Gates combine quality, adoption floor and zero guardrail breaches.
+- Outcome lags: diagnose adoption and workflow before model quality.
+- Stakeholder pattern: incentives, evidence, options, decision with owner/date.
+- Baseline and measurement method agreed before launch, always.

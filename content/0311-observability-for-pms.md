@@ -7,61 +7,79 @@ order: 311
 
 > L3. Evals, quality & AI operations for PMs (2026)
 
-## Why this matters
+## Definition
 
-Observability for PMs is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+AI observability is the instrumentation that lets a team see what a model-powered product actually did in production: traces of each request through prompts, retrieval, tool calls and model responses; cost, latency and quality signals per trace; and aggregation into dashboards, failure clusters and an error-analysis loop. For PMs it answers the questions dashboards of uptime cannot: why did quality drop on Tuesday, which failure class is growing, what does a successful task cost, and which slice of users is being failed.
 
-## Core intuition
+## Intuition
 
-Observability for PMs: traces, tool calls, cost/latency/quality dashboards, failure clustering and error analysis loop
+Traditional software observability asks "is it up and fast?" AI observability must also ask "was it right, and how would we know?" Outputs are probabilistic, failures are semantic rather than crashes, and a 200 OK can contain a confidently wrong answer. Without traces, every quality debate is anecdote versus anecdote. With them, a PM can move from "users say it's worse" to "groundedness on refund cases fell after the index change, here are 40 examples."
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+request --> prompt/retrieval/tool/model spans (trace)
+        |
+        v
+cost + latency + quality per trace --> dashboards --> failure clusters
+        ^                                                    |
+        +---------------- fix + re-eval ---------------------+
+```
 
-- **Observability for PMs** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Cost/latency/quality dashboards** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Failure clustering and error analysis loop** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+## How it works / Formal theory
 
-## How to reason about it in an interview
+Instrument every request with a trace ID spanning: user/task metadata (segment, channel, risk tier), model and prompt versions, retrieved chunks with scores, tool calls with arguments/results, token counts and cost, latency per stage, output, and downstream outcome signals (accepted, edited, escalated, reopened, complained). Sample intelligently: store all high-risk and failed traces, sample routine successes, respect PII retention rules with redaction.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Observability for PMs into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Dashboards a PM should own: task success and quality proxies over time by slice; cost per successful task; latency p50/p95 by stage; tool error rates; retrieval hit quality; escalation/override rates; judge scores on sampled traffic with human-audit calibration. Failure clustering groups traces by embedding or error taxonomy so a thousand failures become five named classes with counts and examples. The error-analysis loop is the operating rhythm:
 
-## Worked example (hypothetical)
+```
+sample failures -> label failure stage -> count by class -> fix largest class
+-> add cases to golden set -> verify in eval gate -> watch class shrink in prod
+```
 
-Suppose a team must apply Observability for PMs under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Alerting on quality, not just errors: success-rate drop by slice, cost-per-success spike, tool failure surge, judge-score drift. Privacy and security: traces contain user data — access controls, redaction, retention TTLs, and audit of who viewed what are product requirements, especially in finance and health.
 
-## Follow-up questions to expect
+Tooling choices follow the same logic whether built or bought: OpenTelemetry-style trace standards, LLM-specific platforms for prompt/version management and judge scoring, and warehouse export for joining traces with business outcomes. The PM decision is what must be queryable in minutes during an incident: slice by version, segment, tool and failure class without an engineering ticket. Define trace schema as a product contract with engineering — fields, sampling, retention — and review it whenever a new model, tool or channel ships, because uninstrumented launches are unobservable launches. Cost observability deserves equal billing: token spend by feature, customer and task type, with alerts before finance finds the surprise.
 
-- How would you measure whether Observability for PMs is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: resolution rate for a support agent falls from 71% to 66% over a week with no deploy. Traces sliced by intent show the drop concentrated in address-change tasks after a CRM tool schema update: the agent now sends a deprecated field, the tool silently ignores it, and tasks "complete" without effect. Failure clustering surfaces 1,300 such traces; outcome signals (repeat contact) confirm. Fix is a schema migration plus a state-verification step; the class is added to the golden set and a tool-contract test to CI. Without trace-level tool arguments and outcome joining, the team would have debated model quality for weeks. Time to diagnosis: one afternoon (hypothetical).
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Signal layer | Question answered | Latency to insight | Limitation |
+|---|---|---|---|
+| Uptime/latency APM | Is it running fast? | Minutes | Blind to wrong answers |
+| Trace inspection | What happened in this case? | Minutes | Anecdote without aggregation |
+| Quality dashboards by slice | Where is it failing? | Hours | Needs outcome labels/judges |
+| Failure clustering | What are the failure classes? | Hours-days | Taxonomy needs human labelling |
+| Outcome joining | Did it create business value? | Days-weeks | Attribution lag |
+
+## Failure modes & traps
+
+- **Logging outputs only:** no prompt/retrieval/tool context, failures unexplainable.
+- **No version tags:** quality shifts unattributable to model/prompt/index changes.
+- **Vanity dashboards:** volume and latency green while resolution rots.
+- **Unsampled storage blowup or over-sampling:** cost explosion or missing rare failures.
+- **PII in traces:** unredacted user data with broad internal access.
+- **Analysis without loop:** clusters reported, never converted to fixes and eval cases.
+
+## Interview follow-ups
+
+**Q1. Quality dropped, no deploy. First moves?** A: Slice traces by intent/segment/version/tool, check upstream changes (index, tool schema, data), cluster failures, sample and label.
+
+**Q2. What do you instrument per request?** A: Versions, retrieval, tool calls/results, tokens/cost, stage latency, output, outcome signals, risk tier — under one trace ID.
+
+**Q3. How do you know answers are wrong at scale?** A: Outcome proxies (edit/override/escalation/reopen), sampled judge scoring calibrated by humans, complaint mining.
+
+**Q4. Privacy in traces?** A: Redaction, access control, retention TTLs, audit; store high-risk traces fully, sample routine ones.
+
+**Q5. PM's weekly observability ritual?** A: Review top failure classes, cost per success, slice regressions; assign fixes; verify last week's class shrank.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Observability for PMs in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Trace = versions + retrieval + tools + cost/latency + output + outcome.
+- Dashboards by slice: success, cost per success, latency, tool errors, escalations.
+- Cluster failures into named classes; fix largest; add to golden set.
+- Alert on quality drift, not only crashes.
+- Redact PII, control access, TTL traces.

@@ -7,68 +7,64 @@ order: 385
 
 > L10. Telemetry & observability for PMs (2026)
 
-## Why this matters
+## Definition
+OpenTelemetry GenAI semantic conventions standardise how AI operations are traced: span names and attributes for model calls, embeddings, tool use, and agent steps — model identifier, token usage, request parameters, finish reasons — emitted in a vendor-neutral format. Observability platforms in the Langfuse/LangSmith/Phoenix class consume these traces and add evals, datasets, prompt management, and dashboards. For PMs, the decision is build versus buy for the analytics layer, while emitting standard telemetry either way to avoid lock-in.
 
-OpenTelemetry GenAI conventions & observability build-vs-buy (Langfuse/LangSmith/Phoenix class) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Standardised shipping containers did not care which port crane lifted them. OpenTelemetry spans are the container format for AI telemetry: instrument once, and the traces can land in any compliant backend. The PM question shifts from "whose SDK do we marry?" to "whose analysis layer earns its price?"
 
-## Core intuition
+## Diagram
 
-[P1] Standardised GenAI span/attribute conventions reduce vendor lock-in; platforms add evals, datasets and dashboards. PM evaluation: convention support, data residency, pricing per trace, exit plan. Interview: build or buy LLM observability? Learn focus: trace/metric design, attribution, SLOs, privacy controls and vendor evaluation.
+```text
+agent/model/tool spans --OTel GenAI conventions--> collector
+        |  gen_ai.* attributes: model, tokens, finish reason
+        v
+Langfuse / LangSmith / Phoenix class platform (evals, dashboards)
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Primary source: OpenTelemetry GenAI semantic conventions (moved to the dedicated GenAI semconv repository; treat attribute names as evolving, not frozen), https://opentelemetry.io/docs/specs/semconv/gen-ai/
 
-## Deep dive
+## How it works / Formal theory
+Instrumentation emits spans per operation with conventional attributes: gen_ai.system (provider), gen_ai.request.model, gen_ai.usage.input_tokens / output_tokens, temperature and max-token settings, plus tool-call and agent-step spans linked into the trace tree. Content attributes (prompts, completions) are opt-in, aligning with privacy policy. Backends then provide: trace search and visualisation, cost and latency aggregation, eval scoring pipelines, dataset curation from production traces, prompt/version management, and alerting. Evaluate platforms on PM criteria, not feature lists: convention fidelity (do they ingest and export standard spans losslessly?), data residency and retention controls, pricing model (per trace/span/event — at agent scale, span counts explode: a 20-step agent emits 20+ spans per task, so per-span pricing can exceed inference cost for cheap models), eval and dataset workflow fit, access controls and audit logs, and exit plan (export traces and datasets in open formats). Build-versus-buy maths:
 
-- **[P1] Standardised GenAI span/attribute conventions reduce vendor lock-in** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Platforms add evals** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Datasets and dashboards. PM evaluation** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Convention support** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Data residency** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Pricing per trace, exit plan. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Build or buy LLM observability? Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Trace/metric design** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Attribution, SLOs** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Privacy controls and vendor evaluation** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```
+buy cost  = platform fees (traces × spans/trace × price) + integration effort
+build cost = storage + query infra + eng time for UI/evals/alerts + maintenance
+break-even shifts with span volume, residency constraints, and eval workflow depth
+```
 
-## How to reason about it in an interview
+A common pattern: emit OpenTelemetry everywhere, buy the platform for speed, and keep a raw span archive in own storage so history survives a vendor switch. Re-evaluate annually; the category moves fast and pricing models change.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break OpenTelemetry GenAI conventions & observability build-vs-buy (Langfuse/LangSmith/Phoenix class) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Worked example
+Hypothetical: an agent product emits 2M tasks/month averaging 14 spans each — 28M spans. A platform pricing per span at a hypothetical $0.0005/span costs $14,000/month, rivaling model spend for the cheap-model tier. Alternatives: sample success traces at 10% for the platform while keeping 100% of errors and a full raw archive in object storage; platform cost falls to roughly $2,000/month with debugging coverage retained where it matters. The team verifies the platform ingests standard GenAI attributes (token usage populates cost dashboards without custom mapping) and exports datasets cleanly, then signs a one-year term with residency in their required region.
 
-## Worked example (hypothetical)
+## Comparisons & trade-offs
+| Option | Speed to value | Lock-in | Watch out |
+|---|---|---|---|
+| Vendor SDK + platform | Fastest | High if spans are proprietary | Exit cost; pricing at span scale |
+| OpenTelemetry + bought platform | Fast | Low–medium | Convention support varies; verify export |
+| OpenTelemetry + build analytics | Slow | None | UI/eval/alert maintenance burden |
+| Logs + dashboards only | Fast start | Low | No trace causality; debugging pain |
 
-Suppose a team must apply OpenTelemetry GenAI conventions & observability build-vs-buy (Langfuse/LangSmith/Phoenix class) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Failure modes & traps
+- **Proprietary instrumentation:** vendor-specific spans that cannot move; insist on standard emission plus raw archive.
+- **Per-span pricing surprise:** agent step counts multiply spans; model cost at production volume before signing.
+- **Content capture by default:** platform defaults logging full prompts against privacy policy; configure capture deliberately.
+- **Eval workflow mismatch:** platform evals that cannot represent trajectory or slice gates the team needs.
+- **No exit test:** export promised but never tried; test trace and dataset export during evaluation.
 
-## Follow-up questions to expect
+Sampling policy belongs in the platform decision: full-fidelity tracing of every span is rarely affordable or necessary, so define what is kept complete (errors, escalations, high-cost tasks), what is sampled (routine successes), and what is aggregated only. The platform must support those policies without losing the ability to reconstruct a single bad task end to end. Retention tiers interact with pricing too — hot searchable traces for weeks, cold archive for audit — and the contract should state deletion and export behaviour in operational terms your team has actually tested, not marketing assurances.
 
-- How would you measure whether OpenTelemetry GenAI conventions & observability build-vs-buy (Langfuse/LangSmith/Phoenix class) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Build or buy LLM observability?** A: Emit OpenTelemetry GenAI spans regardless; buy the analytics/eval layer for speed unless residency, span-volume economics, or workflow fit force building; keep a raw archive and tested export.
+**Q: What do you check in a vendor evaluation?** A: Convention fidelity, residency/retention, pricing at realistic span volume, eval/dataset workflow, access controls, and a proven exit path.
+**Q: Why do standards matter to a PM?** A: They convert a marriage into a contract: switching costs fall, negotiation leverage rises, and trace history survives vendor changes.
+**Q: Platform cost exceeds model cost. Response?** A: Sample success traces, keep errors complete, archive raw spans cheaply, renegotiate pricing model, or build the thin layer actually used.
+**Q: What must be in every span?** A: Model/provider, token usage, versions, attribution keys, status — with content capture governed by privacy policy.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain OpenTelemetry GenAI conventions & observability build-vs-buy (Langfuse/LangSmith/Phoenix class) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Emit OpenTelemetry GenAI spans; buy or build the analysis layer separately.
+- Agent span volume drives platform pricing — model it before signing.
+- Verify convention fidelity and test export during evaluation.
+- Keep a raw span archive in own storage; residency and retention are requirements.
+- Content capture opt-in, aligned to telemetry privacy policy.

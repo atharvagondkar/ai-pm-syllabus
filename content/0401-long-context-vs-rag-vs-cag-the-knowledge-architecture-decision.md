@@ -7,63 +7,64 @@ order: 401
 
 > L12. Latest model & product landscape (2026)
 
-## Why this matters
+## Definition
+Long context, RAG (retrieval-augmented generation), and CAG (cache-augmented generation) are three architectures for giving a model knowledge beyond its weights. Long context stuffs documents directly into the prompt. RAG retrieves relevant chunks from an indexed corpus per query. CAG preloads a fixed corpus into the KV cache once and reuses it across queries. The PM decision turns on corpus size, update rate, permissioning, query volume, and cost per query — bigger windows do not repeal any of those.
 
-Long context vs RAG vs CAG: the knowledge-architecture decision is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Long context is carrying the whole filing cabinet to every meeting. RAG is a librarian fetching the three relevant folders. CAG is leaving the cabinet open on your desk because you consult it all day. Each wins in a different office; the mistake is choosing by fashion.
 
-## Core intuition
+## Diagram
 
-[P0] Bigger windows don't repeal cost, context rot, permissions or freshness. PM decision matrix by corpus size, update rate, ACL needs and query volume, with evals per option. Interview: a customer wants 'just put everything in context'. Learn focus: what changed, product/pricing implications, and when to adopt vs wait.
+```text
+knowledge fits + stable? --> long context / CAG
+knowledge large / changing / permissioned? --> RAG
+  decide on freshness, ACLs, cost per query, citation needs
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Cost and quality mechanics differ. Long context: input tokens per query grow with corpus size; attention quality degrades as context fills (context rot — models attend unevenly, middle content gets lost), and every query repays prefill unless prefix caching applies. RAG: indexing cost upfront, small per-query context, freshness via re-indexing, and permission filtering at retrieval time — but retrieval misses cap answer quality, and chunking/embedding choices need evals. CAG: corpus KV computed once and tiered/cached; per-query cost is low and latency good, but corpus must fit cache economics and updates require recompute. Decision matrix variables:
 
-## Deep dive
+```
+corpus tokens C, queries/day Q, update rate U, ACL granularity A
+long context cost/query ≈ C × input price (minus cache discount)
+RAG cost/query ≈ retrieved tokens × price + retrieval infra; quality ≤ retrieval recall
+CAG cost/query ≈ cache storage amortised + small marginal; update cost ∝ C per refresh
+```
 
-- **[P0] Bigger windows don't repeal cost** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Context rot, permissions or freshness. PM decision matrix by corpus size** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Update rate, ACL needs and query volume, with evals per option. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **A customer wants 'just put everything in context'. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Product/pricing implications, and when to adopt vs wait** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Permissioning is often decisive: per-user document access (each employee sees only their files) fits RAG's filtered retrieval naturally, while shared long context or CAG caches risk leaking across permission boundaries unless segmented per audience. Freshness: minutes-level updates favour RAG or long context with current documents; stable corpora (policy manuals, product docs) favour CAG. Eval per option on the same golden questions: answer quality, citation accuracy, latency, cost per query at forecast volume. Hybrids are common: RAG to select documents, long context to read them fully; CAG for the stable core corpus plus RAG for the long tail.
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a customer wants support answers over 8M tokens of product documentation, updated weekly, 30,000 queries/day, no per-user ACLs. Long context is impossible per query (corpus exceeds windows and cost). RAG: retrieve ~3K tokens/query; at a hypothetical $1.50/1M input tokens, input cost ≈ $0.0045/query plus retrieval infra; eval answer quality 84%, limited by retrieval recall on multi-document questions. CAG over a distilled 400K-token core corpus (top manuals) plus RAG for the rest: core questions (68% of volume) answer at 88% quality with lower latency; blended cost falls 30%. A second customer with per-employee file permissions gets pure RAG with ACL-filtered retrieval — architecture follows constraints, not preference.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Long context vs RAG vs CAG: the knowledge-architecture decision into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Dimension | Long context | RAG | CAG |
+|---|---|---|---|
+| Corpus size | Fits window (≤~1M tokens) | Effectively unbounded | Fits cache economics |
+| Freshness | Per-query current | Re-index cadence | Recompute on update |
+| Permissions | Hard to segment | ACL-filtered retrieval | Segment caches per audience |
+| Cost/query at volume | High without caching | Low–medium | Low after preload |
+| Quality risk | Context rot, distraction | Retrieval misses | Stale corpus, cache eviction |
+| Setup effort | Minimal | Indexing + retrieval evals | Cache infrastructure |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- **"Just put everything in context":** cost, latency, context rot, and permission leakage ignored until the invoice or incident.
+- **Retrieval recall ceiling:** generation evals tuned while the right chunk is never retrieved; measure recall separately.
+- **Stale CAG corpus:** documents updated, cached KV not invalidated; version cache keys with corpus version.
+- **ACL leakage via shared cache/context:** one audience's documents answering another's questions.
+- **No per-option eval:** architecture chosen by demo on five questions instead of golden-set quality/cost at volume.
 
-Suppose a team must apply Long context vs RAG vs CAG: the knowledge-architecture decision under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Migration paths matter because corpora grow into different architectures: a product that starts with long context over a small corpus should instrument query volume, corpus size, and cost per query so the trigger to adopt RAG or CAG is data-driven rather than crisis-driven. Similarly, RAG systems whose corpus stabilises and query volume explodes should re-evaluate CAG economics. Architecture reviews on a cadence, with the decision matrix re-scored on current numbers, prevent yesterday's right answer becoming today's margin problem.
 
-## Follow-up questions to expect
-
-- How would you measure whether Long context vs RAG vs CAG: the knowledge-architecture decision is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Customer wants everything in context. Response?** A: Quantify corpus size, query volume, update rate, and ACL needs; show cost/query and context-rot evidence; propose RAG/CAG hybrid with evals on their questions.
+**Q: When is long context right?** A: Small, per-query document sets — one contract, one codebase module — where retrieval overhead and miss risk exceed token cost.
+**Q: RAG quality is capped. Diagnose.** A: Measure retrieval recall on golden questions; if recall is the cap, fix chunking/embeddings/hybrid search before touching generation.
+**Q: Where does CAG beat RAG?** A: Stable, heavily queried corpora fitting cache economics: lower latency and per-query cost, no retrieval misses.
+**Q: How do permissions decide architecture?** A: Per-user ACLs strongly favour filtered retrieval; shared caches/contexts need segmentation proofs.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Long context vs RAG vs CAG: the knowledge-architecture decision in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Decide on corpus size, update rate, ACLs, query volume — then eval options head-to-head.
+- Long context: simple, costly at volume, context rot, weak permissioning.
+- RAG: scalable, fresh, ACL-friendly; quality capped by retrieval recall.
+- CAG: stable corpus preloaded in KV cache; cheap queries, update recompute.
+- Hybrids win often: RAG selects, long context reads, CAG serves the stable core.

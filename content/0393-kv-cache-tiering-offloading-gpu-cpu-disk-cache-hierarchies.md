@@ -7,66 +7,61 @@ order: 393
 
 > L11. Inference economics & vLLM for PMs (2026)
 
-## Why this matters
+## Definition
+KV-cache tiering stores attention cache across a memory hierarchy — hot blocks in GPU HBM, warm blocks in CPU RAM, cold blocks on local disk or network storage — so prefixes and long contexts can be retained far beyond GPU memory and reloaded instead of recomputed. Offloading moves blocks down tiers under memory pressure and promotes them on reuse. For PMs, tiering shapes the economics of long-context and cache-augmented products: hit rates by tier determine latency and cost.
 
-KV-cache tiering & offloading: GPU/CPU/disk cache hierarchies is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A chef keeps tonight's ingredients on the counter, staples in the pantry, and bulk goods in the basement. Counter space is tiny and fast; the basement is vast and slow. KV tiering is the same logistics for model memory: keep what is reused constantly on the GPU, and accept a fetch delay for the rest rather than cooking from scratch.
 
-## Core intuition
+## Diagram
 
-[P2] Hot KV cache on GPU, warm on CPU RAM, cold on disk/network. PM relevance: long-context and CAG-style products, cache-hit economics, latency cliffs on tier misses. Metrics: hit rate by tier, TTFT distribution. Interview: do the cost/latency maths live and state the product decision it drives. Learn focus: plain-terms mechanics plus TTFT/TPOT, throughput and cost-per-task calculations. Source: vLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/
+```text
+GPU KV cache (hot) --> CPU RAM (warm) --> disk (cold)
+  reuse across requests/sessions; eviction + hit-rate economics
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Each tier trades capacity against bandwidth and latency. GPU HBM offers terabytes/sec; CPU RAM over PCIe/NVLink is an order of magnitude slower; NVMe disk slower again; network storage slowest but effectively unbounded and shareable across machines. Reloading a cached prefix of length L tokens costs transfer time proportional to KV bytes (L × ~128KB/token for an 8B-class model), while recomputing it costs prefill compute. Tiering wins when transfer is faster or cheaper than recompute and when reuse probability justifies retention:
 
-## Deep dive
+```
+reload time ≈ KV bytes / tier bandwidth
+recompute time ≈ prefill time for L tokens on GPU
+keep in tier if P(reuse) × (recompute cost − reload cost) > storage + eviction cost
+```
 
-- **[P2] Hot KV cache on GPU, warm on CPU RAM, cold on disk/network. PM relevance** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Long-context and CAG-style products** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Cache-hit economics, latency cliffs on tier misses. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Hit rate by tier, TTFT distribution. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Do the cost/latency maths live and state the product decision it drives. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Plain-terms mechanics plus TTFT/TPOT** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Throughput and cost-per-task calculations. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **VLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Workloads that benefit: cache-augmented generation (CAG) with a fixed corpus preloaded as KV, multi-turn agents with long histories resumed across sessions, document Q&A where the same large document is queried repeatedly, and shared system/tool prefixes across a fleet. Failure shape is the latency cliff: a request whose prefix sits on disk shows TTFT seconds worse than GPU-resident peers, so p95/p99 TTFT by tier-hit is the metric, alongside hit rate by tier and eviction rates. Policies matter: admission (what earns tier space), eviction (LRU and variants), and prefetching (promote likely-needed blocks during idle bandwidth). Multi-tenant concerns mirror prefix caching: shared tiers need isolation/salting for sensitive content, and a shared network cache is a data store subject to retention and deletion policy.
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a legal document-QA product loads 40K-token contracts repeatedly. Recomputing prefill per question costs ~3.5s TTFT and substantial compute. With tiering, contract KV blocks persist on NVMe after first load; reload takes ~0.6s, and hot contracts promote to GPU memory during active matters. Measured: 78% of questions hit disk-or-better tiers, median TTFT falls from 3.5s to 0.8s, prefill compute falls 65%. The p99 tail is first-ever contract loads at 3.8s, handled with progress UI and pre-warming on upload. Storage cost for retained KV is tracked per customer and folded into tier pricing, since heavy archivists consume disk that light users subsidise otherwise.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break KV-cache tiering & offloading: GPU/CPU/disk cache hierarchies into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Tier | Capacity | Reload speed | Best for |
+|---|---|---|---|
+| GPU HBM | GBs–tens of GB | Fastest (no reload) | Active sequences, hot prefixes |
+| CPU RAM | Hundreds of GB | Fast transfer | Warm prefixes, session resume |
+| NVMe disk | TBs | Moderate | Document/corpus KV, CAG |
+| Network/object storage | Effectively unbounded | Slowest; shareable fleet-wide | Cold archives, cross-node sharing |
+| Recompute (no cache) | Infinite | Prefill compute cost | Rarely reused, short prefixes |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- **Latency cliffs:** tier misses produce TTFT outliers that averages hide; report TTFT by hit tier.
+- **Eviction thrash:** working set larger than tiers cycle blocks without reuse; admission policy matters more than raw capacity.
+- **Storage cost surprise:** retained KV per customer grows unbounded without retention limits and pricing.
+- **Privacy in shared tiers:** cached KV encodes content; isolation, encryption, and deletion must cover every tier.
+- **Stale corpus KV:** document updated but cached KV retained; version keys must include document version.
 
-Suppose a team must apply KV-cache tiering & offloading: GPU/CPU/disk cache hierarchies under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Prefetching and admission policies can be driven by product signals: a document opened in the UI, a matter scheduled for tomorrow, a customer entering a known workflow — each predicts KV reuse better than generic recency. Expose cache-warming hooks to the product layer where privacy permits. Conversely, speculative retention of every user's context indefinitely creates a growing stored-data liability; retention windows tied to subscription tier align the storage bill with revenue and give customers a comprehensible policy.
 
-## Follow-up questions to expect
-
-- How would you measure whether KV-cache tiering & offloading: GPU/CPU/disk cache hierarchies is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: When is KV tiering worth it?** A: Repeated long prefixes/contexts where reload beats recompute: document Q&A, CAG corpora, resumed agent sessions; not for short one-off prompts.
+**Q: What metrics do you watch?** A: Hit rate by tier, TTFT percentiles by hit tier, eviction rate, storage per customer, and prefill compute saved.
+**Q: How do you handle the cold-load tail?** A: Pre-warm on upload, progress UI, admission of likely-reused content, and pricing that reflects storage.
+**Q: Tiering versus bigger GPU memory?** A: Tiering extends effective capacity orders of magnitude cheaper per GB, at reload latency; GPU memory is for the hot working set.
+**Q: Privacy requirements?** A: Per-tenant isolation/salting, encryption at rest, retention and erasure covering disk/network tiers.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain KV-cache tiering & offloading: GPU/CPU/disk cache hierarchies in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Hierarchy: GPU HBM → CPU RAM → NVMe → network; capacity up, bandwidth down.
+- Keep blocks when P(reuse) × (recompute − reload) beats storage cost.
+- Metrics: hit rate and TTFT percentiles by tier; watch latency cliffs.
+- Version cache keys with document/prompt versions; pre-warm predictable loads.
+- Retained KV is stored customer data: price it, protect it, delete it on request.

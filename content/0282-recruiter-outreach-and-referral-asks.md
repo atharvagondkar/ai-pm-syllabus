@@ -5,63 +5,87 @@ order: 282
 ---
 # recruiter outreach and referral asks
 
-> E4. Job-search operating system [P0/L2]
+## Definition
 
-## Why this matters
+Recruiter outreach and referral asks are the two human channels into hiring processes: proactive, tailored messages to recruiters (internal or agency) who own relevant roles, and requests to contacts who can refer you internally. Both work when they make the recipient's decision easy — clear fit, specific evidence, minimal effort to say yes — and fail when they are generic pleas for help.
 
-recruiter outreach and referral asks is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Recruiters are pattern-matchers under time pressure, and referrers are lending you their reputation. Your message must therefore do three things fast: establish the match (role family, domain, level), provide proof (two or three specific results or artefacts), and make the next step trivial (CV attached, portfolio linked, availability stated). A referral ask additionally needs an exit ramp — language that lets the contact decline without awkwardness, which paradoxically makes them more likely to help.
 
-recruiter outreach and referral asks — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+Outreach: subject (role + proof) -> 1 line who -> 2-3 proof bullets
+  -> why this firm -> CV + portfolio link -> low-friction ask
+```
 
-## Deep dive
+## How it works
 
-- **Definition** — state recruiter outreach and referral asks in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+For recruiter outreach, target recruiters who actually hire your family — check their recent postings and team focus — and write short:
 
-## How to reason about it in an interview
+```
+Subject: AI PM - fraud/risk decisioning - [one proof point]
+Body:    1 line: who you are, family, domain, level
+         2-3 bullets: quantified results matching their roles
+         1 line: why this firm/team specifically
+         Close: CV attached, portfolio link, happy to talk this week
+Length:  under 150 words; follow up once after 7-10 days, then stop
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break recruiter outreach and referral asks into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+For referral asks, sequence matters: reconnect or give value first if the relationship is cold, then ask specifically. Provide a forwardable blurb — three sentences the referrer can paste into their internal system — plus the exact role link and your CV, so helping takes them two minutes. State why you fit that role in terms they can repeat. Ask once, follow up once politely, and report back the outcome whatever happens; referrers who hear results help again and refer others.
+
+Warm paths beat cold volume: community contacts, alumni, former colleagues, and people whose work you have genuinely engaged with. Keep a log of outreach, replies, and outcomes to learn which messages and channels convert, feeding your funnel review.
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply recruiter outreach and referral asks under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical referral ask to a community contact: "Hi [Name] — enjoyed your talk on eval gates last month; I applied the golden-set approach to my dispute-drafter project and acceptance rose from 61% to 68%. I saw your team opened an AI PM role on risk decisioning, which matches my last three years owning fraud review queues (alert volume −30%, catch rate held at 82%). Would you be comfortable referring me? No pressure at all if you would rather not — either way I would value your view on the team. If yes, here is a forwardable blurb and my CV: [blurb]." Every element earns its place: specific appreciation, proof of engagement, quantified fit, explicit exit ramp, effort removed. Compare the common failure: "Hi, I am looking for AI PM roles, please refer me if anything opens" — no role, no proof, no blurb, all effort transferred to the recipient.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether recruiter outreach and referral asks is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Channel | Conversion | Effort per attempt | Notes |
+| --- | --- | --- | --- |
+| Internal referral (warm) | Highest | Medium; relationship first | Reputation lent; blurb essential |
+| Recruiter outreach (targeted) | Medium | Low-medium | Must match their actual hiring |
+| Alumni/community contact | Medium | Medium | Shared context opens doors |
+| Cold application | Lowest | Low | Baseline channel; cap volume |
+| Agency recruiter | Variable | Low | Check role exclusivity and fit |
 
-## Common traps
+Trade-off: personalisation versus scale. Fully bespoke messages convert best but cap at a few per day; templates with genuinely customised proof and firm-specific lines are the sustainable middle. A message that could be sent to anyone converts like it was sent to no one.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Generic blast messages** with no role, proof, or firm-specific reason.
+- **Asking strangers for referrals** with no prior interaction or evidence.
+- **Effort transfer:** no CV, no blurb, no role link — recipient must do the work.
+- **No exit ramp,** making the ask socially expensive to decline.
+- **Follow-up harassment:** more than one polite nudge; silence is an answer.
+- **Inflated claims** in outreach that the CV and interview cannot support.
+- **Wrong recruiters:** messaging people who hire other functions or levels.
+- **Never reporting back** to referrers, burning future goodwill.
+
+## Interview follow-ups
+
+**Q: "How did you hear about this role?"**
+Model answer: name the path honestly — referral, community, targeted outreach — and the specific reason you pursued this team.
+
+**Q: "Who referred you, and how do you know them?"**
+Model answer: the genuine relationship and shared context; never exaggerate closeness.
+
+**Q: "What other firms are you talking to?"**
+Model answer: stage and family fit without confidential detail; recruiters use this for timing, not judgement.
+
+**Q: "Why did you reach out to us specifically?"**
+Model answer: the firm-specific line from your outreach, expanded with research-brief detail.
+
+**Q: "What would your referrer say about your work?"**
+Model answer: align with what they actually know of you; consistency between referrer and candidate accounts is checked informally.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain recruiter outreach and referral asks in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Message formula: match, proof bullets, firm-specific reason, trivial next step.
+- Under 150 words; CV attached; portfolio linked; one follow-up, then stop.
+- Referral asks: value first, specific role, forwardable blurb, exit ramp.
+- Report outcomes to referrers whatever happens.
+- Warm paths over cold volume; log outreach and conversion.
+- Personalise proof and firm line in every message; templates alone do not convert.

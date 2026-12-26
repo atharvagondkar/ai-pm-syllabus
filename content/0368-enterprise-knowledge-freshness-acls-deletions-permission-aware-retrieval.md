@@ -5,67 +5,78 @@ order: 368
 ---
 # Enterprise knowledge: freshness, ACLs, deletions & permission-aware retrieval
 
-> L8. RAG family & knowledge architectures (2026)
+## Definition
 
-## Why this matters
+Enterprise knowledge retrieval must satisfy three constraints consumer RAG can ignore: **permission-awareness** (retrieval respects who may see what, at chunk level, mirroring source-system ACLs), **freshness** (updates and deletions reflected within stated SLAs), and **provability** (audit records of what was retrieved for whom, supporting compliance and incident investigation). The retrieval index becomes a security boundary: anything indexed is potentially answerable, so access control cannot be an afterthought filter on generated text.
 
-Enterprise knowledge: freshness, ACLs, deletions & permission-aware retrieval is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+An enterprise corpus contains salary bands, unreleased earnings, legal advice and customer data, separated by permissions that exist for legal reasons. A knowledge assistant that indexes everything into one vector store and filters answers by politeness has built a very fluent data leak. The correct mental model: the index is a copy of the company's filing cabinets, and retrieval is an employee pulling files — they may only pull files their badge opens, deletions must actually shred copies, and security must be able to reconstruct who saw what.
 
-[P0] Retrieval must respect who may see what, reflect updates/deletions quickly, and prove it. PM design: ACL sync, deletion SLAs, audit of what was retrieved for whom. Metrics: stale-answer rate, permission-leak incidents (target zero), index lag. Interview: choose and defend this knowledge architecture for a stated corpus, freshness and permission profile. Learn focus: how it works, where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+source changes/deletes --> re-index + purge embeddings
+user ACLs ----------------> filter retrieval per requester
+        stale or unauthorised chunk must never reach the model
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P0] Retrieval must respect who may see what** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Reflect updates/deletions quickly, and prove it. PM design** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **ACL sync, deletion SLAs, audit of what was retrieved for whom. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Stale-answer rate, permission-leak incidents (target zero), index lag. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Choose and defend this knowledge architecture for a stated corpus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Freshness and permission profile. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+ACL synchronisation: connectors ingest documents with their source permissions (users, groups, sharing links), map identities between systems, and keep ACLs updated as sharing changes — often harder than content sync. Retrieval-time enforcement: queries filter by the asker's permission set before ranking/generation, ideally inside the index (pre-filtering) so restricted chunks never enter context. Deletion handling: source deletions propagate to index, caches and derived summaries within SLA; legal holds override deletion where required. Freshness pipelines: change-data-capture or polling with lag monitoring per source.
 
-## How to reason about it in an interview
+```
+index lag = time from source change to searchable update (p95 per source)
+stale-answer rate = answers citing superseded/deleted content / total
+permission-leak incidents = answers exposing restricted content (target: 0)
+ACL sync coverage = documents with current ACLs / total documents
+deletion SLA compliance = deletions propagated within SLA / total deletions
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Enterprise knowledge: freshness, ACLs, deletions & permission-aware retrieval into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Chunk-level granularity matters: one document may mix public and restricted sections; document-level ACLs either over-restrict or leak. Derived artefacts — summaries, graphs, caches — inherit the strictest permissions of their inputs, which complicates precomputation. Testing is adversarial: permission-matrix test suites querying as users with known access, verifying restricted content never surfaces directly, paraphrased, or via summary. Audit logs record user, query, retrieved chunk IDs and answer, retained per compliance policy.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply Enterprise knowledge: freshness, ACLs, deletions & permission-aware retrieval under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a 20,000-employee company deploys an internal knowledge assistant over Drive, Confluence and ticketing systems. V1 indexes content with nightly ACL sync and post-generation filtering. Red-team finds two leak classes: documents unshared in the morning remain retrievable until night sync, and paraphrased restricted content passes text filters. V2: ACL-aware pre-filtering in the index, near-real-time ACL change propagation (p95 lag 4 minutes), chunk-level permissions for mixed documents, deletion SLA of 1 hour with compliance dashboard, adversarial permission tests in CI. Hypothetical results: zero leaks in quarterly red-team, stale-answer rate 0.6%, index lag p95 9 minutes for content. The cost is connector engineering exceeding the RAG pipeline itself — the normal enterprise ratio.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Enterprise knowledge: freshness, ACLs, deletions & permission-aware retrieval is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Enforcement point | Leak risk | Performance | Complexity | Verdict |
+|---|---|---|---|---|
+| Prompt instruction | Very high | Fast | None | Never sufficient |
+| Post-generation filter | High, paraphrase leaks | Fast | Low | Defence in depth only |
+| Retrieval pre-filter by ACL | Low | Index design needed | Medium–high | Production standard |
+| Per-user/tenant indexes | Lowest | Storage heavy | High | Strict isolation cases |
+| Source-system search APIs | Low, native ACLs | Variable latency | Connector dependent | Where APIs allow |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **ACL sync lag:** unshared documents remain answerable for hours or days.
+- **Paraphrase leakage:** restricted facts reworded past text-matching filters.
+- **Summary/graph inheritance:** derived artefacts blending restricted content into shared summaries.
+- **Deletion theatre:** source deleted, index/cache/summary copies persist indefinitely.
+- **Identity mapping errors:** group membership mismatches granting or denying access wrongly at scale.
+
+## Interview follow-ups
+
+**Q: Where must permissions be enforced?** A: At retrieval, pre-filtering by asker ACLs inside the index, so restricted chunks never enter context; post-filters are backup, not the boundary.
+
+**Q: How do you handle deletions?** A: Propagation pipeline with SLA to index, caches and derived artefacts, compliance dashboard, legal-hold exceptions, verification sampling.
+
+**Q: What freshness do you promise?** A: Per-source lag SLAs measured at p95, displayed where stakes warrant, with stale-answer rate as the outcome metric.
+
+**Q: How do you test for leaks?** A: Adversarial permission-matrix suites, red-teaming paraphrase and summary paths, continuous tests in CI on connector changes.
+
+**Q: Audit requirements?** A: Log user, query, retrieved chunks, answer and timestamp; retention per compliance; reconstructable for incident investigation.
+
+## Operating notes
+
+Run permission and freshness as service-level objectives with named owners per connector: ACL sync lag, content lag, deletion propagation and leak-test results reported beside product metrics. Include permission-matrix tests in connector CI and red-team paraphrase and summary leakage quarterly. Inventory derived artefacts — summaries, graphs, caches, exports — and verify each inherits source permissions and deletion behaviour. Prepare an incident playbook for suspected leaks: revoke, purge, identify affected answers from audit logs, notify per policy. Enterprise buyers will ask for this evidence; having it ready is a competitive asset.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Enterprise knowledge: freshness, ACLs, deletions & permission-aware retrieval in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Index is a security boundary: ACL pre-filtering at retrieval, chunk-level where mixed.
+- ACL sync and deletion propagation are first-class pipelines with SLAs.
+- Derived summaries/graphs/caches inherit strictest input permissions.
+- Leak target is zero; test adversarially, including paraphrase paths.
+- Metrics: index lag p95, stale-answer rate, deletion SLA compliance, leaks.

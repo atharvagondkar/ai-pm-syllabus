@@ -5,69 +5,77 @@ order: 432
 ---
 # Handoff to steady state: operations, support, ownership transfer
 
-> L14. Forward Deployed Product Manager (FDPM) syllabus (2026)
+## Definition
 
-## Why this matters
+Handoff to steady state is the planned transition of a deployed AI system from the forward deployed pod to durable ownership — customer operations, customer success and platform support — without quality or adoption decay. It includes runbooks, monitoring and eval ownership, incident and escalation paths, support tiers, customer enablement and a success-plan transfer. Deployments that never hand off trap scarce FDPM capacity in maintenance; handoffs done carelessly watch quality drift, adoption fade and renewal value evaporate within quarters.
 
-Handoff to steady state: operations, support, ownership transfer is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A deployment pod is a launch crew, not a permanent garrison. The system must survive their departure: someone watches quality sampling, someone responds when a data pipeline breaks, someone trains new joiners, someone owns the next improvement. Handoff is designing that someone — named owners on both sides, documented procedures, rehearsed incidents — before the pod rolls to the next customer. The customer's confidence at handoff predicts renewal better than launch-day enthusiasm, because it answers their real question: what happens when you leave?
 
-[P1] Transition from deployment pod to BAU: runbooks, monitoring/eval ownership, support tiers, customer enablement, success-plan handoff to CS — without quality decay. Metrics/risk: post-handoff quality/adoption retention, incident rate, support tickets. Interview: hand over a live agent system to customer ops. Learn focus: transition planning, operational readiness, ownership models.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+deployed solution --> runbooks, owners, SLOs, support tiers
+        |  knowledge transfer + escalation paths tested
+        v
+steady-state operations without the FDPM as single point of failure
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P1] Transition from deployment pod to BAU** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Monitoring/eval ownership** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Support tiers** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Customer enablement, success-plan handoff to CS — without quality decay. Metrics/risk** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Post-handoff quality/adoption retention** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Incident rate, support tickets. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Hand over a live agent system to customer ops. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Transition planning** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Operational readiness, ownership models** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Plan transition from the start, with readiness criteria. Operational readiness: runbooks for common incidents, monitoring dashboards for quality, latency, cost and adoption, alert thresholds with named responders, eval sampling cadence with ground-truth refresh, model/prompt change procedure with regression gates. Ownership transfer: RACI across customer ops, vendor support and success teams; support tier and SLA confirmed; escalation path tested with a game-day exercise. Enablement: admin and user training completed, champion network self-sustaining, documentation in the customer's systems. Success-plan handoff: outcome metrics, review cadence and expansion roadmap transferred to customer success with the sponsor present.
 
-## How to reason about it in an interview
+```
+post_handoff_quality_retention = eval_pass_rate_90d_after / eval_pass_rate_at_handoff
+adoption_retention             = workflow_share_90d_after / workflow_share_at_handoff
+incident_rate_trend            = incidents_per_month before vs after handoff
+support_load                   = tickets_per_100_active_users per month
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Handoff to steady state: operations, support, ownership transfer into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Phase the withdrawal: pod leads, then shadows, then on-call only, with gate metrics at each step and a defined route back if quality or adoption drops below thresholds.
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply Handoff to steady state: operations, support, ownership transfer under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a claims agent hands over to the insurer's operations team over six weeks. Weeks 1-2, customer ops shadow the pod on incidents and quality sampling; weeks 3-4 they lead with pod review; weeks 5-6 the pod is on-call only. A game-day simulates a document-pipeline outage and a quality drop from a form redesign; both are handled from runbooks. Suppose ninety days after handoff, eval pass rate retains 98% of its handoff value and workflow share is stable, while support tickets run at 3 per 100 users monthly within the contracted tier. The pod redeploys, and renewal discussion starts from sustained numbers.
 
-## Follow-up questions to expect
+Contractual clarity supports the transition: support tiers, response times, quality-monitoring responsibilities and change-approval rights should be written down before handoff, not negotiated during the first serious incident. Where the vendor retains platform responsibilities — model updates, infrastructure, security patches — state how customers are notified and how regression testing protects their workflows. Ambiguity here converts routine operations into disputes about who was supposed to act.
 
-- How would you measure whether Handoff to steady state: operations, support, ownership transfer is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Knowledge transfer should include failure history, not only procedures: which failure clusters appeared, how they were diagnosed, which customer-specific quirks matter. A short deployment retrospective shared with the receiving teams, covering what surprised the pod and what they would watch, transfers judgement that runbooks alone cannot. Schedule the first joint business review before the pod leaves so value reporting continues without a gap.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Element | Pod-owned phase | Steady state |
+| --- | --- | --- |
+| Quality monitoring | Pod samples and hill-climbs | Customer ops + vendor support, scheduled evals |
+| Incidents | Pod responds directly | Runbooks, support tier, escalation path |
+| Changes | Pod ships prompt/model updates | Change procedure with regression gates |
+| Training | Pod-led sessions | Champions + customer enablement |
+| Value reporting | Pod presents outcomes | CS success plan, joint business reviews |
+| Improvement backlog | Pod prioritises | Shared roadmap with owners and cadence |
+
+## Failure modes & traps
+
+- **Cliff-edge departure:** pod leaves on a date, not on readiness criteria.
+- **Undocumented system:** prompts, eval sets and incident knowledge in departing heads.
+- **Monitoring without owners:** dashboards nobody watches, alerts routed to a defunct channel.
+- **Quality drift unnoticed:** no scheduled eval sampling after handoff; decay found via complaints.
+- **Adoption orphaning:** champions and training lapse as staff turn over.
+
+## Interview follow-ups
+
+**Q: Hand over a live agent system to customer ops.** A: Readiness criteria, runbooks, monitoring and eval ownership, RACI and support tier, phased withdrawal with game-day rehearsal, and gate metrics ninety days out.
+
+**Q: When is a deployment ready for handoff?** A: Stable quality and adoption, documented operations, trained owners on both sides, tested escalation and a success plan transferred to CS.
+
+**Q: Quality decays after handoff — prevention?** A: Scheduled ground-truth sampling, change gates for model/prompt updates, drift alerts and a route back to pod support below thresholds.
+
+**Q: How do you measure handoff success?** A: Quality and adoption retention at ninety days, incident trends and support load versus tier.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Handoff to steady state: operations, support, ownership transfer in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Handoff on readiness criteria, not calendar dates.
+- Runbooks, monitoring, eval ownership, RACI, support tier, game-day.
+- Phased withdrawal: lead, shadow, on-call, with gate metrics.
+- Success plan and value reporting transfer to customer success.
+- Judge at ninety days: quality/adoption retention, incidents, support load.

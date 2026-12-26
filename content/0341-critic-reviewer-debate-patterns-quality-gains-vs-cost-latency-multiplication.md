@@ -5,69 +5,79 @@ order: 341
 ---
 # Critic, reviewer & debate patterns: quality gains vs cost/latency multiplication
 
-> L6. Multi-agent product patterns (2026)
+## Definition
 
-## Why this matters
+Critic, reviewer and debate patterns add one or more agents whose job is to challenge another agent's output: a critic scores or annotates a draft, a reviewer checks it against criteria and can block release, and debate pits agents arguing opposing positions before a judge decides. The promise is quality through adversarial scrutiny; the price is multiplied tokens, latency and complexity. The PM question is never "does a critic help?" in the abstract, but "what quality lift per extra dollar and second, on which slice of tasks?"
 
-Critic, reviewer & debate patterns: quality gains vs cost/latency multiplication is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A second pair of eyes catches the typo you have read past five times — but only if the eyes are actually looking at the page, not nodding along. LLM critics share failure modes with the generator (same training data, similar blind spots), so naive "review your answer" often produces agreeable noise. Critics earn their keep when they have something the generator lacked: different tools, retrieved evidence, executable tests, a checklist of known failure modes, or a genuinely opposing brief. Debate works similarly: forced opposition surfaces weak assumptions, provided a judge can tell rhetoric from evidence.
 
-[P1] A second agent critiques or debates the first. PM maths: quality lift per extra token/second; where critics help (high-stakes, verifiable) vs hurt (latency-sensitive chat). Metrics: defect catch rate, false-rejection rate, cost per accepted output. Interview: justify this pattern vs a single agent with cost, latency and reliability numbers. Learn focus: pattern mechanics, coordination failure modes, and architecture-selection maths.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+generator --> draft --> critic/reviewer --> verdict
+     ^                       |  (or debate: A vs B vs judge)
+     +---- revise -----------+   cost/latency multiply per round
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P1] A second agent critiques or debates the first. PM maths** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Quality lift per extra token/second** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Where critics help (high-stakes, verifiable) vs hurt (latency-sensitive chat). Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Defect catch rate** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **False-rejection rate, cost per accepted output. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Justify this pattern vs a single agent with cost** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Latency and reliability numbers. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Pattern mechanics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Coordination failure modes, and architecture-selection maths** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Common shapes: generate-then-critique-then-revise (one loop), reviewer gate (pass/fail against rubric, block or escalate), multi-critic panel (specialists for factuality, policy, style), and debate (two advocates, N rounds, judge verdict). Grounding the critic is decisive: give it sources to check claims against, code to run, or a failure taxonomy to hunt for. Structured verdicts — defect list with severity and location — beat free-text impressions because they are countable.
 
-## How to reason about it in an interview
+```
+defect catch rate      = true defects flagged / true defects present
+false rejection rate   = good outputs blocked / good outputs reviewed
+cost per accepted      = (generation + critique + revision costs)
+                         / outputs accepted
+quality lift per dollar = (success_with - success_without) / added cost
+latency multiplier     = p95 latency with critic / without
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Critic, reviewer & debate patterns: quality gains vs cost/latency multiplication into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Route critics selectively: high-stakes, verifiable, or low-confidence outputs get review; latency-sensitive chat usually does not. A confidence- or risk-based trigger (claim contains numbers, money moves, generator self-uncertainty high) concentrates spend where defects are costly. Measure the critic itself on labelled outputs before trusting its gate: an uncalibrated reviewer that blocks 30% of good work is a tax, not a safeguard.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply Critic, reviewer & debate patterns: quality gains vs cost/latency multiplication under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a research-brief product. Single-agent briefs contain a material factual error in 14% of outputs. Adding a grounded critic that checks each claim against retrieved sources: material errors fall to 6%, false rejections 5% (sent for one revision round), latency p95 rises from 45s to 95s, cost per brief from $0.80 to $1.55. For enterprise customers paying per brief, error reduction justifies it; for a free tier with 10-second expectations, it does not — so the critic runs only on paid and high-risk topics. A debate variant tested on the same set reached 7% errors at $2.90/brief: more theatre, worse economics, rejected.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Critic, reviewer & debate patterns: quality gains vs cost/latency multiplication is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Pattern | Quality mechanism | Cost/latency | Risk | Best for |
+|---|---|---|---|---|
+| Self-reflection (same agent) | Re-reading own output | Low | Blind spots persist | Cheap polish |
+| Grounded critic | Evidence/tool checking | Medium | False rejections | Factual, verifiable outputs |
+| Reviewer gate | Rubric pass/fail | Medium | Bottleneck, gaming rubric | Regulated release |
+| Debate + judge | Adversarial argument | High | Rhetoric beats truth | Judgement calls, options analysis |
+| Human review | Accountability | Highest, slow | Capacity | Highest stakes |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Agreeable critic:** same model, no evidence, praises the draft; you paid double for confidence theatre.
+- **Critic-induced damage:** revision rounds "fix" correct content into errors; measure net, not gross, defect change.
+- **Latency blow-up in chat:** multi-round debate on a question needing a two-second answer.
+- **Rubric gaming:** generator optimises for the reviewer's checklist while real quality stagnates.
+- **Judge capture in debate:** the more fluent advocate wins regardless of evidence quality.
+
+## Interview follow-ups
+
+**Q: When do critics help most?** A: High-stakes, verifiable outputs where the critic has independent evidence or tools — code with tests, claims with sources, calculations with recomputation.
+
+**Q: How do you evaluate the critic itself?** A: Labelled outputs with known defects; measure catch rate, false rejection rate, and net quality after revision.
+
+**Q: Debate versus single critic?** A: Debate suits genuinely contestable judgements; for factual checking a grounded critic is cheaper and more reliable.
+
+**Q: How do you control the cost multiplication?** A: Risk/confidence-based routing, one revision round cap, cheaper critic models for screening, cost-per-accepted-output as the metric.
+
+**Q: What if generator and critic disagree repeatedly?** A: Cap rounds, escalate to human or a stronger judge with both positions and evidence summarised.
+
+## Operating notes
+
+Calibrate critics continuously, because generator improvements quietly change what critique is worth. Keep a labelled defect set and re-score critic catch and false-rejection rates on every model or prompt change. Track revision outcomes: how often does the post-critique version actually beat the original in blind comparison? If that number approaches half, the critic is churn, not quality. Segment results by defect type — critics are usually strong on format and internal consistency, weaker on subtle factual errors without grounding — and invest grounding tools where the segment data says defects actually escape.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Critic, reviewer & debate patterns: quality gains vs cost/latency multiplication in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Critic value = independent evidence/tools/checklists, not a second opinion from the same blind spot.
+- Measure catch rate, false rejection rate, cost per accepted output.
+- Route review by stakes and verifiability; skip it for latency-sensitive chat.
+- Structured defect lists beat prose impressions.
+- Debate for judgement calls; grounded critique for facts.

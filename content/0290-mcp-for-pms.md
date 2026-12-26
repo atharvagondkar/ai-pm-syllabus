@@ -5,63 +5,93 @@ order: 290
 ---
 # MCP for PMs
 
-> L1. Agentic products & harness era (2026)
+## Definition
 
-## Why this matters
+MCP, the Model Context Protocol, is an open standard for connecting AI applications to external tools, data sources, and services through a uniform interface. For PMs, MCP matters because it turns integrations from bespoke engineering into a composable ecosystem: a host application (the AI product) connects to MCP servers that expose tools, resources, and prompts, and any compliant client can use any compliant server.
 
-MCP for PMs is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Before a standard, every AI product integrated every tool separately — N products times M tools of custom work, each with its own auth, schema, and error handling. MCP is the USB-C move: define the connector once, and the ecosystem builds to it. The product consequence is that capability breadth stops being purely a function of your engineering backlog; it becomes a function of which servers you adopt, how you govern them, and how well your harness presents their tools to the model.
 
-MCP for PMs: tools/resources/prompts, server trust, auth and permission scopes, registry/discovery, when MCP beats bespoke API integration
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+[Host app] <-> [MCP client] <-> [MCP server: tools/resources/prompts]
+Consume servers for breadth; publish yours for distribution
+Consent + authorisation + audit at the host/server boundary
+```
 
-## Deep dive
+## How it works
 
-- **Tools/resources/prompts** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Auth and permission scopes** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Registry/discovery, when MCP beats bespoke API integration** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+The architecture has three roles:
 
-## How to reason about it in an interview
+```
+Host:    the AI application the user interacts with; owns the model,
+         consent, and policy
+Client:  connector inside the host maintaining a session with one server
+Server:  exposes capabilities over the protocol:
+           Tools     - callable functions with schemas (actions, queries)
+           Resources - readable data (files, records, context)
+           Prompts   - reusable templated workflows
+Transport: local (stdio) or remote (HTTP-based), with authorisation
+           for remote servers
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break MCP for PMs into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+PM-relevant decisions: which servers to support or build; how tools are described so the model selects them correctly (descriptions are product copy for a model reader); permission and consent UX — users approve server access and sensitive tool calls; trust and vetting of third-party servers, since a malicious or sloppy server can mislead the model through tool descriptions and results; and observability across server boundaries. Tool count is a real constraint: exposing hundreds of tools degrades model selection accuracy and consumes context, so curation, grouping, and progressive disclosure of tools are product design problems.
+
+Building your own MCP server is also a distribution decision: it makes your product's capabilities available inside other AI hosts, turning your service into infrastructure other agents call.
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply MCP for PMs under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a finance operations assistant needs transaction lookup, case notes, and refund execution. Without MCP: three custom integrations, each with auth and schema work, repeated for every new host surface. With MCP: the payments platform team publishes an internal MCP server exposing `get_transaction`, `list_cases`, and `issue_refund` (the last gated by approval policy in the host). The assistant's host connects, the model discovers tool schemas, and a second internal tool — a risk investigation copilot — reuses the same server next quarter with no new integration. Measured hypothetically: integration time per new host drops from weeks to days; the governance work concentrates in one place — server-side authorisation, audit logging of every tool call, and host-side consent for refunds. The PM's roadmap shifts from building integrations to curating capability and trust.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether MCP for PMs is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Approach | Strength | Weakness |
+| --- | --- | --- |
+| Bespoke integrations | Full control, tailored UX | N×M cost, slow capability growth |
+| MCP adoption (consume servers) | Ecosystem breadth, reuse | Third-party trust, tool overload |
+| MCP server (publish yours) | Distribution into other hosts | Support burden, versioning duty |
+| Plain APIs + custom tool layer | Familiar, flexible | Reinvents discovery/consent patterns |
 
-## Common traps
+Trade-offs centre on control versus leverage. Consuming servers accelerates capability but imports trust and quality variance; publishing a server gains distribution but commits you to compatibility and support. In regulated settings, internal servers with strong authorisation and audit usually precede any third-party server adoption.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Tool overload:** hundreds of tools exposed; model selection accuracy and context suffer.
+- **Unvetted servers:** tool descriptions or results manipulating model behaviour (prompt injection via tool output).
+- **Consent theatre:** users approving broad access without understanding scope.
+- **No audit trail** across server boundaries; incidents become unreconstructable.
+- **Schema neglect:** vague tool descriptions causing chronic mis-selection.
+- **Versioning surprises:** server changes breaking host behaviour silently.
+- **Treating MCP as the product:** protocol adoption without a user problem it solves.
+
+## Interview follow-ups
+
+**Q: "What is MCP and why does it matter commercially?"**
+Model answer: an open standard connecting AI hosts to tool/data servers; it collapses N×M integrations, making capability breadth an ecosystem and governance decision.
+
+**Q: "Would you build an MCP server for your product?"**
+Model answer: if other agents calling your capability creates distribution or lock-in, yes — with authorisation, audit, and versioning treated as product requirements.
+
+**Q: "What are MCP's risks?"**
+Model answer: untrusted servers, injection through tool results, consent scope, tool overload degrading selection; mitigations are vetting, gating, curation, tracing.
+
+**Q: "MCP versus plain APIs?"**
+Model answer: APIs remain the substrate; MCP adds discovery, schemas, and interaction patterns designed for model consumption.
+
+**Q: "How do you decide which tools to expose?"**
+Model answer: by task analysis and measured selection accuracy; curate and group, disclose progressively, remove tools that confuse more than help.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Host, client, server; servers expose tools, resources, prompts.
+- Value: N×M integrations collapse into a composable ecosystem.
+- Tool descriptions are copy written for a model reader; curate tool count.
+- Consent, authorisation, and audit are product requirements, not plumbing.
+- Publishing a server is a distribution decision with support duties.
+- Vet third-party servers; tool results are an injection surface.
 
-## Mastery check
+## Sources
 
-- Explain MCP for PMs in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Model Context Protocol, "The 2026-07-28 Specification" (stateless revision — pin the protocol version you build against): https://blog.modelcontextprotocol.io/posts/2026-07-28/

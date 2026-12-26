@@ -7,67 +7,63 @@ order: 391
 
 > L11. Inference economics & vLLM for PMs (2026)
 
-## Why this matters
+## Definition
+Speculative decoding accelerates token generation by having a small, fast draft model propose several tokens ahead, which the large target model then verifies in a single parallel pass. Accepted tokens are kept; the first rejected position is resampled from the target model's distribution. Done correctly, the output distribution is mathematically identical to running the target model alone — it is a latency optimisation, not a quality trade-off — with speedups governed by how often the draft guesses right.
 
-Speculative decoding: draft models, acceptance rates, when it stops helping is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A junior drafter writes the next five words of a report; the senior editor checks them all in one glance, approving the correct prefix and fixing the first error. If the junior is usually right, the report moves several words per senior glance instead of one. If the junior guesses poorly, the senior's time is wasted and writing slows down.
 
-## Core intuition
+## Diagram
 
-[P1] A small draft model proposes tokens; the main model verifies in parallel. PM maths: speedup depends on acceptance rate and batch size; helps low-concurrency latency, less at high throughput. Metrics: acceptance rate, tokens/sec/user. Interview: do the cost/latency maths live and state the product decision it drives. Learn focus: plain-terms mechanics plus TTFT/TPOT, throughput and cost-per-task calculations. Source: vLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/
+```text
+draft model proposes n tokens --> big model verifies in parallel
+        |  accepted prefix kept; first rejection resampled
+        v
+speedup only while acceptance rate stays high
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Decode is sequential and bandwidth-bound: each target-model step reads all weights to produce one token. Verification of k drafted tokens costs roughly one target step (parallel across positions), so expected tokens per target step depends on acceptance rate α per drafted token:
 
-## Deep dive
+```
+expected tokens per verification ≈ (1 − α^(k+1)) / (1 − α)     # for draft length k
+α=0.8, k=5 → ~3.7 tokens/step;  α=0.5, k=5 → ~2.0;  α=0.3 → ~1.4
+net speedup also subtracts draft-model compute and scheduling overhead
+```
 
-- **[P1] A small draft model proposes tokens** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **The main model verifies in parallel. PM maths** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Speedup depends on acceptance rate and batch size** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Helps low-concurrency latency, less at high throughput. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Acceptance rate, tokens/sec/user. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Do the cost/latency maths live and state the product decision it drives. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Plain-terms mechanics plus TTFT/TPOT** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Throughput and cost-per-task calculations. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **VLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Draft sources vary: a small standalone model from the same family, a distilled draft, or draft heads attached to the target model (Medusa/EAGLE-style). Acceptance is workload-dependent: predictable text (code boilerplate, structured formats, summarising provided documents) accepts well; open-ended creative or highly specific content accepts poorly. Batch size is the other axis: at low concurrency the GPU has spare capacity and speculation converts it into per-user speed; at high batch sizes the GPU is already saturated, draft compute competes with real work, and speculation can reduce total throughput. Hence the PM framing: speculative decoding is a latency product for interactive tiers, not a throughput product for batch fleets. Metrics to require: acceptance rate by workload slice, tokens/sec/user improvement at production batch sizes, and cost per task delta — a speedup that requires extra GPU capacity at peak may raise cost while improving latency, which can still be the right trade for a premium tier if priced.
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: an interactive coding assistant runs a 70B-class target model at modest concurrency. A 1B draft model achieves α = 0.75 on code completion with k = 5, yielding roughly 3.4 tokens per verification step; after draft overhead, user-visible generation speed rises from 38 to 92 tokens/sec. The same setup on the batch documentation-generation fleet at batch 96 shows throughput falling 12%, because draft computation displaces saturated decode work. Decision: enable speculation on the interactive pool, disable on the batch pool, and market the interactive tier partly on responsiveness. Acceptance is monitored by language; a new language with α = 0.45 gets a shorter draft length to limit wasted verification.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Speculative decoding: draft models, acceptance rates, when it stops helping into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Technique | Speeds up | Quality effect | Best conditions |
+|---|---|---|---|
+| Speculative decoding | Per-user latency | None if verification is exact | Low/moderate batch, predictable text |
+| Larger batching | Total throughput | None | Batch/offline, cost-sensitive |
+| Quantisation | Throughput + capacity | Small, must eval | Memory-bound fleets |
+| Smaller target model | Latency + cost | Real quality drop | Tasks where quality headroom exists |
+| Draft heads (Medusa/EAGLE) | Latency, no separate draft model | None if exact | When draft model alignment is poor |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- **Benchmarking at batch 1:** spectacular speedups that vanish or reverse at production concurrency.
+- **Acceptance-rate blindness:** enabling speculation on unpredictable workloads where α is low and overhead dominates.
+- **Approximate verification:** accepting draft tokens without exact correction silently changes output quality; insist on exactness or eval the delta.
+- **Draft/target mismatch:** different tokenisers or training mixes depress acceptance; alignment is a selection criterion.
+- **Cost accounting errors:** latency win bought with capacity that raises cost per task at peak, unpriced in the tier.
 
-Suppose a team must apply Speculative decoding: draft models, acceptance rates, when it stops helping under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Draft-model maintenance is a recurring cost: when the target model upgrades, the draft must be re-aligned or acceptance collapses, so speculative decoding couples your release cadence to draft availability. Budget for acceptance regression tests in the model-upgrade gate. Energy and thermal effects also count at fleet scale — extra draft compute is extra power per token — which matters where power, not GPUs, is the binding datacentre constraint. The decision stays empirical: measured latency gain per slice against measured capacity and power cost.
 
-## Follow-up questions to expect
-
-- How would you measure whether Speculative decoding: draft models, acceptance rates, when it stops helping is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: When does speculative decoding stop helping?** A: High batch saturation, low acceptance workloads, or draft overhead approaching verification savings; measure tokens/sec/user and throughput at production batch sizes.
+**Q: Does it change output quality?** A: With exact verification, no — the distribution matches the target model; approximate variants need quality evals like any model change.
+**Q: What acceptance rate do you need?** A: Roughly α above 0.6 with k around 4–6 for worthwhile gains after overhead; below that, shorten drafts or disable per slice.
+**Q: Latency or cost feature?** A: Primarily latency for interactive tiers; at saturation it can hurt throughput and cost, so enable per pool, not globally.
+**Q: How do you choose a draft model?** A: Same tokeniser/family, high acceptance on your workload slices, small enough that draft steps stay cheap; validate on production-like text.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Speculative decoding: draft models, acceptance rates, when it stops helping in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Draft proposes k tokens; target verifies in one pass; exact verification = same distribution.
+- Expected tokens/step ≈ (1−α^(k+1))/(1−α); α=0.8,k=5 → ~3.7.
+- Helps interactive low-batch latency; can hurt saturated throughput.
+- Acceptance varies by workload — measure by slice, tune k per slice.
+- Price the latency win if it consumes peak capacity.

@@ -7,61 +7,75 @@ order: 300
 
 > L1. Agentic products & harness era (2026)
 
-## Why this matters
+## Definition
 
-Proactive agents and ambient AI is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+A proactive agent initiates contact or action without being asked in the moment: it watches triggers — calendar changes, price moves, deadlines, sensor or account events — and decides whether to notify, prepare work, or act. Ambient AI is the broader posture: assistance woven into background context rather than a chat window the user must open. The defining product problems are consent (what may it watch and do), timing (when is an interruption worth it), notification fatigue, and trust calibration through transparent opt-out and undo.
 
-## Core intuition
+## Intuition
 
-Proactive agents and ambient AI: triggers, consent, notification fatigue, trust and opt-out design
+A reactive assistant is judged on answer quality; a proactive one is judged on judgement — mostly on the messages it chose not to send. Every unsolicited ping spends trust; a useful one earns it back with interest. Think of a good chief of staff: they interrupt rarely, batch the rest into a briefing, explain why now, and never book the flight without a standing rule. The design centre is therefore the interruption policy, not the generation quality.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+signals (calendar, inbox, sensors, deadlines)
+        |
+        v
+trigger rules --> agent prepares action --> notify / ask / act
+                                              (by autonomy level)
+```
 
-- **Proactive agents and ambient AI** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Notification fatigue** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Trust and opt-out design** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+## How it works / Formal theory
 
-## How to reason about it in an interview
+The system has four parts: triggers (event streams, schedules, thresholds), a relevance model (is this important to this user now), a policy layer (consent scope, quiet hours, frequency caps, action authority), and delivery (silent preparation, batched digest, immediate alert, or autonomous action with undo). A useful decision rule:
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Proactive agents and ambient AI into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```
+interrupt if P(important) x value_if_timely  >  interruption_cost + P(wrong) x harm
+```
 
-## Worked example (hypothetical)
+Estimate these from behaviour: open/act rate, dismiss rate, opt-out rate, and time-to-act. Tier authority explicitly: Level 0 observe and summarise; Level 1 suggest; Level 2 prepare (draft, hold, pre-fill); Level 3 act within pre-approved bounds (pay bills under a limit, rebook within policy); Level 4 act broadly — rarely justified. Consent must be granular per data source and per action class, revocable in one tap, with a visible log of what the agent did and why. Batching into a morning brief converts many low-value interruptions into one high-value ritual; immediate alerts should be reserved for expiring value (fraud, gate change, price error).
 
-Suppose a team must apply Proactive agents and ambient AI under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: a finance app launches proactive alerts. Version one sends an average of 3.1 pushes/day; open rate 6%, opt-out 22% in a month. The team introduces tiers: fraud and failed payments immediate; spending insights batched into a Sunday digest; bill reminders only when balance is projected insufficient. Pushes fall to 0.4/day, open rate rises to 31%, opt-out drops to 5% (all hypothetical). The insight: projected-insufficiency reminders prevented a hypothetical 1,900 failed payments monthly, while generic "you spent more on dining" alerts had near-zero action rate and most of the fatigue. Value concentrated in a few trigger types; the rest was noise wearing a smart costume.
 
-- How would you measure whether Proactive agents and ambient AI is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Cold start is the fragile phase. With no behavioural history, relevance estimates are guesses, so launch with explicit user-set triggers and high-confidence event types, then earn broader latitude as action and dismissal data accumulate. Onboarding should let users pick alert categories and quiet hours in plain language, preview example messages, and set authority limits before the first interruption arrives. Early opt-outs are disproportionately informative: interview or survey a sample, classify whether timing, relevance, accuracy or creepiness drove the exit, and fix the dominant class before scaling volume. A proactive system that survives its first month with trust intact has usually found its few valuable triggers.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Mode | User effort | Trust risk | Value timing | Example |
+|---|---|---|---|---|
+| Reactive chat | High, must ask | Low | On demand | "Summarise my week" |
+| Batched digest | Low, one ritual | Low | Delayed but predictable | Morning brief |
+| Immediate alert | Interruption | Medium-high if wrong | Expiring value | Fraud, flight change |
+| Autonomous action + undo | Minimal | High without bounds | Immediate | Auto-pay under limit |
+| Silent preparation | None until needed | Low | At moment of need | Draft reply waiting |
+
+## Failure modes & traps
+
+- **Notification fatigue:** volume kills the channel; users disable notifications and lose fraud alerts too.
+- **Creepy inference:** acting on data the user forgot they shared; always show the trigger ("because your flight lands at 6pm").
+- **Wrong-but-confident action:** autonomous booking/payment errors with no undo.
+- **Consent dark patterns:** bundled permissions, buried opt-out; regulators and users punish both.
+- **Alert inequity:** relevance models trained on power users spam everyone else.
+- **Feedback blindness:** no dismiss-reason capture, so the relevance model never learns.
+
+## Interview follow-ups
+
+**Q1. Design a proactive agent for banking.** A: Start with high-value, low-ambiguity triggers — fraud, failed payments, insufficient-balance projection — immediate; insights batched; action authority tiered with limits and undo; measure opt-out and prevented harm.
+
+**Q2. How do you decide to interrupt?** A: Expected value rule using P(important), timeliness value, interruption cost and harm-if-wrong; tune with open/dismiss/opt-out data and frequency caps.
+
+**Q3. How do you earn trust?** A: Explain the trigger, show the log, granular consent, easy opt-out per category, start at suggest-level and promote authority after demonstrated accuracy.
+
+**Q4. Metrics?** A: Action rate per alert type, opt-out and notification-disable rate, prevented-loss value, digest engagement, complaint rate. Never raw sends.
+
+**Q5. Biggest risk?** A: Fatigue destroying the channel for critical alerts, and autonomous action without bounds; both are policy failures, not model failures.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Proactive agents and ambient AI in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Proactive value = judgement about when not to speak.
+- Interrupt only if P(important) × timely value > interruption cost + harm risk.
+- Tier authority: observe → suggest → prepare → act-within-bounds.
+- Batch low-urgency into digests; reserve pushes for expiring value.
+- Show trigger, log actions, granular consent, one-tap opt-out, undo.

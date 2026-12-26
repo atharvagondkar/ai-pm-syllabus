@@ -5,69 +5,77 @@ order: 334
 ---
 # Protocol stack decision: MCP vs A2A vs AG-UI vs plain APIs
 
-> L5. Agent protocols & interoperability deep dive (2026)
+## Definition
 
-## Why this matters
+Four integration layers solve four different boundary problems in an agent product. **MCP (Model Context Protocol)** connects an agent host to tools, resources and prompts exposed by a server — agent-to-tools/data. **A2A (Agent2Agent)** connects one autonomous agent to another as a peer that can accept a delegated task, stream progress and return artefacts — agent-to-agent. **AG-UI** connects an agent backend to a user-facing frontend through a typed event stream — agent-to-user interface. A **plain API** (REST, gRPC, GraphQL, webhooks) is deterministic software-to-software integration with no model in the loop on either side. Choosing among them is choosing who the counterparty is, how much autonomy it has, and what contract governs failure.
 
-Protocol stack decision: MCP vs A2A vs AG-UI vs plain APIs is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Think of a travel desk. Plain APIs are the booking engine's fixed forms: exact fields, exact responses. MCP is giving your assistant a standardised set of desk tools — a flight search, a calendar, a payments terminal — that any trained assistant can pick up. A2A is phoning another travel agency and asking it to handle the whole visa leg, trusting its internal process. AG-UI is the counter display showing the customer what is happening, asking "approve this fare?" and rendering options as cards rather than raw text. Confusing these layers produces the classic error: exposing a deterministic payment endpoint as an "agent" (adding nondeterminism for nothing), or wiring a peer agent in as a dumb tool (losing its ability to ask clarifying questions).
 
-[P0] Decision framework: MCP = agent-to-tools/data, A2A = agent-to-agent delegation, AG-UI = agent-to-user interface events, APIs = deterministic integration. PM angle: avoid protocol theatre; adoption, ecosystem and lock-in. Interview: justify each layer in an agent platform design. Learn focus: protocol mechanics at PM depth, composition boundaries, auth/trust and ecosystem strategy. Source: MCP project, 'The 2026-07-28 Specification' (2026-07-28) https://blog.modelcontextprotocol.io/posts/2026-07-28/
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+counterparty?  deterministic code -> plain API
+               capability I use   -> MCP
+               autonomous peer    -> A2A
+               human's screen     -> AG-UI
+  (one product usually needs several layers at once)
+```
 
-## Deep dive
+Primary source: MCP project, "The 2026-07-28 Specification", https://blog.modelcontextprotocol.io/posts/2026-07-28/ ; A2A Protocol Specification (latest released 1.0.0), https://a2a-protocol.org/dev/specification/ ; AG-UI, https://docs.ag-ui.com/introduction
 
-- **[P0] Decision framework** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **MCP = agent-to-tools/data, A2A = agent-to-agent delegation, AG-UI = agent-to-user interface events, APIs = deterministic integration. PM angle** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Avoid protocol theatre** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Ecosystem and lock-in. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Justify each layer in an agent platform design. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Protocol mechanics at PM depth** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Composition boundaries** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Auth/trust and ecosystem strategy. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **MCP project, 'The 2026-07-28 Specification' (2026-07-28) https://blog.modelcontextprotocol.io/posts/2026-07-28/** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+## How it works / Formal theory
 
-## How to reason about it in an interview
+Decide per boundary, not per product; a mature stack uses all four. Score each integration on autonomy of the counterparty, statefulness, latency budget, and who owns the user relationship.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Protocol stack decision: MCP vs A2A vs AG-UI vs plain APIs into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```
+counterparty is deterministic code        -> plain API
+counterparty is a capability my agent uses -> MCP tool/resource
+counterparty is an autonomous peer agent   -> A2A task delegation
+counterparty is the human's screen         -> AG-UI event stream
 
-## Worked example (hypothetical)
+expected cost per task = sum over layers (calls x unit cost)
+                         + P(failure at layer) x recovery cost
+```
 
-Suppose a team must apply Protocol stack decision: MCP vs A2A vs AG-UI vs plain APIs under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+MCP servers advertise tools with JSON schemas; the host model decides when to call them, so the contract is semantic (descriptions matter) as well as syntactic. A2A peers advertise an Agent Card with skills; the delegating agent sends a task and receives status updates and artefacts, without seeing the peer's internal tools or prompts — opacity is a feature for cross-vendor work. AG-UI emits events such as text deltas, tool-call starts, state snapshots and interrupt requests that the frontend renders. Plain APIs remain best where inputs are known in advance, volume is high, and you need strict SLAs, idempotency keys and versioned contracts. Auth differs by layer: API keys/OAuth scopes for APIs and MCP servers, mutual identity plus delegated authority for A2A, and session-bound consent for AG-UI approvals. Ecosystem gravity matters too: a protocol only pays if counterparties actually implement it, so adoption in your segment beats elegance.
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Protocol stack decision: MCP vs A2A vs AG-UI vs plain APIs is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a corporate travel assistant. Flight and hotel inventory come through plain GDS APIs (deterministic, high volume, contracted SLAs). Internal expense policy, calendar and traveller profile are exposed to the assistant as MCP tools so other internal agents can reuse them. Visa processing is delegated via A2A to a specialist vendor agent that runs for two days, requests documents mid-task and returns an artefact. The employee sees progress, approves a fare above policy, and picks seats through AG-UI events. Hypothetical numbers: 10,000 trips/month; MCP reuse saves building the policy integration 4 times; A2A delegation costs $6/task versus $22 for human handling; AG-UI approval interrupts occur on 18% of trips with median approval latency of 3 hours, which becomes the metric to optimise rather than model latency.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Layer | Counterparty | Control | State | Typical failure |
+|---|---|---|---|---|
+| Plain API | Deterministic service | Caller controls flow | Stateless or explicit | Schema/version break |
+| MCP | Tool/data server | Host model decides calls | Session-scoped | Bad tool description, wrong tool chosen |
+| A2A | Peer agent | Peer controls its process | Long-running task | Peer stalls, opaque errors |
+| AG-UI | Frontend/user | Shared, interruptible | Shared UI state | Event/state desync |
+
+## Failure modes & traps
+
+- **Protocol theatre:** adopting A2A between two components you own that could be a function call; you pay discovery, auth and streaming complexity for zero autonomy benefit.
+- **Tool-ifying a peer:** wrapping a vendor agent as an MCP tool hides its clarifying questions and progress, so long tasks look like hangs.
+- **Agent-ifying an API:** putting a model in front of a deterministic endpoint adds cost, latency and nondeterminism to a solved problem.
+- **Auth flattening:** using one broad credential across layers, so a compromised frontend session inherits tool and delegation rights.
+- **Version drift:** MCP tool schemas and A2A skills evolve; without contract tests, a renamed field silently degrades task success.
+
+## Interview follow-ups
+
+**Q: When would you skip MCP and call APIs directly from your agent code?** A: When the tool set is small, fixed and owned by you, direct function calling is simpler and cheaper. MCP pays when tools are shared across hosts/teams, supplied by third parties, or need runtime discovery and permission scoping.
+
+**Q: What does A2A give you that an MCP tool wrapping a remote agent does not?** A: Task lifecycle: streaming status, input-required states, cancellation, artefacts and peer opacity. A tool call is request/response; delegation is a managed, resumable engagement.
+
+**Q: How do you prevent lock-in?** A: Keep domain logic behind your own interfaces, treat protocols as adapters, store task/state in your schema, and require export of logs and artefacts in contracts.
+
+**Q: Which layer owns approval for a payment?** A: AG-UI surfaces the interrupt and captures consent; the payment itself executes via a plain API with idempotency; MCP/A2A must not bypass that consent gate.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Protocol stack decision: MCP vs A2A vs AG-UI vs plain APIs in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- MCP = agent-to-tools/data; A2A = agent-to-agent; AG-UI = agent-to-frontend; API = code-to-code.
+- Autonomy of counterparty decides the layer; most products need several layers.
+- Opacity (A2A) suits cross-vendor; transparency (MCP tools) suits your own stack.
+- Metrics: task success per layer, interrupt rate, approval latency, cost per completed task.
+- Red flag: a protocol adopted where a function call or REST endpoint suffices.

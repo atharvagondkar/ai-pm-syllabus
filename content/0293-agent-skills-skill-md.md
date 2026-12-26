@@ -5,64 +5,97 @@ order: 293
 ---
 # Agent Skills (SKILL.md)
 
-> L1. Agentic products & harness era (2026)
+## Definition
 
-## Why this matters
+Agent Skills are packaged, reusable instruction sets — commonly a SKILL.md file plus supporting resources — that teach an agent how to perform a specific task or follow a specific workflow. A skill typically contains a name and description for discovery, step-by-step instructions, examples, and optionally scripts or reference files, loaded into context only when relevant.
 
-Agent Skills (SKILL.md) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+General models know a little about everything and your organisation's way of doing things not at all. Skills close that gap without fine-tuning: they encode the house method — how to write a decision memo, run an eval, review a dispute, format a regulatory report — as portable, versionable text. Progressive disclosure keeps context lean: the agent sees skill descriptions cheaply, and loads full instructions only when a task matches. For PMs, skills are how product judgement gets operationalised across many agent runs and many users.
 
-Agent Skills (SKILL.md): packaged procedural knowledge, skill discovery, versioning, evaluation and governance of skills
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+skill catalogue (name+description only, ~100 tokens each)
+        |  task matches description?
+        v
+load full SKILL.md body --> follow instructions
+        |  only if referenced
+        v
+scripts/ references/ assets/  (loaded on demand)
+```
 
-## Deep dive
+Primary source: Agent Skills specification, https://agentskills.io/specification
 
-- **Agent Skills (SKILL.md)** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Packaged procedural knowledge** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Skill discovery** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Evaluation and governance of skills** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+## How it works
 
-## How to reason about it in an interview
+Anatomy of a well-formed skill:
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Agent Skills (SKILL.md) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```
+SKILL.md
+  frontmatter: name, description (when to use it - the trigger)
+  instructions: workflow steps, decision rules, quality bar
+  examples:     good output, edge cases, anti-patterns
+  references:   templates, checklists, data files (loaded on demand)
+  scripts:      deterministic helpers the agent may run
+```
+
+Product decisions: which workflows deserve skills (repeated, judgement-heavy, quality-sensitive); how descriptions are written, since triggering accuracy depends on them; governance — who authors, reviews, versions, and retires skills; permissions, because a skill may instruct the agent to run scripts or access data; and evaluation — measuring whether skill use actually improves task outcomes versus the base agent. Skills compose: a research skill, a writing skill, and a review skill chained in one workflow. They also create a new supply-chain surface: a malicious or sloppy third-party skill is instructions your agent will follow, so provenance and review matter as much as for code.
+
+Treat skill authoring as product writing for a model reader: explicit steps, decision criteria, worked examples, and named failure modes outperform vague exhortations to "be thorough".
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply Agent Skills (SKILL.md) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a product team creates an "eval-design" skill for its internal agent. Description triggers on requests to evaluate AI features. Instructions: define the quality claim, construct a golden set with edge and adversarial slices, choose metrics and launch gates, specify labelling process and agreement checks, report results with failure clusters. Examples include a completed eval plan for a support-drafting feature and an anti-pattern plan with vanity metrics. A template file standardises output format. Measured hypothetically across twenty eval plans before and after: plans including adversarial slices rise from 25% to 90%, reviewer-rated completeness from 3.1 to 4.4 of 5, drafting time down by a third. The skill encoded senior practice once and applied it everywhere — the PM leverage is obvious, and so is the governance need when the practice evolves.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Agent Skills (SKILL.md) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Mechanism | Strength | Weakness |
+| --- | --- | --- |
+| System prompt | Always present, simple | Context cost, one-size-fits-all |
+| Skills (progressive disclosure) | Modular, reusable, versionable | Triggering accuracy, governance |
+| Fine-tuning | Behaviour baked in | Costly to update, opaque |
+| Retrieval over documents | Current knowledge | No workflow enforcement |
+| Hard-coded workflow | Deterministic, auditable | Rigid, engineering-heavy |
 
-## Common traps
+Trade-off: flexibility versus control. Skills guide probabilistically — the agent may deviate — so safety-critical steps still need harness enforcement: permissions, validation, approval gates. Skills shape judgement; the harness bounds action. Products that confuse the two discover the difference in incidents.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Vague descriptions** causing missed triggers or false triggering on unrelated tasks.
+- **Bloated skills** that consume context and dilute instruction following.
+- **Stale skills** encoding superseded practice, applied confidently.
+- **Ungoverned third-party skills** carrying malicious or reckless instructions.
+- **No evaluation:** skills shipped on intuition, never measured against baseline.
+- **Skill conflicts:** overlapping skills with contradictory instructions.
+- **Safety by instruction:** relying on skill text to prevent actions the harness should block.
+
+## Interview follow-ups
+
+**Q: "What is an agent skill?"**
+Model answer: a packaged instruction set — description for triggering, workflow, examples, resources — loaded on demand to teach an agent a specific task or house method.
+
+**Q: "Skills versus fine-tuning versus prompts?"**
+Model answer: prompts are always-on and generic; skills are modular and updatable; fine-tuning bakes behaviour at higher cost and opacity. Choose by update frequency and control needs.
+
+**Q: "How do you know a skill works?"**
+Model answer: task outcomes with and without it — completion, quality rubric, time, cost — on representative tasks, including triggering accuracy.
+
+**Q: "What governance do skills need?"**
+Model answer: authorship, review, versioning, provenance for third-party skills, permissions for scripts/data, retirement of stale skills.
+
+**Q: "Where do skills fail?"**
+Model answer: triggering misses, context bloat, stale practice, and probabilistic deviation — hence harness enforcement for safety-critical steps.
+
+## Applying it
+
+Skill libraries also benefit from ownership metadata: author, reviewer, last-verified date, and the evaluation that justifies the skill's existence. When practice changes, owners update or retire their skills on a schedule rather than leaving stale instructions in circulation. Search and discovery matter as libraries grow — duplicate skills with divergent instructions are a predictable failure, prevented by a registry with clear naming and deprecation paths that agents and humans both respect.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Agent Skills (SKILL.md) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Skill = trigger description + workflow + examples + resources, loaded on demand.
+- Progressive disclosure keeps context lean; description quality drives triggering.
+- Encode repeated, judgement-heavy workflows; measure outcome lift.
+- Governance: review, version, provenance, permissions, retirement.
+- Skills shape judgement; harness bounds action — never confuse them.
+- Write for a model reader: explicit steps, criteria, examples, anti-patterns.

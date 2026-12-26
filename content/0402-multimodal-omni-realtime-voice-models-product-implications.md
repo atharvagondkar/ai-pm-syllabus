@@ -7,65 +7,54 @@ order: 402
 
 > L12. Latest model & product landscape (2026)
 
-## Why this matters
+## Definition
+Multimodal and omni models natively process combinations of text, image, audio, and video in one model, and realtime voice models conduct spoken conversation with low-latency turn-taking. Product implications span voice agents, document and screen understanding, and accessibility — alongside new design obligations: interruption handling, latency budgets per modality, fallbacks when a modality fails, and evals that measure each modality and their combination.
 
-Multimodal/omni & realtime voice models: product implications is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Text chat is exchanging letters; realtime voice is a phone call. Letters forgive delay and allow editing; calls demand rhythm — knowing when to speak, when to yield, and recovering gracefully when both talk at once. Multimodal products inherit the social physics of conversation, not just a new input format.
 
-## Core intuition
+## Diagram
 
-[P1] Native audio/vision/text models enable voice agents, document understanding and screen-aware help. PM design: turn-taking, interruption, latency budgets, modality fallbacks, evals per modality. Metrics: containment, repeat contact, cost per resolved call. Interview: turn this landscape shift into a roadmap, pricing or build-vs-buy decision. Learn focus: what changed, product/pricing implications, and when to adopt vs wait.
+```text
+audio+video+text in --> omni model --> speech/text/actions out
+  realtime loop: turn-taking, interruption, latency budget
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Architecture choices: cascaded pipelines (speech-to-text → LLM → text-to-speech) versus native speech-to-speech models. Cascades offer control, inspectable transcripts, and best-of-breed components, at the cost of stacked latency and lost paralinguistic cues (tone, hesitation). Native models preserve prosody and emotion, respond faster, but are harder to constrain, audit, and evaluate — the transcript may be a by-product rather than the reasoning substrate. Latency budget for natural turn-taking: humans respond within roughly 200–500ms; voice agents targeting under ~800ms end-to-end (endpointing + inference + first audio) feel conversational, beyond ~1.5s feel like walkie-talkies. Interruption (barge-in) handling, echo cancellation, and endpoint detection — deciding the user has finished — are core product behaviours, not polish. Evals per modality: transcription word-error rate by accent/noise slice, task success from spoken instructions, visual grounding accuracy for document/screen tasks, and combined-modality cases where image and speech refer to each other ("this button here"). Metrics that matter commercially: containment rate (resolved without human), repeat-contact rate, cost per resolved call versus human agents, and abandonment by latency band. Fallback design: voice fails → offer chat with context preserved; image unclear → ask for retake with guidance; never dead-end a modality.
 
-## Deep dive
+## Worked example
+Hypothetical: a voice agent for appointment booking. Cascade version: endpointing 400ms + transcription 300ms + LLM 700ms + speech synthesis 400ms ≈ 1.8s response gap; containment 54%, abandonment high. Native speech-to-speech version: ~650ms gap, containment 68%, but audit shows occasional invented appointment times because tool-calling discipline is weaker; adding structured confirmation read-backs ("Tuesday 3pm — shall I book?") and tool-result grounding checks lifts correct-booking rate to 96% of contained calls. Cost per resolved call is a hypothetical $0.35 versus $4.20 human-handled, but repeat-contact rate is tracked to ensure containment is resolution, not deflection. Accent-slice evals find one regional accent at 12% word-error versus 4% overall, driving a data-collection priority before expanding to that market.
 
-- **[P1] Native audio/vision/text models enable voice agents** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Document understanding and screen-aware help. PM design** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Latency budgets** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Modality fallbacks, evals per modality. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Repeat contact, cost per resolved call. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Turn this landscape shift into a roadmap, pricing or build-vs-buy decision. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Product/pricing implications, and when to adopt vs wait** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+## Comparisons & trade-offs
+| Architecture | Latency | Control/audit | Strength |
+|---|---|---|---|
+| Cascade STT→LLM→TTS | Higher, stacked | Transcripts, component choice | Compliance, tool discipline, debugging |
+| Native speech-to-speech | Lowest, natural prosody | Harder to constrain/audit | Conversational quality, emotion cues |
+| Text chat | User-paced | Full | Precision, records, accessibility |
+| Multimodal document/screen | Batch-tolerant | Citations/grounding needed | Forms, invoices, UI help |
 
-## How to reason about it in an interview
+## Failure modes & traps
+- **Latency denial:** demo on quiet network, production gaps over 1.5s kill conversational feel; budget endpointing and synthesis, not just model time.
+- **Containment without resolution:** calls "contained" but customers recontact; pair containment with repeat-contact and outcome verification.
+- **Accent/noise slices:** average word-error hides populations the product fails; eval by accent, age, environment.
+- **Modality dead-ends:** voice failure with no chat fallback and lost context.
+- **Un-auditable native audio:** no reliable transcript for disputes/compliance; design recording, transcription, and consent explicitly.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Multimodal/omni & realtime voice models: product implications into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Screen-aware and document multimodal features add a grounding obligation text chat never had: the model must point at the evidence — bounding boxes on invoices, cited regions of a form, the exact UI element it means — so users can verify rather than trust. Confidence should be modality-specific: a model may transcribe speech perfectly while misreading a table, and the interface should surface uncertainty where it lives. Accessibility is a first-class outcome, not a side benefit: voice and vision interfaces serve users for whom typing or reading is hard, which raises the bar for accent, speech-impairment, and low-vision slice testing before launch.
 
-## Worked example (hypothetical)
+Consent and recording law vary by jurisdiction for voice data, so retention, disclosure, and opt-out design must be settled with legal review before a voice agent records its first production call in each market it serves.
 
-Suppose a team must apply Multimodal/omni & realtime voice models: product implications under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether Multimodal/omni & realtime voice models: product implications is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Cascade or native voice model?** A: Cascade for control, audit, and tool discipline; native for latency and prosody — decide by compliance needs and measured containment/correctness, not demo feel.
+**Q: What latency budget do you set?** A: Under ~800ms response gap for conversational feel, budgeted across endpointing, inference, and synthesis, measured at p95 on real networks.
+**Q: How do you eval a voice agent?** A: Task success and correct-action rate, word-error by accent/noise slice, interruption handling, containment plus repeat-contact, cost per resolved call.
+**Q: Where does multimodal change the product, not just input?** A: Screen-aware help, document understanding, accessibility, and field work where typing is impossible — new workflows, not new keyboards.
+**Q: Fallback design?** A: Preserve context across modality switches: voice→chat, image retake guidance, human handoff with transcript and state.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Multimodal/omni & realtime voice models: product implications in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Turn-taking budget: <~800ms gap conversational; >1.5s walkie-talkie.
+- Cascade = control/audit; native = latency/prosody. Measure containment + correctness.
+- Eval per modality and slice: accent, noise, visual grounding.
+- Containment must pair with repeat-contact and verified outcomes.
+- Never dead-end a modality; preserve context across fallbacks.

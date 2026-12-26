@@ -5,62 +5,89 @@ order: 289
 ---
 # Agent harness as product surface
 
-> L1. Agentic products & harness era (2026)
+## Definition
 
-## Why this matters
+The agent harness is the runtime scaffolding around a language model that turns it into an agent: the loop that calls the model, executes tools, manages state and context, enforces permissions, handles errors, and records traces. As a product surface, the harness is where reliability, safety, cost, and user experience are actually determined — the model proposes, but the harness disposes.
 
-Agent harness as product surface is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Two products using the identical model can differ enormously in quality because their harnesses differ. One retries intelligently, validates tool arguments, compacts context before it rots, and asks approval before irreversible actions; the other loops forever, burns budget, and fails silently. For PMs, this means the harness is not engineering plumbing beneath product concern — its behaviours are product decisions: what the agent may do unattended, what it must confirm, how it recovers, and what evidence it leaves.
 
-Agent harness as product surface: runtime, tools, state, approvals, recovery and audit decide reliability more than model choice
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+Harness = loop + tools + state/checkpoints + context assembly
+  + permissions + observability; the product surface around the model
+```
 
-## Deep dive
+## How it works
 
-- **Agent harness as product surface** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Recovery and audit decide reliability more than model choice** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+A harness typically comprises these components, each with product-level choices:
 
-## How to reason about it in an interview
+```
+Loop:        perceive-plan-act-observe cycle, step limits, stop conditions
+Tools:       registry, schemas, argument validation, timeouts, retries
+State:       conversation/task state, checkpointing, resumability
+Context:     assembly, compaction, retrieval injection, token budgets
+Permissions: allowed actions, approval gates, sandbox boundaries
+Recovery:    error handling, fallback paths, escalation to humans
+Observability: traces of model calls, tool calls, costs, decisions
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Agent harness as product surface into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Product decisions live in every row. Step limits trade completeness against runaway cost. Approval gates trade autonomy against risk — payments, deletions, and external messages usually gate; reads and drafts usually do not. Context compaction strategy determines whether long tasks degrade gracefully. Retry policy decides whether a flaky tool becomes a brief delay or a failed task. Trace design determines whether failures are debuggable and auditable, which in regulated settings is a launch requirement, not a nicety.
+
+Evaluate the harness, not just the model: task completion rate, steps per task, cost per successful task, recovery rate after tool errors, and approval-gate precision (how often gated actions were actually risky). A model upgrade tested inside a weak harness shows muted gains; harness improvements often beat model swaps on cost per successful task.
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply Agent harness as product surface under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: an operations agent resolves payment exceptions by reading case data, querying transaction systems, drafting resolutions, and executing refunds up to a limit. Harness decisions: refunds above 50 require human approval; every tool call is schema-validated and logged with case ID; step limit 25 with graceful handoff summary on exhaustion; context compacted by summarising resolved sub-cases; tool timeouts retry twice with backoff, then escalate. Measured over a hypothetical pilot of 1,000 cases: completion without human touch 62%, cost per resolved case down 45% versus manual handling, zero refunds above limit executed without approval, recovery from tool errors in 89% of affected tasks. The model was a commodity choice; the harness design produced the safety case and the economics.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Agent harness as product surface is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Harness choice | Benefit | Cost/risk |
+| --- | --- | --- |
+| Tight step limits | Bounded cost, predictable | Complex tasks truncated |
+| Generous autonomy | Speed, less human load | Error blast radius grows |
+| Approval gates on risky actions | Safety, auditability | Friction, queue delays |
+| Aggressive context compaction | Long tasks survive | Detail loss, subtle errors |
+| Rich tracing | Debuggability, compliance | Storage cost, privacy handling |
+| Minimal harness (raw loop) | Fast to build | Fragile, unmeasurable, unsafe |
 
-## Common traps
+Trade-off: harness sophistication versus time to first value. Start with the safety-critical subset — permissions, logging, step and budget limits, escalation — and add recovery and compaction sophistication as task length and volume grow. Skipping the safety subset to ship faster is borrowing against incident risk.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Model-only evaluation:** benchmarking the model while the harness fails tasks.
+- **Unbounded loops:** no step, time, or budget limits; runaway cost incidents.
+- **Silent failure:** errors swallowed, user told the task completed.
+- **Permission sprawl:** agent granted broad tool access for convenience.
+- **Context rot ignored:** long tasks degrade with no compaction strategy.
+- **No traces:** failures undebuggable, audits impossible, improvement guesswork.
+- **Approval fatigue:** gating everything, so humans rubber-stamp without reading.
+- **Retry storms:** naive retries multiplying load on a struggling dependency.
+
+## Interview follow-ups
+
+**Q: "What is an agent harness and why should a PM care?"**
+Model answer: the runtime around the model — loop, tools, state, permissions, recovery, traces — where reliability, safety, and cost are determined; its behaviours are product decisions.
+
+**Q: "How would you evaluate an agent product?"**
+Model answer: task completion, cost per successful task, steps per task, recovery rate, gate precision — measured on representative tasks, not model benchmarks alone.
+
+**Q: "Where do you put approval gates?"**
+Model answer: irreversible, high-value, or externally visible actions; reads and drafts flow freely; tune by measured gate precision.
+
+**Q: "Model upgrade or harness improvement first?"**
+Model answer: diagnose failure clusters from traces; if failures are loop, tool, or context issues, harness work wins on cost per successful task.
+
+**Q: "How do you bound agent cost?"**
+Model answer: step limits, token budgets, per-task cost ceilings, model routing by difficulty, and kill switches on anomaly.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Agent harness as product surface in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Harness = loop, tools, state, context, permissions, recovery, traces.
+- Model proposes, harness disposes; harness behaviour is product behaviour.
+- Evaluate cost per successful task, completion, recovery, gate precision.
+- Safety subset first: permissions, logging, limits, escalation.
+- Approval gates on irreversible/high-value actions; avoid gate fatigue.
+- Diagnose failures from traces before buying a bigger model.

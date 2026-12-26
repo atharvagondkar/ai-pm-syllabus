@@ -5,70 +5,76 @@ order: 337
 ---
 # Agent identity, delegation chains & accountability across vendors
 
-> L5. Agent protocols & interoperability deep dive (2026)
+## Definition
 
-## Why this matters
+Agent identity and delegation is the discipline of answering, for every agent action: *which agent acted, on whose authority, within what limits, and who is accountable when it goes wrong* — especially when agents delegate to other agents across vendor boundaries. It combines authentication (proving an agent's identity), authorisation (scoped, attenuable permissions), delegation chains (A authorises B who authorises C, with rights only ever narrowing), budgets (spend, action count, time), and audit trails that reconstruct the full chain after an incident.
 
-Agent identity, delegation chains & accountability across vendors is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Human organisations solved a version of this with signing authority: a CFO can approve $1M, delegates $50k to a manager, who cannot re-delegate $100k or approve their own expenses. Agents break the human assumptions — they act in milliseconds, copy themselves, and cross company boundaries through protocols. The design goal is the same, though: authority should be explicit, bounded, revocable and traceable, never implied by "the agent had the API key". If your incident review starts with "which agent did this, and who let it?", the identity layer has already failed; the answer should be a query, not an investigation.
 
-[P1] Who acted, on whose authority, with what limits, when agents delegate to agents? PM design: scoped credentials, delegation depth, spend/action budgets, audit trails, liability and dispute handling. Interview: an agent from vendor A causes loss via vendor B — who pays? Learn focus: protocol mechanics at PM depth, composition boundaries, auth/trust and ecosystem strategy.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+root principal --> agent A --> agent B (cross-vendor)
+   rights:  full  >  scoped token  >  attenuated token only
+   every action logged with full delegation chain; revoke at root
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P1] Who acted** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **On whose authority** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **With what limits, when agents delegate to agents? PM design** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Scoped credentials** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Delegation depth** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Spend/action budgets** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Liability and dispute handling. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **An agent from vendor A causes loss via vendor B — who pays? Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Protocol mechanics at PM depth** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Composition boundaries** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Each agent holds a verifiable identity (certificate, DID, or platform-issued credential) distinct from the human or organisation it serves. When delegating, it issues a scoped token — audience, permitted actions, resource limits, expiry, maximum delegation depth — and the delegate can only attenuate, never amplify, those rights. Every consequential action logs the full chain: root principal, each delegating agent, scopes granted, and the action taken. Revocation must propagate: killing a root credential invalidates downstream tokens within a defined window.
 
-## How to reason about it in an interview
+```
+effective rights(delegate) subset of rights(delegator) intersect scope(token)
+spend(chain) = sum of spends at every level <= root budget
+accountability: loss assigned to the party whose scope
+                permitted the action, per contract
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Agent identity, delegation chains & accountability across vendors into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+PM decisions: default scope granularity (per-action vs per-session), delegation depth caps (commonly 2–3), budget types (money, API calls, data classes), step-up approval when a chain requests broader rights, and dispute handling — evidence packages from audit logs, liability caps, insurance, and who notifies the end user. Cross-vendor, contracts must specify log formats, retention, incident notification timelines and which party's policy engine is authoritative, because technical controls without contractual allocation just move the argument. Identity also enables reputation: per-agent success, incident and dispute rates become procurement data, letting buyers price trust instead of assuming it.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply Agent identity, delegation chains & accountability across vendors under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a procurement agent (vendor A) is authorised by a retailer to reorder stock up to $25,000/week. It delegates price-checking and ordering to a supplier's agent (vendor B) with a token scoped to one SKU category, $8,000 max, 24-hour expiry, depth 1 (no further delegation). Vendor B's agent, manipulated by a poisoned product listing, orders $7,900 of counterfeit goods. The audit chain shows: root authority valid, scope respected, but B failed to verify supplier authenticity — a duty specified in contract. Hypothetical outcome: B bears the loss under its liability clause, A's logs prove the scope, and the retailer tightens policy to require step-up approval above $5,000 and allowlisted suppliers only. Without the chain, all three parties would be arguing from screenshots.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Agent identity, delegation chains & accountability across vendors is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Model | Authority source | Scope control | Audit quality | Weakness |
+|---|---|---|---|---|
+| Shared API key | Possession | None | Poor | Untraceable, unrevocable per agent |
+| OAuth on-behalf-of | User grant | Scopes, expiry | Good for one hop | Delegation chains awkward |
+| Scoped delegation tokens | Chain of grants | Attenuation, budgets, depth | Full chain | Complexity, revocation lag |
+| Human approves everything | Human | Total | Perfect | Destroys agent value at scale |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Confused deputy:** a privileged agent is tricked by a less privileged one (or by injected content) into exercising rights the requester never had.
+- **Scope creep by composition:** each delegation looks narrow, but combined chains reach data or spend nobody intended.
+- **Revocation lag:** root credential killed, downstream tokens keep working for hours.
+- **Identity without accountability:** perfect logs, but contracts never assigned liability, so evidence settles nothing.
+- **Budget bypass via parallelism:** ten delegates each under a per-agent cap collectively exceed the root budget because spend is not aggregated at the root.
+
+## Interview follow-ups
+
+**Q: Vendor A's agent causes loss through vendor B — who pays?** A: Whoever's scope and contractual duties permitted the action. Design so this is decidable: scoped tokens, chain audit logs, and liability clauses agreed before launch.
+
+**Q: How deep should delegation chains go?** A: As shallow as possible — typically cap at 2–3, require step-up approval beyond, since accountability and debugging degrade with depth.
+
+**Q: How do budgets work across a chain?** A: Root budget is authoritative; every level's spend aggregates against it in near-real time, with hard stops, not per-agent caps alone.
+
+**Q: What must an audit record contain?** A: Root principal, each delegator and scope granted, action, resources touched, timestamps, model/tool versions, and the approval evidence if a human consented.
+
+**Q: How is this different from ordinary IAM?** A: IAM assumes human-paced, same-organisation actors. Agents delegate dynamically across vendors, so authority must travel with the task, attenuate automatically, and expire by default.
+
+## Operating notes
+
+Procurement and legal should be in the room before the first cross-vendor delegation ships, not after the first loss. Contract templates need clauses for audit-log access, incident notification windows, scope-attestation, insurance and liability caps per action class. Operationally, run delegation-chain drills: revoke a root credential in staging and measure how long downstream tokens keep working, then publish that number internally as the revocation SLA. Dashboard the distribution of chain depths and scope breadths in production; drift toward deeper, broader delegation is a risk trend worth a quarterly review even when no incident has occurred.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Agent identity, delegation chains & accountability across vendors in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Identity is not authority: prove who, then bound what, how much, how long, how deep.
+- Delegation only attenuates rights; effective rights are an intersection.
+- Root-aggregated budgets for money, actions and data classes.
+- Revocation must propagate down the chain within a stated window.
+- Logs plus contracts assign liability; either alone is insufficient.

@@ -7,67 +7,74 @@ order: 395
 
 > L11. Inference economics & vLLM for PMs (2026)
 
-## Why this matters
+## Definition
+TTFT (time to first token) and TPOT (time per output token) decompose LLM latency into the wait before generation starts and the speed of generation thereafter. Together with throughput, concurrency, and GPU price, they let a PM convert any serving setup into cost per task, cost per successful task, and gross margin — live, on a whiteboard, under questioning. This arithmetic is the core quantitative skill of AI product management.
 
-TTFT, TPOT & cost-per-task maths every AI PM should do live is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+TTFT is how long the restaurant takes to bring the first dish; TPOT is the pace courses arrive after. Users forgive a short wait if food then flows; they abandon when nothing arrives or the flow stutters. Finance cares about a third number: how many tables each kitchen serves per hour, which sets cost per meal.
 
-## Core intuition
+## Diagram
 
-[P0] Time-to-first-token, time-per-output-token, throughput and concurrency maths; convert GPU $/hour into cost per successful task and gross margin. Interview staple: price an AI feature and defend the margin under 10x usage. Interview: do the cost/latency maths live and state the product decision it drives. Learn focus: plain-terms mechanics plus TTFT/TPOT, throughput and cost-per-task calculations. Source: vLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/
+```text
+TTFT = time to first token     TPOT = time per output token
+latency ~= TTFT + output_tokens x TPOT
+cost/task = (in_tokens x p_in + out_tokens x p_out) / success rate
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+End-to-end latency for a streamed response:
 
-## Deep dive
+```
+latency ≈ queue wait + TTFT + (output_tokens − 1) × TPOT
+TTFT    ≈ queue + prefill time (grows with prompt length, shrinks with cache hits)
+TPOT    ≈ decode step time (grows with batch size and model size)
+throughput (tokens/sec/GPU) ≈ batch_size / TPOT at that batch
+```
 
-- **[P0] Time-to-first-token** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Time-per-output-token** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Throughput and concurrency maths** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Convert GPU $/hour into cost per successful task and gross margin. Interview staple** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Price an AI feature and defend the margin under 10x usage. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Do the cost/latency maths live and state the product decision it drives. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Plain-terms mechanics plus TTFT/TPOT** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Throughput and cost-per-task calculations. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **VLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Cost conversion from GPU rental:
 
-## How to reason about it in an interview
+```
+cost per 1M output tokens = GPU $/hour × 1e6 / (tokens/sec × 3600)
+cost per task = (input_tokens×p_in + output_tokens×p_out)  [API]
+              or GPU $/hour ÷ tasks/hour at target utilisation  [self-host]
+cost per successful task = total spend / successful tasks
+gross margin = (price − fully loaded cost per task) / price
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break TTFT, TPOT & cost-per-task maths every AI PM should do live into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Fluency means holding reference magnitudes: interactive streaming feels fluid around TPOT 20–50ms (20–50 tokens/sec/user); TTFT under ~1s feels responsive, beyond ~3s needs progress UI; a GPU at $2/hour delivering 3,000 output tokens/sec produces tokens at about $0.19 per million. Sensitivity analysis is the interview skill: 10× usage at fixed price, output length doubling (reasoning models), cache-hit rate falling, utilisation dropping from 60% to 30% (doubling self-host unit cost). Always state assumptions — token counts per task, success rate, utilisation, price — and show which assumption the decision is most sensitive to. Include the full cost stack where material: input tokens, tool calls, judge/eval overhead, human review, retries. Retries deserve emphasis: a 10% retry rate is a 10% cost multiplier hiding in reliability data.
 
-## Worked example (hypothetical)
+## Worked example
+Hypothetical: price an AI support-resolution feature. Per task: 4,000 input tokens, 600 output tokens, success rate 85%. API prices (hypothetical): $1.50/1M input, $6/1M output. Cost per task = 4,000×1.5e-6 + 600×6e-6 = $0.006 + $0.0036 ≈ $0.0096. Cost per successful task ≈ $0.0113. At a price of $0.10 per resolution, gross margin on inference alone is ~89% — healthy. Stress it: reasoning mode triples output tokens to 1,800 and success rises to 90%: cost per success becomes (0.006 + 0.0108)/0.90 ≈ $0.0187, still fine. The dangerous sensitivity is elsewhere: if average input balloons to 40K tokens via full-document context, input cost alone is $0.06/task and margin collapses — hence retrieval and prefix caching are margin features, and the PM who did this maths live catches it in design review.
 
-Suppose a team must apply TTFT, TPOT & cost-per-task maths every AI PM should do live under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Comparisons & trade-offs
+| Lever | Latency effect | Cost effect | Watch out |
+|---|---|---|---|
+| Smaller/faster model | TTFT and TPOT improve | Falls | Quality delta on hard slices |
+| Larger batch | TPOT worsens | Cost/token falls | Tail latency, queueing |
+| Prefix caching | TTFT falls on hits | Input cost falls | Hit-rate discipline |
+| Shorter outputs | End-to-end falls | Output cost falls | Completeness/quality |
+| Streaming UI | Perceived latency falls | Neutral | Does not fix slow TTFT |
+| Speculative decoding | TPOT improves at low batch | May rise at saturation | Acceptance rate by workload |
 
-## Follow-up questions to expect
+## Failure modes & traps
+- **Mean latency:** p95 TTFT/TPOT by slice is what users feel; averages hide document-length and peak-hour tails.
+- **Token-count amnesia:** pricing from output tokens while input context dominates the bill.
+- **Utilisation-free self-host maths:** cost per token at 100% utilisation quoted for a fleet running at 40%.
+- **Success-free costing:** cheap tasks that fail are not cheap; divide by successes.
+- **Retry invisibility:** reliability retries multiplying spend outside the pricing model.
 
-- How would you measure whether TTFT, TPOT & cost-per-task maths every AI PM should do live is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Whiteboard fluency also means converting between units without hesitation: tokens per second to tasks per hour, GPU hours to monthly COGS, latency percentiles to user experience. Practise with your own product's numbers until the conversions are reflexes, and keep a one-page reference of current unit prices, token counts per task, and success rates. In interviews and design reviews, the candidate who states assumptions, does the arithmetic visibly, and identifies the binding sensitivity is demonstrating exactly the judgement the role requires.
 
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Price this AI feature and defend margin at 10× usage.** A: State tokens/task, success rate, unit prices, cost per successful task, margin; then show sensitivities — input length, output length, utilisation, cache hits — and which guardrails (budgets, tiering, routing) protect margin at scale.
+**Q: TTFT is 4s, TPOT is great. Problem?** A: Yes for interactive use: long silent wait drives abandonment; fix with caching, shorter prompts, faster prefill, or progress/streaming UX.
+**Q: How fast must streaming be?** A: TPOT roughly 20–50ms feels fluid; beyond ~100ms/token reading outpaces generation and users perceive lag.
+**Q: Self-host or API on cost?** A: Convert both to cost per successful task at forecast utilisation and volume shape; break-even volume decides.
+**Q: Output tokens doubled after enabling reasoning. Response?** A: Recompute cost per success with the quality gain; budget reasoning by task value and route easy tasks to fast paths.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain TTFT, TPOT & cost-per-task maths every AI PM should do live in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Latency ≈ queue + TTFT + (output−1)×TPOT. Report percentiles by slice.
+- Cost/1M tokens = GPU $/hour ×1e6 ÷ (tokens/sec ×3600).
+- Cost per successful task = spend ÷ successes; include retries and review.
+- Reference: TPOT 20–50ms fluid; TTFT <1s responsive; input length is the margin killer.
+- Always show assumptions and the sensitivity that matters most.

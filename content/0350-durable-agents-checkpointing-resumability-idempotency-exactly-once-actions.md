@@ -5,67 +5,78 @@ order: 350
 ---
 # Durable agents: checkpointing, resumability, idempotency, exactly-once actions
 
-> L7. Agent harness, context & memory deep dive (2026)
+## Definition
 
-## Why this matters
+Durable agents are agent systems designed to survive crashes, deploys, rate limits and multi-day waits without losing work or repeating side effects. The core mechanisms: **checkpointing** (persisting task state at step boundaries), **resumability** (restarting from the last checkpoint, possibly on another machine), **idempotency** (repeating an action safely because the system recognises it as the same action), and the pursuit of **exactly-once effects** for actions like charging, sending and booking — achieved in practice by at-least-once execution plus idempotent receivers, since true exactly-once delivery is impossible in distributed systems.
 
-Durable agents: checkpointing, resumability, idempotency, exactly-once actions is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A three-day workflow run by a process that forgets everything when it restarts is a house of cards in a corridor. Durability turns the agent from a performance into a process: like a well-run back office where every case file shows what was done, what is pending, and what must never be done twice. Users experience this as trust — the agent that was "working on it" overnight either finishes, or explains exactly where it stopped, but never charges twice or silently vanishes.
 
-[P0] Long-running agents must survive crashes without double-charging or double-sending. PM design: checkpoint frequency, idempotency keys for tools, resume UX, exception queues. Metrics: resume success, duplicate-action rate. Interview: design a 3-day agent workflow. Learn focus: harness mechanics, reliability design, and user-facing failure/approval UX.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+run --> checkpoint state --> crash/restart --> resume from checkpoint
+  idempotency keys on side effects: retry != duplicate action
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P0] Long-running agents must survive crashes without double-charging or double-sending. PM design** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Checkpoint frequency** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Idempotency keys for tools, resume UX, exception queues. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Resume success, duplicate-action rate. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Design a 3-day agent workflow. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Harness mechanics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Reliability design, and user-facing failure/approval UX** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+The harness checkpoints after each meaningful step: plan, completed steps with outputs, pending approvals, budgets consumed, and external references (order IDs, message IDs). On failure, a new process loads the checkpoint and resumes; steps whose side effects may have occurred but were not recorded are the danger zone, handled by idempotency keys: each consequential tool call carries a unique key derived from task+step, and receivers deduplicate on it. Waiting states (approval pending, vendor reply expected, scheduled time) are persisted with timers, not held in memory. Exception queues route unresumable tasks to humans with full context.
 
-## How to reason about it in an interview
+```
+duplicate-action rate = repeated side effects / total side effects (target ~0)
+resume success rate   = tasks resumed to completion / tasks interrupted
+checkpoint cost       = write latency + storage per step
+recovery point        = work lost on crash <= one checkpoint interval
+exactly-once effect   = at-least-once execution + idempotent receiver
+                        + deduplication window >= max retry horizon
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Durable agents: checkpointing, resumability, idempotency, exactly-once actions into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+PM decisions: checkpoint frequency (every step vs every expensive step — cost against rework), which actions require idempotency support from vendors (and what to do when a vendor API lacks it: pre-checks, reconciliation jobs, human confirmation), resume UX (notify user? show progress restored?), and retention of checkpoints for audit. Long waits change product design too: approval requests expire, prices change, context stales — resumed agents must re-validate assumptions made days earlier before acting on them.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply Durable agents: checkpointing, resumability, idempotency, exactly-once actions under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a procurement agent running 3-day approval-and-ordering workflows. V1 keeps state in memory: deploys kill 4% of in-flight tasks, and retries after timeouts double-order in 0.8% of cases — small rates, expensive incidents. V2 checkpoints each step to durable storage, sends idempotency keys on order/payment calls, persists approval waits with 48-hour expiry and reminders, and re-validates price/stock on resume. Hypothetical results over 20,000 tasks: resume success 99.2%, duplicate orders zero, tasks lost to deploys zero, added latency 60ms/step, storage cost negligible against order values. The exception queue receives 0.5% of tasks — mostly vendor APIs without idempotency where a timeout leaves genuine ambiguity a human must resolve.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Durable agents: checkpointing, resumability, idempotency, exactly-once actions is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Approach | Crash behaviour | Duplicate risk | Complexity | Fits |
+|---|---|---|---|---|
+| In-memory agent | Loses task | High on retry | Lowest | Short interactive tasks |
+| Checkpoint + resume | Resumes from step | Medium without idempotency | Medium | Long-running tasks |
+| + Idempotency keys | Resumes safely | Near zero | Vendor dependence | Money/sending/booking |
+| Workflow engine (durable execution) | Built-in timers/retries | Managed | Platform adoption | Multi-day processes |
+| Human exception queue | Escalates ambiguity | Human-resolved | Staffing | Irreducible ambiguity |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Retry without idempotency:** timeout, retry, double charge — the canonical durable-agent incident.
+- **Checkpointing intentions, not outcomes:** recording "about to pay" without reconciling whether payment landed.
+- **Stale resume:** acting on three-day-old prices/approvals without re-validation.
+- **Infinite resume loops:** a poisoned checkpoint crashes every resumer; cap attempts and quarantine.
+- **Vendor without dedup:** assuming exactly-once where the API cannot support it; needs reconciliation or human checks.
+
+## Interview follow-ups
+
+**Q: Design a 3-day agent workflow.** A: Durable checkpoints per step, persisted waits with timers/expiry, idempotency keys on side effects, re-validation on resume, exception queue, user-visible progress and notifications.
+
+**Q: Is exactly-once achievable?** A: Not as delivery; as effect, yes — at-least-once execution plus idempotent receivers with dedup windows longer than the retry horizon.
+
+**Q: How often do you checkpoint?** A: After every step with side effects or expensive computation; cheaper steps can be replayed. Balance write cost against rework and duplicate risk.
+
+**Q: What if a vendor API lacks idempotency?** A: Pre-flight existence checks, reconciliation jobs, narrower retry policy, human confirmation for ambiguous timeouts — and contract pressure.
+
+**Q: What metrics prove durability?** A: Resume success rate, duplicate-action rate, tasks lost per deploy, exception-queue rate and resolution time.
+
+## Operating notes
+
+Test durability by breaking things on purpose. Chaos drills that kill agent processes mid-task, simulate vendor timeouts after side effects, and expire approvals should run in staging on a schedule, with resume success and duplicate rates reported like uptime. Monitor checkpoint age and exception-queue depth as operational metrics; a growing queue of ambiguous tasks is a reliability incident in slow motion. Define data-retention for checkpoints that satisfies audit needs without keeping sensitive task state forever. In vendor selection, idempotency support and dedup windows belong in evaluation criteria beside price and features.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Durable agents: checkpointing, resumability, idempotency, exactly-once actions in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Checkpoint state per meaningful step; resume from last checkpoint, anywhere.
+- Exactly-once effect = at-least-once + idempotency keys + dedup window.
+- Persist waits with timers and expiry; re-validate stale assumptions on resume.
+- Ambiguous side effects go to a human exception queue with context.
+- Metrics: resume success, duplicate rate (target zero), lost tasks.

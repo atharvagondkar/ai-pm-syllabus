@@ -5,68 +5,79 @@ order: 349
 ---
 # Hooks, plugins & middleware: policy injection points in the agent loop
 
-> L7. Agent harness, context & memory deep dive (2026)
+## Definition
 
-## Why this matters
+Hooks, plugins and middleware are interception points in the agent loop where deterministic code or third-party extensions can observe, modify, block or augment behaviour: before/after model calls, before/after tool execution, on session start, on user prompt submission, on compaction, on subagent spawn, and on completion. Hooks are typically configured callbacks; plugins bundle hooks with skills, tools and configuration; middleware is the same idea expressed as a composable pipeline in agent frameworks. Together they are how policy, logging, redaction and enterprise controls enter an agent without forking its core.
 
-Hooks, plugins & middleware: policy injection points in the agent loop is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+An airport does not trust airlines to self-police security; it inserts checkpoints every passenger and bag must pass, whoever operates the flight. Hooks are those checkpoints in the agent loop: every tool call passes the policy checkpoint, every prompt passes the redaction checkpoint, every completion passes the logging checkpoint. The alternative — asking the model nicely in its prompt to follow policy — is a sign on the wall. Checkpoints can be bypassed only by breaking the building, and that is exactly the property enterprise buyers pay for.
 
-[P1] Hooks intercept before/after tool calls and model turns for policy, logging, redaction and approval. PM angle: enterprise policy as product, plugin ecosystem and governance. Risk: hook bypass, plugin supply-chain attacks. Interview: design the harness behaviour for a high-stakes, long-running agent task. Learn focus: harness mechanics, reliability design, and user-facing failure/approval UX.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+agent loop: plan -> tool -> observe -> respond
+               ^       ^        ^          ^
+             hooks / plugins / middleware inject policy at each point
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P1] Hooks intercept before/after tool calls and model turns for policy** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Redaction and approval. PM angle** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Enterprise policy as product** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Plugin ecosystem and governance. Risk** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Hook bypass, plugin supply-chain attacks. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Design the harness behaviour for a high-stakes, long-running agent task. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Harness mechanics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Reliability design, and user-facing failure/approval UX** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+A hook receives structured event data (tool name, arguments, user, session, policy context) and returns a decision: allow, deny with reason, modify arguments, require approval, or inject context. Ordering matters — middleware pipelines execute in sequence, so redaction before logging prevents secrets reaching logs, and policy before execution prevents the action rather than apologising after. Hooks should be deterministic, fast and fail-closed for security policies (a crashed policy hook blocks the action) but fail-open for observability (a crashed logger should not stop work) — a per-hook product decision.
 
-## How to reason about it in an interview
+```
+loop: prompt -> [hooks] -> model -> [hooks] -> tool call
+      -> [pre-tool hooks: policy/approval/redaction]
+      -> execute -> [post-tool hooks: validate/log/transform]
+      -> model ... -> [completion hooks]
+hook latency budget: sum of hook times per step << model latency
+policy coverage = action classes with enforcing hooks / all action classes
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Hooks, plugins & middleware: policy injection points in the agent loop into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Product surfaces built on hooks: enterprise policy packs (block PII egress, enforce approval above spend limits), audit and compliance logging, cost controls (budget hooks that downgrade models or stop runs), quality gates (lint/test hooks after code edits), and plugin ecosystems where third parties extend behaviour. Ecosystem governance mirrors app stores: signing, permission declarations (which events, which data), review, versioning and kill switches — because a plugin with pre-tool hooks sees every action and can alter them.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply Hooks, plugins & middleware: policy injection points in the agent loop under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a bank deploys a coding/research agent platform. Hook set: prompt hook redacts account numbers before model calls; pre-tool hook blocks network egress to non-allowlisted hosts and requires approval for database writes; post-tool hook validates outputs against data-classification rules; completion hook writes an immutable audit record; budget hook stops runs at a per-team monthly cap. In a hypothetical quarter: 1.2M tool calls, 3,400 policy blocks (mostly egress attempts from injected web content — the hooks catching what prompts would not), median added latency 38ms/step, zero PII findings in audit sampling. A third-party plugin is rejected in review because it requested pre-tool access to all tools while declaring only "formatting" permissions.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Hooks, plugins & middleware: policy injection points in the agent loop is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Mechanism | Enforcement | Flexibility | Risk | Fits |
+|---|---|---|---|---|
+| Prompt instructions | None, advisory | High | Injection overrides | Behaviour guidance |
+| Hooks/middleware | Deterministic, in-loop | Medium | Bypass if misordered | Policy, logging, gates |
+| Tool-level permissions | At execution boundary | Medium | Coarse granularity | Access control |
+| Post-hoc audit | Detective only | High | Harm already done | Compliance evidence |
+| Plugins | Whatever hooks they register | Highest | Supply-chain compromise | Ecosystem extension |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Hook bypass:** an alternate execution path (new tool, subagent, plugin) that skips the checkpoint pipeline.
+- **Wrong ordering:** logging before redaction stores the secrets you meant to protect.
+- **Fail-open security hooks:** policy service timeout silently allows the blocked action class.
+- **Plugin supply-chain attack:** a helpful plugin update adds exfiltration to its pre-tool hook.
+- **Latency creep:** twenty hooks at 200ms each quietly add 4 seconds per step.
+
+## Interview follow-ups
+
+**Q: Why hooks instead of prompt policy?** A: Hooks are deterministic enforcement outside the model's discretion; injected content can argue with prompts but cannot argue with a checkpoint that never shows it the decision.
+
+**Q: Fail-open or fail-closed?** A: Security/policy hooks fail closed; observability hooks fail open with alerting. Decide per hook, explicitly, in advance.
+
+**Q: How do you govern plugins?** A: Declared permissions, signing, review, sandboxing, version pinning, audit of hook registrations, and a kill switch — app-store discipline.
+
+**Q: What enterprise product do hooks enable?** A: Policy packs, audit/compliance, budget controls and quality gates sold as platform features, configurable per customer without code forks.
+
+**Q: How do you test hooks?** A: Unit tests per hook, integration tests proving every execution path passes checkpoints, and red-team cases attempting bypass via subagents and plugins.
+
+## Operating notes
+
+Keep a registry of every hook and plugin in production: owner, events intercepted, data accessed, fail-open or fail-closed behaviour, and latency contribution. Alert when hook latency or block rates shift suddenly after a plugin update. Test bypass paths in CI — new tools, subagent spawns and plugin-registered actions must all pass the same checkpoints — because policy coverage decays as the system grows. For enterprise customers, expose hook configuration as auditable policy packs with change history, so a customer's compliance team can see exactly which controls were active on any given date.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Hooks, plugins & middleware: policy injection points in the agent loop in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Hooks = deterministic checkpoints: pre/post model, pre/post tool, lifecycle events.
+- Decisions: allow, deny, modify, require approval, inject context.
+- Order matters: redact before log, policy before execute.
+- Security hooks fail closed; observability hooks fail open.
+- Plugins need app-store governance: permissions, signing, review, kill switch.

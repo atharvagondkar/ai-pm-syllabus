@@ -7,68 +7,55 @@ order: 377
 
 > L9. Evals as product specification (2026)
 
-## Why this matters
+## Definition
+Online evals are the continuous measurement of AI quality on live production traffic: sampled human and judge review of real interactions, drift detection on inputs and outputs, failure clustering, and quality dashboards sliced by task, language, customer tier, and model version. Where launch gates answer "may this ship?", online evals answer "is it still good, for whom, and what broke first?" — because user behaviour, data, and provider models all change after launch.
 
-Online evals, drift & quality dashboards: from launch gate to continuous quality is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A launch gate is a medical exam; online evals are the wearable that notices your resting heart rate creeping up. Most production quality loss is not a dramatic outage but slow drift — a new user segment, a changed document corpus, a provider model tweak — visible only to continuous measurement.
 
-## Core intuition
+## Diagram
 
-[P0] Production quality monitoring: sampled human/judge review, drift detection, failure clustering, error-analysis loop. PM practice: weekly failure review, biggest-cluster fixes. Metrics: quality trend by slice, drift alerts, fix-to-recovery time. Interview: present an eval plan with thresholds, slices and a launch go/no-go rule. Learn focus: eval design, calibration, thresholds, and operating the quality loop in production.
+```text
+live traffic sample --> human + judge review --> drift detection
+        |                                            |
+        v                                            v
+quality dashboard by slice/version --> failure clusters --> fixes
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Sample production traces for scoring: stratified random sampling (by task, language, tier) plus enriched sampling of suspicious cases (low confidence, user retries, escalations, negative feedback). Score with a calibrated judge for volume and humans for audits and novel failures. Dashboards show quality trend with confidence bands, not naked lines: a daily sample of 200 scored traces has roughly ±5-point noise at p=0.8, so alert on sustained shifts using control-chart logic or sequential tests rather than single-day dips. Drift detection covers three layers: input drift (topic mix, language mix, document sources changing), output drift (length, refusal rate, format), and quality drift (scored success by slice). Population stability index (PSI) is a common input-drift gauge: below 0.1 stable, 0.1–0.25 investigate, above 0.25 significant shift. Failure clustering groups low-scored traces by embedding or error taxonomy so the weekly review fixes the biggest cluster, not the loudest anecdote. The operating loop: dashboard → weekly failure review → top cluster becomes golden-set cases and a fix → fix verified offline and watched online → fix-to-recovery time tracked. Tie alerts to SLO burn: page on fast quality collapse, ticket on slow erosion. Every incident and every newly discovered failure class feeds the offline regression suite, closing the loop between online discovery and pre-launch prevention.
 
-## Deep dive
+## Worked example
+Hypothetical: a summarisation feature holds 88% judge-scored quality for six weeks, then slides to 82% over ten days with no deploys on the team's side. Slice view: quality for PDFs over 50 pages fell from 85% to 63%; input drift shows long-document share rose from 8% to 19% after a customer onboarding. PSI on document length is 0.31. Clustering shows truncation: summaries omit final sections. Fix: chunked summarisation with section coverage checks for long documents. Quality on the slice recovers to 84% within a week; the long-document cases join the golden set, and a slice alert (long-doc quality, 3-day rolling) is added so the next mix shift pages earlier.
 
-- **[P0] Production quality monitoring** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Sampled human/judge review** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Drift detection** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Failure clustering, error-analysis loop. PM practice** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Weekly failure review, biggest-cluster fixes. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Quality trend by slice** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Drift alerts, fix-to-recovery time. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Present an eval plan with thresholds** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Slices and a launch go/no-go rule. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Thresholds, and operating the quality loop in production** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+## Comparisons & trade-offs
+| Signal | Latency | Cost | Blind spot |
+|---|---|---|---|
+| Judge-scored sampled traces | Hours | Low per trace | Judge bias; novel failure classes |
+| Human audit sample | Days | High per label | Small samples, slow |
+| Implicit signals (retry, edit, escalate) | Minutes | Near zero | Ambiguous meaning; gaming |
+| Input/output drift metrics | Minutes | Near zero | Drift ≠ quality loss by itself |
+| User complaints/support tags | Days | Already paid | Vocal minority; lagging |
 
-## How to reason about it in an interview
+## Failure modes & traps
+- **Dashboard without an owner:** charts nobody reviews weekly; assign the failure review and cluster-fix loop explicitly.
+- **Alerting on noise:** daily samples are small; use rolling windows, confidence bands, and burn-rate logic or alerts get muted.
+- **Sampling bias:** scoring only traces with feedback over-represents unhappy users; keep a true random stratum.
+- **Judge drift masquerading as quality drift:** pin judge versions and audit agreement so measurement change is not mistaken for product change.
+- **Fixing anecdotes:** the loudest failure is rarely the biggest cluster; rank by volume × severity.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Online evals, drift & quality dashboards: from launch gate to continuous quality into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Quality dashboards earn their keep when tied to decisions: release go/no-go, rollback triggers, staffing of the failure-review loop, and roadmap prioritisation of the biggest failure cluster. Every panel should answer a named question for a named owner; panels without owners get deleted. Review cadence matches signal speed — automated alerts for collapses, weekly human review for clusters and drift, monthly trend review for investment decisions — so the system produces actions at three tempos rather than one undifferentiated stream of charts.
 
-## Worked example (hypothetical)
-
-Suppose a team must apply Online evals, drift & quality dashboards: from launch gate to continuous quality under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether Online evals, drift & quality dashboards: from launch gate to continuous quality is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Quality dropped 4 points this week, no deploys. Diagnose.** A: Check sample size and significance, slice by task/language/tier/version, look at input drift (mix shift), provider model changes, retrieval corpus changes, and judge version — in that order.
+**Q: How much production traffic do you score?** A: Enough for slice-level precision within the alert window: detecting a 5-point drop needs a few hundred scored traces per critical slice per window; enrich suspicious cases on top of a random base.
+**Q: What goes on the quality dashboard?** A: Scored success by slice with confidence bands, drift indicators, top failure clusters, cost/latency alongside quality, and fix-to-recovery time.
+**Q: Online evals versus A/B tests?** A: Online evals monitor absolute quality continuously; A/B tests compare variants causally. You need monitoring to notice breakage and experiments to attribute improvements.
+**Q: When do you page someone for quality?** A: Fast SLO burn — critical slice collapse or safety failures; slow erosion becomes a ticket with an owner and deadline.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Online evals, drift & quality dashboards: from launch gate to continuous quality in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Stratified random sample + enriched suspicious cases; judge for volume, humans for audit.
+- Show confidence bands; alert on sustained shifts, not daily noise.
+- Drift layers: input mix, output shape, scored quality. PSI >0.25 = significant.
+- Weekly failure review fixes the biggest cluster; promote cases to the golden set.
+- Pin judge versions so measurement drift is not read as product drift.

@@ -5,64 +5,90 @@ order: 294
 ---
 # Autonomy levels and autonomy envelope
 
-> L1. Agentic products & harness era (2026)
+## Definition
 
-## Why this matters
+Autonomy levels describe how much an agent may do without human involvement, from suggesting actions to executing them end to end. The autonomy envelope is the bounded region — action types, value limits, counterparties, time windows, confidence thresholds — inside which that autonomy is permitted. Product design consists of setting the level per task, drawing the envelope tightly, and expanding it only on evidence.
 
-Autonomy levels and autonomy envelope is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Autonomy is not a property of a model; it is a grant from the product, revocable and scoped. The same agent may draft freely, send internally with review, and never move money without approval. Users and regulators both ask the same question: what can this thing do on its own, and what happens when it is wrong? A clearly drawn envelope answers that question in advance, which is what makes higher autonomy acceptable at all.
 
-Autonomy levels and autonomy envelope: permissions, spend/action budgets, approval thresholds, escalation, kill switches
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+low risk / reversible --------------------> high risk / irreversible
+  auto-act        act+notify      approve-first        human-only
+     |                |                |                   |
+     +---- autonomy envelope: scope, budget, tools, escalation ----+
+```
 
-## Deep dive
+## How it works
 
-- **Autonomy levels and autonomy envelope** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Spend/action budgets** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Approval thresholds** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Kill switches** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+A practical level scale for product discussions:
 
-## How to reason about it in an interview
+```
+L0 Suggest:    agent proposes; human does everything
+L1 Draft:      agent prepares artefacts; human reviews and sends/executes
+L2 Act+approve: agent executes after per-action human approval
+L3 Act+review: agent executes within envelope; human reviews samples/exceptions
+L4 Autonomous: agent executes and self-monitors; humans handle escalations
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Autonomy levels and autonomy envelope into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+The envelope dimensions: action type (read, draft, send, pay, delete), value ceiling, counterparty allowlist, data scope, time window, confidence threshold, and rate limits. Movement up levels is earned per task type with measured performance: error rate, error cost, detection speed, and recovery quality. A task graduates from L2 to L3 when approval data shows humans approve nearly everything and the exceptions are predictable enough to gate by rule. Demotion triggers matter equally: error spikes, drift, or incident automatically tighten the envelope.
+
+Design the exception path as carefully as the happy path: what the agent does when confidence is low, inputs are anomalous, or limits would be breached — pause and ask, queue for review, or refuse with explanation. Log every autonomous action with inputs, reasoning summary, and outcome for audit and sampling review.
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply Autonomy levels and autonomy envelope under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a support agent handling refund requests. Launch at L1: drafts resolution and refund amount; human sends. After 2,000 cases with draft acceptance at 92% and amount accuracy within tolerance, graduate low-value cases to L3: refunds up to 25 auto-executed for accounts older than a year with no prior abuse flags; everything else stays L2 with approval. Envelope also caps daily auto-refund total per account and overall, with anomaly alerts. Sampling review of 5% of auto-actions weekly; error rate holds at 0.4%, mostly goodwill over-refunds averaging 3. Hypothetical economics: handle time down 55%, refund error cost roughly 0.1% of refund volume — an explicit, monitored trade. When a fraud pattern spikes, the envelope auto-tightens to L2 until review. Autonomy expanded on evidence, contracted on signal.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Autonomy levels and autonomy envelope is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Level | Speed/cost | Risk | Human role |
+| --- | --- | --- | --- |
+| L0-L1 suggest/draft | Slow, costly | Minimal | Executor |
+| L2 act with approval | Medium | Low; gate fatigue risk | Approver |
+| L3 act within envelope, sampled review | Fast | Bounded by envelope design | Supervisor, exception handler |
+| L4 autonomous | Fastest | Highest; needs strong monitoring | Escalation only |
 
-## Common traps
+Trade-off: autonomy versus error blast radius, priced per task. The right level depends on error cost and reversibility: a wrong draft costs seconds; a wrong payment costs money and trust. Mature products run mixed levels simultaneously across tasks and say so plainly to users.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Autonomy by demo:** level set by impressive demonstrations, not measured error rates.
+- **Envelope holes:** value limits without rate limits, allowlists without data scope.
+- **Approval fatigue** at L2 turning gates into rubber stamps; measure gate precision.
+- **No demotion triggers:** envelope stays wide through drift and incidents.
+- **Silent autonomous actions:** no log, no sampling, no user visibility.
+- **Confidence misuse:** model self-confidence treated as calibrated probability.
+- **One level for everything:** drafting and payments granted identical autonomy.
+
+## Interview follow-ups
+
+**Q: "How autonomous should this agent be?"**
+Model answer: per task, by error cost and reversibility, starting low and graduating on measured performance with explicit envelope dimensions.
+
+**Q: "What is an autonomy envelope?"**
+Model answer: the bounded region of permitted action — types, value ceilings, counterparties, data scope, confidence and rate limits — inside which the agent may act unattended.
+
+**Q: "When do you expand autonomy?"**
+Model answer: when approval and sampling data show errors are rare, cheap, detectable, and recoverable; expand one dimension at a time.
+
+**Q: "What happens when the agent is unsure?"**
+Model answer: defined exception path — pause, queue, or refuse with explanation — never guess on consequential actions.
+
+**Q: "How do you reassure a risk partner?"**
+Model answer: envelope specification, audit logs, sampling review, demotion triggers, and kill switch, demonstrated with pilot data.
+
+## Applying it
+
+Communicate the envelope to users in plain language. A settings surface that states what the agent may do unattended, what always needs approval, and what it will never do converts abstract trust into informed consent, and lets users tighten limits to their own comfort. Usage data from those settings — where users consistently loosen or tighten — is valuable product evidence about where your default envelope misjudges real risk tolerance.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Autonomy levels and autonomy envelope in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Levels L0 suggest to L4 autonomous; assign per task, not per product.
+- Envelope: action type, value, counterparty, data, time, confidence, rate.
+- Graduate on measured error rate and cost; demote automatically on signals.
+- Exception path designed as carefully as the happy path.
+- Log every autonomous action; sample-review continuously.
+- Error cost and reversibility set the level; demos do not.

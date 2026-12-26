@@ -7,66 +7,64 @@ order: 388
 
 > L11. Inference economics & vLLM for PMs (2026)
 
-## Why this matters
+## Definition
+Continuous batching (iteration-level scheduling) is the serving technique where requests join and leave the running batch at every token-generation step, rather than waiting for a fixed batch to finish entirely. As soon as one sequence emits its final token, a waiting request takes its slot in the next iteration. Combined with large batch sizes, it keeps the GPU saturated with useful work and is a primary reason modern serving engines achieve high throughput.
 
-Continuous batching: iteration-level scheduling and the latency/throughput dial is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Static batching is a bus that leaves only when every passenger has reached their stop — short-trip riders wait for the longest journey. Continuous batching is a bus where passengers board and alight at every stop: seats never travel empty, but a fuller bus also stops more often, slightly slowing each individual trip.
 
-## Core intuition
+## Diagram
 
-[P1] Requests join/leave the batch every step instead of waiting for completion. PM dial: bigger batches = cheaper tokens, worse per-user latency. Metrics: tokens/sec/GPU vs p95 latency; set batching policy by product tier. Interview: do the cost/latency maths live and state the product decision it drives. Learn focus: plain-terms mechanics plus TTFT/TPOT, throughput and cost-per-task calculations. Source: vLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/
+```text
+requests arrive continuously
+        |
+        v
+scheduler admits/evicts per iteration (not per request)
+        |
+   dial: throughput up  <-->  per-request latency up
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+LLM decode is memory-bandwidth-bound: generating one token requires reading all model weights, whether for 1 sequence or 64. Batching amortises that read across sequences, so throughput rises steeply with batch size until compute or KV-cache capacity binds. The cost is per-token latency: each iteration takes longer with more sequences, so time per output token (TPOT) degrades as batch grows. The scheduler's dial:
 
-## Deep dive
+```
+throughput ≈ batch_size ÷ iteration_time(batch_size)     # tokens/sec, rises then flattens
+TPOT       ≈ iteration_time(batch_size)                   # per-user speed, worsens with batch
+latency SLO + arrival rate → max sustainable batch → cost per token
+```
 
-- **[P1] Requests join/leave the batch every step instead of waiting for completion. PM dial** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Bigger batches = cheaper tokens, worse per-user latency. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Tokens/sec/GPU vs p95 latency** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Set batching policy by product tier. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Do the cost/latency maths live and state the product decision it drives. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Plain-terms mechanics plus TTFT/TPOT** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Throughput and cost-per-task calculations. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **VLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Prefill (prompt processing) is compute-heavy and can stall decode iterations if scheduled naively; chunked prefill addresses that separately. Scheduling policies add fairness and priority: first-come-first-served is simple but lets long generations monopolise slots; priority tiers let paid or interactive traffic preempt batch/offline work, enabling product tiers — premium users get small-batch low latency, free or background jobs fill remaining capacity at high batch. The PM owns this dial through SLOs: define p95 TPOT/TTFT per tier, let engineering tune max batch and scheduler settings to meet them at minimum cost, and revisit when traffic mix shifts. Queueing matters at saturation: when arrivals exceed service rate, waiting time explodes non-linearly, so capacity planning targets utilisation with headroom rather than 100%.
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a serving GPU at batch 8 delivers 900 output tokens/sec with TPOT 9ms; at batch 64 it delivers 3,400 tokens/sec with TPOT 19ms; at batch 128, 4,200 tokens/sec with TPOT 30ms. An interactive chat tier promising fluid streaming needs TPOT under ~25ms, so batch caps near 96 for that pool. A nightly summarisation job has no latency SLO and runs at batch 128+ on spare capacity, cutting its cost per token roughly 4× versus small-batch serving. Same hardware, two products, separated by a scheduling policy the PM specified.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Continuous batching: iteration-level scheduling and the latency/throughput dial into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Batching regime | Throughput | Per-user latency | Use |
+|---|---|---|---|
+| No/small batch | Low; GPU mostly idle | Best TPOT | Premium interactive, low volume |
+| Static batching | Medium; padding and straggler waste | Variable | Legacy serving |
+| Continuous, large batch | High; near GPU saturation | Degraded TPOT, queueing at peaks | Cost-sensitive, batch/offline |
+| Continuous + priority tiers | High overall | Protected for priority tier | Mixed free/paid or online/offline |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- **Throughput-maximal defaults:** batch tuned for tokens/sec while p95 latency breaches the product promise.
+- **Straggler monopolisation:** a few very long generations occupy slots; need length-aware scheduling or step budgets.
+- **Queueing cliff:** running at ~100% utilisation makes wait times explode with small arrival spikes; keep headroom.
+- **One pool for all tiers:** free-tier floods degrade paid latency; priority scheduling or separate pools.
+- **Benchmark mismatch:** vendor throughput at batch 256 quoted for a product whose SLO caps batch at 32.
 
-Suppose a team must apply Continuous batching: iteration-level scheduling and the latency/throughput dial under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Scheduling policy also encodes fairness between tenants: without per-tenant limits, one customer's batch flood fills the batch and degrades everyone's TPOT, a noisy-neighbour problem at token granularity. Token-bucket rate limits, weighted fair queueing, and per-tier batch pools are the standard defences. Long generations deserve explicit policy too — maximum output tokens per request by tier prevents a single runaway generation from occupying a slot for minutes. These are product rules with revenue consequences, so they belong in pricing and tier definitions, not buried in engine flags nobody reviews.
 
-## Follow-up questions to expect
-
-- How would you measure whether Continuous batching: iteration-level scheduling and the latency/throughput dial is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Why does batching make tokens cheaper?** A: Decode reads all weights per step regardless of batch size; more sequences per step amortise that memory traffic, raising tokens/sec per GPU until compute or KV capacity binds.
+**Q: What is the latency/throughput dial in product terms?** A: Bigger batches cut cost per token but slow each user's stream; tiers can price that difference explicitly.
+**Q: Chat p95 latency degrades at peak. Options?** A: Cap batch for the interactive pool, add priority scheduling, shed or queue batch work, add capacity, or route overflow to API — chosen by margin and SLO.
+**Q: How do you set max batch size?** A: From the latency SLO: largest batch whose p95 TPOT/TTFT still meets tier promises at expected arrival rates, verified under load test.
+**Q: Static versus continuous batching?** A: Continuous refills slots every iteration, eliminating straggler idle time; it is table stakes in modern engines.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Continuous batching: iteration-level scheduling and the latency/throughput dial in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Decode is bandwidth-bound; batching amortises weight reads across sequences.
+- Throughput rises with batch; TPOT worsens — the scheduler dial is a product decision.
+- Priority tiers: premium latency protected, batch work fills spare capacity.
+- Keep utilisation headroom; queueing delay explodes near saturation.
+- Benchmark throughput at the batch size your latency SLO actually allows.

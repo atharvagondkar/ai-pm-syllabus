@@ -7,59 +7,76 @@ order: 315
 
 > L4. AI economics, strategy & governance (2026)
 
-## Why this matters
+## Definition
 
-AI pricing is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+AI pricing is choosing what unit the customer pays for — seat, usage (tokens, calls, minutes), outcome (resolved ticket, completed task, recovered revenue), or hybrid — while protecting gross margin under variable AI COGS. Unlike classic SaaS, every additional use costs real money, heavy users can be loss-making, and value correlates with outcomes rather than logins. Pricing design, packaging, fair-use limits and FinOps budgets are therefore core product decisions, not finance afterthoughts.
 
-## Core intuition
+## Intuition
 
-AI pricing: seat vs usage vs outcome/resolution-based pricing, gross margin under AI COGS, FinOps budgets
+Seat pricing assumes near-zero marginal cost and value per human; AI breaks both. An agent working overnight for one seat creates value no headcount metric captures, while a power user burning frontier-model tokens on trivial tasks destroys margin. Outcome pricing aligns price with value and transfers performance risk to the vendor — attractive, but only if outcomes are measurable, attributable and hard to game. The right model depends on how measurable value is and how variable cost is.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+seat  ------ flat, predictable, weak link to value
+usage ------ per token/call, aligns cost, bill shock risk
+outcome ---- per resolution/task, aligns value, metering burden
+```
 
-- **Seat vs usage vs outcome/resolution-based pricing, gross margin under AI COGS, FinOps budgets** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+## How it works / Formal theory
 
-## How to reason about it in an interview
+Unit economics first:
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break AI pricing into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```
+gross_margin_per_customer = price - (inference + tools + infra + support + review)
+margin_at_p90_usage must stay positive, not just margin_at_mean
+```
 
-## Worked example (hypothetical)
+Model options. Seat: predictable, familiar procurement, misaligned when agents replace seats or usage varies wildly; needs fair-use caps. Usage: aligns with COGS, transparent for API-like products, but customers hate bill shock and may underuse value-creating features; needs budgets, alerts, committed tiers. Outcome/resolution: strongest value alignment (per resolved ticket, per booked meeting), requires agreed outcome definition, repeat-contact windows, attribution rules and audit rights. Hybrid: platform/seat base plus usage or outcome component, often the enterprise landing pattern. Value-based packaging tiers by capability, autonomy level, data access and support rather than raw tokens where possible.
 
-Suppose a team must apply AI pricing under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+FinOps as product surface: usage dashboards, per-team budgets, alerts at thresholds, model-tier controls for admins, and cost-per-outcome reporting customers can verify. Pricing experiments must watch quality perception: charging per resolution incentivises the vendor to resolve, but customers will audit definitions; charging per token incentivises verbosity nobody wants. Price declines in inference should be planned: share some with customers to expand usage, bank some as margin, and avoid contracts that freeze today's COGS assumptions for years.
 
-## Follow-up questions to expect
+Segmentation sharpens the design. Enterprises want predictability, procurement simplicity and budget caps; startups accept usage volatility for low entry cost; regulated buyers pay premiums for audit, residency and human oversight. Land-and-expand works when the entry tier proves outcome value cheaply and expansion units — more teams, channels, autonomy — are obvious. Grandfathering and price-change communication deserve planning before the first discount is signed, because AI COGS and model quality move fast enough that today's generous unlimited plan becomes tomorrow's margin emergency. Every pricing page promise is also an engineering requirement: metering accuracy, dispute handling and invoice explainability must be built, not improvised.
 
-- How would you measure whether AI pricing is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: a support-agent vendor charges $50/seat/month; a 20-seat customer pays $1,000 while the agent resolves 9,000 tickets monthly at $0.35 inference+tool cost each — COGS $3,150, deeply negative, and the customer plans to cut seats because the agent works. Repriced as $0.90 per verified resolution (no repeat contact in 7 days) with a $500 platform minimum: revenue $8,100 on 9,000 resolutions, COGS $3,150 plus support, healthy margin, and the customer's cost per resolution beats their $4.20 human baseline (all hypothetical). Contract defines resolution, exclusions, audit sampling and a monthly cap with alerts. Sales cycle lengthens over definitions, but renewals strengthen because value is on the invoice.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Model | Value alignment | Margin risk | Customer friction | Best for |
+|---|---|---|---|---|
+| Seat | Low when agents scale | Heavy-user losses | Low, familiar | Copilots augmenting staff |
+| Usage (tokens/calls) | Medium | Low, COGS passed through | Bill shock, underuse | APIs, developer products |
+| Outcome/resolution | High | Performance risk on vendor | Definition/audit disputes | Support, sales, ops agents |
+| Hybrid base + variable | High | Balanced | Moderate complexity | Enterprise platforms |
+| Unlimited flat | High perceived | Severe adverse selection | None until repricing | Rarely; only with tight scope |
+
+## Failure modes & traps
+
+- **Unlimited AI on seat pricing:** adverse selection by heaviest users; margin collapse.
+- **Mean-margin planning:** profitable on average, loss-making at p90 usage.
+- **Outcome definition games:** resolutions that re-contact, cherry-picked easy cases.
+- **Bill shock churn:** usage pricing without budgets/alerts.
+- **Token-price pass-through:** exposing COGS structure and inviting commoditisation.
+- **Frozen contracts:** multi-year prices while model costs and usage patterns shift.
+
+## Interview follow-ups
+
+**Q1. Price an AI support agent.** A: Outcome per verified resolution with repeat window, platform minimum, caps/alerts; fallback usage tier for unmeasurable work.
+
+**Q2. When is seat pricing still right?** A: Copilot value tied to individual productivity, usage variance modest, fair-use caps protecting p90 margin.
+
+**Q3. Protect gross margin?** A: Model COGS at p90 usage, routing/caching discipline, budgets, tiered autonomy, contract repricing clauses.
+
+**Q4. Customer fears bill shock.** A: Committed tiers, budget alerts, caps with graceful degradation, cost-per-outcome dashboards.
+
+**Q5. Inference prices fall 40%. Response?** A: Split between margin, price/usage expansion and quality upgrades; pre-plan in contract terms.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain AI pricing in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Price the unit of value: seat, usage, outcome, or hybrid — deliberately.
+- Margin must hold at p90 usage, not the mean.
+- Outcome pricing needs definition, repeat window, attribution, audit.
+- Budgets, alerts and caps are product features.
+- Never unlimited frontier inference on a flat seat.

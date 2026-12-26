@@ -7,65 +7,60 @@ order: 390
 
 > L11. Inference economics & vLLM for PMs (2026)
 
-## Why this matters
+## Definition
+Chunked prefill splits the processing of a long prompt into smaller chunks interleaved with decode steps for other requests, instead of running the entire prefill as one blocking operation. In mixed workloads — interactive chat sharing GPUs with document Q&A or agent steps carrying huge contexts — it prevents one large prompt from freezing token generation for everyone else, protecting tail latency at a small cost to peak throughput.
 
-Chunked prefill: mixing long prompts with decoding to protect latency is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A single customer ordering catering for 200 people should not close the coffee counter for twenty minutes. Chunked prefill is the kitchen interleaving the catering prep between regular orders: the big job finishes slightly later, and nobody's coffee goes cold meanwhile.
 
-## Core intuition
+## Diagram
 
-[P2] Splitting long prompt processing into chunks interleaved with decode stops one big prompt freezing everyone. PM relevance: tail-latency SLOs for mixed workloads (chat + document Q&A). Metrics: TTFT p95 under load. Interview: do the cost/latency maths live and state the product decision it drives. Learn focus: plain-terms mechanics plus TTFT/TPOT, throughput and cost-per-task calculations. Source: vLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/
+```text
+long prompt prefill --chunked--> interleaved with decode steps
+  decode of running requests keeps flowing (latency protected)
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Prefill is compute-bound and parallel across prompt tokens; decode is bandwidth-bound and sequential per token. A scheduler running a 32K-token prefill in one go may occupy the GPU for hundreds of milliseconds, during which every decoding sequence stalls — visible as streaming freezes and p95/p99 inter-token latency spikes. Chunked prefill caps prefill tokens per scheduling step (a token budget, e.g. mixing a chunk of prefill with the current decode batch up to a total budget), so decode iterations keep flowing:
 
-## Deep dive
+```
+step budget B tokens: allocate decode sequences first, fill remainder with prefill chunk
+stall per step ≈ time to process B tokens, bounded and predictable
+trade-off: slightly lower peak throughput, much better tail latency (p95/p99 TPOT, TTFT for others)
+```
 
-- **[P2] Splitting long prompt processing into chunks interleaved with decode stops one big prompt freezing everyone. PM relevance** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Tail-latency SLOs for mixed workloads (chat + document Q&A). Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **TTFT p95 under load. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Do the cost/latency maths live and state the product decision it drives. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Plain-terms mechanics plus TTFT/TPOT** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Throughput and cost-per-task calculations. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **VLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+The chunk size is the dial: smaller chunks smooth latency further but add scheduling overhead and can delay the long prompt's own TTFT; larger chunks approach the old blocking behaviour. Workload mix decides value: pure chat with short prompts gains little; mixed chat plus long-document or long-agent-context traffic gains a lot. It composes with continuous batching and prefix caching — cached prefix tokens need no prefill at all, shrinking the chunk problem. PM relevance is SLO design: if the product promises fluid streaming while also accepting 100K-token documents on the same fleet, chunked prefill (or separate pools) is how both promises coexist; measure inter-token latency percentiles under realistic mixed load, not in homogeneous benchmarks.
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a fleet serves chat (median prompt 600 tokens) plus document analysis (median 28K tokens). Without chunking, document prefills stall decode: chat p99 inter-token latency hits 1.4s, users see frozen streams, and complaints spike despite fine averages. Enabling chunked prefill with a step budget that reserves decode capacity brings chat p99 inter-token latency to 220ms; document TTFT rises from 2.1s to 2.6s median, acceptable for an analysis feature with progress UI. Overall throughput falls ~4%. The PM trade is explicit: 4% capacity for a streaming experience that does not freeze — and separate pools remain the fallback if document volume grows to dominate.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Chunked prefill: mixing long prompts with decoding to protect latency into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Approach | Tail latency (mixed load) | Throughput | Complexity |
+|---|---|---|---|
+| Full prefill blocking | Poor; decode stalls | Highest peak | None |
+| Chunked prefill | Protected p95/p99 | Slightly lower | Scheduler tuning |
+| Separate pools by workload | Protected by isolation | Utilisation loss per pool | Capacity management |
+| Prefill/decode disaggregation | Protected, specialised hardware | High at scale | Highest operational complexity |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- **Average-latency blindness:** means look fine while p99 streaming freezes; measure inter-token percentiles under mixed load.
+- **Chunk too small:** scheduling overhead and delayed long-prompt TTFT; tune budget against both SLOs.
+- **Homogeneous benchmarks:** tuning on chat-only load, then shipping document features onto the same fleet.
+- **Ignoring prefix cache interaction:** cached prefixes shrink prefill; size chunks for uncached reality.
+- **Fairness starvation:** endless decode priority starves long prefills; budgets must guarantee prefill progress.
 
-Suppose a team must apply Chunked prefill: mixing long prompts with decoding to protect latency under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Operationally, chunked prefill interacts with admission control: when many long prompts arrive together, the scheduler must decide whose chunks proceed and whose wait, which is a fairness and tiering decision disguised as a kernel parameter. Premium interactive tenants should see their decode protected first; batch document jobs absorb delay. Expose the relevant knobs — maximum prefill chunk, decode priority, per-tenant budgets — as policy the PM can reason about, and load-test the exact mix of prompt lengths production sends, including the pathological 95th-percentile document, before promising streaming quality in a contract.
 
-## Follow-up questions to expect
-
-- How would you measure whether Chunked prefill: mixing long prompts with decoding to protect latency is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Why do long prompts hurt other users?** A: Prefill is a large compute burst; run blocking, it stalls decode iterations for every concurrent sequence, spiking tail inter-token latency.
+**Q: Chunked prefill versus separate pools?** A: Chunking shares capacity efficiently with a small throughput cost; separate pools isolate completely but waste utilisation — choose by mix stability and SLO strictness.
+**Q: What do you measure to tune it?** A: p95/p99 inter-token latency and TTFT by workload class under realistic mixed load, plus throughput delta.
+**Q: When is chunking unnecessary?** A: Homogeneous short-prompt workloads, or where prefix caching already removes most prefill.
+**Q: Product implication for document features?** A: Progress UI and TTFT expectations can absorb slightly slower long-prompt starts in exchange for protecting interactive tiers.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Chunked prefill: mixing long prompts with decoding to protect latency in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Prefill = compute burst; decode = steady stream. Blocking prefill freezes streams.
+- Chunked prefill: token budget per step, decode protected, prefill interleaved.
+- Cost: small throughput loss and slower long-prompt TTFT; gain: tail latency.
+- Tune under mixed-load percentiles, not averages or homogeneous benchmarks.
+- Alternatives: separate pools, disaggregated prefill/decode at scale.

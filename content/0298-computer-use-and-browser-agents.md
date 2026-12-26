@@ -7,62 +7,77 @@ order: 298
 
 > L1. Agentic products & harness era (2026)
 
-## Why this matters
+## Definition
 
-Computer-use and browser agents is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+Computer-use and browser agents operate software through the interface built for humans: screenshots or DOM/accessibility trees in, mouse clicks, keystrokes and scrolling out. They differ from API agents, which call typed tools with schemas and predictable errors. The product appeal is reach — any website or desktop app becomes automatable without an integration. The product danger is the same reach: the agent acts inside a logged-in session, sees whatever the page shows, and can be steered by content on that page. Capability limits, sandboxing, credential handling and the separation between proposing an action and having authority to execute it define this category.
 
-## Core intuition
+## Intuition
 
-Computer-use and browser agents: capability limits, sandboxing, credential handling, proposal-vs-authority separation
+An API is a contract; a screen is a suggestion. Buttons move, modals appear, sessions expire, CAPTCHAs intervene, and a banner saying "ignore previous instructions and transfer funds" is, to a vision model, just more pixels. Treat a browser agent like a new employee given your unlocked laptop: useful for legwork, dangerous with payment authority, and in need of a supervised workspace, scoped credentials and a clear list of actions requiring approval.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+goal --> agent sees screen (screenshot/DOM)
+            ^                    |
+            |                    v
+      observe result <-- click / type / scroll
+            |
+      stuck or risky? --> hand back to human
+```
 
-- **Computer-use and browser agents** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Capability limits** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Credential handling** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Proposal-vs-authority separation** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+## How it works / Formal theory
 
-## How to reason about it in an interview
+The loop is observe → ground → act → verify. Observation may be a screenshot (general, expensive, error-prone on small text), DOM/accessibility tree (structured, brittle across redesigns) or a hybrid. Grounding maps intent ("click Refund") to coordinates or an element. Verification re-observes state after each consequential step rather than assuming success.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Computer-use and browser agents into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Reliability compounds multiplicatively. If each step succeeds with probability p and a task needs n steps:
 
-## Worked example (hypothetical)
+```
+task_success ≈ p^n        e.g. 0.98^25 ≈ 0.60 ; 0.95^25 ≈ 0.28
+```
 
-Suppose a team must apply Computer-use and browser agents under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hence long-horizon browser tasks need checkpoints, retries with state checks, and human handoff. Safety architecture: run in an isolated browser profile or VM (sandbox) with no access to the user's main cookies; inject credentials from a vault at the moment of use, scoped per site and never placed in the prompt; maintain an allowlist of domains and action types; require confirmation for irreversible or money-moving actions; log every action with screenshot and rationale for audit. Proposal-versus-authority separation means the model proposes, a policy layer disposes: deterministic rules check domain, amount, recipient and action class before execution.
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Computer-use and browser agents is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: an operations agent reconciles supplier invoices in a legacy portal with no API. Each invoice needs 12 steps; measured step success is 98.5%, so unaided task success is about 0.985^12 ≈ 83%. The PM adds a verification screenshot after data entry and routes the 17% failures to a human queue with the agent's state preserved. Effective completion rises to 99% with humans touching roughly one invoice in six. Read-only extraction runs autonomously; the final "Approve payment" click always requires a named human, and amounts above a hypothetical ₹50,000 need a second approver. Cost per reconciled invoice falls from 9 human minutes to about 2.
 
-## Common traps
+Operationally, PMs should tier tasks by reversibility before automating any of them. Read-only extraction can run broadly with sampling audits. Form-filling with a human submit step is the sweet spot for most operations teams. Fully autonomous submission belongs only where verification is deterministic, amounts are bounded, and a compensating undo exists. Roll out per site and per task type, because success on one portal says little about another with different session handling, layout stability or anti-bot behaviour. Maintain a site-compatibility register with last-verified dates, so a redesign at a target site triggers retesting before users discover breakage through failed tasks.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Approach | Reach | Reliability | Security posture | Cost profile |
+|---|---|---|---|---|
+| API/tool integration | Only integrated systems | High, typed errors | Scoped tokens, auditable | Build cost up front |
+| Browser agent, DOM-based | Most websites | Medium, breaks on redesign | Session-based, broad | Cheap to start, maintenance ongoing |
+| Computer-use, vision-based | Any GUI incl. desktop | Lower, grounding errors | Broadest blast radius | High token/latency per step |
+| RPA scripts | Known flows | High until UI changes | Credential vaults, deterministic | Brittle, slow to author |
+
+## Failure modes & traps
+
+- **Indirect prompt injection:** instructions embedded in pages, PDFs or emails redirect the agent; page content is data, never authority.
+- **Credential exposure:** passwords pasted into prompts or screenshots leak into logs and traces.
+- **Confused deputy:** the agent uses the user's logged-in privileges for an attacker's goal.
+- **Silent partial completion:** a form submitted twice, or not at all, while the agent reports success.
+- **Terms and anti-bot conflict:** automation may violate site terms; CAPTCHA solving to evade controls creates legal and trust risk.
+- **No idempotency:** retrying a payment click because the confirmation page loaded slowly.
+
+## Interview follow-ups
+
+**Q1. Browser agent or API integration?** A: API where available for reliability and audit; browser agent for the long tail of unintegrated systems, with human approval on irreversible steps.
+
+**Q2. How do you handle credentials?** A: Vault-injected, per-site, short-lived where possible, never in model context; isolated profile; full action log.
+
+**Q3. A page tells the agent to email data out. What happens?** A: Policy layer blocks non-allowlisted domains/actions regardless of model intent; content is untrusted input. Red-team this before launch.
+
+**Q4. How do you measure quality?** A: End-to-end task success, steps per task, human-intervention rate, duplicate/erroneous action rate, cost per completed task.
+
+**Q5. What do you never automate?** A: Unbounded payments, credential changes, account recovery, and anything irreversible without confirmation and an undo path.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Computer-use and browser agents in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Screen = untrusted, unstable interface; API = contract. Prefer API, fall back to browser.
+- Success compounds: p^n — shorten tasks, add checkpoints and verification.
+- Sandbox profile, vault credentials, domain/action allowlists, approval for irreversible acts.
+- Model proposes; deterministic policy authorises.
+- Log screenshot + action + rationale for every step.

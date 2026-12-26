@@ -7,65 +7,63 @@ order: 381
 
 > L10. Telemetry & observability for PMs (2026)
 
-## Why this matters
+## Definition
+Version attribution is the practice of stamping every trace, eval result, and feedback signal with the exact versions that produced it: prompt template version, model name and version, tool schema versions, skill or instruction-pack versions, retrieval index version, harness/agent-framework version, and experiment cohort. It makes quality changes localisable — when scores move, you can prove which component changed — and makes results reproducible months later.
 
-Version attribution: prompt, model, tool, skill and harness versions on every trace is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A lab notebook that does not record which reagent batch was used cannot explain why Tuesday's experiment differed. AI systems change through many small, frequent edits across prompts, models, and tools; without version stamps on every observation, every regression investigation starts from folklore.
 
-## Core intuition
+## Diagram
 
-[P1] Without version stamps, quality changes are undebuggable. PM requirement: every trace carries prompt/model/tool/harness versions and experiment cohort. Metrics: % traces fully attributed, regression localisation time. Interview: specify the telemetry and SLOs you would require before launching an AI feature. Learn focus: trace/metric design, attribution, SLOs, privacy controls and vendor evaluation.
+```text
+trace stamped: prompt vX + model vY + tool schema vZ
+             + skill vA + index vB + harness vC + cohort
+        |
+   score moves --> localise which component changed
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Treat the deployed system as a version tuple and log it immutably on the root span of every trace:
 
-## Deep dive
+```
+version_tuple = (prompt_v, model_id+version, tool_schema_v, skill_v,
+                 retrieval_index_v, harness_v, guardrail_v, experiment_arm)
+attribution coverage = traces with complete tuple / all traces   # target ≥99%
+regression localisation time = time from alert to implicated component
+```
 
-- **[P1] Without version stamps, quality changes are undebuggable. PM requirement** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Every trace carries prompt/model/tool/harness versions and experiment cohort. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **% traces fully attributed, regression localisation time. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Specify the telemetry and SLOs you would require before launching an AI feature. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Trace/metric design** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Attribution, SLOs** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Privacy controls and vendor evaluation** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Prompts and skills live in version control with semantic versions and changelogs; model versions are pinned where the provider allows, and where it does not, the provider's returned model identifier is logged per call so silent upgrades are at least detectable. Tool schemas version independently because a renamed parameter breaks agents as surely as a model swap. Retrieval index versions matter: re-embedding a corpus or changing chunking alters answers with no prompt change at all. Analysis patterns this unlocks: quality by version tuple (did the regression start exactly at prompt v43?), bisecting changes when several shipped together, canary comparisons with clean cohort separation, and eval results that cite the tuple they measured. Deployment practice follows: change one component at a time where feasible; when bundling is unavoidable, the tuple still lets you segment production data by what each user actually received. Rollback becomes precise — revert the implicated component, not the whole feature. The PM requirement is coverage and discipline: no unversioned prompt edits in production consoles, no "quick tweak" bypassing the tuple, and dashboards that default to splitting by version after every release.
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: task success drops from 87% to 81% on a Tuesday. Version-split dashboard shows the drop is confined to traces with retrieval_index_v18, shipped Monday evening; prompt and model versions are unchanged, and users still on index v17 (a staggered rollout) hold at 87%. The new index used larger chunks, diluting precise passages. Rollback of the index alone restores 86.5% within hours. Without attribution, the team would have spent days suspecting the model provider. Localisation time: 40 minutes, most of it confirming the split.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Version attribution: prompt, model, tool, skill and harness versions on every trace into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Practice | Localisation power | Overhead |
+|---|---|---|
+| No version stamps | Anecdote-driven debugging | Zero until the first incident |
+| Model version only | Catches provider swaps | Blind to prompt/tool/index changes — the frequent ones |
+| Full version tuple on traces | Bisect any component; clean canaries | Requires release discipline across teams |
+| Tuple + one-change-at-a-time deploys | Fastest, unambiguous attribution | Slower release cadence for bundled work |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- **Console edits:** prompts tweaked directly in a vendor UI with no version bump; the tuple lies by omission.
+- **Floating model aliases:** "latest" endpoints change behaviour silently; pin or log returned model IDs.
+- **Partial coverage:** subagents or background jobs emit traces without the tuple, hiding exactly the paths that break.
+- **Version without changelog:** knowing v43 shipped is useless without what changed in v43; link versions to diffs.
+- **Eval–production mismatch:** eval results recorded without the tuple cannot be compared with production quality later.
 
-Suppose a team must apply Version attribution: prompt, model, tool, skill and harness versions on every trace under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Attribution also protects the team in vendor and customer conversations: when a provider disputes that their model changed, logged model identifiers and quality-by-version splits are evidence; when a customer reports a regression, the tuple shows exactly what their tenant received and when. Retention of version metadata should outlive trace content — even after payloads are deleted for privacy, the tuple and outcome labels preserve the ability to analyse historical quality. Treat the tuple as part of the product's audit record, with the same care as financial logs.
 
-## Follow-up questions to expect
-
-- How would you measure whether Version attribution: prompt, model, tool, skill and harness versions on every trace is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Quality regressed overnight, nobody deployed. First checks?** A: Version splits: provider model ID changes, retrieval index rebuilds, tool schema updates, guardrail changes — then input-mix drift if versions are clean.
+**Q: What do you require from engineering before launch?** A: Complete version tuple on every trace with ≥99% coverage, pinned or logged model versions, prompt/skill versioning in source control, and version-split quality dashboards.
+**Q: Several changes must ship together. How do you stay safe?** A: Stagger by cohort where possible, keep per-component rollback ready, and rely on tuple segmentation to isolate effects in production data.
+**Q: Why version retrieval indexes?** A: Chunking, embedding model, or corpus changes alter answers as much as prompt edits; unattributed, they are invisible suspects.
+**Q: How do you enforce discipline?** A: Make the tuple automatic in the harness, block unversioned production edits by process and permissions, and report attribution coverage as a quality metric.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Version attribution: prompt, model, tool, skill and harness versions on every trace in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Log the full tuple: prompt, model, tools, skills, index, harness, guardrails, cohort.
+- Attribution coverage ≥99%; version-split dashboards after every release.
+- Pin model versions or log returned IDs to catch silent provider changes.
+- Link each version to its diff/changelog; keep per-component rollback.
+- No unversioned production prompt edits — ever.

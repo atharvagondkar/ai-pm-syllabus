@@ -7,64 +7,78 @@ order: 314
 
 > L4. AI economics, strategy & governance (2026)
 
-## Why this matters
+## Definition
 
-Inference economics is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+Inference economics is the unit-cost discipline of running models in production: cost per successful task (not per token), shaped by token pricing, prompt and semantic caching, model routing and cascades, batch versus realtime processing, context size, retries, and utilisation of provisioned capacity. For PMs it connects product design to gross margin: every feature choice — longer context, bigger model, more agent steps — is a cost decision multiplied by volume.
 
-## Core intuition
+## Intuition
 
-Inference economics: cost per successful task, token pricing, prompt/semantic caching, model routing/cascades, batch vs realtime
+Tokens are the raw material, but customers buy outcomes. A cheap model that fails and retries three times, escalates to a human, or churns the user is expensive; a pricier model that resolves in one pass can be cheaper per success. Likewise, sending 60k tokens of context to answer a question needing 4k is burning margin for worse quality. The PM's job is to engineer cost per successful outcome down without quietly taxing quality, latency or trust.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+cost/task = tokens x price/token + tools + retries + review
+                 |              |
+           context size     model tier / caching / batching
+        margin = price charged - cost per successful task
+```
 
-- **Inference economics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Cost per successful task** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Token pricing** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Prompt/semantic caching** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Model routing/cascades** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Batch vs realtime** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+## How it works / Formal theory
 
-## How to reason about it in an interview
+Core accounting:
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Inference economics into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```
+cost_per_success = (input_tokens x p_in + output_tokens x p_out + tool/infra cost
+                    + retry + escalation cost) / successful_tasks
+```
 
-## Worked example (hypothetical)
+Levers. (1) Model routing/cascades: classify difficulty; small model handles routine, escalate low-confidence or complex cases to frontier models. (2) Caching: prompt/prefix caching for stable system+policy text; semantic caching for near-duplicate queries (with correctness and permission care). (3) Context discipline: retrieve top-k, compact history, cap tool outputs. (4) Output discipline: structured, concise responses; stop sequences; smaller max tokens. (5) Batch versus realtime: asynchronous workloads (summaries, enrichment, evals) at batch discounts versus interactive latency needs. (6) Self-hosting economics: GPU utilisation, quantisation, speculative decoding versus API pricing at volume. (7) Retry and step budgets for agents: loop detection, max steps, verification only where value warrants.
 
-Suppose a team must apply Inference economics under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Watch second-order effects: routing classifiers err, caches serve stale or cross-permission answers, batch delays break freshness, and cost cuts that lower success raise cost per success. Always report cost alongside quality and latency per slice; a cheaper system that fails high-value tasks is a margin illusion. Forecast with volume scenarios and price-decline assumptions, and negotiate committed-use discounts only against predictable baseload.
 
-## Follow-up questions to expect
+Capacity planning adds a fixed-cost dimension when self-hosting or reserving throughput: provisioned capacity paid at low utilisation can exceed API costs, while under-provisioning creates latency queues at peak. Model peak-to-average ratios, autoscaling lag and cold starts explicitly. Also account for non-model costs that scale with inference: vector search, tool API fees, logging/trace storage, human review of low-confidence outputs, and support contacts from failures. A complete unit-cost model includes these, or the "cheap" architecture wins on token price and loses on total cost. Review the model quarterly as prices, traffic mix and model quality shift; last quarter's routing thresholds are rarely still optimal.
 
-- How would you measure whether Inference economics is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: a support agent handles 1M tasks/month on a frontier model at $0.24/task, 78% success: cost per success ≈ $0.31, monthly spend $240k. Redesign: router sends 65% routine tasks to a small model ($0.03/task, 76% success on that slice), 35% stay frontier; prefix caching cuts input cost 30% on frontier calls; context trimmed from 18k to 7k tokens. New blended cost ≈ 0.65×0.03 + 0.35×0.24×0.7 ≈ $0.078/task; success 77.5%; cost per success ≈ $0.10 (hypothetical). Monthly saving ≈ $162k at near-equal quality. The PM protects the win with slice gates: refund and complaint tasks bypass the small model regardless of router confidence.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Lever | Saving potential | Quality risk | Latency effect | Watch out |
+|---|---|---|---|---|
+| Routing/cascade | High | Misrouted hard cases | Lower average | Classifier errors, slice floors |
+| Prefix caching | Medium-high | Stale policy if unmanaged | Lower | Cache invalidation |
+| Semantic caching | Medium | Wrong/stale/cross-user answers | Much lower | Permission and freshness |
+| Context trimming | Medium | Missing evidence | Lower | Retrieval quality first |
+| Batch processing | High for async | None if freshness allows | Hours | SLA mismatch |
+| Self-hosting | High at steady volume | Ops burden | Tunable | Utilisation, GPU scarcity |
+
+## Failure modes & traps
+
+- **Cost per token vanity:** cheap tokens, expensive failures; measure per success.
+- **Router overreach:** hard/high-risk tasks sent to small models to hit savings targets.
+- **Cache correctness bugs:** stale prices, another user's answer, outdated policy.
+- **Retry storms:** agents looping on errors, multiplying cost per incident.
+- **Context bloat:** stuffing documents because window allows it.
+- **Committed-spend trap:** discounts locking in volume before product-market fit.
+
+## Interview follow-ups
+
+**Q1. Inference bill doubled. Diagnosis?** A: Decompose volume, tokens/task, model mix, retries, cache hit rate, success rate; find which term moved.
+
+**Q2. Cut cost 50% without hurting quality?** A: Routing with slice floors, prefix caching, context/output discipline, batch for async; verify with eval gates per slice.
+
+**Q3. API or self-host?** A: Compare at realistic utilisation including ops and peak capacity; API for spiky/uncertain, self-host for steady high volume with team to run it.
+
+**Q4. Semantic cache risks?** A: Stale, wrong-context and cross-permission answers; scope by user/permissions, TTLs, similarity thresholds, audit hits.
+
+**Q5. Metric on the exec dashboard?** A: Cost per successful task by slice, with quality and latency guardrails beside it.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Inference economics in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Optimise cost per successful task, never cost per token alone.
+- Route by difficulty with high-risk slice floors; cascade on low confidence.
+- Cache stable prefixes; trim context; discipline outputs.
+- Batch async work; reserve realtime for interactive value.
+- Include retries, escalation, tools and review in unit cost.

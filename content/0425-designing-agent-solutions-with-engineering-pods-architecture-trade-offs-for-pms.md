@@ -5,69 +5,72 @@ order: 425
 ---
 # Designing agent solutions with engineering pods: architecture trade-offs for PMs
 
-> L14. Forward Deployed Product Manager (FDPM) syllabus (2026)
+## Definition
 
-## Why this matters
+Designing agent solutions with engineering pods is the forward deployed PM's technical partnership role: making product-level architecture calls — model choice, retrieval versus fine-tuning versus agent workflow, context management, tool design, autonomy level and build-versus-buy per layer — with the lead engineer, balancing delivery velocity against extensibility. The PM need not write production code, but must reason about quality, cost, latency, reliability and eval design at a level that makes trade-offs explicit and prevents architecture by default.
 
-Designing agent solutions with engineering pods: architecture trade-offs for PMs is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Agent architecture is product strategy expressed in system diagrams. Choosing retrieval over fine-tuning decides how fresh knowledge can be; choosing an autonomous loop over a deterministic workflow decides failure modes and auditability; choosing a frontier model for every step decides unit economics. These are not implementation details to delegate entirely, because each encodes promises about quality, cost and risk made to the customer. The FDPM's craft is framing options with consequences, prototyping the riskiest assumption, and letting eval evidence arbitrate arguments that opinions cannot.
 
-[P0] FDPM makes product-level technical calls — model choice, retrieval/agent design, context management, build-vs-buy — as thought partner to lead engineer, balancing velocity vs extensibility. Metrics/risk: architecture rework rate, quality/cost/latency vs targets, delivery predictability. Interview: choose RAG vs fine-tune vs agent workflow for a customer problem. Learn focus: agent architecture patterns at PM depth, prototyping, eval hill-climbing. Source: Ode with Anthropic, Forward Deployed Product Manager posting (accessed Dec 2026) https://verith.co/job/6a864e61-f871-4a81-8ef8-f5ed2e657244
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+FDPM + engineering pod --> architecture trade-offs in customer env
+  constraints: data access, identity, latency, eval gates, rollout
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P0] FDPM makes product-level technical calls — model choice** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Retrieval/agent design** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Context management, build-vs-buy — as thought partner to lead engineer, balancing velocity vs extensibility. Metrics/risk** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Architecture rework rate** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Quality/cost/latency vs targets, delivery predictability. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Choose RAG vs fine-tune vs agent workflow for a customer problem. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Agent architecture patterns at PM depth** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Prototyping, eval hill-climbing. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Ode with Anthropic, Forward Deployed Product Manager posting (accessed Dec 2026) https://verith.co/job/6a864e61-f871-4a81-8ef8-f5ed2e657244** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Work through the recurring decisions. Knowledge access: retrieval (RAG) for changing, citable corpora; fine-tuning for behaviour, format and style; long context for bounded document sets; tools/APIs for live transactional data. Orchestration: deterministic workflow where steps are known and error cost is high; agent loop where the path depends on intermediate findings; hybrid with deterministic guardrails around model-directed segments. Model routing: frontier model for reasoning-heavy steps, smaller models for classification and extraction, with evals per step rather than only end-to-end. Context management: what enters the window, summarisation strategy, memory scope and retention. Autonomy: suggest, draft-for-approval, act-with-undo, act-autonomously, chosen per action by reversibility and error cost.
 
-## How to reason about it in an interview
+```
+step_cost     = tokens_in x price_in + tokens_out x price_out + tool_cost
+task_economics: sum(step_cost) / P(task_success)   # routing must lower this, not just tokens
+latency_budget: p95 end-to-end target allocated across retrieval, model and tool steps
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Designing agent solutions with engineering pods: architecture trade-offs for PMs into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Prototype to retire the largest unknown first, hill-climb against ground truth, and record architecture decisions with reversal triggers. Track rework rate, quality/cost/latency against targets and delivery predictability.
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply Designing agent solutions with engineering pods: architecture trade-offs for PMs under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a customer wants an agent resolving IT support tickets. Options: fine-tune on historical tickets, RAG over the knowledge base with tool access to account systems, or a fully autonomous agent. Historical tickets encode outdated fixes, so fine-tuning risks confident staleness; RAG keeps answers citable and current. You design a hybrid: deterministic intake and identity checks, retrieval plus a mid-tier model drafting resolutions, frontier model only for multi-system diagnosis, human approval before any account-changing action. Suppose routing cuts cost per resolved ticket from $0.90 to $0.34 while eval pass rate holds at 91%, and approval gates keep erroneous actions at zero in pilot. Architecture followed error cost, not fashion.
 
-## Follow-up questions to expect
+Documentation of architecture decisions is a delivery asset, not bureaucracy: a short record of options considered, evidence used and reversal triggers lets new engineers, customer reviewers and future FDPMs understand why the system looks as it does. It also speeds security review, because data flows, autonomy boundaries and human approval points are already articulated. Review these records at each expansion phase, when volume or use-case changes may invalidate earlier assumptions.
 
-- How would you measure whether Designing agent solutions with engineering pods: architecture trade-offs for PMs is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
 
-## Common traps
+| Decision | Option A | Option B | Deciding factor |
+| --- | --- | --- | --- |
+| Knowledge | RAG: fresh, citable | Fine-tune: behaviour, format | Knowledge volatility vs style needs |
+| Orchestration | Deterministic workflow | Agent loop | Path predictability, error cost |
+| Models | Single frontier model | Routed tiers | Cost per successful task |
+| Autonomy | Draft for approval | Act autonomously | Reversibility, blast radius |
+| Context | Full history in window | Summarised, scoped memory | Cost, privacy, relevance |
+| Build vs buy | Custom runtime | Managed platform | Differentiation, speed, lock-in |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Autonomy by default:** agent loops where a deterministic workflow is cheaper, safer and auditable.
+- **Fine-tuning stale knowledge:** baking changing facts into weights instead of retrieving them.
+- **Frontier model everywhere:** unit economics destroyed by using the largest model for classification steps.
+- **End-to-end evals only:** no per-step measurement, so failures cannot be localised.
+- **Architecture without reversal triggers:** decisions locked in with no stated evidence that would change them.
+
+## Interview follow-ups
+
+**Q: Choose RAG versus fine-tune versus agent workflow for a customer problem.** A: RAG for volatile citable knowledge, fine-tuning for behaviour and format, agent loops only where the path is genuinely data-dependent; hybridise with deterministic guardrails by error cost.
+
+**Q: How do you work with the lead engineer without overstepping?** A: Own problem framing, trade-off criteria and eval evidence; co-own architecture options; leave implementation design to engineering.
+
+**Q: Cost per task is too high — levers?** A: Model routing, context trimming, caching, smaller models for simple steps, and reducing retries through better tool design, each verified against evals.
+
+**Q: How much autonomy do you grant?** A: Per action, by reversibility and error cost: suggest, draft, act-with-undo, then autonomous only with measured reliability.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Designing agent solutions with engineering pods: architecture trade-offs for PMs in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Architecture calls are product promises: quality, cost, latency, risk.
+- RAG for fresh knowledge, fine-tune for behaviour, tools for live data.
+- Deterministic where path is known; agent loop where it is not; hybridise.
+- Route models by step; optimise cost per successful task.
+- Autonomy per action by reversibility and error cost; evals arbitrate.

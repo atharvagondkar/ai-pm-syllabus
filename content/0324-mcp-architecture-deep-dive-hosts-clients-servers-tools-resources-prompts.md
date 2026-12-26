@@ -7,67 +7,82 @@ order: 324
 
 > L5. Agent protocols & interoperability deep dive (2026)
 
-## Why this matters
+## Definition
 
-MCP architecture deep dive: hosts, clients, servers, tools/resources/prompts is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+The Model Context Protocol (MCP) standardises how AI applications connect to external tools, data and workflows. Its architecture has three roles: the host (the AI application the user interacts with, e.g. an assistant or IDE), clients (connectors inside the host, one per server connection), and servers (programs exposing capabilities). Servers offer three primitives: tools (model-invoked actions), resources (application/user-selected data), and prompts (reusable, user-invoked templates). For PMs, MCP is becoming the integration surface customers ask for; primitive choices shape UX, permissions and pricing.
 
-## Core intuition
+## Intuition
 
-[P0] Why PMs care: MCP is becoming the integration surface customers ask for; tool vs resource vs prompt choices shape UX, permissions and pricing. Metrics/risk: tool-call success, consent friction, over-broad scopes. Interview: design an MCP server for a fintech product. Learn: primitives, transports, capability negotiation. Source: MCP project, 'The 2026-07-28 Specification' (2026-07-28) https://blog.modelcontextprotocol.io/posts/2026-07-28/
+Before MCP, every AI app hand-built integrations to every system — an M×N problem. MCP turns it into M+N: build a server once, any compliant host can use it; build a host once, it gains an ecosystem. The subtlety is control: who decides invocation — model, application or user — determines consent UX, safety and who can be charged. Choosing a primitive is therefore a product decision disguised as an API decision.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
++--------------------------------------------------+
+| HOST (app: UX, model, consent, policy)           |
+|   client A          client B          client C   |
++------|----------------|----------------|---------+
+       v                v                v
+   MCP server       MCP server       MCP server
+   tools (model) / resources (app) / prompts (user)
+```
 
-- **[P0] Why PMs care** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **MCP is becoming the integration surface customers ask for** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Tool vs resource vs prompt choices shape UX** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Permissions and pricing. Metrics/risk** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Tool-call success** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Consent friction, over-broad scopes. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Design an MCP server for a fintech product. Learn** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Transports, capability negotiation. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **MCP project, 'The 2026-07-28 Specification' (2026-07-28) https://blog.modelcontextprotocol.io/posts/2026-07-28/** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+## How it works / Formal theory
 
-## How to reason about it in an interview
+The host manages user experience, model calls, consent and policy; it instantiates a client per server, maintaining isolation between servers. Clients and servers exchange JSON-RPC messages over transports such as stdio (local processes) or streamable HTTP (remote servers). Capability declaration is version-dependent: pre-2026-07-28 revisions negotiate at connection time via the `initialize` handshake, while 2026-07-28 removes the handshake and protocol-level sessions -- each request carries version/identity/capabilities in `_meta`, with optional `server/discover` to learn capabilities up front; servers list their tools/resources/prompts with schemas and descriptions the model or UI can discover.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break MCP architecture deep dive: hosts, clients, servers, tools/resources/prompts into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Primitive semantics:
 
-## Worked example (hypothetical)
+```
+tools     -> model-controlled actions with input schemas; side effects possible
+resources -> app/user-controlled data identified by URI; read-oriented context
+prompts   -> user-controlled templates surfaced in UI (slash commands etc.)
+```
 
-Suppose a team must apply MCP architecture deep dive: hosts, clients, servers, tools/resources/prompts under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Design guidance: actions that change state belong in tools with tight schemas, idempotency where possible, and annotations signalling read-only/destructive/open-world behaviour so hosts can gate consent. Data the user or app selects belongs in resources — files, records, dashboards — avoiding model fishing expeditions. Repeatable workflows users explicitly trigger belong in prompts. Tool description quality is product copy for a model reader: vague descriptions cause wrong-tool selection; overlapping tools cause confusion; dozens of tools bloat context and degrade selection accuracy, so scope servers narrowly and paginate/filter tool lists where the host supports it.
 
-## Follow-up questions to expect
+PM metrics and risks: tool-call success rate, wrong-tool rate, consent friction (approval prompts per task, abandonment), over-broad scopes granted, latency added per call, and cost per successful task. Pricing can attach per server seat, per tool call, or bundled platform access. Security posture: servers are code with credentials; hosts must sandbox local servers, scope remote-server authorisation, and treat tool results as untrusted content. Source for protocol direction: MCP project, "The 2026-07-28 Specification" (2026-07-28), https://blog.modelcontextprotocol.io/posts/2026-07-28/
 
-- How would you measure whether MCP architecture deep dive: hosts, clients, servers, tools/resources/prompts is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Ecosystem dynamics matter commercially. Hosts compete on the quality of their server catalogue and consent UX; server builders compete on reliability, description quality and trust signals. A PM shipping an MCP server should plan discovery (registry listing, documentation, examples), versioning (tool schema changes break model behaviour silently), and support boundaries when hosts misuse tools. Instrument server-side analytics — calls per tool, error classes, client/host mix — while respecting that hosts own the user relationship and much of the telemetry. The integration surface is also a pricing surface: metered tool calls create a natural usage unit, but only if value per call is legible to the buyer.
 
-## Common traps
+## Worked example
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+Hypothetical: a fintech designs an MCP server for payment operations. Tools: `get_payment_status` (read-only), `initiate_refund` (destructive, capped, requires host-side approval), `search_transactions` (read-only, scoped). Resources: `payments://policies/refund-policy` and account statements the user attaches. Prompts: "Reconcile this week" template guiding a multi-step workflow. Early version exposes 38 tools mirroring the internal API; wrong-tool rate is 14% and consent prompts exhaust users. Redesign to 9 task-shaped tools with precise descriptions and read-only annotations cuts wrong-tool rate to 4% and approvals per task from 6 to 1.5 (hypothetical). The lesson: mirror user tasks, not internal endpoints.
+
+## Comparisons & trade-offs
+
+| Primitive | Controlled by | Side effects | Consent pattern | Example |
+|---|---|---|---|---|
+| Tool | Model | Possible, must gate | Per-call or policy approval | Initiate refund |
+| Resource | App/user | None, read context | Selection/attachment | Policy document, statement |
+| Prompt | User | Via resulting conversation | Explicit invocation | "Reconcile this week" |
+| Plain API (non-MCP) | Developer code | As designed | App-level auth | Backend integration |
+
+## Failure modes & traps
+
+- **Tool sprawl:** mirroring whole APIs; selection accuracy and context collapse.
+- **Vague descriptions:** model guesses purpose; wrong-tool calls and unsafe arguments.
+- **State-changing tools without gates:** destructive actions lacking approval annotations.
+- **Resource/tool confusion:** data exposed as tools invites model fishing; actions hidden as resources break UX.
+- **Over-broad scopes:** server credentials exceeding task needs.
+- **Unversioned schema changes:** hosts and models break silently.
+
+## Interview follow-ups
+
+**Q1. Design an MCP server for a fintech product.** A: Task-shaped tools with privilege annotations, resources for policy/statements, prompts for workflows, scoped auth, consent for destructive calls, success/consent metrics.
+
+**Q2. Tool vs resource vs prompt?** A: Model-invoked action, app/user-selected data, user-invoked template — control determines consent and safety.
+
+**Q3. Host vs client vs server?** A: Host owns UX/model/policy; client is per-server connector inside host; server exposes primitives.
+
+**Q4. Why not just APIs?** A: MCP gives discovery, schemas, consent patterns and ecosystem reach; APIs remain right for deterministic backend integration.
+
+**Q5. Pricing an MCP server?** A: Per-seat platform, per-call metering, or bundled; align with value per successful task and consent friction.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain MCP architecture deep dive: hosts, clients, servers, tools/resources/prompts in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Host = app + policy; client = per-server connector; server = capability provider.
+- Tools (model acts), resources (data selected), prompts (user invokes).
+- Task-shaped, few, well-described tools beat API mirrors.
+- Annotate read-only/destructive; gate side effects with consent.
+- Metrics: tool success, wrong-tool rate, consent friction, cost per success.

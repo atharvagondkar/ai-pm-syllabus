@@ -7,66 +7,61 @@ order: 397
 
 > L11. Inference economics & vLLM for PMs (2026)
 
-## Why this matters
+## Definition
+The LLM serving-stack landscape includes vLLM (broad open-source serving), SGLang (optimised for structured generation and complex prompting programs), TensorRT-LLM (NVIDIA's high-performance inference library), NVIDIA Dynamo (datacentre-scale orchestration of disaggregated serving), and llama.cpp (efficient local/edge inference, including CPU and consumer GPUs). PM awareness means knowing each niche well enough to challenge engineering and vendor choices, and to benchmark on your workload rather than trusting published charts.
 
-Serving-stack landscape awareness: SGLang, TensorRT-LLM, Dynamo, llama.cpp vs vLLM is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+These are vehicle classes, not rivals for one job: a delivery van, a race car, a fleet-management system, and a bicycle. Asking "which is best?" without the route — model, hardware, latency SLO, workload shape — guarantees a confident wrong answer.
 
-## Core intuition
+## Diagram
 
-[P2] Know the alternatives' niches (structured generation, NVIDIA-optimised serving, datacentre orchestration, edge/local) to challenge vendor/eng choices. PM skill: benchmark on your workload, not vendor charts; watch lock-in and model-support lag. Interview: do the cost/latency maths live and state the product decision it drives. Learn focus: plain-terms mechanics plus TTFT/TPOT, throughput and cost-per-task calculations. Source: vLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/
+```text
+vLLM | SGLang | TensorRT-LLM | Dynamo | llama.cpp (edge)
+  choose on: model support, latency/throughput, ops burden, licence
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Differentiate on dimensions a PM can interrogate. Model support breadth and day-one lag for new architectures: broad engines cover more models sooner; optimised stacks may lag or require conversion. Hardware affinity: TensorRT-LLM and Dynamo assume NVIDIA datacentre GPUs and extract maximum performance there; llama.cpp targets CPUs, Apple silicon, and consumer GPUs with aggressive quantisation formats. Workload fit: SGLang's strengths include structured/constrained generation and program-like prompting with shared prefixes; vLLM is the general-purpose default with strong batching, paging, and prefix caching; Dynamo-class systems orchestrate disaggregated prefill/decode and KV-aware routing across large fleets. Operational surface: deployment complexity, observability hooks, autoscaling integration, community/maintenance health, and hiring familiarity. The evaluation method is invariant across stacks:
 
-## Deep dive
+```
+benchmark = your model + your prompt/output length distribution + your concurrency
+report    = TTFT/TPOT percentiles, throughput at SLO, cost per successful task,
+            quality parity check (kernels/quantisation can shift outputs)
+```
 
-- **[P2] Know the alternatives' niches (structured generation, NVIDIA-optimised serving** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Datacentre orchestration, edge/local) to challenge vendor/eng choices. PM skill** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Benchmark on your workload, not vendor charts** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Watch lock-in and model-support lag. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Do the cost/latency maths live and state the product decision it drives. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Plain-terms mechanics plus TTFT/TPOT** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Throughput and cost-per-task calculations. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **VLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Vendor charts typically use favourable sequence lengths, batch sizes, and precision; a 2× claim at batch 256 and short outputs may invert at your batch 24 with long documents. Lock-in assessment: model format conversions, custom kernels, and orchestration dependencies raise switching costs; OpenAI-compatible APIs at the boundary contain application-level lock-in even when the engine differs. Roadmap risk cuts both ways: betting on a fast-moving stack gains features early and absorbs breaking changes; the PM tracks release cadence and support model as product risk.
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a team must choose serving for two products. Product A: cloud chat on NVIDIA GPUs, high concurrency, strict TPOT — vLLM and TensorRT-LLM are benchmarked on production-like traffic; TensorRT-LLM shows 18% higher throughput at SLO but requires model conversion steps that delayed a recent model upgrade by two weeks in a sister team. Product B: offline desktop assistant — llama.cpp with INT4 quantisation runs acceptably on target laptops, something no datacentre stack addresses. Decision: vLLM for A (operational simplicity and model agility outweigh 18% throughput at current scale, revisit at 5× volume), llama.cpp for B. The decision record states the revisit trigger, so the choice is a dated hypothesis, not tribal loyalty.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Serving-stack landscape awareness: SGLang, TensorRT-LLM, Dynamo, llama.cpp vs vLLM into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Stack | Niche | Strength | Watch out |
+|---|---|---|---|
+| vLLM | General cloud serving | Broad models, batching, prefix cache, community | Peak performance may trail vendor stacks |
+| SGLang | Structured generation, complex prompts | Constrained decoding, prefix sharing | Smaller ecosystem than vLLM |
+| TensorRT-LLM | NVIDIA datacentre performance | Maximum throughput/latency on NVIDIA | Conversion workflow, NVIDIA lock-in |
+| Dynamo-class | Fleet orchestration, disaggregation | Datacentre-scale efficiency | Complexity justified only at scale |
+| llama.cpp | Edge/local/CPU | Runs anywhere, quantised formats | Datacentre throughput not the goal |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- **Chart-driven selection:** vendor benchmarks at alien batch/sequence settings deciding a fleet architecture.
+- **Ignoring model-support lag:** chosen stack cannot serve the next model for weeks after release.
+- **Quality drift by kernel:** quantisation/kernel differences shift outputs; rerun eval gates per stack.
+- **Lock-in by conversion:** proprietary model formats and orchestration making exit a re-platforming project.
+- **Scale mismatch:** datacentre orchestration adopted for a handful of GPUs, or edge engine stretched into fleet serving.
 
-Suppose a team must apply Serving-stack landscape awareness: SGLang, TensorRT-LLM, Dynamo, llama.cpp vs vLLM under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Team capability is part of the stack decision: an engine nobody on the team has operated carries ramp-up and on-call risk that belongs in the comparison alongside throughput. Community health matters similarly — release cadence, issue responsiveness, and the breadth of models supported predict whether next quarter's model works on day one. Revisit the choice on triggers rather than anniversaries: volume multiplying, new hardware generation, a model architecture your stack supports late, or structured-generation requirements emerging. A serving stack is a renewable decision, and the benchmark harness you built for selection becomes the regression test for every future switch.
 
-## Follow-up questions to expect
-
-- How would you measure whether Serving-stack landscape awareness: SGLang, TensorRT-LLM, Dynamo, llama.cpp vs vLLM is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: How do you choose a serving stack?** A: Benchmark candidates on your model, length distribution, and concurrency at your latency SLO; compare cost per successful task, model-support lag, operations, and lock-in; record revisit triggers.
+**Q: vLLM versus TensorRT-LLM?** A: General-purpose breadth and agility versus NVIDIA-optimised peak performance with conversion overhead; scale and upgrade cadence decide.
+**Q: Where does SGLang fit?** A: Structured/constrained generation and program-like multi-call prompting where its runtime optimisations shine.
+**Q: When llama.cpp?** A: On-device/edge/local inference, CPU or consumer hardware, privacy/offline requirements.
+**Q: What is Dynamo-class tooling for?** A: Orchestrating disaggregated serving across large GPU fleets; complexity pays at datacentre scale.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Serving-stack landscape awareness: SGLang, TensorRT-LLM, Dynamo, llama.cpp vs vLLM in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Niches: vLLM general, SGLang structured, TensorRT-LLM NVIDIA peak, Dynamo fleet orchestration, llama.cpp edge.
+- Benchmark your workload at your SLO; vendor charts do not transfer.
+- Compare cost per successful task, model-support lag, ops burden, lock-in.
+- OpenAI-compatible boundary contains application lock-in.
+- Record decision + revisit trigger (volume, hardware, model change).

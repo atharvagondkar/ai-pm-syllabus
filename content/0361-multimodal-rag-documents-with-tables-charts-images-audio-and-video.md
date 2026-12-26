@@ -5,69 +5,78 @@ order: 361
 ---
 # Multimodal RAG: documents with tables, charts, images, audio and video
 
-> L8. RAG family & knowledge architectures (2026)
+## Definition
 
-## Why this matters
+Multimodal RAG retrieves evidence across media types — text, tables, charts, images, scanned documents, audio and video — and grounds generated answers in the relevant pieces, with citations appropriate to each modality. Ingestion must parse layout (which caption belongs to which figure, which table cell sits under which header), embed or transcribe non-text content, and preserve pointers back to pages, timestamps and regions so users can verify claims that came from a chart or a video segment, not just a paragraph.
 
-Multimodal RAG: documents with tables, charts, images, audio and video is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Real enterprise knowledge is not clean paragraphs. The decisive fact sits in a table footnote, a chart's inflection, a diagram label, a recorded call at minute 14, or a scanned signature page. Text-only RAG over such corpora answers from the surrounding prose and misses — or invents — the actual evidence. Multimodal retrieval treats every artefact as potentially decisive evidence, and the product challenge is proving it: a citation to "the chart on page 12" that highlights the right bars is trust; a paragraph citation for a number that came from a chart is theatre.
 
-[P1] Retrieval over mixed-media corpora: layout-aware parsing, image/table embeddings, timestamped video segments. PM angle: citation UX for non-text evidence, ingestion cost, eval design per modality. Metrics: groundedness by modality. Interview: choose and defend this knowledge architecture for a stated corpus, freshness and permission profile. Learn focus: how it works, where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+PDF/tables/charts/images/audio --> parse + embed per modality
+        |
+        v
+multimodal index --> retrieve chunks+figures --> answer with sources
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P1] Retrieval over mixed-media corpora** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Layout-aware parsing** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Image/table embeddings, timestamped video segments. PM angle** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Citation UX for non-text evidence** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Ingestion cost, eval design per modality. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Groundedness by modality. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Choose and defend this knowledge architecture for a stated corpus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Freshness and permission profile. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Ingestion pipelines per modality: layout-aware PDF parsing extracting text blocks, tables (structure preserved as markdown/HTML or cell graphs), figures with captions; OCR for scans; image embeddings or vision-model descriptions for diagrams/photos; speech-to-text with speaker diarisation and timestamps for audio; scene/segment indexing for video. Retrieval may be unified (shared embedding space) or federated (per-modality indexes, fused rankings). Generation receives mixed evidence — text chunks, table structures, image inputs for vision-capable models, transcript segments — and must cite each claim to its source artefact and location.
 
-## How to reason about it in an interview
+```
+groundedness by modality = supported claims / claims, sliced per modality
+ingestion cost per doc = parsing + OCR/ASR + embedding + storage
+citation precision = citations pointing at actual evidence / total citations
+retrieval recall sliced by modality (table questions, chart questions...)
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Multimodal RAG: documents with tables, charts, images, audio and video into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+PM decisions: which modalities justify ingestion cost (transcribing 10,000 hours of calls versus indexing their summaries), fidelity choices (table as image to a vision model versus parsed structure), eval design per modality (question sets whose answers live only in charts/tables/timestamps), and citation UX per type — page highlights, table cell highlighting, audio/video timestamp deep-links. Permissions and freshness apply per artefact, complicated when one document contains mixed-sensitivity figures.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply Multimodal RAG: documents with tables, charts, images, audio and video under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: an engineering-standards assistant over 40,000 PDFs dense with tables and diagrams. Text-only RAG: 63% correct overall, but only 38% on table-lookup questions and 44% on diagram questions. Multimodal pipeline: layout parsing with table structure extraction, figure captioning plus image embeddings, page-region citations. Hypothetical result: 81% overall, table questions 78%, diagram questions 71%, ingestion cost $0.11/page one-time, query latency +400ms. Citation click-through rises because highlights land on the exact table rows. The remaining gap is scanned legacy drawings, where OCR quality caps everything — flagged as a corpus-digitisation decision, not a model problem.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Multimodal RAG: documents with tables, charts, images, audio and video is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Approach | Tables/charts | Images/video | Cost | Citation quality |
+|---|---|---|---|---|
+| Text extraction only | Structure lost | Ignored | Lowest | Paragraph-level |
+| OCR + text RAG | Flattened text | Captions only | Low | Page-level |
+| Layout-aware + table parsing | Structure preserved | Figure indexing | Medium | Cell/region-level |
+| Vision-model over page images | Read visually | Native | High per query | Region if grounded |
+| Full multimodal indexes | All modalities | Audio/video segments | Highest ingestion | Timestamp/region deep-links |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Flattened tables:** cells concatenated into word salad; numeric answers become guesswork.
+- **Caption detachment:** figure retrieved without its caption or axis labels, misread confidently.
+- **Citation mismatch:** number sourced from a chart, citation points at nearby prose.
+- **Ingestion-cost blowout:** transcribing/embedding everything before proving users ask those questions.
+- **Modality-blind evals:** aggregate score hides catastrophic chart/table performance.
+
+## Interview follow-ups
+
+**Q: How do you prioritise modalities?** A: Analyse where answers actually live in the corpus and what users ask; ingest expensive modalities only where question demand and evidence density justify cost.
+
+**Q: Table as parsed structure or page image to a vision model?** A: Parsed structure for precise lookup/computation and cheap retrieval; vision for layout-heavy or scanned tables; often both, cross-checked.
+
+**Q: How do citations work for video/audio?** A: Timestamped segments with deep-links to the moment, transcript excerpt shown, speaker identified where diarisation allows.
+
+**Q: How do you evaluate multimodal RAG?** A: Question sets sliced by evidence modality, groundedness and citation precision per slice, against text-only baseline.
+
+**Q: Biggest ingestion trap?** A: Losing layout relationships — captions, headers, footnotes — during parsing; retrieval cannot recover structure ingestion destroyed.
+
+## Operating notes
+
+Budget ingestion by modality with usage evidence: track which artefact types actually get retrieved and cited, and stop paying to transcribe or embed collections nobody queries. Sample parsing quality per document class — table structure accuracy, caption attachment, OCR error rate — because ingestion defects masquerade as retrieval failures downstream. Keep original artefacts addressable so citations can highlight regions and timestamps, and test those deep-links in evals. When new modalities are added, require modality-sliced question sets before launch claims are made about coverage.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Multimodal RAG: documents with tables, charts, images, audio and video in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Evidence lives in tables, charts, images, audio, video — ingest structure, not just text.
+- Layout-aware parsing; preserve captions, headers, timestamps, regions.
+- Citations must point at the actual artefact: cell, region, timestamp.
+- Slice evals and groundedness by modality; aggregates lie.
+- Spend ingestion budget where questions and evidence density justify it.

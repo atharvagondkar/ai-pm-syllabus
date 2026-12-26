@@ -5,69 +5,78 @@ order: 351
 ---
 # Failure recovery UX: retries, rollback, escalation, graceful degradation
 
-> L7. Agent harness, context & memory deep dive (2026)
+## Definition
 
-## Why this matters
+Failure recovery UX is the designed behaviour of an agent when things go wrong: tool errors, timeouts, wrong results, policy blocks, exhausted budgets, and its own mistakes. It covers retry policy (how often, with what backoff, visible how), rollback and compensating actions (undoing or offsetting completed steps), escalation to humans with context handover, and graceful degradation (delivering partial value honestly instead of failing whole or fabricating completion). Users judge agents disproportionately by failure behaviour, because failure is when trust is tested.
 
-Failure recovery UX: retries, rollback, escalation, graceful degradation is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Airlines are not loved for sunny-day flights; they are remembered for how a cancellation was handled — rebooked proactively with a meal voucher, or abandoned at a gate with a shrug. Agents fail constantly at small scale: APIs time out, documents are missing, instructions are ambiguous. A product that retries sensibly, says what happened in plain language, offers the partial result, and hands a human the full story feels competent. One that spins silently, repeats the same error, or cheerfully invents success feels dangerous — and gets its permissions revoked.
 
-[P0] Users judge agents by failure behaviour. PM design: retry budgets, compensating actions/rollback, human escalation with context handover, honest progress states. Metrics: recovery rate, escalation resolution time, repeat-contact rate. Interview: design the harness behaviour for a high-stakes, long-running agent task. Learn focus: harness mechanics, reliability design, and user-facing failure/approval UX.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+failure --> retry (bounded) --> fallback / degrade --> escalate
+                |                    |                     |
+                +---- user sees status + undo path --------+
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P0] Users judge agents by failure behaviour. PM design** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Retry budgets** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Compensating actions/rollback** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Human escalation with context handover, honest progress states. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Recovery rate** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Escalation resolution time, repeat-contact rate. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Design the harness behaviour for a high-stakes, long-running agent task. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Harness mechanics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Reliability design, and user-facing failure/approval UX** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Classify failures before designing responses. **Transient** (timeout, rate limit): retry with exponential backoff and jitter, bounded attempts, idempotency protection. **Permanent** (invalid input, missing permission): stop, explain, ask or escalate — retrying is waste. **Partial** (3 of 5 sources retrieved): deliver degraded result with gaps labelled. **Self-inflicted** (wrong booking made): compensating action — cancel, refund, correct — with user notification. Escalation packages context: goal, steps taken, evidence, error, and what decision is needed, so humans start where the agent stopped, not from zero.
 
-## How to reason about it in an interview
+```
+recovery rate = tasks eventually succeeding after a failure / tasks with failures
+retry budget: max attempts k, backoff b*2^i + jitter, total time cap
+escalation quality = human resolution without re-asking user for known facts
+repeat-contact rate = users returning about same issue within 7 days
+honest-progress: every state shown to user maps to a real system state
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Failure recovery UX: retries, rollback, escalation, graceful degradation into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Progress communication is part of recovery: honest states ("waiting on vendor", "retrying, attempt 2 of 3", "blocked on your approval") beat a spinner that implies progress. Error messages should name consequence and next step, not stack traces: "Payment didn't go through; no charge was made; retry or use another card?" PMs own the taxonomy, budgets, copy and escalation thresholds; engineering owns mechanisms. Recovery behaviour needs evals too — fault injection in testing, measuring recovery rate per failure class.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply Failure recovery UX: retries, rollback, escalation, graceful degradation under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a travel-booking agent. V1 failure behaviour: silent retries, generic "something went wrong", full restart on error. Metrics: recovery rate 31%, repeat-contact rate 18%, users abandoning after first failure 44%. V2: classified retries (3 attempts, backoff, idempotent booking calls), partial itineraries delivered with missing leg flagged, compensating cancellation when a hotel booking fails after flight success, escalation to human agents with full context package, plain-language status at each state. Hypothetical results: recovery rate 67%, repeat contacts 7%, post-failure abandonment 19%, and — counterintuitively — higher trust scores than a competitor with fewer failures but opaque handling. Failure volume barely changed; failure experience transformed the product.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Failure recovery UX: retries, rollback, escalation, graceful degradation is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Strategy | User experience | Cost | Risk | Fits |
+|---|---|---|---|---|
+| Silent infinite retry | Spinner, then surprise | Token/time burn | Duplicate side effects | Never |
+| Bounded retry + status | Informed waiting | Modest | Low with idempotency | Transient failures |
+| Graceful degradation | Partial value, gaps labelled | Low | User over-trusts partial | Multi-source tasks |
+| Rollback/compensation | Mistakes undone visibly | Engineering effort | Compensation itself fails | Reversible actions |
+| Human escalation | Accountable resolution | Staffing | Slow, context loss if unpackaged | High stakes, ambiguity |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Fabricated success:** agent reports completion it did not achieve — the trust-killing failure.
+- **Retry storms:** unbounded retries hammering a struggling API and multiplying side effects.
+- **Context-free escalation:** human receives "user is unhappy" and re-asks everything.
+- **Blame-the-user errors:** "invalid request" for what was actually a system timeout.
+- **Rollback without notice:** silently undoing actions users already relied on.
+
+## Interview follow-ups
+
+**Q: How do you design retry policy?** A: Classify transient versus permanent; bounded attempts with backoff/jitter and idempotency for transient; stop and explain for permanent; surface status honestly.
+
+**Q: When degrade versus fail?** A: Degrade when partial value is real and gaps can be labelled clearly; fail when partial results would mislead decisions.
+
+**Q: What goes in an escalation package?** A: Goal, steps and evidence, exact failure, user commitments made, and the specific decision needed — no re-asking known facts.
+
+**Q: How do you test recovery?** A: Fault injection per failure class in evals; measure recovery rate, escalation quality and repeat-contact rate in production.
+
+**Q: Rollback versus compensation?** A: Rollback restores prior state where possible; compensation offsets effects that cannot be undone (refund, correction message) — with user notification either way.
+
+## Operating notes
+
+Build a failure taxonomy dashboard: volume, recovery rate, escalation rate and repeat-contact rate per failure class, reviewed weekly with support. Every new failure class discovered in production gets a designed response — retry rule, degradation behaviour, copy, escalation path — rather than an improvised error string. Sample escalations and score whether humans could act without re-asking the user; that score is the escalation-package quality metric. Include fault-injection cases in release evals so recovery behaviour regresses visibly, and treat fabricated-success incidents as severity-one trust bugs regardless of their frequency.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Failure recovery UX: retries, rollback, escalation, graceful degradation in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Classify failures: transient, permanent, partial, self-inflicted — each gets a designed response.
+- Bounded retries with backoff and idempotency; honest progress states.
+- Degrade with labelled gaps; never fabricate completion.
+- Escalate with a context package, not a shrug.
+- Metrics: recovery rate, repeat-contact rate, post-failure abandonment.

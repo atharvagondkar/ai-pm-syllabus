@@ -7,68 +7,88 @@ order: 331
 
 > L5. Agent protocols & interoperability deep dive (2026)
 
-## Why this matters
+## Definition
 
-A2A task lifecycle: streaming, push notifications, cancellation, artifacts, input-required is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+The A2A task lifecycle governs delegated work between agents: a client sends a message creating a task; the remote agent processes it asynchronously through states such as submitted, working, input-required, auth-required, completed, failed, canceled or rejected; status and artifact updates stream to the client or arrive via push notifications; artifacts are the tangible outputs; cancellation and human-in-the-loop input are first-class. PM concerns are supervision UX, SLA and timeout design, partial results, and billing on completed versus attempted tasks. Source: A2A Protocol Specification, latest released 1.0.0 (accessed Dec 2026), https://a2a-protocol.org/dev/specification/
 
-## Core intuition
+## Intuition
 
-[P0] Async-first tasks with status/artifact updates, push for long-running work, cancellation and human-in-the-loop states. PM angle: supervision UX, SLA/timeout design, partial results, billing on completed vs attempted tasks. Interview: design cross-vendor agent delegation with approvals. Source: A2A Protocol Specification, latest released 1.0.0 (accessed Dec 2026) https://a2a-protocol.org/dev/specification/ Learn focus: protocol mechanics at PM depth, composition boundaries, auth/trust and ecosystem strategy.
+Delegating to a peer agent is like hiring a contractor, not calling a function: work takes time, questions arise, partial deliverables appear, and sometimes you must cancel. Synchronous request-response thinking breaks immediately. The lifecycle is the product contract for that reality — how progress is communicated, when the client must supply input, what counts as done, and who pays for abandoned or failed work.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+submitted --> working --> completed (artifacts)
+                |  ^          |
+                v  |          +--> failed / canceled / rejected
+           input-required / auth-required (human or client input)
+  updates: streaming events or push notifications
+```
 
-- **[P0] Async-first tasks with status/artifact updates** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Push for long-running work** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Cancellation and human-in-the-loop states. PM angle** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Supervision UX, SLA/timeout design** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Partial results, billing on completed vs attempted tasks. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Design cross-vendor agent delegation with approvals. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **A2A Protocol Specification, latest released 1.0.0 (accessed Dec 2026) https://a2a-protocol.org/dev/specification/ Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Protocol mechanics at PM depth** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Composition boundaries** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Auth/trust and ecosystem strategy** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Primary source: A2A, Life of a Task, https://a2a-protocol.org/latest/topics/life-of-a-task/ ; A2A Protocol Specification (latest released 1.0.0), https://a2a-protocol.org/dev/specification/ Note: 1.0 wire enums are TASK_STATE_* (e.g. TASK_STATE_INPUT_REQUIRED, TASK_STATE_AUTH_REQUIRED, TASK_STATE_REJECTED); prose here uses readable names.
 
-## How to reason about it in an interview
+## How it works / Formal theory
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break A2A task lifecycle: streaming, push notifications, cancellation, artifacts, input-required into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Lifecycle mechanics: task creation returns a task ID and initial state; clients either subscribe to streaming updates (server-sent events carrying status changes and artifact chunks) for interactive work, poll for simple integrations, or register push-notification webhooks for long-running tasks where holding a connection is wasteful. Artifacts — documents, data payloads, structured results — are versioned outputs distinct from conversational messages, so clients can consume results programmatically. Input-required state pauses work pending client/user input, with the question and context packaged for the supervising UI. Cancellation is a request the remote agent honours best-effort, with terminal state confirmation; timeouts and SLA clocks define when clients escalate, retry elsewhere, or declare failure.
 
-## Worked example (hypothetical)
+Design decisions with product weight:
 
-Suppose a team must apply A2A task lifecycle: streaming, push notifications, cancellation, artifacts, input-required under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```
+billing_unit = completed_task | attempted_task | artifact_accepted
+supervision  = stream (interactive) | push (long-running) | poll (simple)
+timeout_policy = per-state deadlines + escalation + partial-artifact salvage
+```
 
-## Follow-up questions to expect
+Partial results need explicit semantics: is a half-finished report usable, labelled, priced? Idempotency keys prevent duplicate tasks on retry. Correlation IDs tie client task, remote task, artifacts and billing records for dispute resolution. Security: webhook authentication, task-level authorisation (only the creating client may cancel or receive artifacts), and data-retention terms for task content held by the peer.
 
-- How would you measure whether A2A task lifecycle: streaming, push notifications, cancellation, artifacts, input-required is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Supervision UX is where enterprise adoption is decided. Operators need a fleet view of delegated tasks by state, age, counterparty and value at risk; alerts on stuck input-required tasks; one-click cancel with consequence preview; artifact preview before acceptance where human judgement applies. SLA design should differentiate acknowledgement time, first-artifact time and completion time, with remedies per breach type. Retry policy must consider side effects already performed by the peer — re-delegating a half-completed booking task elsewhere can double-book. These operational details, more than protocol elegance, determine whether cross-vendor delegation survives contact with production.
 
-## Common traps
+## Worked example
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+Hypothetical: a procurement agent delegates supplier-research tasks to a specialist A2A agent. Tasks run 5–40 minutes; streaming suits analyst-supervised sessions, push notifications update the procurement system for batch work. Input-required pauses when budget authority is ambiguous, routing the question to a manager with context. Artifacts are structured supplier dossiers; partial artifacts after timeout are labelled draft and billed at 40% (hypothetical terms). Cancellation before artifact delivery bills nothing; after first artifact, a kill fee applies. Disputes drop once artifact versioning and correlation IDs make every deliverable traceable to its task and inputs.
+
+Client-side resilience completes the lifecycle. Clients need reconnection logic for dropped streams that resumes from last-seen event rather than restarting tasks, deduplication for push notifications delivered twice, and local state machines that tolerate out-of-order updates. Test these paths deliberately: kill connections mid-task, delay webhooks, cancel at every state, and verify billing and artifact handling each time. Delegation failures in production are usually lifecycle-handling failures, not model failures, and they are preventable with this unglamorous engineering.
+
+## Comparisons & trade-offs
+
+| Update mode | Latency of awareness | Infrastructure burden | Best for |
+|---|---|---|---|
+| Streaming (SSE) | Real-time | Held connections | Interactive supervision |
+| Push notifications | Near real-time | Webhook auth/reliability | Long-running, system-to-system |
+| Polling | Interval-bound | Simple, wasteful at scale | Simple clients, low volume |
+| Synchronous call | Immediate | Timeout-prone | Short deterministic tasks (not A2A's strength) |
+
+| Billing basis | Incentive | Dispute risk |
+|---|---|---|
+| Per completed task | Finish work | "Completed" definition games |
+| Per attempt | Effort regardless | Paying for failures |
+| Per accepted artifact | Usable output | Acceptance subjectivity |
+
+## Failure modes & traps
+
+- **Stuck input-required:** questions nobody is alerted to answer; SLA silently burns.
+- **Cancel ambiguity:** work continues and bills after cancellation request.
+- **Partial-result confusion:** drafts consumed as final artifacts.
+- **Duplicate delegation:** retries without idempotency double-executing side effects.
+- **Webhook insecurity:** unauthenticated push endpoints spoofing completion.
+- **No correlation:** billing disputes unresolvable without task/artifact traceability.
+
+## Interview follow-ups
+
+**Q1. Design cross-vendor delegation with approvals.** A: Async tasks, streaming for supervision, input-required for approvals, artifacts with versioning, cancellation semantics, SLA/timeout and billing contract.
+
+**Q2. Streaming vs push vs polling?** A: Streaming interactive, push long-running system-to-system, polling simple/low-volume.
+
+**Q3. Billing on completed vs attempted?** A: Prefer completed/accepted-artifact with partial-result terms; define completion precisely to avoid disputes.
+
+**Q4. Cancellation design?** A: Best-effort honour, terminal confirmation, kill-fee terms by stage, side-effect disclosure.
+
+**Q5. Supervision UX essentials?** A: Fleet view by state/age/counterparty, stuck-task alerts, artifact preview, cancel with consequences.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain A2A task lifecycle: streaming, push notifications, cancellation, artifacts, input-required in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Async-first: submitted → working → input-required → completed/failed/canceled.
+- Stream for interactive, push for long-running, poll for simple.
+- Artifacts are versioned deliverables, distinct from messages.
+- Define partial results, cancellation fees, idempotency, correlation IDs.
+- SLA clocks per state; alert on stuck input-required tasks.

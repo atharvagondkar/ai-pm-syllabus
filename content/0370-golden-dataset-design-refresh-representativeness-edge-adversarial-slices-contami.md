@@ -5,69 +5,81 @@ order: 370
 ---
 # Golden dataset design & refresh: representativeness, edge/adversarial slices, contamination
 
-> L9. Evals as product specification (2026)
+## Definition
 
-## Why this matters
+A golden dataset is a curated, labelled set of representative and edge-case inputs with expected outputs or grading criteria, used to evaluate AI systems before launch and on every change. Designing one well means sampling the real distribution of users, tasks and risks; deliberately over-weighting edge and adversarial slices; maintaining label quality through reviewer agreement; refreshing as usage and products drift; and guarding against contamination — evaluation data leaking into training or tuning, which inflates scores while real quality stagnates.
 
-Golden dataset design & refresh: representativeness, edge/adversarial slices, contamination is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A golden set is the exam the system must pass. If the exam only contains questions from last year's textbook, easy questions, or questions the student has already seen with answers, a high score proves nothing. Good exam design is unglamorous and decisive: representative sampling, hard sections weighted by consequence, marking schemes markers agree on, fresh questions each term, and strict separation between teaching material and test material.
 
-[P0] Golden sets decay and leak. PM practice: slice by user/task/risk, source from production, rotate/refresh, guard against training contamination. Metrics: slice coverage, inter-rater agreement, eval-to-production correlation. Interview: present an eval plan with thresholds, slices and a launch go/no-go rule. Learn focus: eval design, calibration, thresholds, and operating the quality loop in production.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+real distribution + edge/adversarial slices (over-weighted)
+        |
+        v
+labelled golden set --> version, refresh, check contamination
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P0] Golden sets decay and leak. PM practice** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Slice by user/task/risk** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Source from production** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Rotate/refresh, guard against training contamination. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Slice coverage** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Inter-rater agreement, eval-to-production correlation. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Present an eval plan with thresholds** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Slices and a launch go/no-go rule. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Thresholds, and operating the quality loop in production** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Sourcing: production logs (sampled, privacy-reviewed), support tickets, expert-written cases, synthetic generation for rare slices, adversarial/red-team cases. Slicing: by user segment, task type, difficulty, risk/severity, language, and known failure classes — each slice large enough for meaningful measurement. Labelling: expected outputs where deterministic, rubrics where judgement-based, multiple raters with adjudication for ambiguous cases. Refresh: scheduled rotation, new production failures added continuously, stale cases retired as product behaviour intentionally changes.
 
-## How to reason about it in an interview
+```
+slice size for detecting delta d at rate p:
+  n approx (z^2 x p(1-p)) / d^2   (per slice, rough planning)
+inter-rater agreement: Cohen's kappa; investigate slices below ~0.6
+eval-production correlation: do golden-set gains predict live gains?
+contamination checks: overlap tests vs training/tuning corpora,
+  canary strings, held-out private slices never shared with builders
+coverage = production task types represented / total task types
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Golden dataset design & refresh: representativeness, edge/adversarial slices, contamination into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Contamination is the silent killer: golden cases pasted into prompts as examples, fine-tuning data overlapping eval, or teams iterating against the test set until it is memorised by the system design. Defences: held-out private slices, access controls, rotation, and periodic fresh-case audits where performance on new cases is compared with the standing set — a widening gap signals overfitting. Dataset versioning ties every eval result to the exact set version, so score changes are attributable to system or dataset, never ambiguous.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply Golden dataset design & refresh: representativeness, edge/adversarial slices, contamination under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a support-agent golden set grows from 200 hand-written happy-path cases to 1,500 cases: 60% sampled from production (stratified by intent/segment), 20% edge cases from tickets and incidents, 10% adversarial, 10% expert-written for rare high-severity intents. Labelling uses rubrics with dual rating on judgement slices; kappa rises from 0.52 to 0.78 after rubric clarification workshops. Quarterly refresh replaces 25% of cases and adds every severe production failure. A contamination audit finds 40 cases had leaked into a few-shot prompt; removing them drops reported score 3 points — an honest number the team prefers. Eval gains now correlate with production CSAT movement, which the old set never predicted.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Golden dataset design & refresh: representativeness, edge/adversarial slices, contamination is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Dataset style | Representativeness | Edge coverage | Maintenance | Risk |
+|---|---|---|---|---|
+| Hand-written happy path | Low | Low | Low | False confidence |
+| Production-sampled | High | Natural frequency only | Privacy review | Rare risks under-sampled |
+| Stratified + edge/adversarial | High, weighted | Deliberate | Ongoing curation | Weighting disputes |
+| Synthetic only | Model-biased | Broad but shallow | Cheap | Tests the generator's imagination |
+| Live A/B as eval | Perfect | Real | Experiment infra | Users absorb failures |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Contamination:** eval cases in training/prompts; scores inflate, production disappoints.
+- **Happy-path bias:** easy representative cases crowd out rare catastrophic ones.
+- **Label noise:** raters disagree, rubric vague; system optimised against noise.
+- **Stale set:** product and usage drifted; exam tests last year's job.
+- **Slice starvation:** critical segment has 12 cases; its score is statistical noise treated as signal.
+
+## Interview follow-ups
+
+**Q: Present an eval plan with dataset design.** A: Source mix, slice taxonomy with sizes, labelling process and agreement targets, refresh cadence, contamination defences, thresholds and go/no-go rule.
+
+**Q: How large should slices be?** A: Sized to detect decision-relevant deltas at the slice's base rate; tiny slices get pooled, oversampled, or explicitly labelled directional.
+
+**Q: How do you prevent contamination?** A: Held-out private slices, access control, overlap checks, canaries, rotation, and fresh-case audits comparing new versus standing performance.
+
+**Q: Production data in golden sets — privacy?** A: Consent/policy review, PII redaction, access controls, retention limits; synthetic substitutes where real data cannot be used.
+
+**Q: When do you retire cases?** A: When intended behaviour changes, cases stop representing usage, or labels are disputed beyond repair — versioned, never silently.
+
+## Operating notes
+
+Govern the golden set like a regulated asset: access controls, version history, labelling guidelines, refresh calendar and contamination audits with named owners. Track slice sizes and agreement rates on a dashboard, and retire or repair slices whose labels raters cannot apply consistently. Compare standing-set performance with fresh-case performance quarterly; divergence is the overfitting alarm. Budget curation time explicitly in roadmaps — dataset maintenance deferred is eval credibility spent. When scores are reported to leadership, report dataset version and slice composition alongside, so a number never travels without its provenance.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Golden dataset design & refresh: representativeness, edge/adversarial slices, contamination in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Golden set = representative core + deliberate edge/adversarial slices, labelled with agreement.
+- Slice by segment, task, difficulty, risk; size slices for detectable deltas.
+- Refresh continuously; production failures become permanent cases.
+- Contamination defences: held-out slices, access control, rotation, fresh-case audits.
+- Version the dataset; every score cites its set version.

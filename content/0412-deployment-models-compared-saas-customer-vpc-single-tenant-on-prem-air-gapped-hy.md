@@ -5,69 +5,73 @@ order: 412
 ---
 # Deployment models compared: SaaS, customer VPC, single-tenant, on-prem/air-gapped, hybrid, edge
 
-> L13. Cloud deployment for AI PMs: AWS vs Google Cloud vs Azure (2026)
+## Definition
 
-## Why this matters
+A deployment model defines where AI software runs, who operates it, where data resides and how updates arrive. The main options are multi-tenant SaaS (vendor cloud, shared infrastructure), single-tenant SaaS (dedicated instance in vendor cloud), customer VPC deployment (vendor software inside the customer's cloud account), on-premises or air-gapped installation (customer data centre, possibly no internet), hybrid splits (control plane with vendor, data plane with customer), and edge deployment (models running on devices or local gateways). Each step toward customer control buys residency and security assurance at the price of update velocity, support burden and unit cost.
 
-Deployment models compared: SaaS, customer VPC, single-tenant, on-prem/air-gapped, hybrid, edge is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Think of it as housing. Multi-tenant SaaS is a hotel: cheapest, instant upgrades, but you live by house rules. Single-tenant is a serviced apartment: your own space, still managed. Customer VPC is building on the customer's land with their fence and guards. On-prem air-gapped is a bunker: maximum control, and every update arrives by hand. Enterprises ask for bunkers when their risk is real, but also when procurement defaults to maximum control without pricing it. The PM job is matching the model to the customer's actual regulation and threat model, then charging honestly for the operational weight each step adds.
 
-[P0] Each model trades control, data residency, update velocity, support burden and COGS. PM decision by customer segment/regulation; hybrid control-plane/data-plane splits are the common enterprise compromise. Metrics/risk: deployment cost per customer, upgrade lag, incident ownership. Interview: a regulated customer demands air-gapped — what do you ship and charge? Learn focus: decision matrix with operational and pricing consequences per model.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+multi-tenant SaaS --> single-tenant --> customer VPC
+      --> on-prem / air-gapped --> hybrid
+  control + residency rise; ops burden + update lag rise too
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P0] Each model trades control** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Data residency** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Update velocity** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Support burden and COGS. PM decision by customer segment/regulation** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Hybrid control-plane/data-plane splits are the common enterprise compromise. Metrics/risk** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Deployment cost per customer** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Upgrade lag, incident ownership. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **A regulated customer demands air-gapped — what do you ship and charge? Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Decision matrix with operational and pricing consequences per model** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Decide per segment using five variables: data sensitivity and residency law, network connectivity, update cadence the product needs (models and prompts change weekly in AI products), operational maturity of the customer, and willingness to pay. The hybrid control-plane/data-plane split is the common enterprise compromise: the vendor pushes configuration, model versions and monitoring from its cloud while customer data and inference stay inside the customer boundary. It preserves much of SaaS velocity but requires careful design of what telemetry leaves, and offline behaviour when the control channel drops.
 
-## How to reason about it in an interview
+Cost structure shifts with the model:
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Deployment models compared: SaaS, customer VPC, single-tenant, on-prem/air-gapped, hybrid, edge into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```
+deployment_cost_per_customer =
+  infra + support_hours x loaded_rate + upgrade_effort_per_release x releases
+  + security_review_and_compliance_cost / contract_years
+```
+
+Multi-tenant SaaS spreads these across all customers; each dedicated model multiplies them. Track deployment cost per customer, upgrade lag in days behind latest release, incident ownership clarity, and time from contract to production by model. Price dedicated models as a distinct tier with minimum contract terms, because a single air-gapped customer on SaaS pricing destroys margin.
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply Deployment models compared: SaaS, customer VPC, single-tenant, on-prem/air-gapped, hybrid, edge under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a defence-adjacent manufacturer demands air-gapped deployment for a document agent. You scope what that truly means: model weights and software delivered on physical media, no telemetry, updates quarterly after their security review, support via their staff running your diagnostics. Suppose each release costs 60 engineer-hours to package and validate for their environment versus near-zero marginal cost in SaaS, and support runs 15 hours/month. At a $150 loaded rate that is roughly $27,000/year of extra cost before infrastructure. You quote a dedicated-deployment tier at 2.5x SaaS price with a two-year minimum and quarterly update cadence written into the contract, and offer customer-VPC as the cheaper alternative if their regulator accepts cloud residency.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Deployment models compared: SaaS, customer VPC, single-tenant, on-prem/air-gapped, hybrid, edge is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Model | Control / residency | Update velocity | Vendor cost per customer |
+| --- | --- | --- | --- |
+| Multi-tenant SaaS | Lowest; vendor regions | Continuous | Lowest, shared |
+| Single-tenant SaaS | Isolation, region choice | Fast, per-instance | Medium |
+| Customer VPC | Data in customer account | Managed pushes, customer approvals | Medium-high |
+| Hybrid control/data plane | Data local, vendor orchestration | Fast config, slower data-plane | Medium-high |
+| On-prem / air-gapped | Maximum, offline | Quarterly, manual | Highest |
+| Edge | Data on device | Model updates constrained by bandwidth | Hardware-dependent |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Air-gapped by default:** accepting bunker requirements without testing whether regulation actually demands it; often VPC with residency satisfies the rule.
+- **Version sprawl:** dedicated customers pinned to old model/prompt versions, multiplying eval and support matrices; contract maximum upgrade lag.
+- **Telemetry ambiguity:** hybrid designs where logs quietly contain prompts; specify exactly what leaves the boundary.
+- **Support without access:** on-prem incidents where vendor engineers cannot see the system; agree diagnostic bundles and escalation paths upfront.
+- **SaaS pricing for dedicated cost:** margin collapse discovered at renewal; tier pricing by deployment model from the first quote.
+
+## Interview follow-ups
+
+**Q: A regulated customer demands air-gapped — what do you ship and charge?** A: Verify the regulatory basis, scope packaging/update/support costs, quote a dedicated tier with minimum term and update cadence, and offer VPC/hybrid if the rule permits.
+
+**Q: Why is hybrid the enterprise compromise?** A: Data and inference stay in the customer boundary while the vendor retains configuration, versioning and monitoring velocity; the contract must define telemetry precisely.
+
+**Q: What breaks with many single-tenant customers?** A: Upgrade lag and per-instance operations; automate provisioning and enforce version floors.
+
+**Q: How do you decide deployment model by segment?** A: Score residency law, connectivity, update needs, customer ops maturity and willingness to pay; default SaaS, escalate only on evidence.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Deployment models compared: SaaS, customer VPC, single-tenant, on-prem/air-gapped, hybrid, edge in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Spectrum: multi-tenant SaaS → single-tenant → customer VPC → hybrid → on-prem/air-gapped → edge.
+- More customer control = slower updates, higher support cost, higher price floor.
+- Hybrid split: vendor control plane, customer data plane; define telemetry exactly.
+- Track deployment cost/customer, upgrade lag, time-to-production by model.
+- Never sell dedicated deployment at SaaS prices; minimum terms protect margin.

@@ -5,70 +5,74 @@ order: 419
 ---
 # Build vs buy vs partner per cloud capability
 
-> L13. Cloud deployment for AI PMs: AWS vs Google Cloud vs Azure (2026)
+## Definition
 
-## Why this matters
+Build versus buy versus partner is the per-layer decision of whether a capability should be developed in-house, purchased from a cloud or vendor platform, or obtained through a partner whose product embeds in yours. For AI systems the layers include foundation models, agent runtime, memory and state, retrieval, evaluations, observability, gateway and policy, and identity. The decision is rarely uniform across the stack: differentiation argues for building, commodity maturity argues for buying, and ecosystem access argues for partnering. The PM owns the portfolio of these choices and its combined effect on speed, margin and lock-in.
 
-Build vs buy vs partner per cloud capability is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A restaurant does not raise its own cattle, but it guards its recipes. Similarly, an AI product should build the layers customers would miss if they vanished — proprietary data, workflow logic, eval sets tuned to the domain — and rent everything that is rapidly commoditising. The trap is symmetrical: building a commodity agent runtime burns a year to reach parity, while buying the layer that contains your differentiation hands your margin and roadmap to a supplier who may become a competitor. Each layer deserves its own verdict with an exit option, revisited as the market moves.
 
-[P1] Decide per layer — models, agent runtime, memory, evals, observability, gateway — what to build, buy from hyperscaler, or partner, weighing differentiation, speed, lock-in and margin. Metrics/risk: build/buy TCO, time-to-market, differentiation retained. Interview: defend building your own agent runtime vs using AgentCore/Foundry. Learn focus: layer-by-layer decision framework with exit options.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+per layer decide: models | runtime | memory | retrieval |
+                  evals | gateway/policy | identity
+  build / buy / partner -- rarely the same answer for every layer
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P1] Decide per layer — models** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Agent runtime** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Observability, gateway — what to build** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Buy from hyperscaler** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Weighing differentiation** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Lock-in and margin. Metrics/risk** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Build/buy TCO** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Time-to-market, differentiation retained. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Defend building your own agent runtime vs using AgentCore/Foundry. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Layer-by-layer decision framework with exit options** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Score each layer on five criteria: differentiation (does it win deals?), maturity of buy options, speed to market, total cost of ownership including maintenance, and lock-in or exit cost. Build when differentiation is high and the capability compounds with your data. Buy when the capability is standardised, compliance-heavy or moving faster than your team can track — identity, audit, basic observability. Partner when distribution or ecosystem access matters, such as marketplace listings or integration partners.
 
-## How to reason about it in an interview
+```
+build_TCO  = build_cost + annual_maintenance x years + opportunity_cost_of_delay
+buy_TCO    = licence_or_usage_fees x years + integration_cost + exit_cost x P(exit)
+build only if differentiation_value + control_value > build_TCO - buy_TCO
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Build vs buy vs partner per cloud capability into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Revisit annually: yesterday's build becomes today's commodity (vector search followed this path), and yesterday's buy can become a strategic dependency. Track build/buy TCO variance, time-to-market per layer, differentiation retained — measured by win/loss reasons — and percentage of stack with tested exit. Defending a build decision requires evidence customers pay for the difference.
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply Build vs buy vs partner per cloud capability under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: your team debates building an agent runtime versus using a hyperscaler's managed runtime. Building takes two engineers six months (roughly $180,000 loaded) plus ongoing maintenance, delays launch by a quarter, and produces parity features. Buying costs $4,000/month at current scale and launches in six weeks. The differentiation test fails: customers buy your domain workflow and eval quality, not your runtime. You buy the runtime, build the domain eval harness and tool contracts portably, and revisit if runtime fees exceed 15% of revenue or a customer segment demands self-hosting. The saved quarter goes into the layer that actually wins deals.
 
-## Follow-up questions to expect
+Partner decisions need the same rigour as build decisions: evaluate the partner's roadmap stability, support quality, data-handling terms and what happens to customers if the partnership ends. Revenue-share and marketplace fees belong in the TCO, as does the cost of keeping integration current through partner API changes. A partner that accelerates this quarter's launch but blocks next year's deployment model is expensive at any discount.
 
-- How would you measure whether Build vs buy vs partner per cloud capability is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
 
-## Common traps
+| Layer | Typical verdict | Rationale |
+| --- | --- | --- |
+| Foundation models | Buy / route across vendors | Frontier moves faster than in-house training |
+| Domain evals & golden sets | Build | Encodes customer value, compounds |
+| Agent runtime | Buy initially, revisit at scale | Commodity orchestration, speed matters |
+| Memory/state | Buy with export rights | Convenience vs lock-in balance |
+| Identity, audit, policy | Buy | Compliance maturity, deal gating |
+| Workflow logic & tools | Build | The product customers pay for |
+| Observability | Buy, own the data export | Mature tooling, avoid portal captivity |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Building commodity layers:** a year spent reaching parity on runtime or vector search while competitors ship domain value.
+- **Buying the differentiation:** outsourcing the eval set or workflow logic that constitutes the moat.
+- **Ignoring maintenance:** build cost quoted without years of patching, scaling and on-call.
+- **Partner without exit:** integration partner whose roadmap or pricing can strand your customers.
+- **Set-and-forget:** decisions never revisited as buy options mature or fees scale with revenue.
+
+## Interview follow-ups
+
+**Q: Defend building your own agent runtime versus using a managed one.** A: Only if runtime behaviour wins deals, customers require self-hosting, or fees at scale exceed build-plus-maintenance TCO — with numbers for each and an exit comparison.
+
+**Q: How do you decide per layer?** A: Score differentiation, buy-option maturity, speed, TCO including maintenance, and exit cost; build where value compounds, buy commodity, partner for distribution.
+
+**Q: When does buy become dangerous?** A: When fees scale faster than revenue, the vendor enters your market, or export rights are absent; monitor fee-to-revenue ratio.
+
+**Q: What do you never outsource?** A: The golden eval set, customer outcome data and domain workflow logic — the assets that make the product worth buying.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Build vs buy vs partner per cloud capability in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Decide per layer: models, runtime, memory, evals, observability, gateway, identity.
+- Build differentiation, buy commodity, partner for distribution.
+- build_TCO includes maintenance and delay; buy_TCO includes exit probability.
+- Revisit annually; commodities and dependencies both move.
+- Own golden sets, outcome data and workflow logic always.

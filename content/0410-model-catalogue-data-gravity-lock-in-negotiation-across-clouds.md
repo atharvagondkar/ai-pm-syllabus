@@ -5,67 +5,73 @@ order: 410
 ---
 # Model catalogue, data gravity & lock-in negotiation across clouds
 
-> L13. Cloud deployment for AI PMs: AWS vs Google Cloud vs Azure (2026)
+## Definition
 
-## Why this matters
+Data gravity is the tendency of applications and AI workloads to cluster where large datasets already live, because moving data is slow, expensive and risky. A model catalogue is the set of models a cloud makes available under its commercial and compliance wrapper. Lock-in is the total cost — technical, contractual and organisational — of leaving. For an AI PM these three combine into one negotiation: the cloud whose catalogue contains the model you want, sitting next to the data you cannot move, will try to convert that advantage into proprietary agent services, committed spend and egress fees that raise your future switching cost.
 
-Model catalogue, data gravity & lock-in negotiation across clouds is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Imagine data as a heavy object bending the space around it: every new service you place nearby — vector indexes, agent memory, eval history, fine-tunes — adds mass and makes escape harder. Early choices feel free because the managed service is genuinely convenient. The bill arrives at renewal, when the vendor knows your migration would take two quarters and prices accordingly. The PM skill is not avoiding gravity; often the data really should stay put. It is deciding consciously which layers may become proprietary and which must remain portable, before convenience decides for you.
 
-[P1] Where data already lives often decides the cloud; proprietary agent/memory/eval services deepen lock-in. PM levers: portable layers (MCP/A2A, open formats), exit clauses, price protection, model-substitution rights. Metrics/risk: switching cost estimate, % proprietary services in stack, data egress exposure. Interview: negotiate a platform deal that keeps a credible exit. Learn focus: lock-in audit method and contract terms that preserve leverage.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+data gravity pulls workloads to where data already lives
+model catalogue = models under that cloud's commercial wrapper
+lock-in = technical + contractual + organisational exit cost
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P1] Where data already lives often decides the cloud** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Proprietary agent/memory/eval services deepen lock-in. PM levers** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Portable layers (MCP/A2A, open formats)** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Price protection, model-substitution rights. Metrics/risk** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Switching cost estimate, % proprietary services in stack, data egress exposure. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Negotiate a platform deal that keeps a credible exit. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Lock-in audit method and contract terms that preserve leverage** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Run a lock-in audit per layer: models, prompts, retrieval indexes, agent runtime, memory/state, eval datasets, observability traces, identity and billing commitments. Score each layer for portability (open format or protocol?), rebuild cost in engineer-weeks, and data volume to move. Portable layers use open protocols such as MCP for tools and A2A for agent-to-agent communication, standard containers, and exportable data formats. Proprietary layers are acceptable when they buy measurable speed or quality — but price that trade:
 
-## How to reason about it in an interview
+```
+switching_cost = rebuild_engineer_weeks x loaded_cost
+               + data_egress_GB x egress_rate
+               + dual_run_months x monthly_spend
+               + revalidation_cost (evals, security review, customer approvals)
+lock_in_ratio  = switching_cost / annual_platform_spend
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Model catalogue, data gravity & lock-in negotiation across clouds into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+A ratio above roughly 0.5 means the vendor can raise prices materially before leaving is rational. Negotiation levers follow from the audit: price-protection caps on renewal, model-substitution rights when a model is deprecated, egress-fee waivers on exit, data-export formats and timelines written into the contract, termination assistance, and committed-spend flexibility across services rather than a single proprietary SKU. Keep a credible alternative warm — even a small workload elsewhere changes renewal dynamics.
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply Model catalogue, data gravity & lock-in negotiation across clouds under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: your product runs on one cloud with $1.2M annual spend. The audit finds prompts and tools portable, but agent memory and eval history are proprietary, and 40 TB of customer documents would incur egress fees. Rebuild is estimated at 14 engineer-weeks ($70,000 loaded), egress at $0.05/GB is about $2,000, dual-running for three months costs $300,000, and customer revalidation adds $80,000. Switching cost is roughly $452,000, a lock-in ratio near 0.38 — meaningful but not captive. You use that number to negotiate a 3% annual price cap, egress waiver on termination, and quarterly export of memory and eval data in open formats, reducing future switching cost before signing a larger commitment.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Model catalogue, data gravity & lock-in negotiation across clouds is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Layer | Portable pattern | Proprietary pattern | PM stance |
+| --- | --- | --- | --- |
+| Models | Multi-model routing, abstraction | Single frontier model, deep feature use | Hedge if quality parity is close |
+| Tools | MCP servers you own | Vendor-only tool registry | Own the tool contracts |
+| Memory/state | Exportable store, TTLs | Managed memory, no export | Demand export or avoid |
+| Evals | Datasets in your repo | Portal-only eval history | Always own the golden set |
+| Runtime | Containers, standard orchestration | Managed agent runtime | Accept for speed, price the exit |
+| Commercials | Flexible commit, price caps | SKU-locked commit, auto-renew uplift | Negotiate before signature |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Catalogue chasing:** re-platforming for each new model release; capability gaps usually close within quarters, migration costs do not refund.
+- **Egress blindness:** discovering data-exit fees only when leaving; model egress in the audit, including backups, logs and indexes.
+- **Fine-tune captivity:** a fine-tuned model that cannot be exported is a hostage; check weights and adapter export rights before training.
+- **Commitment mismatch:** committed spend locked to a service the roadmap may abandon; prefer portfolio-level commits.
+- **Paper portability:** an abstraction layer never tested by actually running elsewhere; rehearse a small exit annually.
+
+## Interview follow-ups
+
+**Q: How do you negotiate a platform deal that keeps a credible exit?** A: Audit switching cost per layer, keep tools/evals/data portable, contract price caps, egress waivers, export formats and termination assistance, and keep a minor workload on an alternative.
+
+**Q: When is lock-in acceptable?** A: When the proprietary layer buys quantified speed, quality or compliance that exceeds the expected renewal premium implied by the lock-in ratio.
+
+**Q: Data lives on cloud A, best model is on cloud B — what do you do?** A: Compare moving data, calling across clouds (latency, egress, residency), and waiting for catalogue parity; usually keep data put and route only non-sensitive tasks out.
+
+**Q: What metric do you report to leadership?** A: Lock-in ratio and percentage of stack layers with tested export, reviewed at each renewal.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Model catalogue, data gravity & lock-in negotiation across clouds in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Data gravity: workloads cluster where data lives; every nearby managed service adds switching mass.
+- Audit per layer: portability, rebuild weeks, data volume, revalidation cost.
+- lock_in_ratio = switching_cost / annual_spend; above ~0.5, vendor pricing power is high.
+- Own tools (MCP), eval golden sets and data exports; rent runtime convenience consciously.
+- Contract levers: price caps, egress waivers, model-substitution rights, export timelines.

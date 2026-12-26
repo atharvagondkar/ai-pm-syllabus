@@ -5,68 +5,79 @@ order: 356
 ---
 # KAG (Knowledge Augmented Generation): schema-constrained graph + logical reasoning
 
-> L8. RAG family & knowledge architectures (2026)
+## Definition
 
-## Why this matters
+KAG (Knowledge Augmented Generation) is a framework for professional-domain question answering that restructures knowledge into a schema-constrained graph mutually indexed with the original text, then reasons over it with logical-form-guided hybrid retrieval. Where GraphRAG extracts an open graph, KAG imposes a domain schema — defined entity types, relation types and attributes — and decomposes questions into logical steps (retrieve, reason, compute, compare) executed against graph and text together. It targets domains where vector similarity misses structure: medicine, law, finance, industrial maintenance.
 
-KAG (Knowledge Augmented Generation): schema-constrained graph + logical reasoning is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A similarity search over medical guidelines finds passages that *sound like* your question. A clinician reasons differently: identify the condition, check contraindications, apply dosage rules by weight and renal function, verify interactions. KAG tries to give the model that structured path: knowledge organised the way the profession organises it, questions decomposed into logical operations, and each step grounded in graph facts or source text. The schema is the price of admission — someone must define how the domain's knowledge is structured, and keep that definition current.
 
-[P1] KAG restructures professional knowledge into a schema-guided graph mutually indexed with text, with logical-form-guided hybrid reasoning for numeric/temporal/rule-heavy questions. PM fit: regulated/professional domains where vector similarity misses logic. Cost: schema design and graph maintenance. Source: Liang et al., 'KAG: Boosting LLMs in Professional Domains via Knowledge Augmented Generation' (2024) https://storage.googleapis.com/arxiv-dataset/arxiv/arxiv/pdf/2409/2409.13731v3.pdf Interview: choose and defend this knowledge architecture for a stated corpus, freshness and permission profile. Learn focus: how it works, where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+query --> schema-constrained graph reasoning (KAG)
+              |  logical forms over domain graph + text chunks
+              v
+        answer with traceable reasoning path
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P1] KAG restructures professional knowledge into a schema-guided graph mutually indexed with text, with logical-form-guided hybrid reasoning for numeric/temporal/rule-heavy questions. PM fit** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Regulated/professional domains where vector similarity misses logic. Cost** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Schema design and graph maintenance. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Liang et al., 'KAG** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Boosting LLMs in Professional Domains via Knowledge Augmented Generation' (2024) https://storage.googleapis.com/arxiv-dataset/arxiv/arxiv/pdf/2409/2409.13731v3.pdf Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Choose and defend this knowledge architecture for a stated corpus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Freshness and permission profile. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Knowledge construction: domain experts (or LLM-assisted extraction constrained by their schema) define entity/relation types; documents are parsed into graph instances aligned with text chunks, so every graph fact points back to source passages. Query processing: the question is decomposed into a logical form — sub-questions with operators such as retrieval, multi-hop traversal, numeric computation, temporal comparison and set operations. Hybrid reasoning executes steps over graph and text, feeding intermediate results forward, with the generator producing the final answer from the reasoning trace.
 
-## How to reason about it in an interview
+```
+answer correctness approx P(decomposition correct)
+  x product over steps P(step retrieval/reasoning correct)
+schema coverage = domain concepts representable / concepts in corpus
+maintenance cost = schema evolution + graph updates per document change
+wins where: multi-hop, numeric, temporal or rule-heavy questions dominate
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break KAG (Knowledge Augmented Generation): schema-constrained graph + logical reasoning into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+PM fit analysis: question taxonomy first. If users ask single-hop factoids, KAG is heavy machinery. If they ask "which of these patients on drug X with condition Y need dose adjustment, and by how much?" — multi-entity, rule-bound, numeric — schema-constrained reasoning beats similarity retrieval measurably. Costs are front-loaded: schema design with domain experts, extraction pipelines, graph maintenance as guidelines change. Governance is a strength: schema and rules are inspectable, versionable artefacts regulators can review, unlike embedding spaces.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply KAG (Knowledge Augmented Generation): schema-constrained graph + logical reasoning under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a clinical-guideline assistant for pharmacists. Baseline vector RAG: 68% correct on a 300-question eval weighted toward interaction/contraindication/dosage questions; errors concentrate on multi-hop cases where the retrieved passage mentions the drug but not the patient's condition. KAG implementation: schema covering drugs, conditions, interactions, dosage rules; logical decomposition per question. Hypothetical result: 84% correct overall, 91% on multi-hop slice, with reasoning traces pharmacists can audit. Costs: 6 weeks of pharmacist time on schema design, graph updates within 48 hours of guideline changes, per-query latency 4.5s versus 1.8s. The hospital accepts latency for correctness; a consumer symptom-checker with simpler questions would not.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether KAG (Knowledge Augmented Generation): schema-constrained graph + logical reasoning is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Approach | Structure imposed | Multi-hop/numeric | Setup cost | Auditability |
+|---|---|---|---|---|
+| Vector RAG | None | Weak | Low | Citations only |
+| GraphRAG | Open extracted graph | Medium | High indexing | Graph + summaries |
+| KAG | Domain schema | Strong | Schema + graph build | Schema, traces, sources |
+| Text-to-SQL | Relational schema | Strong on tabular | Semantic layer | Query inspection |
+| Rule engine + LLM | Explicit rules | Strong, brittle | Rule authoring | Full |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Schema mismatch:** the schema cannot express a concept users ask about; answers fail structurally, not statistically.
+- **Extraction errors into graph:** wrong relations become authoritative facts reasoning builds on.
+- **Decomposition errors:** logical form misreads the question; flawless steps answer the wrong problem.
+- **Maintenance neglect:** guidelines change, graph lags, confident outdated reasoning.
+- **Over-engineering simple domains:** schema machinery for FAQ-grade questions.
+
+## Interview follow-ups
+
+**Q: KAG versus GraphRAG?** A: GraphRAG extracts an open graph for sensemaking; KAG imposes a professional schema and logical-form reasoning for rule/numeric/multi-hop correctness. Different question shapes, different tools.
+
+**Q: When does KAG pay?** A: Regulated/professional domains with structured, multi-hop, numeric or temporal questions and audit requirements — and budget for schema design and maintenance.
+
+**Q: What is the biggest cost?** A: Schema design with domain experts and keeping graph aligned as source knowledge changes; compute is secondary.
+
+**Q: How do you evaluate it?** A: Question slices by reasoning type (single-hop, multi-hop, numeric, temporal), correctness plus trace auditability, against vector/hybrid baselines.
+
+**Q: Failure mode unique to KAG?** A: Schema coverage gaps and extraction errors becoming authoritative graph facts — monitor both explicitly.
+
+## Operating notes
+
+Govern the schema as a living product artefact: versioned, reviewed by domain experts, with change logs that trigger graph re-extraction where definitions move. Monitor schema coverage by logging questions the logical form could not express; that log is the schema roadmap. Audit extracted graph facts against source passages on a sampling cadence, because extraction errors compound through reasoning steps. Keep reasoning traces available to professional users and auditors, and measure how often they overturn answers — overturn patterns reveal whether errors live in schema, extraction, decomposition or generation.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain KAG (Knowledge Augmented Generation): schema-constrained graph + logical reasoning in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- KAG = schema-constrained graph + text mutual indexing + logical-form reasoning.
+- Built for professional domains: multi-hop, numeric, temporal, rule-heavy questions.
+- Schema design/maintenance is the main cost and the main governance asset.
+- Reasoning traces make answers auditable step by step.
+- Overkill for single-hop factoid corpora.

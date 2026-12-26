@@ -5,65 +5,96 @@ order: 295
 ---
 # Long-running and background agents
 
-> L1. Agentic products & harness era (2026)
+## Definition
 
-## Why this matters
+Long-running and background agents execute tasks over extended periods — minutes to days — without continuous user attention: monitoring, researching, preparing, and acting when conditions are met. They differ from conversational agents in state management, scheduling, interruption handling, and how results are delivered, because the user is absent for most of the work.
 
-Long-running and background agents is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Many valuable tasks are not conversations: watch this portfolio, prepare tomorrow's briefing, reconcile these accounts overnight, chase these approvals. Background agents convert waiting time into work, but absence changes the design contract. The user cannot correct course mid-task, may return to a changed world, and needs a trustworthy account of what happened while they were gone. Reliability, resumability, and reporting matter more than conversational charm.
 
-Long-running and background agents: checkpointing, resumability, notifications, supervision inbox, exception queues
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+user request --> queue --> agent run (checkpointed state)
+                              |  minutes..days, tools/events
+                              v
+                    progress / approval ping --> resume --> result
+                    (no open chat window required)
+```
 
-## Deep dive
+## How it works
 
-- **Long-running and background agents** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Checkpointing** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Notifications** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Supervision inbox** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Exception queues** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Core design elements:
 
-## How to reason about it in an interview
+```
+Trigger:     schedule, event, condition, or user request with deadline
+State:       durable checkpointing; resume after failure or restart
+Budget:      token, tool-call, time, and spend ceilings per run
+Permissions: autonomy envelope scoped for unattended action
+Progress:    status visibility without demanding attention
+Delivery:    summary artefact, exceptions highlighted, actions logged
+Interruption: user can pause, redirect, or cancel; agent handles
+              changed inputs on resume
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Long-running and background agents into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+State and idempotency are the engineering heart: a background agent that crashes mid-payment and retries must not pay twice, so actions need idempotency keys and checkpointed progress. Context management over long horizons requires summarisation and external memory rather than ever-growing transcripts. Scheduling design includes backoff on failures, avoiding thundering herds at popular times, and respecting quiet hours for notifications. Delivery design is product-critical: lead with outcome and exceptions, link evidence, state what was not done and why, and make every autonomous action inspectable.
+
+Measure: completion rate, cost per completed run, exception rate, user correction rate on delivered work, and stale-result rate — work invalidated by changes during execution.
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply Long-running and background agents under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: an overnight reconciliation agent for a small-business finance product. Trigger: 02:00 daily. Task: match the day's transactions to invoices, flag anomalies, draft a morning summary. Envelope: read-only on accounts, may draft but not send customer messages, may create tasks for humans. Checkpoints after each account; idempotency keys on task creation so a restart does not duplicate flags. Budget ceiling per run with graceful degradation — if exceeded, process highest-value accounts first and report the remainder as pending. Delivery at 07:30: summary card — 1,240 transactions matched, 17 anomalies ranked by value, 3 drafted customer messages awaiting approval, full action log linked. Hypothetical pilot: manual reconciliation time down from 90 to 20 minutes daily, anomaly detection earlier by a day, zero unauthorised sends. The product value is the morning artefact and the exception list, not the overnight activity itself.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Long-running and background agents is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Mode | Strength | Weakness |
+| --- | --- | --- |
+| Conversational agent | Immediate correction, clarity | User time consumed, no waiting work |
+| Background scheduled agent | Works unattended, predictable | Stale inputs, reporting burden |
+| Event-triggered agent | Timely response | Trigger storms, false positives |
+| Long-running interactive task | Deep work with oversight | Session fragility, attention cost |
+| Batch workflow (non-agent) | Deterministic, cheap | No judgement on exceptions |
 
-## Common traps
+Trade-off: autonomy over time versus control. The longer the unattended window, the tighter the envelope and the stronger the reporting must be. Deterministic workflows remain better where judgement is unnecessary; background agents earn their place on exception-heavy, judgement-requiring work.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Non-idempotent retries** duplicating payments, messages, or records.
+- **Silent failure:** run dies overnight, user discovers at deadline.
+- **Stale-world actions:** executing on inputs that changed during the run.
+- **Notification spam** from over-eager triggers; users disable the agent entirely.
+- **Budget runaway** across long horizons without ceilings or alerts.
+- **Uninspectable work:** summary without action log or evidence links.
+- **No interruption path:** user cannot pause or cancel a misdirected run.
+- **Context collapse** on long tasks without summarisation or external state.
+
+## Interview follow-ups
+
+**Q: "How do background agents differ from chat agents as products?"**
+Model answer: user absence changes everything — durable state, idempotency, budgets, scoped autonomy, exception-based delivery, interruption handling.
+
+**Q: "How do you prevent duplicate actions on retry?"**
+Model answer: idempotency keys, checkpointed progress, and action logs checked before re-execution.
+
+**Q: "What should the morning report contain?"**
+Model answer: outcome first, exceptions ranked, actions taken with evidence links, what was not done and why, approvals awaiting the user.
+
+**Q: "When is a background agent the wrong choice?"**
+Model answer: deterministic, judgement-free work belongs in workflows; high-error-cost irreversible actions need humans present.
+
+**Q: "How do you bound cost and risk overnight?"**
+Model answer: per-run budgets, tight autonomy envelope, anomaly alerts, graceful degradation, kill switch.
+
+## Applying it
+
+Cost governance needs explicit design because background work lacks a user watching the meter. Per-run ceilings, daily aggregate caps, model routing by task difficulty, and alerts on anomalous spend prevent the classic incident where a looping agent quietly consumes a month of budget. Report cost alongside outcomes in the delivery artefact, so value per run stays visible and the agent must continually justify its unattended operation.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Long-running and background agents in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Design for absence: durable state, idempotency, budgets, scoped autonomy.
+- Delivery artefact leads with outcome and exceptions; full action log linked.
+- Interruption, pause, and cancel paths are mandatory.
+- Handle stale inputs on resume; report what was not done.
+- Measure completion, cost per run, exceptions, corrections, staleness.
+- Deterministic work stays in workflows; agents handle judgement and exceptions.

@@ -5,64 +5,96 @@ order: 291
 ---
 # A2A and agent-to-agent delegation
 
-> L1. Agentic products & harness era (2026)
+## Definition
 
-## Why this matters
+A2A, agent-to-agent communication, refers to protocols and patterns by which autonomous agents delegate tasks to other agents — often built by different teams or vendors — exchanging requests, status, and results. Where MCP connects an agent to tools and data, A2A connects an agent to another agent as a peer worker with its own capabilities, reasoning, and accountability boundary.
 
-A2A and agent-to-agent delegation is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Some work is better delegated as a task than invoked as a function. A tool call is deterministic and narrow: fetch this record, execute this refund. Delegation is open-ended: investigate this dispute, negotiate this schedule, research this market — the receiving agent plans its own steps. A2A standardises that handoff so products can compose specialist agents across organisational boundaries without sharing internals, the way APIs let services compose without sharing code.
 
-A2A and agent-to-agent delegation: agent cards, task lifecycle, cross-vendor agents, accountability when another agent acts
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+Delegating agent -> discovery (Agent Card) -> task (goal, scoped
+  context, budget, deadline) -> status/clarifications -> artefact
+  -> acceptance checks before the result is trusted or shown
+```
 
-## Deep dive
+## How it works
 
-- **A2A and agent-to-agent delegation** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Task lifecycle** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Cross-vendor agents** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Accountability when another agent acts** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+A delegation interaction typically includes:
 
-## How to reason about it in an interview
+```
+Discovery:   agent card / capability description - what it can do,
+             inputs it accepts, auth requirements, pricing/SLA hints
+Task:        goal, context, constraints, deadline, budget
+Execution:   asynchronous; status updates, clarifying questions,
+             intermediate artefacts streamed back
+Result:      deliverable plus evidence, confidence, cost incurred
+Accountability: identity, authorisation scope, audit trail across agents
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break A2A and agent-to-agent delegation into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+PM decisions: when delegation beats tool use or a single agent with more tools; how much context to share (enough to succeed, not so much that privacy or competitive information leaks); how to verify results from an agent you do not control — acceptance tests, sampling, evidence requirements; and how failure propagates — timeouts, partial results, fallback to human or alternative agent. Cost control matters doubly: a delegated agent spends its own tokens and tool calls, so budgets, caps, and per-task pricing must be explicit in the contract.
+
+Trust is the central design problem. The delegating product remains accountable to its user for outcomes produced by another party's agent, so identity, authorisation scoping, and audit records across the boundary are product requirements, especially in financial workflows.
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply A2A and agent-to-agent delegation under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a merchant-support agent receives a complex chargeback dispute. Instead of handling evidence assembly itself, it delegates to a specialist dispute agent operated by the payments platform: task includes transaction identifiers, dispute reason, deadline, and a budget cap; context is scoped to the case, excluding unrelated merchant data. The specialist agent gathers evidence from transaction systems, drafts the representment, and returns it with citations and a confidence assessment. The support agent verifies the draft against acceptance checks — amounts match records, evidence items present, no unsupported claims — then presents it for human approval before submission. Hypothetical pilot metrics: evidence assembly time down from 45 to 12 minutes per case, representment acceptance rate unchanged, cost per case predictable under the cap. Delegation worked because the subtask was bounded, verifiable, and owned by a specialist with better data access.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether A2A and agent-to-agent delegation is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Pattern | Best for | Weakness |
+| --- | --- | --- |
+| Tool call (MCP/API) | Deterministic, narrow actions | No autonomous planning |
+| Subagent (same system) | Parallel work, context isolation | Same trust boundary, shared fate |
+| A2A delegation (cross-boundary) | Specialist capability, vendor composition | Trust, verification, cost opacity |
+| Single agent, more tools | Simplicity, coherence | Context overload, capability ceiling |
+| Human handoff | Judgement, accountability | Cost, latency, scale limits |
 
-## Common traps
+Trade-off: capability access versus control. Delegation buys specialisation and organisational leverage at the price of verification burden and accountability complexity. Delegate bounded, verifiable subtasks first; keep open-ended, irreversible, or trust-critical work inside your own boundary until verification proves reliable.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Delegating unverifiable work:** results you cannot check become results you cannot stand behind.
+- **Context over-sharing:** sensitive data sent to another party's agent beyond task need.
+- **Budget blindness:** delegated agent spending without caps or cost reporting.
+- **Accountability gaps:** user harmed, each side blames the other's agent.
+- **Timeout and partial-result chaos** with no fallback path defined.
+- **Identity spoofing:** accepting tasks or results from unauthenticated agents.
+- **Delegation for its own sake** where a tool call or single agent is simpler and safer.
+
+## Interview follow-ups
+
+**Q: "MCP versus A2A — what is the difference?"**
+Model answer: MCP connects agents to tools and data; A2A delegates tasks to peer agents with their own planning and accountability boundary.
+
+**Q: "When would you delegate rather than build?"**
+Model answer: bounded, verifiable subtasks where a specialist has better data or capability, with budget caps and acceptance checks defined.
+
+**Q: "How do you trust another vendor's agent?"**
+Model answer: identity and authorisation scoping, scoped context, evidence-bearing results, sampling verification, audit trails, and contractual accountability.
+
+**Q: "What happens when the delegated agent fails mid-task?"**
+Model answer: status and timeout contract, partial artefacts, fallback to alternative agent or human, and user communication that does not expose internal blame.
+
+**Q: "How do you control cost across agents?"**
+Model answer: per-task budgets in the delegation contract, cost reporting with results, and routing by task value.
+
+## Applying it
+
+Contract design deserves the same rigour as API design. Specify input schema, output schema, error taxonomy, and versioning for delegated tasks, so either side can evolve without breaking the other. Include a capability handshake: the receiving agent confirms it can perform the task class within the stated budget before work begins, rather than failing expensively halfway. These unglamorous details determine whether delegation survives contact with production traffic and organisational change.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- MCP: agent to tools/data. A2A: agent to peer agent as delegated worker.
+- Delegation contract: goal, scoped context, constraints, deadline, budget.
+- Verify results with acceptance checks; require evidence, not just answers.
+- Identity, authorisation, audit across the boundary are product requirements.
+- Delegate bounded, verifiable subtasks first; keep irreversible work in-house.
+- Define timeout, partial-result, and fallback behaviour before launch.
 
-## Mastery check
+## Sources
 
-- Explain A2A and agent-to-agent delegation in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- A2A Protocol, "What's New in v1.0": https://a2a-protocol.org/latest/whats-new-v1/

@@ -5,70 +5,81 @@ order: 336
 ---
 # Agent Skills deep dive: SKILL.md, progressive disclosure, allowed-tools, governance
 
-> L5. Agent protocols & interoperability deep dive (2026)
+## Definition
 
-## Why this matters
+Agent Skills are packaged units of procedural knowledge — a folder containing a `SKILL.md` file with YAML frontmatter (name, description, optionally allowed tools) plus optional scripts, references and assets — that an agent loads on demand. The defining mechanic is **progressive disclosure**: at startup the agent sees only each skill's name and description; when a task matches, it loads the full instructions; referenced files and scripts are read or executed only when needed. A skill teaches *how* to do a class of task (expense-report formatting, database migration runbook, brand-voice writing) in a portable, versionable artefact.
 
-Agent Skills deep dive: SKILL.md, progressive disclosure, allowed-tools, governance is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A skill is a well-organised binder on a shelf. The spine label (description) tells the agent the binder exists and when to pull it. Opening it reveals the procedure; appendices and calculators (references and scripts) stay closed until the step that needs them. Compare stuffing every procedure into the system prompt: the desk disappears under paper, attention dilutes, and updating one procedure means reissuing the whole pile. Progressive disclosure keeps context lean while making expertise discoverable.
 
-[P1] Skills package procedural knowledge loaded progressively (metadata first, body on activation, references/scripts on demand). PM angle: skill marketplace, versioning, evals per skill, permission scoping, enterprise skill governance. Risk: untrusted skills as instruction injection. Source: Agent Skills Specification (updated 2026-08-04) https://agentskills.io/specification Interview: design this for an enterprise AI platform and defend trust, pricing and failure handling. Learn focus: protocol mechanics at PM depth, composition boundaries, auth/trust and ecosystem strategy.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+catalogue: name+description (~100 tokens/skill)
+        |  match
+        v
+SKILL.md body (<5k tokens) --> scripts/references/assets on demand
+  allowed-tools: experimental, pre-approved tool list
+```
 
-## Deep dive
+Primary source: Agent Skills specification (allowed-tools is experimental), https://agentskills.io/specification
 
-- **[P1] Skills package procedural knowledge loaded progressively (metadata first** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Body on activation, references/scripts on demand). PM angle** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Skill marketplace** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Evals per skill** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Permission scoping, enterprise skill governance. Risk** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Untrusted skills as instruction injection. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Agent Skills Specification (updated 2026-08-04) https://agentskills.io/specification Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Design this for an enterprise AI platform and defend trust** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Pricing and failure handling. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Protocol mechanics at PM depth** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+## How it works / Formal theory
 
-## How to reason about it in an interview
+Discovery: the harness lists installed skills' metadata — roughly tens of tokens each — in context. Activation: the model (or a router) matches task intent to a description and loads the body, typically hundreds to a few thousand tokens. Execution: instructions may direct the agent to run bundled scripts (deterministic code for calculations, file transforms) or read reference files. `allowed-tools` in frontmatter can scope which tools the skill may use, a least-privilege control. Governance layers on top: signing/provenance, version pinning, per-skill evals, approval for third-party skills, and telemetry on activation and success.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Agent Skills deep dive: SKILL.md, progressive disclosure, allowed-tools, governance into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```
+context cost approx N_skills x metadata_tokens
+             + sum over activated skills (body + references actually read)
+vs monolithic prompt approx sum of ALL procedure bodies, every turn
 
-## Worked example (hypothetical)
+skill ROI = (success_with - success_without) x task volume
+            - (context + maintenance + review cost)
+```
 
-Suppose a team must apply Agent Skills deep dive: SKILL.md, progressive disclosure, allowed-tools, governance under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Description quality is the routing layer: a vague description ("helps with documents") causes false activations and missed activations alike. Treat descriptions like search ads — specific triggers, explicit non-goals. Scripts inside skills shift work from probabilistic generation to deterministic execution, which is where reliability gains usually come from: the model decides *when*, code decides *exactly how*.
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Agent Skills deep dive: SKILL.md, progressive disclosure, allowed-tools, governance is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a finance team ships a "quarterly-close" skill. Metadata: 60 tokens. Body: 1,800 tokens of checklist and judgement rules. References: chart-of-accounts mapping (read only for reclassification steps); script: a reconciliation calculator. Across a hypothetical 300 close tasks/quarter, activation precision is 96%, task success rises from 71% to 88% versus prompt-only, and average context per task falls because the other 40 installed skills contribute only metadata. A bad update to the mapping reference is caught by the skill's eval suite (25 golden tasks) before rollout, and version pinning lets two subsidiaries stay on the prior version during their audit.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Mechanism | Loads when | Context cost | Determinism | Governance |
+|---|---|---|---|---|
+| System prompt blob | Every turn | Highest | Low | One owner, slow change |
+| RAG over docs | Retrieved per query | Medium | Low | Corpus controls |
+| MCP tool | Called by model | Schema only | High (code) | Server permissions |
+| Skill | Task matches description | Metadata until activated | Mixed: prose + scripts | Versioning, signing, evals |
+| Fine-tuning | Baked into weights | Zero | Medium | Hard to update/audit |
+
+## Failure modes & traps
+
+- **Instruction injection via skills:** an untrusted skill is untrusted instructions with tool access; marketplace skills need review, signing and sandboxing like code.
+- **Description collisions:** two skills claim the same trigger; activation becomes a coin flip. Namespace and sharpen triggers.
+- **Stale procedures:** the skill encodes last year's policy; without owners and expiry/review dates it confidently teaches wrong steps.
+- **Over-scoped allowed-tools:** a formatting skill with shell and network access is a breach waiting for a prompt.
+- **Skill sprawl:** hundreds of near-duplicate skills from different teams; discovery quality and maintenance collapse.
+
+## Interview follow-ups
+
+**Q: Skill versus MCP tool — when each?** A: Tools provide capability (call this API); skills provide procedure (how to accomplish this outcome, possibly using several tools). They compose: skills orchestrate, tools execute.
+
+**Q: How do you evaluate a skill?** A: Golden tasks with and without the skill, measuring success, steps, cost and activation precision/recall; gate releases on no regression.
+
+**Q: How do you govern third-party skills in an enterprise?** A: Allowlist publishers, signature verification, allowed-tools review, sandboxed script execution, version pinning and audit logs of activation.
+
+**Q: Why progressive disclosure rather than loading everything?** A: Context is a scarce, quality-affecting resource; metadata-first keeps dozens of skills available at near-zero marginal cost.
+
+## Operating notes
+
+Operate skills like a product catalogue, not a shared drive. Each published skill needs an owner, a changelog, activation telemetry and a deprecation path, because agents will keep invoking whatever remains installed. Review descriptions whenever activation precision drops; a description that was accurate for one model generation may over-trigger on the next. For enterprise rollout, stage skills by team with allowlists, and scan bundled scripts with the same static analysis applied to application code. A useful health metric is the share of installed skills activated in the last 90 days — a long tail of dormant skills is governance debt, not capability.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Agent Skills deep dive: SKILL.md, progressive disclosure, allowed-tools, governance in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Skill = SKILL.md (metadata + procedure) + optional scripts/references/assets.
+- Progressive disclosure: metadata always, body on activation, references on demand.
+- Description is the router — write triggers and non-goals precisely.
+- allowed-tools = least privilege; untrusted skill = untrusted code + instructions.
+- Per-skill evals, versioning and owners, or skills rot silently.

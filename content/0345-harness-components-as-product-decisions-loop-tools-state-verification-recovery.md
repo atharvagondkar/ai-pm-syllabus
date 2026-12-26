@@ -5,66 +5,78 @@ order: 345
 ---
 # Harness components as product decisions: loop, tools, state, verification, recovery
 
-> L7. Agent harness, context & memory deep dive (2026)
+## Definition
 
-## Why this matters
+The harness is everything around the model that turns text generation into a product: the agent loop (how steps iterate and when they stop), tool definitions and execution, state and memory management, context assembly, verification checks, permission and approval gates, retries and recovery, logging and tracing. "Model + harness = product" is the operative equation: the same model performs dramatically differently in two harnesses, and most harness choices are product decisions about reliability, cost, safety and user experience — not implementation details to leave to chance.
 
-Harness components as product decisions: loop, tools, state, verification, recovery is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A race engine does not win races by itself; chassis, tyres, pit crew and race strategy decide whether power becomes lap times or a crash. Teams that attribute all quality to the model keep swapping engines while the steering is broken. When users say "the AI is unreliable", the cause is usually harness-level: no step limit so it loops, tools with vague descriptions so it miscalls, no verification so errors ship, no recovery so one timeout kills a ten-minute task. PMs who can name and tune harness components can improve products without waiting for a better model.
 
-[P0] Model + harness = product. Each harness choice (loop limits, tool set, state store, checks, retries) is a PM-owned reliability/cost decision. Metrics: task success, steps per task, recovery rate. Interview: why did the same model perform differently in two products? Learn focus: harness mechanics, reliability design, and user-facing failure/approval UX.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+harness = loop + tools + state + verification + recovery
+            |       |       |           |              |
+        each is a product decision (UX, cost, safety), not plumbing
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P0] Model + harness = product. Each harness choice (loop limits** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Checks, retries) is a PM-owned reliability/cost decision. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Steps per task, recovery rate. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Why did the same model perform differently in two products? Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Harness mechanics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Reliability design, and user-facing failure/approval UX** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Decompose the harness into decision areas, each with metrics. **Loop:** max steps, stopping rules, replan triggers; watch steps-per-task distribution and loop rate. **Tools:** selection, descriptions, schemas, error messages returned to the model; watch tool-call success and wrong-tool rate. **Context/state:** what enters the window, compaction policy, memory; watch post-compaction errors. **Verification:** deterministic checks, verifier agents, human approval points; watch defect escape rate. **Recovery:** retry budgets, fallbacks, checkpointing; watch recovery rate after induced failures. **Permissions:** sandboxing, approval scopes; watch blocked-action and incident rates.
 
-## How to reason about it in an interview
+```
+task success = f(model capability, loop policy, tool quality,
+                 context quality, verification, recovery)
+steps per task, cost per success, recovery rate,
+defect escape rate, approval burden = harness health dashboard
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Harness components as product decisions: loop, tools, state, verification, recovery into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Each component trades against the others: more verification raises success and latency; larger tool sets raise capability and wrong-tool errors; aggressive compaction cuts cost and continuity. The PM's job is setting these dials per task tier — a coding agent, a support agent and a payments agent should have visibly different harness configurations — and treating changes to any dial as a product release with eval gates, not a silent tweak. Tracing is the prerequisite: without per-step logs of context, tool calls and decisions, harness tuning is superstition.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply Harness components as product decisions: loop, tools, state, verification, recovery under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: two teams ship the same model for invoice processing. Team A's harness: 50-step limit, 23 tools with one-line descriptions, no verification, retries unlimited. Result: 71% task success, median 14 steps, cost $0.42/invoice, occasional duplicate payments. Team B: 12-step limit with replan, 8 curated tools with examples and precise error messages, deterministic duplicate-check before payment, retry budget of 2 with escalation. Result: 93% success, median 6 steps, $0.19/invoice, zero duplicates in the trial. Same model, same prompts in spirit — the harness is the product difference, and Team B's advantage is entirely in decisions a PM can specify, measure and defend.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Harness components as product decisions: loop, tools, state, verification, recovery is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Component | Tighten it | Loosen it | Metric |
+|---|---|---|---|
+| Loop/step limit | Predictable cost, may stop early | Completes hard tasks, loops | Steps/task, loop rate |
+| Tool set size | Fewer wrong calls | Broader capability | Wrong-tool rate |
+| Verification | Fewer escaped defects, slower | Faster, riskier | Defect escape rate |
+| Approvals | Safer, more friction | Smoother, more incidents | Approval burden, incidents |
+| Compaction | Cheaper, forgetful | Faithful, expensive | Post-compaction errors |
+| Retries | Resilient, costlier | Fails fast | Recovery rate |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Model-blaming:** swapping models while tool descriptions, limits and checks stay broken.
+- **Unbounded loops:** no step/token/time budget; a confused agent burns money until a human notices.
+- **Tool sprawl:** 60 tools, overlapping descriptions; selection accuracy collapses.
+- **Verification as vibes:** asking the model "are you sure?" instead of deterministic checks on consequential actions.
+- **Silent harness changes:** prompt/tool/loop tweaks shipped without evals, quality drifts unexplained.
+
+## Interview follow-ups
+
+**Q: Why did the same model perform differently in two products?** A: Harness differences — loop limits, tool quality, context assembly, verification, recovery and permissions. Model capability is an input, not the product.
+
+**Q: Which harness dials do you set first?** A: Step/budget limits, curated tools with good errors, verification on irreversible actions, and tracing — safety and observability before cleverness.
+
+**Q: How do you measure harness health?** A: Task success, steps and cost per success, recovery rate, defect escape rate, approval burden, loop rate — sliced by task type.
+
+**Q: How do harness settings vary by risk tier?** A: High-stakes: fewer tools, mandatory verification/approval, tight budgets. Low-stakes: autonomy, speed, light checks with undo.
+
+**Q: What is the PM's role versus engineering's here?** A: PM owns the trade-off settings and metrics per tier; engineering owns implementation. Unowned dials default to whatever the code happened to do.
+
+## Operating notes
+
+Assign an owner for harness configuration per product, with the same seriousness as API ownership. Maintain a harness changelog linked to eval results so quality movements can be attributed months later. Build a harness dashboard beside the model dashboard: steps per task, loop rate, tool error rate, recovery rate, approval burden and cost per success, sliced by task type. When incidents occur, classify them by harness component in the postmortem — loop, tools, state, verification, recovery, permissions — because the distribution of incident classes tells you where the next reliability investment belongs.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Harness components as product decisions: loop, tools, state, verification, recovery in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Model + harness = product; harness = loop, tools, state, verification, recovery, permissions.
+- Every dial trades success against cost, latency, safety or friction.
+- Configure per risk tier; version and eval-gate harness changes.
+- Tracing first: no per-step logs, no tuning.
+- Dashboard: success, steps, cost/success, recovery, escapes, approvals.

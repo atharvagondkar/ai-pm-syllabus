@@ -5,67 +5,76 @@ order: 408
 ---
 # Google Cloud for AI PMs: Gemini Enterprise Agent Platform (Vertex AI evolution), ADK, Agent Runtime
 
-> L13. Cloud deployment for AI PMs: AWS vs Google Cloud vs Azure (2026)
+## Definition
 
-## Why this matters
+Google Cloud's Gemini Enterprise Agent Platform is the managed stack, evolved from Vertex AI, for building, deploying, governing and optimising enterprise agents on Google Cloud. For a PM it bundles four decisions that are often bought separately: which models are available (Gemini family plus third-party and open models in Model Garden), how agents are authored (Agent Development Kit, ADK, in code; Agent Studio / low-code builders for faster assembly), where they run (managed Agent Runtime with sessions, memory and scaling), and how they are controlled (agent gateway, identity, VPC Service Controls, customer-managed encryption keys, data-residency and audit logging). The product question is not whether the parts exist, but whether using the managed path shortens time-to-production without surrendering model choice or portability.
 
-Google Cloud for AI PMs: Gemini Enterprise Agent Platform (Vertex AI evolution), ADK, Agent Runtime is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Think of Vertex AI as the workshop where models were trained, tuned and served, and the agent platform as the factory floor built on top of it: workstations for building agents, a runtime that keeps them running with state, and inspectors who check identity, data boundaries and quality. A GCP-committed customer already has data in BigQuery, identity in Google Workspace or Cloud Identity, and network controls in VPCs; the platform's value is that an agent can reach that data under those existing controls instead of forcing a new security review for every tool. The risk is symmetrical: every managed convenience — proprietary memory, gateway policies, eval formats — is a future switching cost.
 
-[P0] Unified platform to build/deploy/govern/optimise agents, evolved from Vertex AI: model garden, Agent Development Kit, Agent Studio, managed Agent Runtime, sessions/memory, agent gateway/governance. Metrics/risk: time-to-production, governance controls (VPC-SC, CMEK, data residency), model choice breadth. Interview: customer is GCP-committed — architect and price the deployment. Learn focus: Build/Scale/Govern/Optimize pillars and Gemini-vs-third-party model strategy. Source: Google Cloud docs, Gemini Enterprise Agent Platform overview — evolution of Vertex AI (accessed Dec 2026) https://cloud.google.com/agent-builder/docs/adk
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+Gemini Enterprise Agent Platform (evolved from Vertex AI)
+  Build: ADK / Agent Studio    Scale: Agent Runtime + memory
+  Govern: gateway, identity, VPC-SC, CMEK, residency, audit
+```
 
-## Deep dive
+Primary source: Google Cloud (Gemini Enterprise Agent Platform as Vertex AI evolution; ADK, Agent Runtime, Memory Bank, Agent Identity/Registry/Gateway), https://cloud.google.com/blog/topics/google-cloud-next/next26-day-1-recap
 
-- **[P0] Unified platform to build/deploy/govern/optimise agents, evolved from Vertex AI** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Model garden, Agent Development Kit, Agent Studio, managed Agent Runtime** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Sessions/memory, agent gateway/governance. Metrics/risk** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Time-to-production, governance controls (VPC-SC, CMEK, data residency), model choice breadth. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Customer is GCP-committed — architect and price the deployment. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Build/Scale/Govern/Optimize pillars and Gemini-vs-third-party model strategy. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Google Cloud docs, Gemini Enterprise Agent Platform overview — evolution of Vertex AI (accessed Dec 2026) https://cloud.google.com/agent-builder/docs/adk** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+## How it works / Formal theory
 
-## How to reason about it in an interview
+Organise evaluation around Build, Scale, Govern, Optimise. **Build:** ADK gives code-first agent definitions, tool declarations and multi-agent orchestration that engineers can version and test; studio builders trade control for speed and suit internal copilots. **Scale:** Agent Runtime removes server management, session persistence and autoscaling, but the PM must still specify concurrency, timeout, retry and cost ceilings per agent. **Govern:** VPC-SC perimeters limit data exfiltration paths, CMEK puts encryption keys under customer control, regional endpoints pin processing, and the gateway centralises tool access, policy checks and logging. **Optimise:** tracing, evaluation and prompt/model versioning close the loop from production failures to fixes.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Google Cloud for AI PMs: Gemini Enterprise Agent Platform (Vertex AI evolution), ADK, Agent Runtime into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Model strategy is the commercial core. Gemini models usually get earliest platform integration, long context and multimodal features; third-party models in Model Garden hedge capability and price; open models suit data-sensitive or fine-tuned niches. Price the whole task, not the token:
+
+```
+cost_per_successful_task =
+  (input_tokens x price_in + output_tokens x price_out
+   + tool_calls x tool_cost + runtime_minutes x runtime_rate
+   + human_review_minutes x loaded_rate)
+  / tasks_meeting_quality_gate
+```
+
+Track time-to-production in weeks, eval pass rate on a customer-owned golden set, p95 latency, cost per successful task, and percentage of agent tools reachable only through the governed gateway. A platform claim is credible only when those five numbers move together.
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply Google Cloud for AI PMs: Gemini Enterprise Agent Platform (Vertex AI evolution), ADK, Agent Runtime under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a logistics firm on GCP wants an agent that answers shipment-exception questions from BigQuery, Drive documents and a tracking API. You prototype in ADK with Gemini for reasoning and a smaller model for classification, deploy on Agent Runtime inside a VPC-SC perimeter, and route the tracking API through the gateway with per-user identity. The golden set has 300 historical exceptions labelled by operations staff. Suppose the agent resolves 78% without escalation at $0.11 per successful task, versus $2.40 fully loaded for a human handling each case in 6 minutes. Even at half the resolution rate, unit economics hold; the binding constraint becomes the 22% escalations, so you invest in retrieval quality for the top failure cluster rather than a larger model. Rollout goes to one region first because data-residency terms differ by customer contract.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Google Cloud for AI PMs: Gemini Enterprise Agent Platform (Vertex AI evolution), ADK, Agent Runtime is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Choice | Wins when | Costs / risks |
+| --- | --- | --- |
+| Managed Agent Runtime | Speed, sessions/memory, autoscaling matter | Proprietary state formats, less runtime control |
+| Self-hosted ADK on GKE/Cloud Run | Portability, custom networking, existing platform team | You own scaling, patching, observability |
+| Gemini-first | Multimodal, long context, GCP integration | Single-vendor capability and price exposure |
+| Multi-model via Model Garden | Hedging, task-level routing, negotiation leverage | More eval surfaces, inconsistent behaviour |
+| Studio / low-code build | Internal tools, non-engineer builders | Weak versioning, hard to test at scale |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Assuming Vertex AI familiarity transfers:** agent identity, tool permissions and session state are new failure surfaces; a model endpoint that passed review does not make an autonomous tool-using agent safe.
+- **Gateway bypass:** if developers can call tools directly, audit logs and policy checks are decorative. Make the governed path the easiest path.
+- **Memory without retention rules:** managed sessions quietly accumulate personal data; set TTLs, deletion and export before launch.
+- **Region drift:** a model available in one region may route or log elsewhere; verify processing, storage and support-access locations separately.
+- **Eval-free migration:** moving a prompt from a notebook to the runtime changes context assembly; re-run the golden set on the deployed agent, not the prototype.
+
+## Interview follow-ups
+
+**Q: A GCP-committed customer asks why not build on another cloud's agent stack?** A: Start from data gravity, identity and existing security approvals; quantify migration and re-review cost, then concede where the rival is stronger, such as a specific model, and propose routing only that workload out if policy allows.
+
+**Q: How do you price this deployment?** A: Cost per successful task with token, tool, runtime and human-review components, a quality gate in the denominator, and sensitivity at half adoption and double token volume.
+
+**Q: What governance do you specify on day one?** A: VPC-SC perimeter, CMEK where required, regional pinning, gateway-only tool access, per-agent identity, audit-log export and memory retention limits.
+
+**Q: When is ADK wrong?** A: When the team needs a framework-agnostic codebase across clouds, or the agent is a simple deterministic workflow that plain code handles more cheaply and predictably.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Google Cloud for AI PMs: Gemini Enterprise Agent Platform (Vertex AI evolution), ADK, Agent Runtime in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Four pillars: Build (ADK/Studio), Scale (Agent Runtime), Govern (gateway, VPC-SC, CMEK), Optimise (tracing, evals).
+- Vertex AI heritage: Model Garden, tuning, endpoints; new layer: agents, sessions, memory, gateway.
+- Core metrics: time-to-production, eval pass rate, p95 latency, cost per successful task, gateway coverage.
+- Price tasks, not tokens; include human escalation in unit economics.
+- Verify residency for processing, storage, logs and support access as four separate facts.

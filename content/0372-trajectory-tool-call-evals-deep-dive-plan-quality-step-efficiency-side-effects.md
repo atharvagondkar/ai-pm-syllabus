@@ -7,66 +7,62 @@ order: 372
 
 > L9. Evals as product specification (2026)
 
-## Why this matters
+## Definition
+Trajectory evals grade an agent's whole path to an outcome — the plan it formed, the tools it called, the arguments it passed, the order and number of steps, and the side effects it caused — rather than only the final answer. Tool-call evals are the step-level component: was the right tool chosen, with valid and correct arguments, at the right time, and was its result used correctly? A trajectory can end in a correct answer via a dangerous route (deleting then recreating a record) or fail despite sound reasoning because one API returned an error. Final-answer scoring alone cannot distinguish luck, recklessness, and competence.
 
-Trajectory & tool-call evals deep dive: plan quality, step efficiency, side effects is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Grading only the final answer is marking a maths exam by the last line. Trajectory evals read the working: elegant short solutions, brute-force thrashing, and copied answers all look different even when the number matches. For agents that spend money, send messages, or mutate databases, the working is where the risk lives.
 
-## Core intuition
+## Diagram
 
-[P0] Evaluate the whole agent trajectory: right tools, right arguments, no harmful side effects, efficient steps. PM metrics: task success, tool-call precision/recall, cost/latency per success, pass^k consistency across repeated runs. Interview: present an eval plan with thresholds, slices and a launch go/no-go rule. Learn focus: eval design, calibration, thresholds, and operating the quality loop in production.
+```text
+plan -> tool choice -> arguments -> order -> side effects -> result
+  |        |             |           |           |            |
+  +--------+---- grade every step, not just the ending ------+
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Primary source: Yao et al., tau-bench, https://arxiv.org/html/2406.12045
 
-## Deep dive
+## How it works / Formal theory
+Instrument every run as a trace of steps, then score at three levels. Outcome: task success against a verifiable end state (database row correct, ticket resolved), not against the agent's self-report. Process: plan quality (did the plan cover required subgoals?), tool-call precision and recall against a reference set of acceptable calls, argument accuracy, redundant-step rate, and recovery behaviour after tool errors. Cost: steps, tokens, wall-clock, and dollars per successful task. Because agents are stochastic, single runs mislead; the pass^k family captures consistency:
 
-- **[P0] Evaluate the whole agent trajectory** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Right arguments** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **No harmful side effects, efficient steps. PM metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Tool-call precision/recall** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Cost/latency per success, pass^k consistency across repeated runs. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Present an eval plan with thresholds** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Slices and a launch go/no-go rule. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Thresholds, and operating the quality loop in production** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```
+pass@k  = P(at least one success in k tries)     # capability ceiling
+pass^k  = P(all k tries succeed) = p^k if independent  # reliability floor
+tool precision = correct calls / all calls made
+tool recall    = required calls made / required calls
+```
 
-## How to reason about it in an interview
+At per-run success p = 0.9, pass^5 ≈ 0.59: a demo that works once fails two times in five across a work week. Production agents should be gated on pass^k for k = 3–5 on critical tasks. Reference trajectories must allow multiple valid paths — score against state assertions and constraints (no call to the refund tool above the authorised amount; confirmation step before any irreversible action) rather than exact sequence matching, which punishes legitimate variation. Side-effect checks deserve their own assertions: no emails sent to unintended recipients, no writes outside the sandbox scope, idempotency keys present on retried mutations. Slice results by task type, tool, and failure stage (planning, argument formation, execution, synthesis) so fixes target the stage that actually breaks.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Trajectory & tool-call evals deep dive: plan quality, step efficiency, side effects into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Worked example
+Hypothetical: a refunds agent is evaluated on 120 tasks, 5 runs each. Outcome success is 88% per run, so pass^5 ≈ 0.53 — far below the 90% consistency bar for autonomous refunds. Tool precision is 0.94 but recall is 0.81: the agent often skips the policy-lookup call and refunds from memory of the prompt. Median steps on successes is 6 versus a reference 4; 9% of runs call the payment tool twice without an idempotency key, a side-effect failure even when the customer is refunded correctly. Fixes: force policy lookup via a harness precondition, add idempotency keys, and cap steps at 12 with escalation. Per-run success rises to 95%, pass^5 to ~0.77, duplicate-payment calls to zero. Still short of autonomous bar, so launch is human-approved refunds with the trajectory shown to the approver.
 
-## Worked example (hypothetical)
+## Comparisons & trade-offs
+| Eval level | Catches | Misses | Cost |
+|---|---|---|---|
+| Final answer only | Wrong outcomes | Lucky/reckless paths, side effects | Cheapest |
+| Tool-call precision/recall | Wrong tool, bad arguments, skipped steps | Plan coherence, synthesis quality | Needs reference calls |
+| State-assertion checks | Real-world correctness, forbidden effects | Inefficiency, near-misses | Needs sandboxed environment |
+| Full trajectory rubric (judge/human) | Plan quality, recovery, reasoning | Scale; judge bias | Most expensive per run |
 
-Suppose a team must apply Trajectory & tool-call evals deep dive: plan quality, step efficiency, side effects under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Failure modes & traps
+- **Exact-match brittleness:** scoring against one golden sequence fails valid alternative paths and teaches the team to overfit the eval.
+- **Success by side effect:** task completes but also emails the wrong customer or mutates extra records; without side-effect assertions this ships.
+- **Retry masking:** pass@k reported to leadership while users experience pass^1; quote the metric matching the deployment.
+- **Unbounded loops:** agents that retry forever inflate cost and latency; step, token, and dollar budgets are eval criteria, not afterthoughts.
+- **Clean-room tools:** eval tools that never error hide missing recovery logic; inject timeouts, malformed responses, and empty results.
 
-## Follow-up questions to expect
-
-- How would you measure whether Trajectory & tool-call evals deep dive: plan quality, step efficiency, side effects is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Design an eval plan for a booking agent.** A: Verifiable end-state checks in a sandbox, tool precision/recall, forbidden-action assertions (no charge before confirmation), pass^5 on 100+ stratified tasks, cost per successful booking, slices by failure stage, go/no-go thresholds set before seeing results.
+**Q: Success is 92% but users complain. Why?** A: Check pass^k consistency, tail latency, side effects, and whether success was self-reported rather than state-verified; also slice by task type — averages hide a broken segment.
+**Q: How do you handle multiple valid paths?** A: Assert end state plus constraints and forbidden actions; use reference calls for precision/recall diagnostics, not as a rigid sequence gate.
+**Q: Agent takes 14 steps where 5 suffice. Ship?** A: Only if cost, latency, and error-compounding stay within budget: each extra step multiplies failure probability and spend, so set an efficiency threshold alongside success.
+**Q: What threshold gates launch?** A: Pre-registered, risk-tiered: e.g. pass^5 ≥90% and zero forbidden side effects for autonomous money movement; lower with human approval in the loop.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Trajectory & tool-call evals deep dive: plan quality, step efficiency, side effects in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Score outcome, process, and cost — never the final answer alone.
+- pass^k (all k succeed) measures reliability; p=0.9 → pass^5≈0.59.
+- Tool precision = correct/all calls; recall = made/required calls.
+- Assert end state + forbidden side effects; allow multiple valid paths.
+- Inject tool errors; budget steps, tokens, and dollars per success.

@@ -5,70 +5,77 @@ order: 335
 ---
 # AG-UI deep dive: event streams, shared state, interrupts, generative UI
 
-> L5. Agent protocols & interoperability deep dive (2026)
+## Definition
 
-## Why this matters
+AG-UI (Agent–User Interaction Protocol) is an open, event-based protocol between an agent backend and a frontend application. Instead of the frontend polling a chat endpoint and receiving only text, the agent emits a typed stream of events — run started/finished, text message deltas, tool-call start/args/end, state snapshots and deltas, and interrupt requests — and the frontend can send back user messages, tool results executed client-side, and responses to interrupts. Shared state is a first-class object both sides read and patch, enabling generative UI: the agent drives real interface components rather than describing them in prose.
 
-AG-UI deep dive: event streams, shared state, interrupts, generative UI is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A chat bubble is a bad cockpit for an agent that books, edits, approves and waits. AG-UI is closer to a shared whiteboard with a control panel: the user watches steps appear, sees a form pre-filled by the agent, corrects one field, approves a charge, and the agent resumes with that correction in state. The protocol's value is not streaming text faster; it is making agent progress, uncertainty and requests for authority visible and actionable in the product's own UI language.
 
-[P1] AG-UI standardises agent-to-frontend events: streaming text/tool calls, shared state, human interrupts/resume. PM angle: trust UX, progress visibility, approval flows, frontend tool execution and consent. Metrics: interrupt rate, approval latency, abandonment. Source: AG-UI Specification 1.0 (accessed Dec 2026) https://docs.ag-ui.com/spec/1.0 Interview: design this for an enterprise AI platform and defend trust, pricing and failure handling. Learn focus: protocol mechanics at PM depth, composition boundaries, auth/trust and ecosystem strategy.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+agent backend --typed event stream--> frontend
+  run/text/tool/state/interrupt events     | renders UI
+        ^                                  v
+        +---- user input, tool results, interrupt replies ----+
+```
 
-## Deep dive
+Primary source: AG-UI documentation, https://docs.ag-ui.com/introduction
 
-- **[P1] AG-UI standardises agent-to-frontend events** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Streaming text/tool calls** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Shared state, human interrupts/resume. PM angle** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Progress visibility** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Approval flows** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Frontend tool execution and consent. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Interrupt rate** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Approval latency, abandonment. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **AG-UI Specification 1.0 (accessed Dec 2026) https://docs.ag-ui.com/spec/1.0 Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Design this for an enterprise AI platform and defend trust** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+## How it works / Formal theory
 
-## How to reason about it in an interview
+A run begins with the frontend sending messages, available frontend tools, and current shared state. The agent streams events over SSE or WebSocket. Key event families: lifecycle (run/step started, finished, error), text (message start, content delta, end), tool calls (start, argument deltas, end, result), state (snapshot, JSON-patch delta), and special events such as interrupts requiring human input. Frontend tools let the agent invoke capabilities only the client has — geolocation, camera, local file pickers, navigation — with user consent. Generative UI patterns range from static components the agent fills with data, to declarative component specs the frontend renders safely.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break AG-UI deep dive: event streams, shared state, interrupts, generative UI into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```
+approval latency = t(user responds to interrupt) - t(interrupt emitted)
+interrupt rate   = interrupts / completed runs
+abandonment      = runs abandoned while awaiting input / runs with interrupts
+state divergence = patches rejected or overwritten / total state patches
+```
 
-## Worked example (hypothetical)
+Design decisions a PM owns: which agent actions render as visible steps versus silent background work; which require an interrupt (irreversible, costly, policy-sensitive); how shared state is versioned when user and agent edit simultaneously; and what the resume contract is after an interrupt times out. Ordering and idempotency of events matter because networks drop: clients need sequence handling, reconnect with state snapshot, and deduplication so a re-emitted tool call does not double-execute in the browser.
 
-Suppose a team must apply AG-UI deep dive: event streams, shared state, interrupts, generative UI under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: an insurance claims assistant in a mobile app. The agent reads the policy (backend tool), asks the user to photograph damage (frontend tool: camera), pre-fills a claim form via state patches, and interrupts for confirmation before submitting a claim above a hypothetical $2,000 threshold. Metrics over a hypothetical month: 40,000 runs, interrupt rate 0.9 per run, median approval latency 41 seconds, abandonment during interrupts 6%, and state-patch conflicts 0.3%. The team discovers abandonment spikes when the interrupt arrives while the user is mid-photo-upload, so they queue interrupts until uploads finish — a UX sequencing fix no model upgrade would have found.
 
-- How would you measure whether AG-UI deep dive: event streams, shared state, interrupts, generative UI is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
 
-## Common traps
+| Approach | Progress visibility | Human approval | UI richness | Cost/complexity |
+|---|---|---|---|---|
+| Plain chat API | Text only | Conversational, unstructured | Low | Lowest |
+| Custom WebSocket events | Full | Custom-built | Full | You own the schema forever |
+| AG-UI | Typed event stream | Interrupt/resume built in | Generative UI, shared state | Adopt spec + SDKs |
+| Polling REST | Delayed snapshots | Awkward | Medium | Simple, laggy |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Interrupt spam:** asking approval for reversible trivia trains users to click through the one approval that matters — approval fatigue.
+- **State desync:** agent and user edit the same object; last-write-wins silently discards the user's correction.
+- **Unsafe generative UI:** rendering agent-supplied markup/code without a component allowlist invites injection through tool outputs.
+- **Consent laundering:** a frontend tool (e.g. contacts access) invoked without a clear, specific consent prompt because "the agent asked".
+- **Zombie runs:** user closes the app mid-interrupt; without timeout/resume semantics the task hangs or, worse, auto-approves.
+
+## Interview follow-ups
+
+**Q: Why not just stream markdown in chat?** A: Approvals, form edits, client-side tools and progress state need structure. Markdown forces parsing prose for control flow and gives no shared-state or interrupt contract.
+
+**Q: How do you decide what needs an interrupt?** A: Irreversibility × cost × policy sensitivity. Reversible and cheap: proceed with undo. Irreversible or above a spend threshold: interrupt with a clear summary of consequence.
+
+**Q: How do you handle reconnects?** A: Server keeps run state; client reconnects, receives a state snapshot plus missed events by sequence, and deduplicates tool calls by ID.
+
+**Q: What metrics prove AG-UI is working?** A: Interrupt rate, approval latency, abandonment at interrupts, task completion, and correction rate on agent-filled state.
+
+## Operating notes
+
+In production, treat the event stream as a contract with versioning discipline: additive event types are safe, renamed fields are breaking changes for every frontend. Instrument the funnel from interrupt emitted to interrupt answered to run completed, segmented by interrupt type, because a single blended approval-latency number hides which request users actually dread. Provide a reference frontend implementation and a conformance test suite if third parties will build clients; protocol adoption dies when every integrator must reverse-engineer event ordering from examples. Finally, design the disconnected experience explicitly — queued user responses, stale-state banners, and clear rules for what the agent may do while the user is away.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain AG-UI deep dive: event streams, shared state, interrupts, generative UI in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- AG-UI = typed agent-to-frontend events: lifecycle, text, tool calls, state, interrupts.
+- Shared state via snapshot + JSON-patch deltas; version it, expect conflicts.
+- Frontend tools run client-side capabilities under explicit consent.
+- Generative UI: agent fills allowlisted components, never raw markup.
+- Watch: interrupt rate, approval latency, abandonment, state divergence.

@@ -7,63 +7,79 @@ order: 318
 
 > L4. AI economics, strategy & governance (2026)
 
-## Why this matters
+## Definition
 
-AI moats after model commoditisation is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+As foundation-model capability commoditises — frontier quality available to all via API, prices falling, open-weight models closing gaps — durable AI moats shift to assets models cannot copy: proprietary data and feedback loops, workflow embedding and switching costs, distribution, trust and regulatory position, and unit-cost advantage. An AI moat analysis asks, for each claimed advantage, whether a competitor with the same models and enough capital could replicate it within a year, and what compounds with scale.
 
-## Core intuition
+## Intuition
 
-AI moats after model commoditisation: proprietary data/feedback, workflow embedding, distribution, trust/regulatory position, unit-cost edge
+If your product is a prompt wrapped around a rented model, your competitor is one weekend and the same API key away. Features demo well and defend badly. What defends is accumulation: outcome-labelled data from real usage, deep integration into how a customer's team actually works, being the default in a channel, licences and audit history that take years, and a cost structure that lets you price profitably where others bleed. Moats are stocks that build over time, not flows you can buy this quarter.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+commodity model (anyone can call it)
+        +
+proprietary data + workflow embedding + distribution + trust
+        =
+defensible product (moat is around the model, not in it)
+```
 
-- **AI moats after model commoditisation** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Proprietary data/feedback** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Workflow embedding** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Trust/regulatory position** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Unit-cost edge** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+## How it works / Formal theory
 
-## How to reason about it in an interview
+Evaluate five moat sources. (1) Proprietary data/feedback: consented, outcome-labelled, refreshed by usage; value depends on exclusivity, relevance and loop speed, not raw volume. (2) Workflow embedding: integrations, stored state, team habits, approvals and records inside your system; switching means migrating process, not just data. (3) Distribution: default placement, partnerships, marketplace/agent-registry presence, brand search demand. (4) Trust/regulatory: licences, certifications, audit trails, safety record, enterprise procurement approval — slow to earn, slow to lose. (5) Unit-cost edge: routing, caching, small-model specialisation and infrastructure that sustain margin at prices rivals cannot match.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break AI moats after model commoditisation into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Test each claim:
 
-## Worked example (hypothetical)
+```
+moat_strength ≈ exclusivity x compounding_rate x relevance_to_buying_decision
+                / replication_cost_and_time
+```
 
-Suppose a team must apply AI moats after model commoditisation under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Network effects exist in some AI products (shared templates, community evals, multi-sided agent marketplaces) but are rarer than claimed; data flywheels similarly need proof of measured quality gain per loop. Model access itself is a moat only with exclusive rights or capability leads that persist — historically brief. Strategy follows: invest engineering in data capture, workflow depth and distribution; rent model capability through abstraction layers; price to capture value while funding the compounding assets.
 
-## Follow-up questions to expect
+Defensibility also has a time dimension. Ask how the moat behaves under three shocks: the model layer gets ten times cheaper, a platform giant bundles your feature free, and regulation raises compliance bars. Data and workflow moats strengthen under the first, distribution and trust under the second and third; feature and prompt moats die under all three. Capital allocation should follow that stress test. Equally, moats can be bought only slowly: acquiring data assets, licences or distribution takes time and integration care, which is precisely why they defend. PMs should report moat metrics alongside growth — feedback-labelled volume, workflow depth per account, default-channel share, audit pass rate, cost-per-success gap versus market — so strategy reviews see accumulation, not just revenue.
 
-- How would you measure whether AI moats after model commoditisation is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: two AI contract-review startups use identical frontier models. Startup A competes on interface polish; churn is high, pricing pressured. Startup B embeds into law firms' document systems, accumulates 400k outcome-labelled clause decisions under client consent (accepted, edited, rejected with reasons), passes enterprise security reviews, and routes routine clauses to a specialised small model at one-fifth the cost. B's accuracy on firm-specific playbooks measurably improves each quarter, switching would mean losing playbook history and re-auditing a vendor, and B can price 20% below A at better margin (hypothetical). Same models; entirely different defensibility. B's moat is data plus workflow plus trust plus cost — none purchasable off the shelf.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Claimed moat | Replication difficulty | Compounds? | Failure mode |
+|---|---|---|---|
+| Prompt/feature wrapper | Trivial | No | Copied in a release cycle |
+| Proprietary outcome data | High if consented/exclusive | Yes, with usage | Consent gaps, stale data |
+| Workflow embedding | High | Yes, with depth | Shallow integration, export ease |
+| Distribution/default | Medium-high | Yes | Platform bundling |
+| Trust/regulatory | High, time-based | Slowly | Single incident can crack it |
+| Unit-cost edge | Medium | With scale/optimisation | Rivals optimise too |
+
+## Failure modes & traps
+
+- **Wrapper delusion:** interface and prompts mistaken for defensibility.
+- **Data-volume vanity:** terabytes of unlabelled, unconsented, irrelevant data.
+- **Flywheel without proof:** loop claimed, quality gain never measured.
+- **Model-exclusivity dependence:** moat expiring with the next model release.
+- **Distribution rented, not owned:** single channel partner can reprice or compete.
+- **Trust as slogan:** no audit, certification or incident record behind the claim.
+
+## Interview follow-ups
+
+**Q1. Models commoditise — where is your moat?** A: Proprietary outcome data, workflow embedding, distribution, trust/regulatory position, unit-cost edge; evidence and compounding rate for each.
+
+**Q2. Is a data flywheel automatically a moat?** A: No — needs exclusivity, consent, outcome labels, measured quality gain and loop speed rivals cannot match.
+
+**Q3. Platform giant bundles your feature free. Response?** A: Deepen workflow/data/trust where bundling is shallow, own a segment, integrate rather than fight on feature parity.
+
+**Q4. How do you measure moat building?** A: Labelled feedback volume, workflow depth per account, default-channel share, audit/certification status, cost-per-success gap.
+
+**Q5. Where invest next engineering rupee?** A: In compounding assets — capture, embedding, distribution — while renting model capability behind abstraction.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain AI moats after model commoditisation in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Rented models defend nothing; accumulation defends.
+- Five moats: data/feedback, workflow, distribution, trust/regulatory, unit cost.
+- Stress-test: 10× cheaper models, free bundling, higher regulation.
+- Prove flywheel gain on held-out quality, or it is a slogan.
+- Report moat metrics beside growth metrics.

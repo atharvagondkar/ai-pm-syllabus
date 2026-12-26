@@ -7,67 +7,61 @@ order: 392
 
 > L11. Inference economics & vLLM for PMs (2026)
 
-## Why this matters
+## Definition
+Quantisation reduces the numeric precision of model weights (and optionally activations and KV cache) — from FP16/BF16 to FP8, INT8, or INT4 — shrinking memory footprint and often increasing throughput, at some risk to output quality. KV-cache compression applies the same idea to cached attention state, trading precision for more concurrent sequences or longer contexts per GPU. For PMs, quantisation is a capacity and pricing lever that must pass quality evals per level, per workload slice.
 
-Quantisation (FP8/INT8/INT4) & KV-cache compression: quality vs capacity is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Storing a photo as a smaller file: at some point nobody can see the difference, beyond it faces blur. Quantisation levels are compression settings for models. The PM question is where your users start seeing the blur — which differs for casual chat versus code, maths, or multilingual tasks.
 
-## Core intuition
+## Diagram
 
-[P1] Lower-precision weights/KV cache fit bigger models and more concurrency per GPU. PM practice: eval quality delta per quantisation level before shipping; price tiers by precision. Metrics: quality regression, memory saved, cost per task. Interview: do the cost/latency maths live and state the product decision it drives. Learn focus: plain-terms mechanics plus TTFT/TPOT, throughput and cost-per-task calculations. Source: vLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/
+```text
+FP16/BF16 weights --> FP8 / INT8 / INT4 (+ KV-cache compression)
+  smaller + faster  <-->  quality loss must be eval'd per task
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Weight memory scales directly with bits per parameter:
 
-## Deep dive
+```
+weights memory = parameters × bits/8
+70B model: FP16 ≈ 140GB · FP8 ≈ 70GB · INT4 ≈ 35GB
+freed memory → larger KV pool → more concurrency / longer context
+```
 
-- **[P1] Lower-precision weights/KV cache fit bigger models and more concurrency per GPU. PM practice** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Eval quality delta per quantisation level before shipping** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Price tiers by precision. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Quality regression** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Memory saved, cost per task. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Do the cost/latency maths live and state the product decision it drives. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Plain-terms mechanics plus TTFT/TPOT** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Throughput and cost-per-task calculations. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **VLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Methods differ in sophistication: simple round-to-nearest, calibration-based approaches (GPTQ/AWQ class) that use sample data to protect important weights, and FP8 formats with hardware support on recent GPUs that often retain quality well. Quality impact is empirical, not theoretical: perplexity deltas understate task impact, so eval on golden sets sliced by task difficulty, language, and reasoning depth — quantisation damage concentrates in exactly the hard slices (multi-step maths, rare languages, precise code) that averages hide. KV-cache quantisation (e.g. FP8 KV) roughly halves cache memory, doubling token capacity, with quality effects that grow with context length and must be tested at production lengths. Product packaging follows: full precision for premium/accuracy-critical tiers, quantised for free/high-volume tiers, with the quality delta measured and disclosed internally. Also count operational effects: some quantised formats need specific kernels/hardware, model-loading and compatibility vary, and a quantised variant is a new model version requiring the full eval gate, version attribution, and rollback path.
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a team serves a 70B model across 2×80GB GPUs in FP16, mostly to fit weights, leaving limited KV room and capping concurrency. FP8 weights (~70GB) fit one GPU with a healthy KV pool; eval shows task success 86.8% versus 87.1% FP16 overall, but maths-slice success falls 3 points. INT4 (~35GB) fits easily with huge KV headroom, yet overall success drops to 83.9% and code slice to −5 points. Decision: FP8 for the general tier (halving GPU count), keep FP16 routing for maths-heavy requests, reject INT4 for this product. Cost per successful task falls 44%; the maths routing rule is monitored because slice mix shifts could erode the saving.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Quantisation (FP8/INT8/INT4) & KV-cache compression: quality vs capacity into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Precision | Memory vs FP16 | Typical quality risk | Notes |
+|---|---|---|---|
+| FP16/BF16 | 1× | Baseline | Reference for evals |
+| FP8 | 0.5× | Low on supporting hardware | Often near-lossless; check hard slices |
+| INT8 | 0.5× | Low–moderate | Mature kernels; calibration helps |
+| INT4 (GPTQ/AWQ) | 0.25× | Moderate; slice-concentrated | Big capacity win; eval rigorously |
+| FP8 KV cache | Cache 0.5× | Grows with context length | Doubles token capacity; test long contexts |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- **Average-only eval:** overall delta looks tiny while maths/code/language slices degrade sharply.
+- **Perplexity as proxy:** small perplexity change, large task failure change on exact-answer workloads.
+- **Silent variant swap:** quantised model deployed as "the same model" without version attribution or eval gate.
+- **Hardware/kernel mismatch:** format unsupported or slow on your GPU generation; benchmark on target hardware.
+- **Tier dishonesty:** free tier quietly degraded beyond the measured delta as further compression creeps in.
 
-Suppose a team must apply Quantisation (FP8/INT8/INT4) & KV-cache compression: quality vs capacity under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Calibration data deserves PM attention: quantisation quality depends on representative calibration samples, so a model calibrated on generic text may degrade on your domain's vocabulary, formats, or languages. Supply domain-representative calibration data and include domain slices in the eval gate. Also plan the fleet consequence: quantised models change memory layout, so batch, context, and concurrency settings tuned for full precision need re-tuning, and capacity forecasts must be regenerated rather than scaled by the compression ratio. The saving is real only after the re-tuned fleet holds latency SLOs under production load.
 
-## Follow-up questions to expect
-
-- How would you measure whether Quantisation (FP8/INT8/INT4) & KV-cache compression: quality vs capacity is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: How do you decide a quantisation level?** A: Eval quality delta per level on sliced golden sets, translate memory saved into concurrency/cost per successful task, and ship the most compressed level whose hard-slice deltas stay within pre-set tolerance.
+**Q: FP8 versus INT4?** A: FP8 roughly halves memory with low risk on modern hardware; INT4 quarters it with slice-concentrated risk — capacity need and quality bar decide.
+**Q: What is KV-cache compression for?** A: More concurrent tokens per GPU — concurrency and context length — tested at production context lengths.
+**Q: Can quantisation ever improve the product?** A: Indirectly yes: freed memory enables larger batch, longer context, or a bigger base model whose net quality beats the smaller full-precision option.
+**Q: How do you package precision tiers?** A: Measured quality deltas mapped to price tiers, with routing for accuracy-critical tasks and monitoring of slice mix.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Quantisation (FP8/INT8/INT4) & KV-cache compression: quality vs capacity in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Memory = params × bits/8: 70B → 140GB FP16, 70GB FP8, 35GB INT4.
+- Quality damage concentrates in hard slices; eval sliced, not averaged.
+- Freed memory becomes KV capacity: concurrency and context.
+- Quantised variant = new model version: gate, attribute, rollback.
+- FP8 KV roughly doubles token capacity; test at real context lengths.

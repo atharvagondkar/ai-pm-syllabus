@@ -5,66 +5,72 @@ order: 413
 ---
 # Enterprise identity & governance: SSO/SCIM, RBAC, audit logs, admin controls
 
-> L13. Cloud deployment for AI PMs: AWS vs Google Cloud vs Azure (2026)
+## Definition
 
-## Why this matters
+Enterprise identity and governance is the control layer that lets a large organisation adopt an AI product without losing authority over who can use it, what agents may do, and what evidence exists afterwards. Its components are single sign-on via SAML or OpenID Connect, SCIM provisioning that creates and deprovisions accounts from the customer's identity provider, role-based access control (RBAC) for users and agents, audit logs exportable to the customer's SIEM, and admin policy controls over models, tools, data sources and autonomy levels. These features rarely win a demo, but their absence reliably kills enterprise deals in security review.
 
-Enterprise identity & governance: SSO/SCIM, RBAC, audit logs, admin controls is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Consumers log in; enterprises govern. An individual user cares that sign-in is fast, while a CISO cares that a departing employee loses access within the hour, that a finance agent cannot read HR documents, and that every tool call an agent made last March can be reconstructed. Think of identity as the building's badge system, RBAC as which doors each badge opens, SCIM as HR automatically issuing and revoking badges, and audit logs as the camera archive. An AI agent needs its own badge too, scoped narrower than any human's, because it acts at machine speed on delegated authority.
 
-[P0] Enterprise readiness basics that gate deals: SAML/OIDC SSO, SCIM provisioning, granular RBAC, audit logs exportable to SIEM, admin policy controls for agents/tools/models. Metrics/risk: security-review pass rate, time-to-SSO-live, audit coverage. Interview: specify enterprise admin controls for an agent platform. Learn focus: identity lifecycle, least-privilege roles, audit design.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+IdP --SAML/OIDC SSO + SCIM provisioning--> product
+RBAC for users and agents; audit logs; admin controls
+  deprovision in IdP must kill access everywhere, fast
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P0] Enterprise readiness basics that gate deals** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **SAML/OIDC SSO, SCIM provisioning, granular RBAC, audit logs exportable to SIEM, admin policy controls for agents/tools/models. Metrics/risk** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Security-review pass rate, time-to-SSO-live, audit coverage. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Specify enterprise admin controls for an agent platform. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Identity lifecycle** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Least-privilege roles, audit design** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Design the identity lifecycle end to end. Authentication: SAML/OIDC SSO with the customer's IdP (Entra ID, Okta, Google Workspace), enforcing their MFA and conditional-access policies rather than your own passwords. Provisioning: SCIM syncs users and groups, so joiners get access and leavers lose it automatically; measure deprovisioning latency in minutes. Authorisation: RBAC roles separate platform admins, agent builders, approvers and end users, with least-privilege defaults and group-based assignment mapped from IdP groups. Agent identity: each agent or tool integration gets its own credential, scoped to specific tools, data sources and spend limits, rotatable and revocable independently.
 
-## How to reason about it in an interview
+Audit design decides whether governance is real. Log authentication events, admin changes, agent invocations, tool calls, data accessed, model and prompt versions, and approval decisions, with tamper-evident storage and export to SIEM in standard formats. Admin controls complete the picture: allowlists for models and tools, data-source restrictions, autonomy ceilings, retention settings and kill switches per agent.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Enterprise identity & governance: SSO/SCIM, RBAC, audit logs, admin controls into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```
+audit_coverage = logged_security_relevant_events / total_security_relevant_events  # target 1.0
+deprovisioning_latency = time from IdP disable to access revoked everywhere        # target < 60 min
+```
+
+Track security-review pass rate, time-to-SSO-live per customer, audit coverage and orphaned-account count.
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply Enterprise identity & governance: SSO/SCIM, RBAC, audit logs, admin controls under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a hospital group requires SSO through its IdP, automatic deprovisioning, and audit export to its SIEM before an agent may summarise clinical documents. You map IdP groups to three roles — clinician (invoke), department lead (approve agent changes), IT admin (policy) — and give the summarisation agent a scoped identity that can read only the document store, never write. During pilot, SCIM deprovisioning is tested with a dummy leaver account: access disappears in 12 minutes. Audit logs show every document the agent touched, which satisfies the privacy officer. The feature work took three weeks, but it unblocked a contract that two model-quality improvements had not, because the buying constraint was governance, not capability.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Enterprise identity & governance: SSO/SCIM, RBAC, audit logs, admin controls is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Control | Consumer-grade | Enterprise-grade | Why it gates deals |
+| --- | --- | --- | --- |
+| Sign-in | Email/password, social login | SAML/OIDC SSO, customer MFA policies | Centralised authentication policy |
+| Provisioning | Manual invites | SCIM sync from IdP | Leavers lose access automatically |
+| Permissions | Admin vs user | Granular RBAC, group mapping | Least privilege per team/agent |
+| Agent credentials | Shared API key | Per-agent scoped identity | Revocation and attribution |
+| Audit | Internal logs | Exportable, tamper-evident, SIEM-ready | Incident investigation, compliance |
+| Admin policy | Settings page | Model/tool allowlists, kill switches | Central risk control |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **SSO without SCIM:** users sign in through the IdP but accounts are never deprovisioned, leaving orphaned access after departures.
+- **Over-privileged agents:** one shared credential with broad tool access; a prompt injection then inherits the keys to everything.
+- **Audit logs nobody can read:** proprietary format, short retention, missing tool-call detail; useless in an incident.
+- **Role explosion or role poverty:** fifty bespoke roles nobody maintains, or a single admin role everyone shares.
+- **Governance as paid add-on surprise:** charging extra for SSO/audit after procurement assumed inclusion; enterprise buyers treat this as a trust breach.
+
+## Interview follow-ups
+
+**Q: Specify enterprise admin controls for an agent platform.** A: SSO/SCIM, granular RBAC mapped to IdP groups, per-agent scoped identities, model/tool allowlists, autonomy ceilings, kill switches, and SIEM-exportable audit logs covering tool calls and approvals.
+
+**Q: How do you sequence identity work on a roadmap?** A: SSO first to pass review, SCIM and RBAC next for lifecycle safety, then audit export and policy controls; measure time-to-SSO-live per customer.
+
+**Q: An agent needs to act for a user — whose permissions apply?** A: The intersection of the agent's scoped identity and the user's entitlements, logged with both identities for attribution.
+
+**Q: What do you measure?** A: Security-review pass rate, deprovisioning latency, audit coverage and orphaned accounts, reviewed monthly.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Enterprise identity & governance: SSO/SCIM, RBAC, audit logs, admin controls in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- SSO (SAML/OIDC) + SCIM provisioning + RBAC + audit export + admin policy = enterprise gate.
+- Agents get their own scoped, revocable identities; never shared API keys.
+- Effective permission = agent scope ∩ user entitlement, logged with both.
+- Targets: audit coverage 1.0, deprovisioning under 60 minutes, zero orphaned accounts.
+- Governance features unblock revenue; sequence them before marginal model gains for enterprise segments.

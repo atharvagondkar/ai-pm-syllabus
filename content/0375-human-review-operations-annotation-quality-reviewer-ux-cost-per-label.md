@@ -7,66 +7,60 @@ order: 375
 
 > L9. Evals as product specification (2026)
 
-## Why this matters
+## Definition
+Human review operations is the production system that turns human judgement into reliable labels at scale: reviewer recruitment and training, annotation guidelines, labelling tool UX, quality assurance sampling, adjudication of disagreements, and throughput management. Its outputs — golden datasets, calibration labels, preference pairs, production quality audits — are only as trustworthy as the operation behind them. The PM treats labelling as a product with users (reviewers), a spec (guidelines), quality metrics (inter-rater agreement), and unit economics (cost per usable label).
 
-Human review operations: annotation quality, reviewer UX, cost per label is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A label is manufactured, not found. Like any factory, output quality depends on clear work instructions, good tools, trained operators, and inspection. Teams that treat annotation as an afterthought get labels that encode reviewer confusion, then train and evaluate models against that confusion.
 
-## Core intuition
+## Diagram
 
-[P1] Human eval is an operations product: guidelines, reviewer tooling, QA sampling, adjudication. PM maths: cost/quality per label, where humans beat judges. Metrics: inter-rater agreement, label throughput, guideline ambiguity rate. Interview: present an eval plan with thresholds, slices and a launch go/no-go rule. Learn focus: eval design, calibration, thresholds, and operating the quality loop in production.
+```text
+reviewers (recruited, trained) --> guidelines + labelling UX
+        |  QA sampling, adjudication of disagreements
+        v
+labels with measured agreement + cost per label
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Start with guidelines that define each label with positive and negative examples, edge-case rules, and an explicit "cannot tell" option — forcing a choice on ambiguous items manufactures noise. Pilot on 100 items with two reviewers each; measure inter-rater agreement (Cohen's kappa or Krippendorff's alpha for multiple raters) and, more usefully, mine disagreements: each recurring disagreement class is a guideline ambiguity to fix, not a reviewer to blame. Track guideline ambiguity rate = items flagged unclear / items labelled; a healthy programme drives it down over iterations. Reviewer UX determines quality as much as pay: show context efficiently, keyboard shortcuts for common labels, side-by-side comparison for preference tasks, no pre-filled default that anchors judgement, and randomised item order to prevent drift. QA layers: seeded gold items with known answers (reviewers falling below ~90% on seeds get retrained or removed), double-labelling a sample (10–20%) for agreement tracking, and adjudication by senior reviewers for disagreements that matter. Economics:
 
-## Deep dive
+```
+cost per usable label = (reviewer pay + tooling + QA + adjudication) / labels passing QA
+labels needed for ±e precision on a rate p ≈ z²·p(1−p)/e²   (e.g. p=0.8, e=0.03 → ~683)
+```
 
-- **[P1] Human eval is an operations product** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Reviewer tooling, QA sampling, adjudication. PM maths** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Cost/quality per label, where humans beat judges. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Inter-rater agreement** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Label throughput, guideline ambiguity rate. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Present an eval plan with thresholds** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Slices and a launch go/no-go rule. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Thresholds, and operating the quality loop in production** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Route work by difficulty: cheap fast reviewers for clear cases, domain experts for medical/legal/financial judgement, and model pre-labelling with human verification where verification is genuinely faster than labelling from scratch — measure it, because anchoring on a wrong pre-label can make verification slower and worse. Protect reviewers: content warnings, rotation off disturbing queues, and session limits are quality controls, not perks; fatigued reviewers drift.
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a team needs 2,000 preference pairs for fine-tuning. Pilot: two reviewers per item, kappa 0.52 — disagreements cluster on "helpful but verbose" versus "concise but incomplete". Guidelines are rewritten with a priority rule (correctness > completeness > brevity) and six worked examples; kappa rises to 0.74. Throughput is 45 pairs/hour at a loaded cost of $18/hour, plus 15% double-labelling and adjudication, giving roughly $0.52 per usable pair and a total near $1,040. Seeded gold items catch one reviewer at 78% accuracy; retraining lifts them to 93%. The dataset ships with agreement statistics attached, so downstream model gains can be interpreted against label noise.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Human review operations: annotation quality, reviewer UX, cost per label into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Labelling route | Cost/label | Quality ceiling | Watch out |
+|---|---|---|---|
+| In-house domain experts | Highest | Highest for specialised judgement | Scarce; slow to scale |
+| Trained vendor reviewers | Medium | High with good guidelines + QA | Guideline drift; turnover |
+| Crowd platforms | Lowest | Variable; needs heavy QA | Gaming, bots, low context |
+| Model pre-label + human verify | Low–medium | Bounded by verifier vigilance | Anchoring on model errors |
+| LLM judge alone | Lowest at scale | Bounded by calibration | Bias; no novel-failure discovery |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- **Ambiguous guidelines, blamed reviewers:** low agreement usually indicts the spec; fix definitions before replacing people.
+- **Forced choice:** no "cannot tell" option converts genuine ambiguity into random labels that poison training.
+- **Anchoring UX:** showing model scores or pre-labels before judgement biases reviewers toward the machine.
+- **Agreement without accuracy:** reviewers can agree on a wrong rule; seeded gold items and expert audits check correctness, not just consistency.
+- **Static guidelines:** product and failure modes evolve; version guidelines and relabel or flag items labelled under old rules.
 
-Suppose a team must apply Human review operations: annotation quality, reviewer UX, cost per label under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether Human review operations: annotation quality, reviewer UX, cost per label is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Kappa between reviewers is 0.45. What do you do?** A: Mine disagreements by class, rewrite the ambiguous definitions with examples, re-pilot; if agreement stays low, the construct itself may be ill-defined and needs decomposition into clearer sub-labels.
+**Q: How many labels do you budget for?** A: From the decision precision needed: estimating an 80% pass rate to ±3 points needs ~680 labels; slicing by five segments multiplies that unless slices are sampled deliberately.
+**Q: Where do humans beat LLM judges?** A: Novel failure discovery, high-stakes or regulated judgement, culturally nuanced tone, and generating the calibration ground truth judges are validated against.
+**Q: How do you cut cost per label without cutting quality?** A: Better UX, difficulty routing, verified pre-labelling where it measurably helps, and sampling QA instead of double-labelling everything once agreement is stable.
+**Q: Reviewers keep disagreeing with the model. Who is right?** A: Adjudicate a sample with experts; if reviewers win, those cases become golden-set additions and guideline examples — disagreement is information.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Human review operations: annotation quality, reviewer UX, cost per label in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Guidelines with examples + "cannot tell"; version them.
+- Kappa/alpha for agreement, seeded gold for accuracy, ambiguity rate for spec health.
+- Double-label 10–20%; adjudicate what matters; retrain below ~90% seed accuracy.
+- Cost per usable label includes QA and adjudication, not just reviewer pay.
+- Reviewer UX and fatigue management are quality controls.

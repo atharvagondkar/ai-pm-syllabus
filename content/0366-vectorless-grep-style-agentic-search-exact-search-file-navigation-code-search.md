@@ -5,67 +5,79 @@ order: 366
 ---
 # Vectorless / grep-style agentic search: exact search, file navigation, code search
 
-> L8. RAG family & knowledge architectures (2026)
+## Definition
 
-## Why this matters
+Vectorless, grep-style agentic search lets an agent explore a corpus with exact-match tools — grep/ripgrep, file-tree navigation, symbol indexes, structured queries — instead of embedding-based retrieval. The agent forms hypotheses, searches for exact strings, reads files or records, follows references, and iterates. It excels where corpora are structured and vocabulary is precise — codebases, logs, configuration, legal clauses with defined terms — and where determinism and auditability matter: every found item is an exact match a human can reproduce.
 
-Vectorless / grep-style agentic search: exact search, file navigation, code search is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Searching a codebase by semantic similarity for "the function that validates tokens" returns things that feel related; grepping for `validateToken` returns the function, its callers, and its tests, exactly. Skilled engineers navigate code this way instinctively: names, references and directory structure are a map embeddings ignore. The same holds for contracts (defined terms are exact strings by design), logs (error codes), and datasets with IDs. Vectorless search bets that the corpus's own structure and vocabulary, wielded by an agent that iterates, beat approximate similarity.
 
-[P1] Agents using grep, file trees and exact-match search can beat embeddings for code and structured corpora. PM angle: determinism, auditability, no index freshness lag vs semantic recall. Metrics: task success, steps, cost vs vector baseline. Interview: choose and defend this knowledge architecture for a stated corpus, freshness and permission profile. Learn focus: how it works, where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+agent --> grep / exact search / file navigation (no vectors)
+              |  precise for code, IDs, exact phrases
+              v
+        read matching files --> answer with file:line citations
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P1] Agents using grep** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **File trees and exact-match search can beat embeddings for code and structured corpora. PM angle** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Auditability, no index freshness lag vs semantic recall. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Steps, cost vs vector baseline. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Choose and defend this knowledge architecture for a stated corpus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Freshness and permission profile. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+The agent receives tools: list/tree, grep with regex and context lines, read file/record ranges, maybe AST/symbol lookup for code. Strategy is iterative hypothesis-testing: search broad, inspect hits, narrow, follow references, read surrounding context. No index to build or keep fresh — search runs over current files, so freshness is perfect and permissioning inherits filesystem/record ACLs. Costs shift from indexing infrastructure to agent steps: each search/read is a model turn, so step efficiency determines economics.
 
-## How to reason about it in an interview
+```
+task success vs steps: exact search wins when vocabulary is precise
+cost = steps x (model turn + tool output tokens)
+recall risk: synonyms/paraphrase with no exact string to grep
+precision advantage: hits are exact, reproducible, citable by line/record
+freshness lag = 0 (search over live corpus); index cost = 0
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Vectorless / grep-style agentic search: exact search, file navigation, code search into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Hybrid reality: many production systems combine both — embeddings for semantic discovery ("where is retry logic handled conceptually?"), grep for exact follow-up. Agent skill matters: good searchers write discriminating patterns, read context economically, and stop when evidence suffices; weak ones grep common words, drown in hits, and burn budgets. Tool design helps: result caps, context-line control, file-type filters, and hit counts before full output. Evaluation compares task success, steps and cost against vector baselines on the same corpus tasks.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply Vectorless / grep-style agentic search: exact search, file navigation, code search under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a codebase assistant for a 2M-line monorepo. Vector RAG baseline: 58% of "where/how is X implemented" tasks answered correctly with right file references; embeddings stale within days of refactors. Agentic grep with symbol tools: 79% correct, median 7 steps, cost $0.14/task versus $0.05, freshness perfect, citations are exact file:line references engineers trust. Semantic questions ("which modules handle payments conceptually?") remain weaker, so the shipped product routes: conceptual discovery to embeddings, precise location/usage questions to grep-agent, with the agent able to invoke both. Hypothetical blended success 84%.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Vectorless / grep-style agentic search: exact search, file navigation, code search is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Approach | Exactness | Semantic recall | Freshness | Cost profile |
+|---|---|---|---|---|
+| Vector RAG | Approximate | Strong | Index lag | Index + cheap queries |
+| Grep-style agent | Exact, reproducible | Weak on paraphrase | Perfect | Steps x model turns |
+| Hybrid agent | Exact + semantic | Strong | Mostly current | Highest capability, complex |
+| IDE symbol index | Exact for code structure | None | Near-real-time | Index maintenance |
+| Full-text search (BM25) | Keyword-exact | Medium | Index lag | Cheap queries |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Vocabulary mismatch:** user concept has no exact string in corpus; grep finds nothing, agent flails.
+- **Hit flooding:** grepping common terms returns thousands of matches, context drowns.
+- **Step inefficiency:** weak search strategy burns budget before reaching evidence.
+- **Missing the unnamed:** logic implemented without the expected keyword (synonyms, generated code).
+- **Permission surprises:** agent greps across directories users cannot access if tool ACLs are sloppy.
+
+## Interview follow-ups
+
+**Q: When does grep beat embeddings?** A: Structured corpora with precise vocabulary — code, logs, contracts, IDs — where exactness, freshness and reproducible citations matter.
+
+**Q: When does it fail?** A: Paraphrase-heavy, conceptual questions over unstructured prose where no exact string exists to search.
+
+**Q: How do you control step cost?** A: Discriminating-pattern guidance, hit-count previews, result caps, step budgets, and routing semantic questions to embeddings.
+
+**Q: Hybrid design?** A: Embeddings for discovery, grep/symbol tools for precise location and verification, agent chooses per sub-question.
+
+**Q: How do you evaluate against vector RAG?** A: Same task set, success with correct references, steps, cost per success, freshness sensitivity after corpus changes.
+
+## Operating notes
+
+Invest in search tooling as product surface: hit-count previews, context controls, symbol indexes and result caps determine agent step efficiency more than prompt wording. Log search patterns that return zero or flooding results; both are tooling and guidance feedback. Maintain ACL enforcement inside search tools and test it with restricted accounts. Benchmark the grep agent against vector baselines after major corpus changes — refactors, documentation rewrites — since vocabulary precision is the assumption the whole approach rests on, and it can decay without anyone noticing.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Vectorless / grep-style agentic search: exact search, file navigation, code search in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Exact search + file navigation + iteration, no embedding index.
+- Wins on code/logs/contracts: precise vocabulary, perfect freshness, citable hits.
+- Loses on paraphrase/conceptual questions; hybrid routing is the production answer.
+- Cost lives in agent steps; tool design and search strategy decide economics.
+- ACLs inherit from corpus access controls — enforce them in tools.

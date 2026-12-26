@@ -7,68 +7,57 @@ order: 406
 
 > L13. Cloud deployment for AI PMs: AWS vs Google Cloud vs Azure (2026)
 
-## Why this matters
+## Definition
+The three hyperscaler AI platforms — AWS Amazon Bedrock with Bedrock AgentCore, Google Cloud's Gemini Enterprise Agent Platform (the evolution of Vertex AI), and Microsoft Foundry (formerly Azure AI Foundry) with Azure OpenAI — are the shortlist enterprise customers force on AI vendors and internal platform teams. Comparison dimensions: model catalogue, agent runtime, identity and governance, data gravity, pricing shape, and lock-in. Names and packaging change frequently; the durable PM skill is evaluating the dimensions, not memorising this quarter's labels.
 
-Hyperscaler AI platforms compared: Bedrock/AgentCore vs Gemini Enterprise Agent Platform vs Microsoft Foundry is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Choosing a hyperscaler AI platform is choosing a landlord for your agents: rent structure, house rules, neighbourhood (where your data already lives), and how hard moving out would be. The apartment tour features matter less than the lease.
 
-## Core intuition
+## Diagram
 
-[P0] Compare the three enterprise AI platforms on model catalogue, agent runtime, identity/governance, data gravity, pricing and lock-in — the shortlist enterprise customers actually force. What changed: Vertex AI evolved into Gemini Enterprise Agent Platform; Azure AI Foundry became Microsoft Foundry; AWS added AgentCore agent runtime. Metrics/risk: platform TCO per successful task, migration effort, governance coverage. Interview: a bank standardised on one cloud wants your agent — deploy where and why? Learn focus: side-by-side capability/pricing/governance matrix with negotiation levers. Source: AWS docs, Amazon Bedrock AgentCore Runtime (accessed Dec 2026) https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html Source: Google Cloud docs, Gemini Enterprise Agent Platform overview — evolution of Vertex AI (accessed Dec 2026) https://cloud.google.com/agent-builder/docs/adk Source: Microsoft Learn, Microsoft Foundry documentation — formerly Azure AI Foundry, incl. Azure OpenAI in Foundry Models (accessed Dec 2026) https://learn.microsoft.com/lb-lu/azure/ai-foundry/
+```text
+AWS: Bedrock + AgentCore | Google: Gemini Enterprise Agent
+Platform (ex-Vertex AI)    | Microsoft: Foundry (ex-Azure AI Foundry)
+  compare: models, runtime, identity, data gravity, pricing, lock-in
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Primary source: AWS, https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html ; Google Cloud, https://cloud.google.com/blog/topics/google-cloud-next/next26-day-1-recap ; Microsoft, https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry
 
-## Deep dive
+## How it works / Formal theory
+Evaluate in a fixed order. Data gravity first: where enterprise data already resides (S3, BigQuery, Microsoft 365/SharePoint) usually decides the shortlist before model quality is discussed, because moving data has cost, latency, and compliance consequences. Model catalogue: first-party models (Amazon Nova/Titan class, Google Gemini, Microsoft/OpenAI models on Azure), third-party models (Anthropic Claude on Bedrock and Foundry, open-weight models), regional availability, and version-pinning policies. Agent runtime: managed hosting for agents with session isolation, memory, tool gateway, identity integration with corporate IdPs, and protocol support (MCP/A2A) — AgentCore on AWS, the agent platform services on Google Cloud, Foundry agent services on Azure. Governance: IAM integration, VPC/private networking, audit logging, content controls, data-residency and no-training commitments, compliance certifications. Pricing shape: per-token model pricing, runtime consumption (per session/vCPU-hour), provisioned throughput options, and the egress and ancillary-service costs that surprise. Lock-in: proprietary agent APIs, memory formats, and evaluation tooling versus portable layers (OpenTelemetry traces, standard protocols, own orchestration). Scoring method: weighted matrix from customer requirements, proof-of-concept on the customer's actual workload with eval gates, and total cost per successful task including platform fees — not token price alone. Enterprise reality: many customers mandate their incumbent cloud, so vendor PMs often need multi-cloud deployment stories rather than a single winner.
 
-- **[P0] Compare the three enterprise AI platforms on model catalogue** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Agent runtime** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Identity/governance** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Pricing and lock-in — the shortlist enterprise customers actually force. What changed** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Vertex AI evolved into Gemini Enterprise Agent Platform** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Azure AI Foundry became Microsoft Foundry** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **AWS added AgentCore agent runtime. Metrics/risk** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Platform TCO per successful task** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Migration effort, governance coverage. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **A bank standardised on one cloud wants your agent — deploy where and why? Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+## Worked example
+Hypothetical: a bank standardised on AWS with data in S3 and strict VPC requirements evaluates agent platforms for a document-processing agent. Bedrock/AgentCore wins on data gravity, IAM integration, and private networking, despite a rival's model scoring 2 points higher on the eval set — the quality gap is closable by model choice within Bedrock's catalogue, while data movement is not closable at acceptable risk. A second customer, a Microsoft 365-heavy insurer, reaches the mirror-image conclusion for Foundry because document access and identity live there. The platform decision followed data and identity in both cases; model quality was a tiebreaker, not the driver.
 
-## How to reason about it in an interview
+## Comparisons & trade-offs
+| Dimension | AWS Bedrock + AgentCore | Google Gemini Enterprise Agent Platform | Microsoft Foundry |
+|---|---|---|---|
+| Model catalogue | First-party + Anthropic + open models | Gemini family + third-party/open | Azure OpenAI + Anthropic + open models |
+| Agent runtime | AgentCore Runtime/Identity/Memory/Gateway | Managed agent platform services | Foundry agent services |
+| Data gravity | S3, AWS data estate | BigQuery, Google Workspace/data estate | Microsoft 365, Azure data estate |
+| Identity/governance | IAM, VPC, AWS compliance | Google IAM, VPC-SC class controls | Entra ID, Azure policy/compliance |
+| Lock-in watch | AgentCore APIs/memory formats | Platform agent APIs | Foundry APIs, OpenAI model dependence |
+| Typical forcing factor | Incumbent AWS estate | Data/AI-first Google estate | Microsoft enterprise estate |
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Hyperscaler AI platforms compared: Bedrock/AgentCore vs Gemini Enterprise Agent Platform vs Microsoft Foundry into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Failure modes & traps
+- **Model-quality-only selection:** ignoring data gravity, identity, and residency that actually decide enterprise deals.
+- **Token-price comparison:** platform runtime, egress, and ancillary fees omitted from cost per successful task.
+- **Name-chasing:** platform rebrands (Vertex AI, Azure AI Foundry) treated as capability changes; evaluate dimensions.
+- **Lock-in blindness:** proprietary memory/agent APIs adopted without export or portability plan.
+- **Single-cloud assumption:** enterprise customers mandate incumbents; multi-cloud story may be the product requirement.
 
-## Worked example (hypothetical)
+Proof-of-concept discipline separates platform evaluation from slideware: run the same golden eval set, the same agent workload, and the same failure injections on each candidate, inside realistic network and identity constraints, and measure quality, latency percentiles, and cost per successful task. Include the unglamorous tests — audit log completeness, deletion requests, region failover, support escalation paths — because enterprise deals die on those, not on benchmark deltas. Document the decision with the weights used, so when packaging or pricing changes, the team can re-score rather than re-argue from memory.
 
-Suppose a team must apply Hyperscaler AI platforms compared: Bedrock/AgentCore vs Gemini Enterprise Agent Platform vs Microsoft Foundry under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether Hyperscaler AI platforms compared: Bedrock/AgentCore vs Gemini Enterprise Agent Platform vs Microsoft Foundry is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: How do you compare the three platforms?** A: Weighted matrix: data gravity, model catalogue, agent runtime, identity/governance, residency/compliance, total cost per successful task, lock-in — validated by proof-of-concept on the real workload.
+**Q: What usually decides?** A: Incumbent cloud, data location, and identity estate; model quality is often a tiebreaker within catalogue choices.
+**Q: How do you limit lock-in?** A: Standard protocols (MCP/A2A), OpenTelemetry traces, portable orchestration, exportable memory/eval assets, and contractual exit terms.
+**Q: Pricing traps?** A: Runtime consumption, provisioned throughput minimums, egress, and ancillary services; model total cost per successful task at forecast volume.
+**Q: Vendor PM: customer mandates a cloud you do not run on. Response?** A: Deployment options in customer cloud, portable architecture, and a clear statement of which features degrade — honesty beats a forced migration pitch.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Hyperscaler AI platforms compared: Bedrock/AgentCore vs Gemini Enterprise Agent Platform vs Microsoft Foundry in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Dimensions: data gravity, models, agent runtime, identity/governance, pricing, lock-in.
+- Incumbent estate usually decides; model quality breaks ties.
+- Cost per successful task including runtime/egress, not token price alone.
+- Portability: standard protocols, open telemetry, exportable assets.
+- Platform names change; evaluation dimensions endure.

@@ -5,68 +5,79 @@ order: 347
 ---
 # Context compaction, summarisation & context-rot management
 
-> L7. Agent harness, context & memory deep dive (2026)
+## Definition
 
-## Why this matters
+Context compaction is the process of shrinking a long agent conversation or task history — by summarising, truncating, or extracting structured state — so work can continue within the model's context window. Context rot is the degradation that precedes it: as context fills with stale tool outputs, dead ends and repeated content, attention dilutes, instructions get buried, and quality falls even before hard limits hit. Managing both is a product decision about what the agent must never forget, what it may summarise, and what users should see of the process.
 
-Context compaction, summarisation & context-rot management is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A long project accumulates a desk buried in printouts. Compaction is tidying: file the signed contract, bin the drafts, write a one-page status note. Done well, the agent works faster and clearer. Done carelessly, someone bins the contract and keeps the drafts — the agent then confidently violates a constraint agreed an hour ago. The risk is asymmetric: losing small talk costs nothing; losing an approval, a budget, a "never contact this client" instruction, or the exact error message being debugged costs the task.
 
-[P0] Long tasks overflow context; compaction trades detail for continuity. PM decisions: what must never be compacted (constraints, approvals), compaction triggers, user-visible summaries. Metrics: post-compaction error rate, task completion vs context length. Interview: design the harness behaviour for a high-stakes, long-running agent task. Learn focus: harness mechanics, reliability design, and user-facing failure/approval UX.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+long context --> compaction / summarisation --> working context
+        |  risk: lost detail, context rot                    |
+        +---- keep anchors: goals, decisions, open items ----+
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P0] Long tasks overflow context** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Compaction trades detail for continuity. PM decisions** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **What must never be compacted (constraints, approvals)** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Compaction triggers, user-visible summaries. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Post-compaction error rate, task completion vs context length. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Design the harness behaviour for a high-stakes, long-running agent task. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Harness mechanics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Reliability design, and user-facing failure/approval UX** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Strategies form a ladder. **Truncation:** drop oldest turns; simple, brutal. **Summarisation:** model-written digest of history, optionally structured into goals, decisions, constraints, state, open items. **Extraction:** move durable facts into typed state/memory outside the window, retrieved on demand. **Tool-output pruning:** replace bulky results (file dumps, search results) with references or digests once used. Triggers: token threshold (e.g. 70–80% of window), step count, or phase boundaries. Protected content classes must bypass compaction verbatim: system/policy instructions, user constraints and approvals, current plan, unresolved errors, identifiers and numbers that will be acted on.
 
-## How to reason about it in an interview
+```
+effective context = protected content + structured state
+                  + summary + recent turns (verbatim)
+compaction loss risk rises with: summary compression ratio,
+  share of constraints in compacted region, turns since compaction
+metrics: post-compaction error rate, constraint-violation rate,
+  task completion vs context length, tokens saved per task
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Context compaction, summarisation & context-rot management into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+User-visible summaries are a trust feature: "Here's what I'm carrying forward" lets users correct the record before errors compound. Eval design: run long tasks with and without compaction at several thresholds, scoring completion and constraint adherence; the optimal trigger is empirical, not aesthetic. Also plan for compaction of the compaction — summaries of summaries drift, so periodic re-grounding from structured state and source artefacts beats endless digest chains.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply Context compaction, summarisation & context-rot management under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a research agent running 3-hour investigations. Without compaction it hits the window at ~90 minutes and quality (citation accuracy) declines after ~60 minutes as tool outputs accumulate — context rot measured as a 9-point accuracy drop. V1 summarises everything at 80% fullness: tasks complete, but constraint violations ("exclude pre-2020 sources") appear in 6% of reports because constraints were summarised away. V2 protects constraints/approvals verbatim, extracts findings into structured state with source pointers, prunes tool outputs to digests, and shows users the carried-forward summary. Hypothetical result: completion 94% (from 78%), constraint violations 0.7%, token cost per task down 35%, and users correct the summary in 3% of tasks — catching errors no eval had enumerated.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Context compaction, summarisation & context-rot management is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Strategy | Continuity | Cost saving | Risk | Fits |
+|---|---|---|---|---|
+| No compaction, bigger window | Full until limit | None, cost grows | Rot + hard stop | Short tasks |
+| Truncation | Poor | High | Loses early constraints | Disposable chat |
+| Free-text summary | Medium | High | Drift, lost specifics | General long tasks |
+| Structured state + summary | High | High | Schema design effort | Production agents |
+| Retrieval over history | High | Medium | Retrieval misses | Very long horizons |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Compacting the contract:** constraints, approvals and budgets summarised into vague prose, then violated.
+- **Summary drift:** each compaction paraphrases the last; numbers and names mutate silently.
+- **Invisible compaction:** users cannot see or correct what the agent now believes.
+- **Premature compaction:** summarising at 30% fullness to save tokens, paying quality for pennies.
+- **Losing error evidence:** the exact stack trace being debugged is digested into "an error occurred".
+
+## Interview follow-ups
+
+**Q: What must never be compacted?** A: Policy/system instructions, user constraints and approvals, budgets, current plan, unresolved errors, and exact identifiers/numbers awaiting action.
+
+**Q: When do you trigger compaction?** A: Empirically — measure quality versus context length, trigger before rot bites (often 70–80% fullness or at phase boundaries), not only at the hard limit.
+
+**Q: How do you evaluate compaction?** A: Long-task evals with/without, scoring completion, constraint adherence and post-compaction errors; compare thresholds and strategies.
+
+**Q: Structured state versus summary?** A: State for facts that must be exact and queryable; summary for narrative continuity. Production systems use both.
+
+**Q: Should users see summaries?** A: Yes for consequential work — inspection and correction convert silent drift into a trust feature.
+
+## Operating notes
+
+Tune compaction with production telemetry, not intuition. Plot task success and constraint violations against context length at compaction time to find where rot actually begins for your workload; different task types rot at different rates. Audit summaries by sampling: compare carried-forward summaries against the history they replaced, scoring omitted constraints and mutated numbers. Version the compaction prompt and protected-content rules like any harness component, and include long-task cases in regression evals so a compaction change cannot silently shorten the agent's effective memory. Offer users a visible memory summary on long tasks — corrections there are free labelled data.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Context compaction, summarisation & context-rot management in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Context rot degrades quality before the window fills; compaction trades detail for continuity.
+- Protect constraints, approvals, budgets, plan and errors verbatim.
+- Structured state + summary + recent verbatim turns beats summary alone.
+- Trigger by measured quality decay, not just token count.
+- Show users the carried-forward summary; let them correct it.

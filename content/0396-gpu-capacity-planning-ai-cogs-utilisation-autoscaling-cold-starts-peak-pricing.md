@@ -7,68 +7,63 @@ order: 396
 
 > L11. Inference economics & vLLM for PMs (2026)
 
-## Why this matters
+## Definition
+GPU capacity planning matches inference fleet size to forecast demand at target utilisation, latency SLOs, and margin — deciding reserved versus on-demand/spot capacity, autoscaling behaviour, cold-start mitigation, and product-level demand shaping such as rate limits, queues, tiered latency, and peak pricing. AI COGS is dominated by this fleet, so capacity decisions are pricing and product decisions, not back-office plumbing.
 
-GPU capacity planning & AI COGS: utilisation, autoscaling, cold starts, peak pricing is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A power grid must meet peak demand on the hottest day yet runs half-idle on mild nights; electricity economics punish both shortages and idle plant. GPU fleets are the same: provision for peak and margins bleed at trough; provision for average and users queue at peak.
 
-## Core intuition
+## Diagram
 
-[P0] Capacity is the product constraint: forecast demand, utilisation targets, autoscaling lag, cold-start UX, reserved vs spot capacity. PM decisions: rate limits, queues, tiered latency, peak pricing. Metrics: utilisation, queue time, margin by cohort. Interview: do the cost/latency maths live and state the product decision it drives. Learn focus: plain-terms mechanics plus TTFT/TPOT, throughput and cost-per-task calculations. Source: vLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/
+```text
+demand forecast --> GPU capacity (utilisation target)
+        |  autoscaling, cold starts, peak pricing
+        v
+AI COGS per task at p50 / p95 load, not at average load
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Forecast demand in the unit that consumes capacity: tokens/sec by model and workload class, with diurnal/weekly seasonality, growth trend, launch spikes, and customer concentration. Convert to GPUs via measured throughput per GPU at the latency SLO (batch size your TPOT/TTFT targets allow), then apply target utilisation with headroom for queueing:
 
-## Deep dive
+```
+GPUs needed = peak tokens/sec ÷ (tokens/sec/GPU at SLO × target utilisation)
+utilisation 50% vs 80% → unit cost ratio 1.6×   # idle capacity is COGS
+queue delay grows ~ 1/(1 − utilisation)          # 90% util ≈ 10× delay factor vs 50%
+```
 
-- **[P0] Capacity is the product constraint** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Forecast demand** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Utilisation targets** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Autoscaling lag, cold-start UX, reserved vs spot capacity. PM decisions** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Tiered latency, peak pricing. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Queue time, margin by cohort. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Do the cost/latency maths live and state the product decision it drives. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Plain-terms mechanics plus TTFT/TPOT** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Throughput and cost-per-task calculations. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **VLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Capacity instruments: reserved/committed capacity (cheapest per hour, inflexible), on-demand (flexible, premium), spot/preemptible (cheapest, can vanish — suited to batch/offline), and API overflow (infinite elasticity at per-token prices, ideal for spikes and as insurance). Autoscaling realities: GPU instance provisioning plus model loading takes minutes to tens of minutes (weights are tens to hundreds of GB), so reactive scaling lags sudden spikes; predictive scaling on known patterns, warm pools, and fast model-loading techniques mitigate cold starts, whose user-facing form is TTFT measured in minutes for the first requests. Demand shaping is the PM's lever set: per-user/tenant rate limits, token budgets, queueing with honest wait UX for batch tiers, latency tiers (premium gets protected capacity), peak pricing or credits, and graceful degradation to smaller models under load. Margin by cohort closes the loop: heavy users at flat prices can invert unit economics, so capacity planning and pricing design are one conversation.
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a feature peaks at 180,000 output tokens/sec for 3 hours/day, averaging 55,000. Each GPU sustains 3,000 tokens/sec at the latency SLO. At 70% target utilisation, peak needs 180,000/(3,000×0.7) ≈ 86 GPUs; average load needs ~26. Provisioning 86 reserved GPUs around the clock gives mean utilisation near 21% — COGS per token roughly 3.3× the 70%-utilisation figure. Design instead: 40 reserved GPUs for base load, autoscaling on-demand to 70 for predictable peaks, API overflow beyond that, batch jobs scheduled into troughs, and a premium tier with protected capacity. Blended utilisation rises to ~58%, cost per successful task falls ~40% versus all-reserved, and peak p95 latency holds because overflow absorbs forecast error.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break GPU capacity planning & AI COGS: utilisation, autoscaling, cold starts, peak pricing into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Capacity source | Unit cost | Elasticity | Risk |
+|---|---|---|---|
+| Reserved/committed | Lowest | None | Idle cost if forecast overshoots |
+| On-demand GPU | Medium–high | Minutes–tens of minutes | Quota/availability at peak |
+| Spot/preemptible | Low | Fast but revocable | Interruption; batch only |
+| Hosted API overflow | Per-token premium | Instant, elastic | Margin at sustained volume; data policy |
+| Demand shaping (limits/queues/pricing) | Negative cost | Immediate | User experience; churn if clumsy |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- **Average-based provisioning:** fleet sized for mean load collapses at daily peak; plan in tokens/sec at peak with headroom.
+- **Utilisation bravado:** targeting 90%+ guarantees queueing delays; delay grows as 1/(1−utilisation).
+- **Cold-start surprise:** autoscaling exists on paper, model loading takes 12 minutes in practice; warm pools and predictive scaling.
+- **Flat pricing, concentrated cost:** top users consume multiples of their subscription in COGS; cohort margin analysis and fair-use tiers.
+- **No overflow plan:** a launch spike or viral moment queues users for hours instead of spilling to API capacity.
 
-Suppose a team must apply GPU capacity planning & AI COGS: utilisation, autoscaling, cold starts, peak pricing under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Forecasting should be scenario-based rather than point-based: base, launch-spike, and viral cases with pre-agreed responses for each — which levers pull in which order, who approves peak pricing or tier degradation, and what customers are told. GPU supply constraints add procurement lead time to the plan; capacity requested during a shortage arrives after the shortage. The mature posture treats capacity as a portfolio reviewed monthly against demand, margin by cohort, and provider pricing changes, not an annual provisioning event.
 
-## Follow-up questions to expect
-
-- How would you measure whether GPU capacity planning & AI COGS: utilisation, autoscaling, cold starts, peak pricing is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: How do you plan GPU capacity for a launch?** A: Forecast tokens/sec by class with seasonality and spike scenarios, convert via throughput-at-SLO and target utilisation, layer reserved base + autoscale + API overflow, and pre-agree demand-shaping levers.
+**Q: Utilisation is 30%. Fix?** A: Consolidate pools, schedule batch into troughs, shift mix toward reserved only for true base load, use spot/API for peaks, and check whether latency SLOs are forcing oversized headroom.
+**Q: Cold starts hurt first-request latency. Options?** A: Warm pools, predictive scaling, faster weight loading, smaller models for cold path, and honest progress UX.
+**Q: Peak pricing for AI features — when?** A: When peak capacity drives COGS and demand is shiftable (batch, generation jobs); protect interactive premium tiers instead of taxing them.
+**Q: Which metric unifies capacity and pricing?** A: Cost per successful task by cohort at achieved utilisation, against price per task.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain GPU capacity planning & AI COGS: utilisation, autoscaling, cold starts, peak pricing in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Plan in peak tokens/sec; GPUs = peak ÷ (throughput-at-SLO × target utilisation).
+- Queue delay ~1/(1−utilisation): 90% utilisation is a latency incident waiting.
+- Reserved base + on-demand peaks + spot batch + API overflow.
+- Cold starts are minutes-scale; warm pools and predictive scaling.
+- Rate limits, queues, tiers, and peak pricing are capacity tools.

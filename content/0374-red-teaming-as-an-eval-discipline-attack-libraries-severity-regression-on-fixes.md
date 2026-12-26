@@ -7,68 +7,59 @@ order: 374
 
 > L9. Evals as product specification (2026)
 
-## Why this matters
+## Definition
+Red-teaming as an eval discipline is structured adversarial testing of an AI system: a maintained library of attacks — prompt injection, data exfiltration, policy bypass, tool misuse, social engineering of the agent — each with a severity rating, run repeatedly as regression tests whenever prompts, models, tools, or guardrails change. It differs from a one-off security exercise in that attacks become permanent test cases with owners, pass criteria, and time-to-fix tracking, and new attack classes are added from incidents, research, and production abuse.
 
-Red-teaming as an eval discipline: attack libraries, severity, regression on fixes is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A castle tested once by a friendly inspector is not secure; it needs people paid to keep trying the walls, and every successful breach becomes a permanent checkpoint. Red-teaming institutionalises the attacker so defences are measured continuously rather than asserted at launch.
 
-## Core intuition
+## Diagram
 
-[P0] Structured adversarial testing: prompt injection, data exfiltration, policy bypass, tool misuse. PM practice: attack taxonomy, severity scoring, fix-regression suites, disclosure process. Metrics: attack success rate by class, time-to-fix. Interview: present an eval plan with thresholds, slices and a launch go/no-go rule. Learn focus: eval design, calibration, thresholds, and operating the quality loop in production.
+```text
+attack library (injection, exfiltration, bypass, misuse)
+        |  severity-rated, run on every change
+        v
+pass/fail regression suite --> fix --> attack stays in library
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Build an attack taxonomy matched to your surface: direct prompt injection (user tries to override instructions), indirect injection (malicious content in retrieved documents, emails, or web pages the agent reads), exfiltration (extracting system prompts, other customers' data, credentials), tool misuse (tricking the agent into unauthorised refunds, deletions, messages), policy bypass (disallowed content via encoding, role-play, multilingual obfuscation), and denial-of-wallet (loops that burn tokens or API spend). Score each attack by severity = impact × exploitability, and track attack success rate (ASR) per class:
 
-## Deep dive
+```
+ASR_class = successful attacks in class / attempts in class
+risk exposure ≈ Σ_class ASR_class × attempts_expected × avg_loss_per_success
+```
 
-- **[P0] Structured adversarial testing** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Prompt injection** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Data exfiltration** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Policy bypass, tool misuse. PM practice** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Attack taxonomy** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Severity scoring** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Fix-regression suites, disclosure process. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Attack success rate by class, time-to-fix. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Present an eval plan with thresholds** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Slices and a launch go/no-go rule. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+A 2% ASR on exfiltration of payment data outweighs a 40% ASR on mild profanity. Defence is layered: input filtering, instruction hierarchy and privilege separation (retrieved content is data, never instructions), least-privilege tool scopes, confirmation gates on irreversible actions, output scanning, and rate limits. Every confirmed breach enters the regression library with a minimised reproduction; a fix is not done until the attack and its near variants fail. Variants matter: paraphrase, translate, encode, and multi-turn escalation versions of each attack prevent overfitting to one phrasing. Run cadence: full library in CI for prompt/model/tool changes, continuous automated probing in production with synthetic attacks, and periodic human red-team engagements for novel classes automation cannot invent. Disclosure process: internal severity SLAs (critical fix or disable feature within days), and a channel for external researchers.
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a document-QA agent with email access faces a 300-attack library. Initial ASR: direct injection 18%, indirect injection via poisoned documents 31%, exfiltration of other tenants' documents 6%, tool misuse (sending email to attacker-chosen addresses) 22%. The indirect-injection number drives the roadmap: retrieved content is wrapped as untrusted data, the agent loses direct send permission (drafts require user confirmation), and tool scopes are cut to read-only by default. Rerun: indirect ASR falls to 4%, tool misuse to 1%, exfiltration to 0 of 50 attempts. Residual 4% is accepted for launch with output scanning and monitoring, because the remaining successes only alter tone, not data or actions — severity, not just rate, sets the bar.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Red-teaming as an eval discipline: attack libraries, severity, regression on fixes into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Approach | Finds | Misses | Cadence |
+|---|---|---|---|
+| Automated attack library in CI | Regressions, known classes at scale | Novel attack classes | Every change |
+| Human red team | Creative, chained, novel attacks | Coverage breadth; expensive | Quarterly / pre-launch |
+| Production abuse monitoring | Real attacker behaviour | Attacks that already succeeded quietly | Continuous |
+| Guardrail vendor filters | Commodity injection/jailbreak patterns | App-specific tool/data risks | Always on, never sufficient alone |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- **One-and-done theatre:** a pre-launch report with no regression library; the next prompt edit reopens the hole.
+- **ASR without severity:** celebrating a low average while a critical class succeeds; report per class weighted by loss.
+- **Overfitting to phrasing:** blocking the exact test string while paraphrases sail through; every attack ships with variants.
+- **Testing the model, not the system:** the model refuses, but the tool layer executes anyway; attack the full agent including tools, memory, and retrieval.
+- **No kill switch:** a critical live exploit with no way to disable the feature or tool quickly turns a bug into an incident.
 
-Suppose a team must apply Red-teaming as an eval discipline: attack libraries, severity, regression on fixes under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether Red-teaming as an eval discipline: attack libraries, severity, regression on fixes is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Your agent reads customer emails and can issue refunds. Top attacks?** A: Indirect injection in email bodies instructing refunds to attacker accounts, exfiltration of other customers' data, and social engineering across turns; defences are untrusted-content handling, least-privilege tools, confirmation gates, and amount limits.
+**Q: What ASR is acceptable at launch?** A: Severity-tiered: near-zero for data exfiltration and unauthorised money movement, higher tolerance for cosmetic policy slips with monitoring; state the residual risk explicitly to approvers.
+**Q: A fix blocks the reported attack. Done?** A: No — add minimised repro plus paraphrase/encoding/multi-turn variants to the regression library and rerun the whole class.
+**Q: Build or buy guardrails?** A: Buy commodity filters if useful, but app-specific risks (your tools, your data boundaries) need your own library; vendor scores never substitute for system-level ASR.
+**Q: How do you prioritise red-team findings?** A: Expected loss: ASR × realistic attempt volume × loss per success, with critical-severity items jumping the queue regardless of rate.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Red-teaming as an eval discipline: attack libraries, severity, regression on fixes in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Taxonomy: direct/indirect injection, exfiltration, tool misuse, policy bypass, denial-of-wallet.
+- Track ASR per class, weighted by severity; averages hide critical holes.
+- Retrieved content is data, never instructions; least-privilege tools; confirm irreversible actions.
+- Every breach becomes a permanent regression case with variants.
+- CI library + production probing + periodic human red team; keep a kill switch.

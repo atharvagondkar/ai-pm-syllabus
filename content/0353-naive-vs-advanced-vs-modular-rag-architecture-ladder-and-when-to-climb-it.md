@@ -5,66 +5,80 @@ order: 353
 ---
 # Naive vs advanced vs modular RAG: architecture ladder and when to climb it
 
-> L8. RAG family & knowledge architectures (2026)
+## Definition
 
-## Why this matters
+Retrieval-augmented generation (RAG) grounds a model's answers in retrieved documents rather than parametric memory alone. The architecture ladder runs from **naive RAG** (chunk, embed, retrieve top-k, stuff into prompt, generate), through **advanced RAG** (query rewriting, hybrid search, reranking, fusion, better chunking), to **modular RAG** (routable, composable components — different retrievers, indexes and generators selected per query type, with feedback loops). Climbing the ladder buys quality on harder questions at rising cost, latency and operational complexity; the PM skill is matching rung to measured failure modes.
 
-Naive vs advanced vs modular RAG: architecture ladder and when to climb it is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Naive RAG is a librarian who fetches the five books whose covers look most similar to your question. Often enough. Advanced RAG is a librarian who rephrases your question, checks both the catalogue and the full-text index, and re-ranks the pile by actual relevance before handing it over. Modular RAG is a research desk that routes legal questions to the law library, numbers to the statistics office, and knows when to say the collection has no answer. Each rung exists because the previous one fails in specific, diagnosable ways — not because sophistication is inherently virtuous.
 
-[P0] Naive retrieve-then-generate vs advanced (rewriting, reranking, fusion) vs modular (routable components). PM decision: complexity budget vs measured failure modes. Metrics: recall@k, faithfulness, cost/latency per answer. Interview: debug a RAG product's wrong answers. Learn focus: how it works, where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+naive RAG:    chunk -> embed -> retrieve -> generate
+advanced:     + hybrid search, rerank, query rewrite, filters
+modular:      swappable retrievers/routers/generators per query type
+  climb only when evals show the simpler rung failing
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P0] Naive retrieve-then-generate vs advanced (rewriting** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Reranking, fusion) vs modular (routable components). PM decision** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Complexity budget vs measured failure modes. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Faithfulness, cost/latency per answer. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Debug a RAG product's wrong answers. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Diagnose before climbing. Retrieval failures (right document not in top-k) call for better chunking, embeddings, hybrid search or higher k. Ranking failures (right document retrieved but buried) call for reranking. Query failures (user phrasing mismatches corpus language) call for rewriting/expansion. Generation failures (right context, wrong answer) call for prompting, citation enforcement, or a stronger model. Corpus failures (answer not in collection) call for honesty behaviour, not more retrieval machinery.
 
-## How to reason about it in an interview
+```
+recall@k        = relevant docs in top k / all relevant docs
+faithfulness    = claims supported by retrieved context / total claims
+answer quality  approx f(recall, ranking, context utilisation, generation)
+cost per answer = embedding + retrieval + rerank + generation tokens
+climb a rung only if: measured failure mode matches that rung's fix
+  and quality gain > added cost/latency/complexity
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Naive vs advanced vs modular RAG: architecture ladder and when to climb it into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Modular RAG adds routing (query classification to specialised pipelines), multiple indexes (documents, tables, APIs, memory), and iterative retrieval. It also multiplies operational surface: each module needs evals, freshness management and permission handling. The ladder is not a maturity score — a small, stable FAQ corpus may live happily at naive RAG forever, while a regulated enterprise corpus needs modular controls from day one.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply Naive vs advanced vs modular RAG: architecture ladder and when to climb it under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: an HR policy assistant. Naive RAG: 74% of answers rated correct, recall@5 of 81%. Error analysis of 200 failures: 45% retrieval misses (policy PDFs chunked mid-table), 25% ranking (correct chunk at position 4–5, ignored), 20% generation (right context, wrong synthesis), 10% questions the corpus cannot answer. Fixes matched to causes: structure-aware chunking and hybrid search lift recall@5 to 92%; a reranker addresses ranking; citation-required prompting cuts generation errors; an explicit "not in policy" behaviour handles the rest. Hypothetical result: 89% correct, latency +280ms, cost/answer +40%. Modular routing is deferred — failure analysis shows no query class needing a separate pipeline yet.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Naive vs advanced vs modular RAG: architecture ladder and when to climb it is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Rung | Components | Quality ceiling | Cost/latency | Operational load |
+|---|---|---|---|---|
+| Naive | Chunk, embed, top-k, generate | Medium | Lowest | Minimal |
+| Advanced | + rewriting, hybrid, rerank, fusion | High | Medium | Moderate |
+| Modular | + routing, multi-index, iteration | Highest | Highest, variable | Significant |
+| Long-context only | Whole corpus in prompt | Corpus-size bound | High per query | Low |
+| Fine-tuned model | Knowledge in weights | Stale quickly | Low per query | Retraining pipeline |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Climbing without diagnosis:** adding rerankers when the corpus simply lacks the answer.
+- **Chunking blindness:** splitting tables and clauses mid-thought, then blaming embeddings.
+- **Top-k superstition:** raising k until context drowns in near-duplicates and quality falls.
+- **No faithfulness measurement:** fluent answers, ungrounded claims, discovered by users.
+- **Modular sprawl:** five pipelines, none evaluated, routing errors unmeasured.
+
+## Interview follow-ups
+
+**Q: Debug a RAG product's wrong answers.** A: Sample failures, classify retrieval/ranking/query/generation/corpus causes, measure recall@k and faithfulness, fix the dominant class first.
+
+**Q: When is naive RAG enough?** A: Small stable corpus, forgiving quality bar, questions phrased like the documents. Prove it with evals rather than assuming either way.
+
+**Q: What does modular RAG add beyond advanced?** A: Routing across specialised retrievers/indexes/generators per query type, iterative retrieval, and feedback loops — at real operational cost.
+
+**Q: How do you decide to climb?** A: Measured failure mode matches the rung's fix, and expected quality gain exceeds added cost, latency and complexity on evals.
+
+**Q: RAG versus long context?** A: Long context suits small stable corpora; RAG scales, respects permissions and freshness better, and costs less per query at volume.
+
+## Operating notes
+
+Keep a failure-class ledger for the RAG system: sampled wrong answers classified as retrieval, ranking, query, generation or corpus problems, reviewed before any architecture investment. That ledger is the ladder-climbing justification, and it prevents fashionable components being added where the dominant failure lies elsewhere. Re-measure recall and faithfulness after every corpus or chunking change, since ingestion edits quietly move both. Publish cost and latency per answer beside quality in the same dashboard; a rung that buys two quality points for double cost may be right for one tier and wrong for another, and the tiering decision should be explicit.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Naive vs advanced vs modular RAG: architecture ladder and when to climb it in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Ladder: naive → advanced (rewrite/hybrid/rerank) → modular (routing, multi-index).
+- Diagnose failure class first: retrieval, ranking, query, generation, corpus.
+- Metrics: recall@k, faithfulness, correctness, cost/latency per answer.
+- Chunking quality quietly caps everything above it.
+- Sophistication must be bought with measured failure modes.

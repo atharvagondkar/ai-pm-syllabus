@@ -5,61 +5,96 @@ order: 284
 ---
 # Offer evaluation (compensation, scope, team, growth, total package)
 
-> E4. Job-search operating system [P0/L2]
+## Definition
 
-## Why this matters
+Offer evaluation is the structured comparison of a job offer — and competing offers — across total compensation, role scope, team and manager quality, growth trajectory, and risk. It converts an emotional, deadline-pressured decision into an explicit analysis, using the same criteria you set before offers arrived, so that salary headlines do not crowd out the factors that determine your next three years.
 
-Offer evaluation (compensation, scope, team, growth, total package) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Compensation is the most visible component and, beyond a fairness threshold, rarely the one that determines whether a job works out. Manager quality, scope, team health, and learning slope compound daily; a signing bonus is spent once. Candidates who evaluate only the number frequently accept the wrong role expensively. Structured evaluation also improves negotiation: you cannot negotiate intelligently for what you have not valued.
 
-Evaluating an offer beyond headline pay: base, equity, bonus, benefits, scope, team quality, manager, growth path, and risk
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+Offer = base + bonus + equity (vesting/cliff) + sign-on + benefits
+Compare expected year-1 and steady-state value, scope and growth
+```
 
-## Deep dive
+## How it works
 
-- **Evaluating an offer beyond headline pay** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Build a comparison table with weighted criteria set in advance, and fill it with verified facts, not recruiter summaries:
 
-## How to reason about it in an interview
+```
+Compensation: base, bonus (target %, historical payout), equity (type,
+  vesting, cliff, strike/valuation basis), sign-on, benefits, pension
+  -> compute expected year-1 and steady-state annual value, with ranges
+Scope:        team size, budget, decision rights, product surface,
+              AI ownership vs vendor management, roadmap stage
+Team/manager: manager track record, team stability, peer quality,
+              why the role is open, attrition signals
+Growth:       level and promotion path, scope expansion prospects,
+              skills the role builds, market value of the experience
+Risk:         firm stability, funding runway, reorg history,
+              role redundancy, location/remote durability
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Offer evaluation (compensation, scope, team, growth, total package) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+For equity, value it conservatively: private-company equity is an option, not salary; model scenarios (zero, modest, strong) rather than a single number, and understand vesting schedule, cliff, exercise window, and dilution. For bonuses, ask what percentage of target actually paid in recent years. Verify level, title, reporting line, and start date in writing. Talk to future teammates if offered; ask the manager how success is measured at six and twelve months, and what happened to the previous person in the role.
+
+Score each criterion, weight by your priorities, then sanity-check the total against gut feel — disagreement between the two usually means a criterion is missing or misweighted, which is itself useful information.
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply Offer evaluation (compensation, scope, team, growth, total package) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical two offers. Offer A: base 140, bonus target 15%, equity valued by recruiter at 40/year, sign-on 20; large firm, narrow scope maintaining an existing AI feature, manager new to the team. Offer B: base 128, bonus 10%, equity scenario-valued 0–50/year, no sign-on; smaller firm, owns risk-decisioning roadmap end to end, manager with strong references from your network, clear path to broader scope.
 
-## Follow-up questions to expect
+Year-one expected cash: A roughly 140 + 21 + 20 = 181 plus uncertain equity; B roughly 128 + 13 = 141 plus wider equity range. On cash alone A wins by about 40. Weighted scoring with growth and scope at high weights reverses it: B builds the exact experience your three-year plan needs, with a manager who develops people. Neither answer is universally right — the framework's job is to make the trade explicit: is one year of scope and mentorship worth 40 of year-one cash to you, given your finances? Decide that question deliberately, then negotiate the chosen offer on the components that matter most.
 
-- How would you measure whether Offer evaluation (compensation, scope, team, growth, total package) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
 
-## Common traps
+| Component | Easy to compare | Commonly misjudged |
+| --- | --- | --- |
+| Base salary | Yes | Overweighted versus scope |
+| Bonus | Target % | Actual payout history ignored |
+| Equity | Grant size | Valuation, vesting, exercise terms |
+| Sign-on | Amount | One-off; may have clawback |
+| Scope/decision rights | Job description | Real authority vs title |
+| Manager quality | Interview impression | Track record, attrition, references |
+| Growth path | Promised trajectory | Evidence from team history |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+The central trade-off is certain present cash versus compounding future value — skills, scope, reputation, and network. Your financial runway determines how much future value you can afford to buy; be honest about that constraint rather than performing long-termism you cannot fund.
+
+## Failure modes & traps
+
+- **Headline comparison:** base salaries compared while bonus, equity, and benefits differ wildly.
+- **Equity at recruiter valuation** treated as guaranteed annual income.
+- **Verbal terms accepted** without written confirmation of level, team, and manager.
+- **Ignoring why the role is open** and team attrition signals.
+- **Deadline panic:** deciding before comparison or teammate conversations.
+- **Optimising for title** over scope and decision rights.
+- **Forgetting clawbacks** on sign-on bonuses and relocation support.
+- **No pre-set criteria,** so the loudest component wins by default.
+
+## Interview follow-ups
+
+**Q: "What matters most to you in deciding?"**
+Model answer: your ranked criteria — scope, manager, growth, compensation — which also guides their selling and your negotiation.
+
+**Q: "Is compensation the blocker?"**
+Model answer: be specific about the gap and component; vague dissatisfaction cannot be fixed.
+
+**Q: "What would make this an easy yes?"**
+Model answer: one or two concrete items — a scope clarification, a component adjustment — not a wish list.
+
+**Q: "How long do you need to decide?"**
+Model answer: a specific date, the conversations you still need, and commitment to decide by then.
+
+**Q: "Are you comparing us with another offer?"**
+Model answer: honestly, at the level of criteria and timing, without disclosing confidential terms of the other firm.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Offer evaluation (compensation, scope, team, growth, total package) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Criteria and weights set before offers arrive; score with verified facts.
+- Compute year-one and steady-state value; equity as scenarios, not salary.
+- Ask bonus payout history, equity vesting/cliff/exercise terms, clawbacks.
+- Manager, scope, and growth compound; sign-on does not.
+- Confirm level, title, reporting line, team in writing.
+- Make the cash-versus-growth trade explicit against your real runway.

@@ -7,64 +7,66 @@ order: 387
 
 > L11. Inference economics & vLLM for PMs (2026)
 
-## Why this matters
+## Definition
+PagedAttention is vLLM's memory-management technique for the KV cache — the stored key/value tensors that let a transformer attend to earlier tokens without recomputing them. Instead of reserving one contiguous memory block per request sized for the maximum sequence length, PagedAttention splits each sequence's KV cache into fixed-size blocks (pages) allocated on demand and mapped through a block table, exactly as operating systems page virtual memory. This near-eliminates fragmentation waste and lets many more requests share one GPU.
 
-PagedAttention in plain terms: KV-cache paging and memory waste is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Reserving a whole hotel floor for every guest who might bring friends wastes most rooms. Paging is booking rooms as guests actually arrive, wherever they fit, with a directory saying who is where. The GPU's memory — the scarce resource in LLM serving — stops being stranded in half-empty reservations.
 
-## Core intuition
+## Diagram
 
-[P1] PagedAttention pages the KV cache like OS virtual memory, cutting fragmentation so more requests share a GPU. PM translation: concurrency and cost per request, why context length eats capacity. Interview: explain vLLM to an exec in two minutes. Learn focus: plain-terms mechanics plus TTFT/TPOT, throughput and cost-per-task calculations. Source: vLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/
+```text
+KV cache as fixed blocks (pages), allocated on demand
+  sequence A: [blk][blk][blk]     no giant pre-reserved slab
+  sequence B: [blk][blk]          -> less waste, more concurrency
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+KV cache size per token is determined by model architecture:
 
-## Deep dive
+```
+KV bytes/token = 2 (K and V) × layers × KV_heads × head_dim × bytes_per_element
+example: 2 × 32 × 8 × 128 × 2 bytes (FP16) = 131,072 bytes ≈ 128 KB/token
+a 4,000-token sequence → ~512 MB of KV cache
+```
 
-- **[P1] PagedAttention pages the KV cache like OS virtual memory, cutting fragmentation so more requests share a GPU. PM translation** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Concurrency and cost per request, why context length eats capacity. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Explain vLLM to an exec in two minutes. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Plain-terms mechanics plus TTFT/TPOT** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Throughput and cost-per-task calculations. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **VLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+With contiguous allocation, a system must reserve for the maximum length (say 8,192 tokens) or risk failure, while typical sequences use a fraction — internal fragmentation — and freed blocks of mismatched sizes strand memory externally. Reported waste in naive systems reaches 60–80% of KV memory. Paging with small blocks (commonly 16 tokens) bounds waste to under one block per sequence. Consequences PMs feel: concurrency per GPU rises several-fold, which divides cost per request; long-context requests stop evicting everyone else; and block sharing enables prefix caching, where sequences with a common prefix point at the same physical blocks copy-on-write style. The trade-off is engineering complexity inside the engine — attention kernels must gather from scattered blocks — but as a consumer of vLLM you simply benefit. What still bites: KV cache competes with model weights for GPU memory, so context length, batch size, and model size trade against each other in one budget:
 
-## How to reason about it in an interview
+```
+GPU memory = weights + KV cache pool + activations/overhead
+max concurrent tokens ≈ KV pool bytes ÷ KV bytes per token
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break PagedAttention in plain terms: KV-cache paging and memory waste into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+A 70B model in FP16 needs ~140GB of weights alone, spanning multiple GPUs before a single token is cached; quantisation and KV compression exist precisely to rebalance this budget.
 
-## Worked example (hypothetical)
+## Worked example
+Hypothetical: a 32-layer model with 128KB KV per token runs on an 80GB GPU; weights take 16GB (8B model, FP16), leaving ~60GB for KV after overhead. Token capacity ≈ 60GB ÷ 128KB ≈ 470,000 tokens. At an average sequence of 2,000 tokens, that is roughly 235 concurrent sequences. Under naive max-length reservation at 8,192 tokens per request, the same pool admits only ~57 requests regardless of actual length — a 4× concurrency difference from memory management alone, flowing straight into cost per request at fixed latency.
 
-Suppose a team must apply PagedAttention in plain terms: KV-cache paging and memory waste under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Comparisons & trade-offs
+| Allocation scheme | Memory waste | Concurrency | Complexity |
+|---|---|---|---|
+| Contiguous max-length reservation | Very high (internal fragmentation) | Low | Simple |
+| Contiguous exact-size with compaction | Medium (external fragmentation, copying cost) | Medium | Medium |
+| PagedAttention (block table) | Under one block per sequence | High; enables prefix sharing | Engine-internal complexity |
 
-## Follow-up questions to expect
+## Failure modes & traps
+- **Context-length marketing:** advertising 128K context while KV capacity means a handful of such requests saturate the GPU; price and rate-limit by tokens, not requests.
+- **Weights crowd out cache:** bigger model, less room for KV, lower concurrency — total throughput can fall as model size rises.
+- **Ignoring KV in capacity plans:** sizing GPUs by weights alone and discovering concurrency limits in production.
+- **Block-size amnesia in comparisons:** vendor throughput claims at short sequences do not transfer to long-context workloads; benchmark at your length distribution.
 
-- How would you measure whether PagedAttention in plain terms: KV-cache paging and memory waste is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+For product planning, KV arithmetic converts context-window marketing into capacity truth: doubling advertised context roughly halves the number of full-length sequences a GPU can hold, so context tiers should be priced and rate-limited as memory reservations, not free features. Prompt-length discipline in agent design — summarising history, retrieving instead of stuffing — is therefore a direct COGS lever. When evaluating models, KV bytes per token belongs on the comparison sheet beside quality scores: an architecture with fewer KV heads serves materially more concurrency on the same fleet.
 
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Explain PagedAttention to an executive in two minutes.** A: Each conversation needs memory for its history; old systems reserved worst-case space per user and wasted most of the GPU. Paging allocates memory in small blocks as conversations actually grow, so several times more users share each GPU and cost per request falls.
+**Q: Why does context length eat capacity?** A: KV cache grows linearly with tokens — around 128KB/token for a typical 8B-class model — so long prompts directly displace other requests.
+**Q: What product decisions does this drive?** A: Token-based rate limits and pricing, context-length tiers, and prompt-length discipline in agent design.
+**Q: How does paging enable prefix caching?** A: Shared prefixes reference the same physical blocks instead of duplicating KV memory per request.
+**Q: Bigger model or more concurrency?** A: Compare quality gain against throughput loss from reduced KV pool, measured as cost per successful task at your latency SLO.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain PagedAttention in plain terms: KV-cache paging and memory waste in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- KV cache ≈128KB/token for an 8B-class FP16 model; scales with layers × KV heads.
+- Paging bounds waste to <1 block/sequence vs 60–80% waste in naive allocation.
+- GPU memory = weights + KV pool + overhead; concurrency is a memory budget.
+- Long context displaces other requests — price and limit by tokens.
+- Block sharing underpins prefix caching.

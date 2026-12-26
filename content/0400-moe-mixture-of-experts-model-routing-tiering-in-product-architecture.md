@@ -7,64 +7,63 @@ order: 400
 
 > L12. Latest model & product landscape (2026)
 
-## Why this matters
+## Definition
+Mixture-of-experts (MoE) models contain many specialised sub-networks (experts) but activate only a fraction per token via a router, so total parameters can be huge while compute per token stays moderate. Model routing/tiering is the product-architecture counterpart: directing each task to the cheapest model that can handle it — small, frontier, or specialist — with cascades and fallbacks. Both are the same idea at different layers: spend capacity selectively instead of uniformly.
 
-MoE (mixture-of-experts) & model routing/tiering in product architecture is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A hospital does not send every patient to the chief surgeon; triage routes sprains to nurses and transplants to specialists. MoE is triage inside one model; product routing is triage across models. Either way, uniform maximum effort for every case is waste dressed as quality.
 
-## Core intuition
+## Diagram
 
-[P1] Sparse MoE models activate a fraction of parameters per token; product routing tiers tasks across small/frontier/specialist models with cascades and fallbacks. Metrics: routing accuracy, cost saved, quality delta vs always-frontier. Interview: turn this landscape shift into a roadmap, pricing or build-vs-buy decision. Learn focus: what changed, product/pricing implications, and when to adopt vs wait.
+```text
+token --> router --> expert 1 / expert 2 / ... / expert N
+  only k experts active per token: big capacity, sparse compute
+  product view: routing quality, tiering, cost per task
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+In MoE, a gating network scores experts per token and activates top-k (often 2 of 8, or finer-grained variants); total parameters might be 8× active parameters. Consequences: memory footprint follows total parameters (all experts must be stored, often across GPUs), compute follows active parameters, and serving needs expert-parallel placement and load balancing so popular experts do not become hotspots. Quality per FLOP improves versus dense models, which is why many frontier open models are MoE. Product routing operates above models:
 
-## Deep dive
+```
+expected cost with cascade = cost_small + P(escalate) × cost_frontier
+quality ≈ quality_small on accepted + quality_frontier on escalated
+route on: task type, difficulty/confidence, user tier, latency budget, data sensitivity
+metrics: routing accuracy, escalation rate, cost saved, quality delta vs always-frontier
+```
 
-- **[P1] Sparse MoE models activate a fraction of parameters per token** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Product routing tiers tasks across small/frontier/specialist models with cascades and fallbacks. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Routing accuracy** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Cost saved, quality delta vs always-frontier. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Turn this landscape shift into a roadmap, pricing or build-vs-buy decision. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Product/pricing implications, and when to adopt vs wait** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Cascade design: small model answers, confidence or verifier checks, low-confidence escalates. The verifier's quality bounds the system — a weak checker either escalates everything (no saving) or accepts errors (quality loss). Specialist routing sends code to code models, extraction to small fine-tunes, sensitive data to self-hosted models regardless of cost. Fallbacks handle provider outages and rate limits. Routing decisions are versioned, logged on traces, and eval-gated like prompts, because a router change silently redistributes quality across user segments.
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a support platform routes 1M tasks/month. Always-frontier costs $0.09/task at 88% success. A cascade sends tasks to a small model first ($0.008/task); 62% are accepted by a verifier, 38% escalate to frontier. Expected cost = 0.008 + 0.38×0.09 ≈ $0.042/task, success 87.4% — a 0.6-point quality delta for 53% cost saving. Slice check: billing-dispute tasks show success down 4 points under cascade, so that class routes directly to frontier; blended success recovers to 87.8%, cost $0.046. The routing table, not a model upgrade, was the margin lever — and its exceptions came from slice evals, not intuition.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break MoE (mixture-of-experts) & model routing/tiering in product architecture into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Architecture | Cost profile | Quality | Complexity/risk |
+|---|---|---|---|
+| Single frontier model | Highest per task | Uniform ceiling | Simple; margin pressure |
+| Single small model | Lowest | Ceiling on hard tasks | Quality complaints concentrate |
+| Cascade small→frontier | Scales with escalation rate | Near-frontier if verifier is good | Verifier quality bounds system |
+| Specialist routing | Matched to task | Best per class | More models to eval/operate |
+| MoE model (internal routing) | Compute of active params | Strong quality/FLOP | Memory footprint; serving complexity |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- **Verifier theatre:** confidence scores uncalibrated, so cascade accepts errors or escalates everything; calibrate acceptance on labelled data.
+- **Slice-blind routing:** average quality holds while a valuable segment degrades; route exceptions by slice evidence.
+- **Router as single point of failure:** misclassification sends sensitive data to wrong provider or hard tasks to weak models; log and audit routing decisions.
+- **MoE memory surprise:** active parameters small, total footprint huge; capacity planning uses total.
+- **Fallback storms:** primary outage shifts all traffic to fallback, overwhelming it; load-test fallbacks.
 
-Suppose a team must apply MoE (mixture-of-experts) & model routing/tiering in product architecture under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Routing also creates a data asset: escalation logs show exactly which tasks the small model cannot handle, which becomes the training set for improving it or the specification for a specialist model. Over time the cascade should get cheaper as the small model absorbs yesterday's escalations — track escalation rate as a trend and set expectations accordingly. Conversely, silent quality drift in the small model shows up first as rising escalations or falling verifier acceptance, making routing telemetry an early-warning system for model health that pure frontier serving never provides.
 
-## Follow-up questions to expect
-
-- How would you measure whether MoE (mixture-of-experts) & model routing/tiering in product architecture is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Explain MoE to an executive.** A: The model contains many specialists but consults only a few per word, so it can know more without thinking proportionally slower; memory cost follows total size, speed follows active size.
+**Q: Design routing for a support agent.** A: Classify task and difficulty, small model first with calibrated verifier, escalate low-confidence and high-risk classes to frontier, log decisions, eval by slice.
+**Q: How much can routing save?** A: Expected cost = small + escalation-rate × frontier; savings depend on acceptance rate at acceptable quality — measure, do not assume.
+**Q: What bounds cascade quality?** A: Verifier accuracy: false accepts cap quality, false escalations cap savings.
+**Q: Risks of many models in production?** A: Eval/versioning burden per model, routing errors, fallback capacity; keep the fleet as small as the economics justify.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain MoE (mixture-of-experts) & model routing/tiering in product architecture in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- MoE: total params = memory, active params = compute; router picks top-k experts/token.
+- Cascade cost = cost_small + P(escalate) × cost_frontier.
+- Verifier calibration bounds both quality and savings.
+- Route exceptions by slice evals; log routing decisions on traces.
+- Fallbacks need load testing, not just configuration.

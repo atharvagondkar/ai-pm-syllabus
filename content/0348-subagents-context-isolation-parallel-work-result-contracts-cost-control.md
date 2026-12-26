@@ -5,68 +5,80 @@ order: 348
 ---
 # Subagents & context isolation: parallel work, result contracts, cost control
 
-> L7. Agent harness, context & memory deep dive (2026)
+## Definition
 
-## Why this matters
+Subagents are worker agents spawned by a parent agent to handle bounded subtasks in isolated context windows, returning distilled results rather than full transcripts. Isolation is the point: the subagent can read fifty files, run twenty searches, or explore three dead ends without polluting the parent's context, and several subagents can work in parallel. The parent retains ownership, merges results, and remains accountable — subagents are a context-management and parallelism primitive, not a transfer of responsibility.
 
-Subagents & context isolation: parallel work, result contracts, cost control is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A lead investigator does not personally read every archive box; she sends researchers to separate archives and reads their memos. Her desk stays clear for judgement, and the work finishes in an afternoon instead of a week. The failure mode is also familiar: a memo that omits the one contradictory document, written by a researcher who did not know it mattered. Subagent design is therefore mostly contract design — what to investigate, what evidence to bring back, what uncertainty to declare.
 
-[P1] Subagents explore in isolated context and return distilled results. PM angle: parallelism vs cost, result-quality contracts, when isolation hides needed context. Metrics: wall-clock saved, token overhead, merge/conflict rate. Interview: design the harness behaviour for a high-stakes, long-running agent task. Learn focus: harness mechanics, reliability design, and user-facing failure/approval UX.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+parent agent --> subagent 1 (isolated context) --+
+             --> subagent 2 (isolated context) --+--> merge results
+             --> subagent 3 (isolated context) --+
+  contract: inputs, output format, budget, timeout
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P1] Subagents explore in isolated context and return distilled results. PM angle** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Parallelism vs cost** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Result-quality contracts, when isolation hides needed context. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Wall-clock saved** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Token overhead, merge/conflict rate. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Design the harness behaviour for a high-stakes, long-running agent task. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Harness mechanics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Reliability design, and user-facing failure/approval UX** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+The parent decomposes work, spawns subagents with scoped instructions, tools, permissions and budgets, and receives structured results: answer, evidence pointers, confidence, assumptions, gaps. Parallel spawn suits independent subtasks; sequential spawn suits staged exploration where each result shapes the next brief. Context isolation cuts both ways — the subagent lacks the parent's full context, so briefs must carry relevant constraints explicitly, and result contracts must surface assumptions the parent would otherwise never see.
 
-## How to reason about it in an interview
+```
+wall-clock(parallel) approx max(subagent times) + merge time
+token cost = parent context + sum(subagent contexts)
+             (isolation saves parent tokens, not total tokens)
+net benefit = value of parallelism + parent-context protection
+              - coordination, merge and omission risk
+merge/conflict rate = results needing reconciliation / total results
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Subagents & context isolation: parallel work, result contracts, cost control into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Cost control: cap subagent count, depth (subagents spawning subagents multiplies fast), tokens and time per subagent; tier models so exploration uses cheaper models and synthesis uses the strong one. Decide spawn policy by task shape, not enthusiasm: parallelisable, context-heavy, independently verifiable subtasks are ideal; tightly coupled reasoning where each step depends on subtle prior context belongs in one agent. Tracing must link parent and child runs so a bad final answer can be attributed to brief, subagent, or merge.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply Subagents & context isolation: parallel work, result contracts, cost control under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a codebase-migration agent. Parent plans the migration; subagents each explore one module (dependencies, test coverage, risky patterns) in parallel, returning structured reports. Sequential single-agent exploration: 48 minutes, parent context saturated with file dumps, migration plan quality rated 3.2/5 by engineers. Subagent version: 11 minutes wall-clock, parent context holds only six module reports, plan quality 4.1/5. Token cost rises 1.9× ($2.30 to $4.40 per migration assessment, hypothetical), but engineer review time falls by a hypothetical 35 minutes. One failure is instructive: a subagent omits a generated-code directory from its report because the brief did not mention it — brief templates gain a mandatory "exclusions and blind spots" field.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Subagents & context isolation: parallel work, result contracts, cost control is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Approach | Context protection | Parallelism | Cost | Risk |
+|---|---|---|---|---|
+| Single agent | None | No | Lowest tokens | Window saturation, slow |
+| Subagents | Strong | Yes | Higher total tokens | Omission in summaries |
+| Supervisor–workers | Strong | Yes | Coordination overhead | Routing/synthesis errors |
+| Agent-as-tool | Scoped | Possible | Low | Bounded I/O only |
+| Handoff | Transfers | No | Context transfer | Ownership moves |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Summary omission:** the decisive detail stays in the subagent's discarded context.
+- **Spawn explosion:** recursive subagents, each spawning more; cost and latency detonate without caps.
+- **Brief starvation:** subagent lacks a constraint the parent assumed was obvious, optimises the wrong thing.
+- **Merge mush:** parent averages contradictory reports instead of investigating the contradiction.
+- **Parallel waste:** spawning five subagents for work one search would settle.
+
+## Interview follow-ups
+
+**Q: When do subagents beat one agent?** A: Parallelisable, context-heavy exploration where the parent needs conclusions and evidence, not transcripts — and where subtasks are independently briefable.
+
+**Q: What belongs in a result contract?** A: Answer, evidence pointers, confidence, assumptions, exclusions/blind spots, and gaps — enabling merge and challenge.
+
+**Q: How do you control cost?** A: Caps on count, depth, tokens and time; cheaper models for exploration; spawn only when parallelism or isolation pays.
+
+**Q: How do you debug a bad merged answer?** A: Linked traces parent-to-child; attribute to brief quality, subagent execution, or merge logic, each with its own eval slice.
+
+**Q: Subagents versus supervisor–worker?** A: Subagents are an ephemeral spawn-and-return primitive inside a parent's task; supervisor–worker is a standing architecture with routing and synthesis ownership. They compose.
+
+## Operating notes
+
+Manage subagent fleets with explicit budgets per task tier and dashboards showing spawn counts, depth distribution, token share and merge-conflict rates. Sample subagent reports against their full transcripts to estimate omission rates; if decisive details are being lost, strengthen result contracts before blaming models. Cache or reuse subagent findings within a task where subtasks overlap, and deduplicate briefs the parent generates in parallel. Review spawn policy whenever base models improve: longer context windows and stronger single agents shrink the region where isolation pays, and the spawn threshold should move accordingly rather than remaining a launch-day constant.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Subagents & context isolation: parallel work, result contracts, cost control in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Subagent = isolated context, bounded brief, distilled structured result, parent accountable.
+- Isolation protects parent context; total tokens usually rise.
+- Result contract: answer, evidence, confidence, assumptions, blind spots.
+- Cap count, depth, tokens, time; tier models by role.
+- Ideal: parallel, context-heavy, independently verifiable subtasks.

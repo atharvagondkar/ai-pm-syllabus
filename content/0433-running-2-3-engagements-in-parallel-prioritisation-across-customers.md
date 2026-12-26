@@ -5,69 +5,74 @@ order: 433
 ---
 # Running 2–3 engagements in parallel: prioritisation across customers
 
-> L14. Forward Deployed Product Manager (FDPM) syllabus (2026)
+## Definition
 
-## Why this matters
+Running two or three engagements in parallel is portfolio management across enterprise customers: allocating pod capacity by value, risk and deadlines, absorbing context-switching costs, maintaining stakeholder confidence in each account, and escalating early when demand exceeds capacity. Forward deployed PMs rarely serve one customer at a time for long; the skill is preventing the loudest account from consuming the capacity that quieter, higher-value commitments need, while keeping every sponsor informed enough that prioritisation never feels like neglect.
 
-Running 2–3 engagements in parallel: prioritisation across customers is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Attention is the scarce resource, and it fragments. Each engagement carries its own stakeholders, data quirks, political weather and deadline pressure; switching between them costs re-immersion time that never appears in plans. The failure mode is not laziness but silent triage — the account that escalates gets served, the account that trusts quietly slips, until it escalates too. Explicit portfolio management replaces silent triage with visible trade-offs: capacity allocated on stated criteria, risks reviewed on a cadence, and not-yet communicated with evidence and dates.
 
-[P1] Portfolio management across accounts: allocate pod capacity by value/risk/deadlines, context-switching costs, escalation paths, saying not-yet with evidence. Metrics/risk: on-time milestone rate across accounts, utilisation, customer satisfaction by account. Interview: two customers escalate the same week — triage and communicate. Learn focus: portfolio prioritisation, capacity planning, stakeholder comms.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+2-3 engagements in parallel: context-switch cost is real
+  prioritise by customer value + deadlines; protect deep-work blocks
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P1] Portfolio management across accounts** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Allocate pod capacity by value/risk/deadlines** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Context-switching costs** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Escalation paths, saying not-yet with evidence. Metrics/risk** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **On-time milestone rate across accounts** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Utilisation, customer satisfaction by account. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Two customers escalate the same week — triage and communicate. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Portfolio prioritisation** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Capacity planning, stakeholder comms** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Run a weekly portfolio review across engagements. Score each account on value at stake (contract, expansion, reference value), risk (quality, adoption, sponsor health, dependency slippage), deadline hardness (regulatory dates, renewal, executive commitments) and effort to unblock. Allocate pod capacity in blocks — half-days minimum — to limit context switching, protect deep-work time for discovery and eval analysis, and reserve explicit buffer for incidents. Maintain a single risk register and a communication cadence per sponsor so no account learns of a delay from someone else.
 
-## How to reason about it in an interview
+```
+capacity_allocation: sum(allocated_hours) <= available_hours x 0.85   # 15% incident buffer
+context_switch_cost: switches_per_day x re_immersion_minutes          # minimise switches
+portfolio_health = on_time_milestones / total_milestones   (per account, not just average)
+escalation_trigger: risk_score high AND deadline_hard -> reallocate + inform affected sponsors same day
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Running 2–3 engagements in parallel: prioritisation across customers into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Track on-time milestone rate per account, utilisation, sponsor satisfaction and forecast accuracy. When two accounts escalate simultaneously, triage by irreversibility — which delay causes unrecoverable harm — communicate options and trade-offs to both sponsors, and pull leadership in for capacity decisions beyond your authority.
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply Running 2–3 engagements in parallel: prioritisation across customers under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: three engagements run concurrently — a bank pilot with a regulatory deadline, an insurer expansion with a renewal in six weeks, and a logistics discovery phase. In one week the bank's data access slips and the insurer reports adoption dropping in a key region. Portfolio scoring shows the bank deadline is hard but the slip is the customer's dependency, so effort goes to a documented workaround and sponsor escalation rather than pod overtime; the insurer adoption issue is reversible now but expensive later, so champion intervention gets priority blocks. Logistics discovery, flexible by design, absorbs a one-week stretch communicated to its sponsor with reasons. Suppose milestone adherence stays above 90% across all three because trade-offs were explicit instead of accidental.
 
-## Follow-up questions to expect
+Documentation discipline is what makes parallelism survivable: a short written state per engagement — current gate, top risk, next decision, owner — updated weekly, so context can be reloaded in minutes and colleagues can cover during absence. Without it, every switch costs reconstruction and every holiday becomes a risk event. The same artefact feeds leadership reporting, replacing status meetings with exception-based discussion focused only where decisions or capacity help are needed.
 
-- How would you measure whether Running 2–3 engagements in parallel: prioritisation across customers is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Guard personal sustainability as a portfolio variable. Parallel enterprise engagements generate evening escalations across time zones; an FDPM who absorbs all of them becomes the bottleneck and then the attrition risk. Explicit on-call expectations, sponsor communication windows and leadership escalation paths protect both the person and the accounts, because a depleted deployment lead makes exactly the silent-triage errors the portfolio system exists to prevent.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Prioritisation factor | Question | Signal |
+| --- | --- | --- |
+| Value at stake | Contract, expansion, reference value? | ARR, pipeline, logo importance |
+| Risk | Quality, adoption, sponsor health? | Eval trend, workflow share, sponsor engagement |
+| Deadline hardness | Regulatory, renewal, executive date? | External commitment documents |
+| Unblock effort | Hours to remove the constraint? | Dependency owner, workaround options |
+| Reversibility | Harm if delayed one week? | Recovery cost curve |
+
+## Failure modes & traps
+
+- **Loudest-account allocation:** escalation volume, not value or risk, determines capacity.
+- **Context-switch thrash:** hourly interleaving of accounts destroying deep work.
+- **Silent slippage:** trusting accounts deprioritised without communication until they escalate.
+- **Zero buffer:** capacity planned at 100%, so any incident cascades across all accounts.
+- **Average-only metrics:** portfolio health hiding one failing account behind two healthy ones.
+
+## Interview follow-ups
+
+**Q: Two customers escalate the same week — triage and communicate.** A: Score value, risk, deadline hardness and reversibility; allocate to irreversible harm first; tell both sponsors the trade-off, options and dates the same day; escalate capacity decisions beyond your authority.
+
+**Q: How do you protect quality across three engagements?** A: Block capacity in half-days, reserve incident buffer, run a weekly portfolio review with per-account milestone and risk metrics.
+
+**Q: When do you say not-yet to a customer?** A: When capacity evidence shows accepting now endangers committed outcomes; offer a dated alternative and interim workaround.
+
+**Q: What metrics show portfolio health?** A: On-time milestones per account, utilisation versus buffer, sponsor satisfaction and forecast accuracy.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Running 2–3 engagements in parallel: prioritisation across customers in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Allocate by value, risk, deadline hardness, reversibility — not volume of escalation.
+- Block capacity, reserve ~15% incident buffer, minimise context switches.
+- Weekly portfolio review; per-account metrics, never averages alone.
+- Communicate not-yet early, with evidence, options and dates.
+- Escalate capacity trade-offs beyond your authority promptly.

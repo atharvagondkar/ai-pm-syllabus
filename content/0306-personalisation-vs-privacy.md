@@ -7,61 +7,76 @@ order: 306
 
 > L2. Context, memory & data products (2026)
 
-## Why this matters
+## Definition
 
-Personalisation vs privacy is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+Personalisation tailors content, recommendations, pricing presentation, or agent behaviour using data about the individual; privacy is the user's control over what is collected, inferred, retained and shared. The tension is sharpest with AI profile memory: an assistant that remembers preferences, finances, health context and habits is more useful and more exposed. Regulatory frames — India's DPDP Act, EU GDPR, Singapore's PDPA — codify consent, purpose limitation, data-principal rights (access, correction, erasure), and breach duties. Good product design treats privacy as a feature that enables personalisation, not its enemy.
 
-## Core intuition
+## Intuition
 
-Personalisation vs privacy: profile memory, DPDP/GDPR/PDPA consent, retention and deletion
+Users do not object to being known; they object to being known in ways they did not agree to, cannot inspect, and cannot undo. A recommendation that visibly comes from stated preferences feels like service; the same recommendation inferred from a private conversation feels like surveillance, even if accuracy is identical. The PM variable is therefore not just how much data, but provenance and control: explicit beats inferred, inspectable beats hidden, revocable beats permanent.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+personalisation value  <---- trade-off ---->  privacy cost
+  memory, history, profile          consent, minimisation, deletion
+        |                                        |
+        +---- user controls decide the balance --+
+```
 
-- **Personalisation vs privacy** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Profile memory, DPDP/GDPR/PDPA consent** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Retention and deletion** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+## How it works / Formal theory
 
-## How to reason about it in an interview
+Design along four axes. (1) Data minimisation: collect the least data for the stated purpose; prefer on-device or session-only processing where feasible; aggregate or anonymise analytics. (2) Consent architecture: granular, purpose-specific opt-ins (personalisation, training use, sharing are separate), plain-language notices, no dark patterns; consent must be as easy to withdraw as to give. (3) Retention and deletion: TTLs per data class, deletion that propagates to profiles, embeddings, backups on a defined cycle, and logs. (4) Transparency and control: profile/memory page, "why am I seeing this," export and erasure flows that actually complete within regulatory timelines.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Personalisation vs privacy into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+A risk-value check per personalisation feature:
 
-## Worked example (hypothetical)
+```
+ship if user_value_lift > privacy_risk(sensitivity x identifiability x retention x sharing)
+```
 
-Suppose a team must apply Personalisation vs privacy under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Sensitivity tiers: stated preferences (low), behaviour history (medium), inferred traits (high), health/finance/identity/location (highest — explicit consent, encryption, strict access). Techniques that shift the frontier: federated/on-device learning, differential privacy for aggregate insights, contextual (session-based) personalisation without identity, and cohort-level targeting. Metrics: personalisation lift (conversion, retention, task success), consent opt-in/opt-out rates, erasure request volume and completion time, privacy complaints, and trust survey scores. Note consent-rate optimisation by dark pattern is both illegal under GDPR/DPDP principles and trust-destroying when discovered.
 
-## Follow-up questions to expect
+Cross-border products face overlapping regimes: GDPR's lawful-basis and data-protection-by-design duties, DPDP's consent-manager and notice requirements in local languages, PDPA's consent and accountability obligations. The practical approach is a strictest-common-denominator baseline — granular consent, purpose binding, erasure propagation, breach playbooks — with regional add-ons, rather than three separate products. AI adds inference-specific duties: users should know when a profile trait was inferred rather than stated, be able to contest it, and never have sensitive traits inferred for targeting. Documenting data flows (what enters prompts, which subprocessors see it, retention at model providers) is now part of enterprise sales diligence.
 
-- How would you measure whether Personalisation vs privacy is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: a finance app personalises insights using transaction history and inferred life events. Opt-in bundled into signup yields 81% consent but rising complaints when "new baby" inferences appear — some wrong, some painfully right. Redesign: separate toggles for insights, memory, and training use; inferences shown in a profile page with delete; sensitive life-event inference removed. Consent for insights settles at 57% (hypothetical), but insight engagement among consenters rises 24%, complaints fall 70%, and erasure requests complete in a median of 2 days against a 30-day internal SLA. Fewer, willing users beat many trapped ones — and the data is legally cleaner.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Approach | Personalisation depth | Privacy risk | Consent burden | Best for |
+|---|---|---|---|---|
+| Explicit preferences only | Moderate | Low | Low | Assistants, settings-driven UX |
+| Behavioural profile, inspectable | High | Medium | Granular opt-in | Recommendations, insights |
+| Inferred sensitive traits | High but brittle | Very high | Often invalid | Avoid |
+| On-device/contextual | Medium | Low | Minimal | Session help, keyboards, local ranking |
+| Cohort/aggregate (DP) | Low-medium | Low | Notice-level | Trends, benchmarking |
+
+## Failure modes & traps
+
+- **Bundled consent:** one checkbox for service, personalisation and training; invalid and trust-eroding.
+- **Inference creep:** sensitive traits derived from innocuous data and used for targeting.
+- **Erasure theatre:** delete button that leaves profiles, embeddings and backups untouched.
+- **Purpose drift:** data collected for support reused for ads or training.
+- **Prompt leakage:** personal data sent to model providers without retention controls or disclosure.
+- **Dark-pattern opt-in:** pre-ticked boxes and shaming copy; regulatory fines plus churn.
+
+## Interview follow-ups
+
+**Q1. Personalisation lift vs privacy — how decide?** A: Tier by sensitivity, require explicit consent for high tiers, inspectable profile, measure lift among consenters and trust metrics, not raw consent rate.
+
+**Q2. GDPR vs DPDP vs PDPA for your product?** A: Common baseline — granular consent, purpose limitation, erasure propagation, breach process — plus regional specifics like DPDP notices and consent managers.
+
+**Q3. User requests erasure. What happens technically?** A: Delete across primary stores, profiles, embeddings, caches; backups expire on cycle; confirm completion; retain only legally required records with disclosure.
+
+**Q4. Can we train on user chats?** A: Only with separate opt-in, PII scrubbing, provider retention controls, and exclusion of sensitive categories; enterprise data usually excluded by contract.
+
+**Q5. Privacy as growth lever?** A: Transparent controls raise willing opt-in quality, enterprise win rates, and retention; trust is measurable in engagement among consenters.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Personalisation vs privacy in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Explicit > inferred; inspectable > hidden; revocable > permanent.
+- Separate consent: service, personalisation, memory, training, sharing.
+- Minimise, TTL everything, propagate deletion to embeddings/backups.
+- Never infer sensitive traits for targeting.
+- Measure lift among consenters + complaints + erasure completion.

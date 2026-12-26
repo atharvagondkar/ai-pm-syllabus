@@ -5,68 +5,80 @@ order: 363
 ---
 # Self-RAG & CRAG (Corrective RAG): self-critique and retrieval correction loops
 
-> L8. RAG family & knowledge architectures (2026)
+## Definition
 
-## Why this matters
+Self-RAG and Corrective RAG (CRAG) add self-critique to retrieval pipelines. **Self-RAG** trains or prompts the model to emit reflection judgements — is retrieval needed, are retrieved passages relevant, does the answer follow from them — and to retrieve or revise accordingly. **CRAG** inserts a retrieval evaluator that grades retrieved documents; if they are poor, it triggers corrective actions such as query rewriting, broader search, or web fallback before generation. Both attack the same failure: generating fluently from irrelevant or insufficient retrieved context.
 
-Self-RAG & CRAG (Corrective RAG): self-critique and retrieval correction loops is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A careful researcher notices when the library gave her the wrong shelf and goes back to search again, rather than writing the essay from whatever landed on the desk. Standard RAG lacks that moment of noticing: retrieval returns something, generation proceeds, confidence is unaffected by evidence quality. Self-critique mechanisms install the noticing — a checkpoint that asks "does this evidence actually answer the question?" while there is still time to fix retrieval instead of apologising for the answer.
 
-[P1] Self-RAG trains/uses reflection on retrieval necessity and answer support; CRAG evaluates retrieved docs and triggers correction/web fallback. PM angle: when self-checking pays, added latency, threshold tuning. Metrics: unsupported-claim rate, correction trigger precision. Interview: choose and defend this knowledge architecture for a stated corpus, freshness and permission profile. Learn focus: how it works, where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+retrieve --> grade relevance (CRAG) / self-critique (Self-RAG)
+    |  weak? rewrite query, widen sources, or abstain
+    v
+generate --> check groundedness --> answer or retry
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P1] Self-RAG trains/uses reflection on retrieval necessity and answer support** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **CRAG evaluates retrieved docs and triggers correction/web fallback. PM angle** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **When self-checking pays** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Added latency, threshold tuning. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Unsupported-claim rate, correction trigger precision. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Choose and defend this knowledge architecture for a stated corpus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Freshness and permission profile. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Self-RAG in its original form fine-tunes the model with special reflection tokens governing retrieval decisions and critique of its own output segments; practical variants use prompted judges. CRAG keeps the generator fixed and adds a lightweight evaluator scoring document relevance, with three regimes: confident (proceed), ambiguous (refine retrieved text, keep key strips), incorrect (discard, rewrite query, search wider or externally). Thresholds on evaluator scores route between regimes, making threshold tuning a central product dial.
 
-## How to reason about it in an interview
+```
+unsupported-claim rate = claims without evidence support / total claims
+correction trigger precision = corrections that improved answer / corrections
+correction recall = bad retrievals caught / bad retrievals present
+added latency = evaluator + possible re-retrieval, on triggered queries
+net value = error reduction x cost of error
+            - (latency + compute + false-correction damage)
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Self-RAG & CRAG (Corrective RAG): self-critique and retrieval correction loops into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+The evaluator's own accuracy caps the system: a judge that cannot tell relevant from irrelevant adds latency and random corrections. Calibration on labelled retrieval sets, per domain, is prerequisite work. False corrections hurt — discarding good evidence, rewriting a fine query into a worse one — so measure net answer quality, not trigger counts. Web fallback raises policy questions: source quality, permissions, and whether external content may enter a regulated answer at all.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply Self-RAG & CRAG (Corrective RAG): self-critique and retrieval correction loops under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a customer-support knowledge assistant. Baseline hybrid RAG: unsupported-claim rate 9%, mostly when retrieval returns near-miss articles for new product features. CRAG-style evaluator with tuned thresholds: 18% of queries trigger correction (query rewrite plus wider search), unsupported claims fall to 4.5%, correction precision 78%. Latency p95 rises 700ms on triggered queries only. A Self-RAG-style prompted self-check on generation catches a further slice of unsupported claims but adds false alarms on correct answers, so it is kept as a flag for human review rather than an automatic rewrite. Hypothetical net: correctness up 5 points, cost per answer up 22%, support escalations down.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Self-RAG & CRAG (Corrective RAG): self-critique and retrieval correction loops is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Mechanism | Checkpoint | Fixes | Cost | Risk |
+|---|---|---|---|---|
+| Standard RAG | None | — | Lowest | Fluent answers, wrong evidence |
+| CRAG evaluator | After retrieval | Bad retrieval, via correction | Evaluator + re-retrieval | False corrections |
+| Self-RAG reflection | During generation | Retrieval need, support | Training or judge calls | Self-agreement bias |
+| Agentic RAG | Throughout | Strategy-level failures | Highest | Loops, variance |
+| Human review | After generation | Anything | Staffing, latency | Capacity |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Uncalibrated evaluator:** thresholds copied from a paper; corrections fire randomly in your domain.
+- **False-correction damage:** good evidence discarded, query rewritten into a worse one.
+- **Self-agreement:** model judging its own output with the same blind spots that produced it.
+- **Web fallback leakage:** external, unvetted content entering regulated answers via correction path.
+- **Latency on every query:** critique machinery running where retrieval was already reliable.
+
+## Interview follow-ups
+
+**Q: Self-RAG versus CRAG?** A: Self-RAG builds reflection into the generator (trained tokens or prompted critique); CRAG adds an external retrieval evaluator with corrective re-search. CRAG is usually easier to retrofit.
+
+**Q: When does self-critique pay?** A: When retrieval failure is a measured, material error source and errors are costly enough to fund evaluator latency and false corrections.
+
+**Q: How do you tune thresholds?** A: Labelled retrieval-quality sets, sweep thresholds against net answer quality and trigger precision, per domain.
+
+**Q: What metrics prove it works?** A: Unsupported-claim rate, correction precision/recall, net correctness versus baseline, added latency on triggered queries.
+
+**Q: Risks of web fallback?** A: Source quality, policy/permission violations, and provenance confusion; gate it by domain and label external evidence.
+
+## Operating notes
+
+Calibrate the evaluator like a model in its own right: labelled retrieval-quality sets per domain, threshold sweeps against net answer quality, and drift monitoring as corpora change. Log correction triggers with before/after answers so false-correction damage is measurable rather than anecdotal. Gate web fallback by domain policy and label external evidence distinctly in citations. Review triggered-query latency separately from overall p95, since critique costs concentrate there. If correction precision falls below the level where net quality improves, disable correction automatically and alert — a self-critique loop that harms answers is worse than none.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Self-RAG & CRAG (Corrective RAG): self-critique and retrieval correction loops in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Self-RAG: reflection on retrieval need, relevance and support, inside generation.
+- CRAG: evaluator grades retrieval; corrects via rewrite/wider/external search.
+- Evaluator calibration and threshold tuning decide net value.
+- Measure net answer quality — false corrections are real damage.
+- Trigger critique where retrieval failure is measured, not everywhere.

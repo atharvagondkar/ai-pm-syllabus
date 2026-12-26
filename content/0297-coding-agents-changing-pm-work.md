@@ -7,62 +7,76 @@ order: 297
 
 > L1. Agentic products & harness era (2026)
 
-## Why this matters
+## Definition
 
-Coding agents changing PM work is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+A coding agent is a model plus a harness — file access, shell, test runner, browser, version control — that can plan, edit, execute and iterate on a codebase toward a stated goal, rather than merely completing the next line. For product managers the shift is not "engineers type faster." It is that the cost of producing a plausible implementation collapses, so the scarce inputs become a precise problem statement, acceptance criteria that can be checked automatically, and judgement about which of several generated solutions deserves to ship. Spec quality, prototyping velocity, review of generated work and build-versus-buy economics all move at once.
 
-## Core intuition
+## Intuition
 
-Coding agents changing PM work: spec quality, prototyping velocity, code review, evals for generated work, build-vs-buy shifts
+When implementation was expensive, a vague PRD was partly rescued by engineers asking questions over weeks. An agent fills ambiguity instantly and silently, producing working-looking software that encodes the wrong assumption at full speed. Think of the agent as an extremely fast, literal contractor with no product memory: it optimises exactly what the brief and tests reward. The PM's leverage therefore moves upstream (framing, constraints, examples, non-goals) and downstream (evals, diff review, rollout criteria), while the middle — writing boilerplate — is increasingly delegated.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+PM spec (problem, acceptance criteria, evals)
+        |
+        v
+coding agent --> branch/PR --> tests + review --> merge
+        ^                              |
+        +---- PM feedback on behaviour, not just code ----+
+```
 
-- **Coding agents changing PM work** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Prototyping velocity** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Evals for generated work** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Build-vs-buy shifts** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+## How it works / Formal theory
 
-## How to reason about it in an interview
+A useful PM workflow has five artefacts. First, a task brief: user, job, scope, non-goals, data constraints, and examples of correct and incorrect behaviour. Second, executable acceptance criteria: unit/integration tests, eval cases, performance budgets, accessibility checks. Third, a prototype branch the agent produces, often several variants in parallel worktrees. Fourth, review: a human reads the diff for security, data handling and hidden scope creep, because tests only cover what was specified. Fifth, a decision record of what was accepted, rejected and why, which becomes context for the next task.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Coding agents changing PM work into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Throughput is bounded by review, not generation. A simple queueing view:
 
-## Worked example (hypothetical)
+```
+accepted_changes_per_week = min(generated_PRs, reviewer_hours / hours_per_review)
+value = accepted_changes x avg_impact - rework_cost - incident_cost
+```
 
-Suppose a team must apply Coding agents changing PM work under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+If generation triples but review capacity is fixed, cycle time and defect escape rate rise. Metrics to own: lead time from brief to merged change, PR acceptance rate without major rewrite, escaped-defect rate, rework ratio (lines changed again within 30 days), cost per merged PR including model spend, and prototype-to-decision time. Build-versus-buy also shifts: internal tools, admin panels, migrations and one-off integrations that were previously bought or deferred become buildable in days, while anything requiring deep reliability, compliance or network effects remains a buy/partner candidate.
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Coding agents changing PM work is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a payments team needs an internal dispute-triage dashboard. Previously estimated at six engineer-weeks, it was deferred. A PM writes a two-page brief with 14 acceptance tests (filter by scheme, export audit log, role-based access, p95 load under 2s on 100k rows). The agent produces three variants in one day; the team picks one, spends three days hardening auth and queries, and ships in week two. Model spend is a hypothetical $180; engineer time falls from 240 hours to about 40. The saving is real, but only because the brief specified audit and access rules up front — the first variant, generated from a one-line prompt, let any employee export cardholder data.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Mode | Speed | PM effort | Risk | Best for |
+|---|---|---|---|---|
+| Autocomplete | Moderate | Low | Low, human writes logic | Familiar code, small edits |
+| Agent with brief + tests | High | High up front | Medium, review-bound | Prototypes, internal tools, migrations |
+| Agent, prompt only | Very high | Minimal | High: silent wrong assumptions | Throwaway exploration only |
+| Human-only build | Slow | Standard PRD | Lowest novelty risk | Core ledger, security-critical paths |
+
+## Failure modes & traps
+
+- **Prototype mistaken for product:** a generated demo lacks auth, observability, error handling and data retention; quoting its timeline for production misleads stakeholders.
+- **Spec debt:** vague briefs produce confident, wrong software faster; ambiguity is now a defect multiplier.
+- **Review collapse:** approving large diffs unread because "tests pass" — tests encode the same misunderstanding as the code.
+- **Security leakage:** agents copy patterns from the repo, including hardcoded secrets or overly broad permissions.
+- **Skill atrophy and ownership gaps:** nobody can explain or maintain generated subsystems.
+- **Cost blindness:** parallel agents burning tokens on low-value variants; track cost per accepted change.
+
+## Interview follow-ups
+
+**Q1. How does your PM job change with coding agents?** A: Less time writing feature lists, more time writing testable briefs, curating evals, reviewing diffs for product intent, and deciding among generated options. I measure lead time and rework, not lines produced.
+
+**Q2. When would you not use a coding agent?** A: Irreversible, regulated or security-critical logic without strong tests and senior review; also where the problem itself is undefined — discovery first, generation second.
+
+**Q3. How do you keep quality up?** A: Acceptance tests before generation, small PRs, mandatory human review of auth/data paths, escaped-defect tracking by authorship type, and rollback flags.
+
+**Q4. Build or buy now?** A: Re-price internal and differentiating-but-simple tools as build; keep buying commodity, compliance-heavy or network-effect capabilities. Include maintenance and review cost, not just generation cost.
+
+**Q5. What metric proves value?** A: Cost and lead time per accepted, still-alive change after 30–90 days, net of rework and incidents.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Coding agents changing PM work in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Agent = model + harness (files, shell, tests, VCS) + brief + review.
+- Scarce resources: problem framing, executable criteria, reviewer attention.
+- Track: lead time, acceptance rate, rework ratio, escaped defects, cost/merged PR.
+- Brief must contain non-goals, data rules, examples of wrong behaviour.
+- Generation is cheap; being wrong at scale is the new expensive failure.

@@ -5,70 +5,79 @@ order: 357
 ---
 # CAG (Cache Augmented Generation): preload corpus into KV cache, skip retrieval
 
-> L8. RAG family & knowledge architectures (2026)
+## Definition
 
-## Why this matters
+CAG (Cache Augmented Generation) preloads a bounded corpus into a long-context model's context and caches the resulting key–value (KV) state, then answers questions against that cached state without per-query retrieval. Instead of chunking, embedding and searching for each question, the model has already "read" the whole corpus; queries reuse the precomputed KV cache, so the expensive corpus-processing happens once and each answer is a comparatively cheap continuation. It inverts RAG's trade-off: pay memory and preload cost, skip retrieval errors.
 
-CAG (Cache Augmented Generation): preload corpus into KV cache, skip retrieval is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+RAG is an open-book exam where you must find the right page under time pressure — sometimes you open the wrong page. CAG is memorising the textbook before the exam: if the book is small enough and does not change, recall is instant and nothing is missed. The constraints are obvious once stated: the textbook must fit in memory, everyone taking the exam shares the same book, and reprinting it for every correction is expensive. CAG is excellent exactly where those constraints hold — small, stable, shared corpora — and poor where they do not.
 
-[P1] CAG preloads a bounded corpus into long context and caches its KV state, answering without per-query retrieval. PM fit: small, stable, shared corpora; breaks on size, freshness and per-user permissions. Maths: cache build/memory vs retrieval cost. Source: Chan et al., "Don't Do RAG: When Cache-Augmented Generation is All You Need" (arXiv Dec 2024, WWW 2025) https://arxiv.org/abs/2412.15605?context=cs Interview: choose and defend this knowledge architecture for a stated corpus, freshness and permission profile. Learn focus: how it works, where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+corpus (stable, fits) --> preload into KV cache (CAG)
+query ------------------> attend over cached corpus, no retrieval
+  trade: cache memory + staleness vs retrieval latency/misses
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P1] CAG preloads a bounded corpus into long context and caches its KV state, answering without per-query retrieval. PM fit** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Stable, shared corpora** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Breaks on size** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Freshness and per-user permissions. Maths** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Cache build/memory vs retrieval cost. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Chan et al., "Don't Do RAG** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **When Cache-Augmented Generation is All You Need" (arXiv Dec 2024, WWW 2025) https://arxiv.org/abs/2412.15605?context=cs Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Choose and defend this knowledge architecture for a stated corpus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Freshness and permission profile. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Offline: concatenate the corpus (with structure markers), run it through the model, persist the KV cache. Online: append the question, generate using cached state. No retriever, no chunking artefacts, no recall@k failures; the model's attention ranges over the full corpus, which helps cross-document and global questions within the corpus size. Limits: context window bounds corpus size (with quality degradation as it fills), KV cache memory grows with corpus tokens and model size, per-user or per-permission corpora multiply caches, and any corpus update invalidates the cache, requiring re-preload.
 
-## How to reason about it in an interview
+```
+cache memory approx corpus_tokens x layers x KV dimension x bytes
+preload cost = one full forward pass over corpus tokens
+per-query saving vs RAG = retrieval cost + retrieved-context processing
+break-even queries = preload cost / per-query saving
+viable iff: corpus fits window with headroom
+  AND update rate low AND permission variants few
+  AND query volume high enough to amortise preload
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break CAG (Cache Augmented Generation): preload corpus into KV cache, skip retrieval into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Freshness and permissions are the usual killers in enterprise settings: a corpus updated hourly, or filtered differently per user, forces constant re-preloading or a cache per ACL variant. Hybrid designs exist — CAG for the stable core (policies, manuals), RAG/API retrieval for volatile or personal data — and routing between them is a product decision. Citation behaviour also needs design: with no retrieved chunks, grounding evidence must come from the model's references to corpus sections, which requires structured corpus markup and verification.
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply CAG (Cache Augmented Generation): preload corpus into KV cache, skip retrieval under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a product-support assistant over a 180-page manual set, roughly 140k tokens, updated monthly, same for all users, 60,000 queries/month. RAG baseline: 83% correct, retrieval misses the dominant error. CAG: corpus preloaded into KV cache, hypothetical correctness 91%, latency p95 down from 2.4s to 1.1s, no embedding/index infrastructure. Preload cost is trivial monthly; cache memory is the main infrastructure line. The same approach is rejected for the company's HR corpus: 2M tokens, daily updates, per-country and per-role permissions — cache variants and invalidation would erase every advantage. One company, two corpora, opposite answers, decided by size × stability × sharing.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether CAG (Cache Augmented Generation): preload corpus into KV cache, skip retrieval is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Approach | Corpus size | Freshness | Permissions | Per-query cost | Retrieval errors |
+|---|---|---|---|---|---|
+| CAG | Fits context window | Re-preload on change | Cache per variant | Low after preload | None |
+| Vector RAG | Very large | Incremental indexing | Filter at retrieval | Retrieval + context | Recall/ranking misses |
+| Long-context per query | Fits window | Always current | Per-query assembly | High, full corpus each time | None |
+| Hybrid CAG+RAG | Core cached, rest retrieved | Mixed | Mixed | Medium | Reduced |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Corpus creep:** corpus grows past effective window; quality degrades quietly at the margins.
+- **Stale cache:** document updated, cache not invalidated; answers cite superseded policy.
+- **Permission variants:** per-user filtering multiplies caches until memory costs explode.
+- **Citation weakness:** fluent answers with section references the model invented.
+- **Low query volume:** preload never amortises; RAG would have been cheaper.
+
+## Interview follow-ups
+
+**Q: When does CAG beat RAG?** A: Small, stable, shared corpus with high query volume — no retrieval misses, lower latency, simpler stack.
+
+**Q: What breaks CAG in enterprise settings?** A: Corpus size beyond window, frequent updates forcing re-preload, and per-user permissions multiplying caches.
+
+**Q: How do citations work without retrieval?** A: Structured corpus markup plus model references to sections, verified by sampling; weaker than chunk-level citation, so design for it explicitly.
+
+**Q: CAG versus long-context per query?** A: Same corpus-in-context idea; CAG caches KV state to avoid reprocessing the corpus every query, trading memory for compute and latency.
+
+**Q: Hybrid design?** A: Cache the stable shared core, retrieve volatile/personal data per query, route by question type.
+
+## Operating notes
+
+Operate the cache like a published edition: corpus version, preload timestamp, invalidation triggers and rollback to the previous edition when a bad corpus ships. Monitor answer quality against corpus age to detect staleness before users report it, and alert when corpus size approaches the effective window limit so growth is a planned migration, not a silent degradation. Track cache memory cost per query served to confirm amortisation assumptions still hold as volume changes. For hybrid designs, log which questions were answered from cache versus retrieval, and audit boundary cases where the wrong source was chosen.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain CAG (Cache Augmented Generation): preload corpus into KV cache, skip retrieval in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- CAG = preload corpus into KV cache, answer without per-query retrieval.
+- Viable iff corpus fits, updates are rare, permissions are shared, volume amortises preload.
+- Eliminates recall/ranking errors; introduces staleness and memory costs.
+- Cache invalidation on corpus change is mandatory, not optional.
+- Hybrid: cached stable core + retrieved volatile/personal layer.

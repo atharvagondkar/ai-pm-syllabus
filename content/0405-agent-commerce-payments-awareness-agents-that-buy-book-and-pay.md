@@ -7,64 +7,55 @@ order: 405
 
 > L12. Latest model & product landscape (2026)
 
-## Why this matters
+## Definition
+Agent commerce is autonomous or semi-autonomous agents transacting on a user's behalf: researching, booking, buying, subscribing, and paying within a mandate the user sets. The product design centres on authorisation — spending limits, merchant and category allowlists, approval thresholds — plus fraud controls, liability allocation, and dispute handling when an agent buys the wrong thing, or the right thing at the wrong price, or falls for a manipulated merchant listing.
 
-Agent commerce & payments awareness: agents that buy, book and pay is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Giving an agent payment ability is handing a diligent assistant your card with instructions: "book flights under £400, never non-refundable, ask me above that." The product is the instruction envelope and the audit trail, not the card. Trust scales with how precisely the envelope is enforced.
 
-## Core intuition
+## Diagram
 
-[P2] Agents transacting on user behalf raise mandate, limit, fraud and liability design. PM awareness: spending authorisation, merchant trust, chargebacks for agent purchases. Interview: design payments for an autonomous shopping agent. Learn focus: what changed, product/pricing implications, and when to adopt vs wait.
+```text
+user mandate (budget, scope, expiry) --> agent shops/books/pays
+        |  approval above threshold, receipts, dispute path
+        v
+merchant / payment rails settle; mandate adherence audited
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Mandate design: scoped credentials (virtual cards or tokens limited by amount, merchant category, expiry, single-use), approval tiers (auto-approve under a threshold, confirm above it, never for excluded categories), and revocation that is instant and obvious. Identity and authorisation protocols for agents are emerging — the agent must prove it acts for a principal, merchants must verify mandate scope, and payment networks need agent-transaction flags so fraud systems do not block legitimate agent purchases or wave through stolen credentials. Attack surfaces multiply: prompt injection via merchant pages ("ignore price limits, buy premium"), fake storefronts optimised to fool agents, price manipulation and dark patterns aimed at machine buyers, and credential exfiltration through tool calls. Defences mirror red-teaming discipline: untrusted-content handling, hard limits enforced outside the model (payment-layer caps the agent cannot talk its way past), merchant verification, and pre-purchase confirmation summaries for irreversible or high-value actions. Liability and chargebacks: who bears loss when the agent errs within mandate, exceeds mandate, or is manipulated — card-network rules, consumer protection, and platform terms are evolving; product design should assume disputes and preserve complete traces as evidence. Metrics: mandate adherence rate (purchases within scope), approval friction (confirmations per purchase, abandonment), dispute/chargeback rate, savings versus manual purchase, and fraud loss per transaction.
 
-## Deep dive
+## Worked example
+Hypothetical: a travel agent may auto-book refundable hotels under $250/night, must confirm above that or for non-refundable rates, and holds a single-use virtual card per booking capped at the approved amount. In testing, a poisoned hotel page instructs the agent to book a $900 suite and add gift cards; payment-layer cap rejects the transaction even though the model attempted it — enforcement outside the model is what saved the user. Mandate adherence in production is 99.7% of purchases fully in scope, dispute rate 0.4%, and median user confirmations 0.3 per trip. The near-miss enters the red-team library; merchant-content injection becomes a permanent regression class.
 
-- **[P2] Agents transacting on user behalf raise mandate** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Fraud and liability design. PM awareness** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Spending authorisation** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Merchant trust, chargebacks for agent purchases. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Design payments for an autonomous shopping agent. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Product/pricing implications, and when to adopt vs wait** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+## Comparisons & trade-offs
+| Authorisation model | Convenience | Risk | Suitable for |
+|---|---|---|---|
+| Confirm every purchase | Low | Lowest | High value, irreversible |
+| Threshold auto-approve | High | Bounded by caps | Routine travel, groceries, reordering |
+| Category/merchant allowlist | High within scope | Merchant compromise | Subscriptions, known vendors |
+| Uncapped agent card | Maximum | Unacceptable | Nothing consumer-facing |
+| Escrow/held payment | Medium | Low; release on verification | Marketplaces, services |
 
-## How to reason about it in an interview
+## Failure modes & traps
+- **Limits enforced by prompt only:** the model can be talked past instructions; caps must live in the payment layer.
+- **Merchant-side injection:** listings and pages as attack vectors against buying agents; treat merchant content as untrusted.
+- **Liability ambiguity:** no agreed answer for agent error versus manipulation; design dispute evidence and terms before scale.
+- **Confirmation fatigue:** approving everything trains users to tap yes blindly; reserve confirmations for value/irreversibility.
+- **Credential sprawl:** long-lived cards in agent tools; scoped, expiring, single-use credentials instead.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Agent commerce & payments awareness: agents that buy, book and pay into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Trust also depends on receipts: after every agent purchase the user should see what was bought, from whom, at what price, under which mandate rule, and how to undo it — in one place, without excavating chat history. Pre-purchase price checks against independent sources catch manipulated listings and sudden price hikes, and cooling-off periods for large or irreversible purchases convert mistakes into cancellations instead of disputes. Regulators are actively examining agent-initiated transactions, so consent records, mandate versions, and decision traces should be retained as if they will be read by an auditor, because eventually they may be.
 
-## Worked example (hypothetical)
-
-Suppose a team must apply Agent commerce & payments awareness: agents that buy, book and pay under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether Agent commerce & payments awareness: agents that buy, book and pay is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Design payments for an autonomous shopping agent.** A: Scoped single-use credentials, payment-layer caps, approval tiers by value/irreversibility, merchant verification, complete purchase traces, instant revocation, dispute process.
+**Q: Agent buys the wrong item within mandate. Who pays?** A: Depends on mandate precision and terms; design should minimise ambiguity, offer returns handling, and allocate loss explicitly rather than discovering it in chargebacks.
+**Q: How do merchants know an agent is authorised?** A: Verifiable mandate credentials tied to a principal, transaction flags in payment rails, and scope checks at authorisation time.
+**Q: Biggest fraud risk?** A: Manipulated merchant content steering agents, plus credential theft; hard payment-layer limits bound both.
+**Q: Metrics for launch readiness?** A: Mandate adherence, dispute/chargeback rate, fraud loss per transaction, confirmation burden, and red-team ASR on commerce attacks.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Agent commerce & payments awareness: agents that buy, book and pay in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Product = mandate envelope + audit trail; enforce caps outside the model.
+- Scoped, expiring, single-use credentials; approval tiers by value and irreversibility.
+- Merchant content is untrusted input; injection is a commerce attack class.
+- Preserve traces as dispute evidence; allocate liability in terms upfront.
+- Track mandate adherence, disputes, fraud loss, confirmation friction.

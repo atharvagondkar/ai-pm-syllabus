@@ -5,68 +5,77 @@ order: 358
 ---
 # MAG (Memory Augmented Generation) & personal-memory retrieval products
 
-> L8. RAG family & knowledge architectures (2026)
+## Definition
 
-## Why this matters
+Memory-augmented generation (MAG) retrieves from a user's or agent's long-term memory — facts, preferences, past decisions, interaction history — rather than from a document corpus, and uses those memories to personalise generation. The product system around it decides what is remembered (explicit user statements, inferred preferences, episodic events), how memories are stored and retrieved (structured profile, vector store over episodes, graph of entities), and how users inspect, correct and delete them. It is retrieval where the corpus is a person, with all the consent and sensitivity that implies.
 
-MAG (Memory Augmented Generation) & personal-memory retrieval products is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A good assistant remembers you take your coffee black, your daughter's name, and that last quarter's launch slipped because of legal review — and uses that context without being re-briefed. A creepy assistant remembers things you never told it, surfaces them at odd moments, and cannot be corrected. The line between the two is not memory capacity; it is consent, transparency, accuracy and control. Personal-memory products live or die on that line, because one unsettling recall can cost more trust than a hundred helpful ones earn.
 
-[P2] Memory-augmented generation retrieves from user/agent long-term memory rather than documents. PM design: what is remembered, consent, correction/deletion UX, cross-session personalisation vs creepiness. Metrics: memory-hit usefulness, correction rate, privacy complaints. Interview: choose and defend this knowledge architecture for a stated corpus, freshness and permission profile. Learn focus: how it works, where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+user history --> personal memory store (consented, editable)
+query --> retrieve memories + documents --> personalised answer
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P2] Memory-augmented generation retrieves from user/agent long-term memory rather than documents. PM design** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **What is remembered** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Consent, correction/deletion UX, cross-session personalisation vs creepiness. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Memory-hit usefulness** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Correction rate, privacy complaints. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Choose and defend this knowledge architecture for a stated corpus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Freshness and permission profile. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Where it wins/breaks, and cost/quality/freshness trade-offs vs alternatives** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Memory pipeline: capture (extract candidate facts from interactions), consolidation (deduplicate, resolve contradictions, expire volatile facts), storage (structured fields for stable facts, embeddings for episodic recall, provenance and timestamps on everything), retrieval (relevance to current task, recency, confidence), and use (inject into context with clear separation from instructions). Write policy is the critical design: explicit user instructions to remember are safe; inferred sensitive attributes are not. Read policy matters too — memory relevant to one context (work) may be inappropriate in another (shared device, different app surface).
 
-## How to reason about it in an interview
+```
+memory-hit usefulness = retrievals users rate helpful / total retrievals
+correction rate       = memories edited/deleted by users / active memories
+stale-memory errors   = actions on superseded facts / memory-using actions
+precision of capture  = stored facts confirmed true / facts sampled
+value = personalisation lift - (privacy risk + staleness errors + creepiness)
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break MAG (Memory Augmented Generation) & personal-memory retrieval products into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Contradiction handling deserves explicit design: "I live in Pune" then later "moved to Singapore" must supersede, not coexist, and the system should know which is current. Forgetting is a feature: decay for episodic detail, expiry for time-bound facts, and hard deletion that actually propagates to indexes and backups per policy. Evaluation combines task lift (does memory improve outcomes?) with trust metrics (corrections, deletions, privacy complaints, opt-out rate).
 
-## Worked example (hypothetical)
+## Worked example
 
-Suppose a team must apply MAG (Memory Augmented Generation) & personal-memory retrieval products under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a personal productivity assistant with memory. V1 remembers everything extractable, retrieves aggressively. Task completion improves 6 points, but correction rate is 11%, privacy complaints spike after the assistant mentions a health detail from months earlier in a work summary, and opt-outs reach 9%. V2: capture limited to explicit preferences, projects, people and decisions; sensitive categories excluded by policy; every memory visible in a "what I remember" page with edit/delete; retrieval scoped by context (work vs personal); volatile facts expire. Hypothetical result: task lift 5 points retained, correction rate 2.5%, opt-outs 1.8%, and memory-page visits correlate with higher retention — transparency converting suspicion into engagement.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether MAG (Memory Augmented Generation) & personal-memory retrieval products is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Memory design | Personalisation | Privacy risk | Accuracy control | Fits |
+|---|---|---|---|---|
+| No memory, session only | None | Minimal | N/A | Sensitive, shared contexts |
+| Structured profile fields | Medium, predictable | Low | User-editable | Preferences, facts |
+| Vector episodic memory | High, fuzzy | Medium–high | Hard to audit | Conversational recall |
+| Graph memory | High, relational | Medium | Provenance possible | People/projects |
+| User-curated memory | Medium | Lowest | Full user control | Trust-first products |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Creepy recall:** surfacing sensitive or context-inappropriate memories unprompted.
+- **Stale facts acted on:** old address, old job, old preference treated as current truth.
+- **Inference creep:** storing inferred health, political or financial attributes users never stated.
+- **Uncorrectable memory:** no inspection/edit/delete surface; errors become permanent personality.
+- **Cross-context leakage:** personal memories appearing in work/shared surfaces or other users' sessions.
+
+## Interview follow-ups
+
+**Q: What should an assistant remember by default?** A: Explicit preferences, ongoing projects, people and decisions relevant to its job — with sensitive categories excluded and everything inspectable and deletable.
+
+**Q: How do you handle contradictions?** A: Timestamped provenance, supersession rules, confidence decay, and asking the user when a high-impact fact conflicts.
+
+**Q: How do you measure memory quality?** A: Hit usefulness, correction/deletion rates, stale-memory errors, capture precision from audits, plus opt-out and complaint rates as trust guardrails.
+
+**Q: Structured profile versus vector memory?** A: Structured for stable facts users should control; vector episodic for fuzzy recall; most products need both with different policies.
+
+**Q: How does deletion work technically?** A: Remove from store, indexes and caches, propagate to derived summaries, honour backup-expiry policy, and confirm to the user.
+
+## Operating notes
+
+Review memory behaviour with the same rigour as a privacy feature launch. Sample stored memories for sensitive-category leakage, audit retrieval for context-inappropriate surfacing, and track correction and deletion rates as first-class quality metrics. Test deletion end-to-end — store, index, summaries, backups — on a schedule, with evidence retained for compliance. Give users periodic, low-friction memory reviews rather than burying controls in settings; people who can see and prune memory trust the system more and correct it earlier. When expanding capture categories, stage the rollout and watch opt-outs as the guardrail metric.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain MAG (Memory Augmented Generation) & personal-memory retrieval products in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- MAG retrieves from personal long-term memory, not documents; consent is the product.
+- Capture policy: explicit and job-relevant by default; sensitive inferences excluded.
+- Provenance, timestamps, supersession and expiry on every memory.
+- Inspect/edit/delete surface is mandatory, and builds trust.
+- Metrics: hit usefulness, corrections, stale errors, opt-outs, complaints.

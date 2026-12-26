@@ -5,70 +5,74 @@ order: 416
 ---
 # Migration, multi-cloud strategy & exit/portability planning
 
-> L13. Cloud deployment for AI PMs: AWS vs Google Cloud vs Azure (2026)
+## Definition
 
-## Why this matters
+Migration is moving workloads, data and users between platforms; multi-cloud strategy is deliberately running on more than one cloud; exit and portability planning is ensuring you can leave a provider within acceptable cost and time. For AI products the moving parts include model endpoints, prompts, retrieval indexes, agent state, eval datasets, identity integration and customer approvals — several of which are harder to move than compute. The PM question is never 'cloud A or B forever' but how much optionality to buy, at what ongoing complexity tax, and how a transition would actually sequence without breaking customers.
 
-Migration, multi-cloud strategy & exit/portability planning is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Multi-cloud is insurance: valuable when the house burns down, wasteful if premiums exceed plausible losses. Running everything everywhere doubles identity, networking, observability and on-call expertise, and usually means using the lowest common denominator of each platform. The cheaper insurance is portability — containers, open protocols, exportable data, infrastructure as code — plus a rehearsed exit for the layers that matter. Negotiation leverage follows the same logic: a credible, costed exit plan changes renewal conversations even if you never execute it.
 
-[P1] Multi-cloud for resilience/negotiation vs complexity tax; migration sequencing (data, identity, models, agents); portability via containers, open protocols and abstraction layers with honest limits. Metrics/risk: migration cost/time, dual-run cost, portability test results. Interview: plan exit from a hyperscaler without breaking customers. Learn focus: migration patterns, abstraction trade-offs, exit rehearsals.
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+exit plan: model endpoints, prompts, indexes, agent state,
+evals, identity, customer approvals -- each with a migration path
+  multi-cloud only where portability value > duplicated ops
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P1] Multi-cloud for resilience/negotiation vs complexity tax** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Migration sequencing (data** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Models, agents)** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Portability via containers** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Open protocols and abstraction layers with honest limits. Metrics/risk** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Migration cost/time** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Dual-run cost, portability test results. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Plan exit from a hyperscaler without breaking customers. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Migration patterns** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Abstraction trade-offs, exit rehearsals** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Sequence migration by dependency and risk. Identity and networking first, because everything authenticates through them; data next, because gravity and egress dominate timelines; models and agents after, with eval gates comparing old and new behaviour on the same golden set; customer-facing cutover last, cohort by cohort, with dual-running and rollback. Abstraction layers — model gateways, MCP tool contracts, standard containers — reduce switching cost but add latency, feature lag and their own maintenance; adopt them where the layer is commodity, skip them where proprietary capability is the product's edge.
 
-## How to reason about it in an interview
+```
+migration_cost = rebuild + data_transfer_egress + dual_run_spend
+               + revalidation (evals, security review, customer approvals)
+               + productivity_dip_during_transition
+optionality_value = probability_of_forced_move x cost_without_portability
+                    + renewal_price_concessions_attributable_to_credible_exit
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Migration, multi-cloud strategy & exit/portability planning into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Rehearse exit annually on a small workload: restore data exports, redeploy from infrastructure as code, rerun evals, and time it. Track migration cost and duration estimates, dual-run cost, portability test results and percentage of services deployable from code without portal steps.
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply Migration, multi-cloud strategy & exit/portability planning under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a provider announces a 25% price rise and deprecates the model your agent depends on. Your exit plan, rehearsed the previous year, shows prompts and tools portable, embeddings exportable, but agent memory proprietary. You dual-run for six weeks: new cloud serves shadow traffic, eval pass rate must match within 2 points on the golden set before cohort cutover. Suppose migration costs $180,000 including dual-running on $90,000/month spend, versus $540,000 extra annual cost from the price rise. The plan pays for itself, and merely presenting the costed timeline in negotiation wins a partial concession even before cutover begins.
 
-## Follow-up questions to expect
+Customer communication is part of the migration design, not an afterthought. Enterprise customers need notice periods, data-processing addenda updates when sub-processors change, and evidence that eval parity was demonstrated rather than asserted. Contracts signed before the move may name regions or providers explicitly, so legal review belongs in the sequence alongside identity and data. A migration that is technically clean but contractually surprising still damages trust and can trigger termination rights.
 
-- How would you measure whether Migration, multi-cloud strategy & exit/portability planning is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
 
-## Common traps
+| Strategy | Wins when | Complexity tax |
+| --- | --- | --- |
+| Single cloud, portable layers | Most products; speed with optionality | Low-medium: abstraction upkeep |
+| Active-active multi-cloud | Regulation, resilience, customer mandates | High: duplicated platform, lowest-common-denominator |
+| Primary + warm standby | Disaster recovery, negotiation leverage | Medium: sync and rehearsal |
+| Cloud-agnostic self-hosting | Sovereignty, air-gapped segments | High: you operate everything |
+| Proprietary deep adoption | Capability edge, fastest launch | Low now, high exit cost later |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Abstraction theatre:** a gateway layer that leaks provider specifics everywhere, giving neither portability nor full proprietary power.
+- **Forgetting revalidation:** technical migration done, but customer security approvals and eval sign-off take longer than the move.
+- **Egress underestimation:** data, backups, logs and indexes leaving at per-GB rates, plus transfer time at real bandwidth.
+- **Dual-run drift:** two systems diverging in data and behaviour during a long transition with no reconciliation plan.
+- **Unrehearsed exit:** a plan document nobody has executed; the first real attempt discovers missing exports under deadline pressure.
+
+## Interview follow-ups
+
+**Q: Plan exit from a hyperscaler without breaking customers.** A: Inventory layers and switching costs, sequence identity, data, models, then cohort cutover with dual-running, eval parity gates and rollback; include customer revalidation time and egress.
+
+**Q: Multi-cloud — yes or no?** A: Only where regulation, resilience or customer mandates pay the complexity tax; otherwise single cloud with portable layers and a rehearsed exit.
+
+**Q: Where do abstraction layers pay?** A: Commodity layers such as model routing and tool contracts; not where proprietary capability is the differentiation.
+
+**Q: How do you prove portability?** A: Annual exit rehearsal on a real workload: restore exports, redeploy from code, rerun evals, publish time and cost.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Migration, multi-cloud strategy & exit/portability planning in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Buy optionality, not duplication: portable layers plus rehearsed exit beats active-active for most.
+- Migration sequence: identity/network, data, models/agents with eval parity, cohort cutover.
+- migration_cost includes egress, dual-run, revalidation and productivity dip.
+- Abstraction where commodity; proprietary where it is the edge.
+- Rehearse exit annually; an untested plan is a hypothesis.

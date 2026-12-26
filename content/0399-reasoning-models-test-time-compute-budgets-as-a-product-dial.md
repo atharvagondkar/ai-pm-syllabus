@@ -7,64 +7,63 @@ order: 399
 
 > L12. Latest model & product landscape (2026)
 
-## Why this matters
+## Definition
+Reasoning models allocate extra computation at inference time — generating internal chains of thought, exploring alternatives, self-checking — before answering, trading latency and cost for accuracy on hard problems. Test-time compute budgets make that trade explicit and controllable: a token or effort budget per request that product design sets by task value, user tier, or user-visible controls. The PM skill is spending thinking where it buys correctness and withholding it where it buys only delay.
 
-Reasoning models & test-time compute budgets as a product dial is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A human expert glances at routine questions and deliberates for an hour over a contract clause. Reasoning budgets give the model the same discretion — and the product manager sets the billing policy for deliberation: which questions deserve an hour, which deserve a glance, and who pays for the hour.
 
-## Core intuition
+## Diagram
 
-[P0] Thinking budgets trade latency/cost for quality per task. PM design: budget by task value, user-visible effort controls, routing easy tasks to fast models. Metrics: quality per reasoning token, latency by budget tier. Interview: when does more thinking hurt? Learn focus: what changed, product/pricing implications, and when to adopt vs wait.
+```text
+thinking budget dial:  low -------- medium -------- high
+  latency/cost rise with test-time compute; quality gains saturate
+  set budget per task type, measured by evals
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Quality as a function of thinking tokens is concave: steep early gains, then flattening, sometimes reversing when models overthink — second-guessing correct answers, rambling into errors, or burning budget on irrelevant branches. The operating curve per task class:
 
-## Deep dive
+```
+quality(budget) rises, saturates; cost(budget) and latency(budget) rise ~linearly
+optimal budget: marginal quality gain per token = marginal cost/latency pain
+route: easy tasks → fast model/low budget; hard tasks → high budget
+metrics: quality per reasoning token, latency by budget tier, cost per successful task
+```
 
-- **[P0] Thinking budgets trade latency/cost for quality per task. PM design** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Budget by task value** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **User-visible effort controls, routing easy tasks to fast models. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Quality per reasoning token, latency by budget tier. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **When does more thinking hurt? Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Product/pricing implications, and when to adopt vs wait** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Product design patterns: automatic difficulty routing (classifier or model self-assessment decides budget), user-visible effort controls ("quick answer" versus "think harder") with honest latency expectations, budget caps per tier/plan, and streaming progress so deliberation feels like work rather than hanging. Failure management: timeouts with best-so-far answers, budget exhaustion behaviour, and caps preventing denial-of-wallet via adversarial prompts that induce endless reasoning. Eval design must measure quality at each budget level per slice — a single score at maximum budget hides that 80% of tasks saturate at low budget — and latency percentiles per tier, since reasoning length variance creates long tails. Pricing follows: reasoning tokens are output tokens for cost purposes, often invisible to users, so flat per-request pricing with unbounded thinking is a margin hazard; per-task budgets and tiered effort are the controls.
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a research assistant evaluates answer quality by budget on 600 questions. Low budget (500 thinking tokens): 71% success, median latency 4s, cost/task $0.03. Medium (3,000): 82%, 11s, $0.09. High (12,000): 85%, 34s, $0.26. Slicing shows factual lookup saturates at low budget (89% at all levels), while multi-hop analysis gains throughout. Design: router sends lookup to low, analysis to medium by default, high only on user request or premium tier. Blended success 81%, blended cost $0.07/task versus $0.26 for always-high — most of the quality for a quarter of the cost, with latency users tolerate.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Reasoning models & test-time compute budgets as a product dial into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Budget policy | Quality | Latency/cost | Risk |
+|---|---|---|---|
+| Always maximum thinking | Highest on hard tasks | Worst; margin hazard | Overthinking, timeouts, cost blowouts |
+| Always fast/no thinking | Fails hard tasks | Best | Quality ceiling on valuable work |
+| Difficulty routing | Near-max where it matters | Controlled | Router errors misallocate budget |
+| User-controlled effort | User-matched | User-visible trade | Users cannot judge difficulty reliably |
+| Tiered by plan | Monetises deliberation | Predictable per tier | Free-tier quality perception |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- **Overthinking:** extended reasoning talks the model out of correct answers or into fabricated complexity; measure quality versus budget, do not assume monotonicity.
+- **Invisible cost:** reasoning tokens billed but unseen; flat pricing plus unbounded budgets destroys margin.
+- **Latency tails:** reasoning length variance makes p99 latency minutes; caps, streaming progress, and best-so-far timeouts required.
+- **Router misallocation:** hard tasks starved, easy tasks gilded; audit budget by slice against outcomes.
+- **Denial-of-wallet:** adversarial or pathological prompts inducing maximal reasoning per request; per-user budget caps.
 
-Suppose a team must apply Reasoning models & test-time compute budgets as a product dial under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Reasoning budgets also interact with agent step budgets: an agent that thinks deeply at every step multiplies cost across the trajectory, so budget allocation should consider the whole task, not each call in isolation — deep thinking for planning and final verification, fast execution for routine tool steps. Caching reasoning where tasks repeat, and summarising intermediate conclusions instead of re-deriving them, are further levers. The roadmap question for PMs is whether reasoning quality per token is improving fast enough to re-plan pricing quarterly; treat budget tables as living configuration, reviewed as models change.
 
-## Follow-up questions to expect
-
-- How would you measure whether Reasoning models & test-time compute budgets as a product dial is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: When does more thinking hurt?** A: Past saturation: overthinking errors, latency abandonment, and cost per success rising while quality flatlines — visible only if you eval quality by budget level.
+**Q: How do you set budgets by task?** A: Measure quality/latency/cost curves per task class, route by difficulty and value, cap per tier, and expose effort controls where users can judge.
+**Q: Pricing implications?** A: Reasoning tokens are COGS; price tiers or per-task budgets must bound them, with premium effort as a monetisable feature.
+**Q: User experience during long thinking?** A: Stream progress, show effort level, allow interruption, and return best-so-far on timeout rather than hanging.
+**Q: What do you monitor in production?** A: Budget distribution by slice, quality per reasoning token, latency percentiles by tier, and cost per successful task.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Reasoning models & test-time compute budgets as a product dial in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Quality vs thinking budget is concave; cost/latency roughly linear.
+- Route by difficulty; cap by tier; expose effort controls honestly.
+- Eval quality at each budget level per slice — never only at maximum.
+- Reasoning tokens are invisible COGS; bound them in pricing design.
+- Guard tails: timeouts, best-so-far answers, denial-of-wallet caps.

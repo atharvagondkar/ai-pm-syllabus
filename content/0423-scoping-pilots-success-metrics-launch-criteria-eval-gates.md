@@ -5,69 +5,75 @@ order: 423
 ---
 # Scoping pilots: success metrics, launch criteria & eval gates
 
-> L14. Forward Deployed Product Manager (FDPM) syllabus (2026)
+## Definition
 
-## Why this matters
+Scoping a pilot means defining, before building, the users, data, workflow slice, ground-truth evaluation set, success metrics, eval gates and the launch, expand or kill criteria that will be judged at the end. For AI deployments the pilot is an experiment with commercial consequences: it must be small enough to run in weeks, realistic enough that results predict production, and instrumented enough that the decision afterwards is evidence-based. Ground truth — labelled examples judged by customer experts — is the pilot's foundation, because without it quality claims are opinions.
 
-Scoping pilots: success metrics, launch criteria & eval gates is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A pilot is a contract disguised as a project. Both sides agree what will be tested, on whose data, against which thresholds, and what happens on success or failure. Without that agreement, pilots drift: scope expands, success gets redefined to whatever was achieved, and a pleasant demo substitutes for proof. The eval gate is the clause that protects everyone — the customer from buying a system that does not work on their cases, the vendor from endless free iteration, and users from a launch justified by enthusiasm.
 
-[P0] Pilot scope as a contract: users, data, ground-truth set, eval thresholds, launch/expand/kill criteria agreed before building. Build ground truth with client experts; hill-climb quality against it. Metrics/risk: pilot success rate, eval-gate pass rate, time pilot-to-production. Interview: design a 6-week pilot that can actually prove value. Learn focus: pilot design, ground-truth creation, eval-gated launch criteria. Source: Ode with Anthropic, Forward Deployed Product Manager posting (accessed Dec 2026) https://verith.co/job/6a864e61-f871-4a81-8ef8-f5ed2e657244
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+pilot scope (bounded) --> success metrics + eval gates agreed
+        |  launch criteria written before the pilot starts
+        v
+go / no-go on evidence, not demo applause
+```
 
-## Deep dive
+## How it works / Formal theory
 
-- **[P0] Pilot scope as a contract** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Ground-truth set** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Eval thresholds, launch/expand/kill criteria agreed before building. Build ground truth with client experts** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Hill-climb quality against it. Metrics/risk** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Pilot success rate** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Eval-gate pass rate, time pilot-to-production. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Design a 6-week pilot that can actually prove value. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Ground-truth creation, eval-gated launch criteria. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Ode with Anthropic, Forward Deployed Product Manager posting (accessed Dec 2026) https://verith.co/job/6a864e61-f871-4a81-8ef8-f5ed2e657244** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Scope narrowly and realistically. Choose one workflow slice, a named user cohort, production-like data including exceptions, and a duration — often four to eight weeks — with milestones for data access, ground-truth creation, prototype, shadow evaluation and limited live use. Build ground truth with client experts: sample cases stratified by type and difficulty, label expected outputs or decisions, adjudicate disagreements, and freeze a held-out portion the team cannot tune against. Define metrics in layers: model quality (accuracy, faithfulness, escalation precision), workflow outcome (cycle time, cost per case), adoption (active users, completion rate) and guardrails (error severity, complaints, override rate).
 
-## How to reason about it in an interview
+```
+eval_gate: quality >= threshold AND guardrail_breaches == 0 AND adoption >= floor
+sample_size_for_quality: n cases so that CI width on pass rate <= agreed margin
+   e.g. pass rate 90%, n=300 -> approx +/-3.4 points at 95% confidence
+hill_climb: fix largest failure cluster -> re-eval on full set -> repeat until gate or kill date
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Scoping pilots: success metrics, launch criteria & eval gates into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Agree launch criteria (gate passed, support ready, training done), expand criteria (outcome delta at pilot scale) and kill criteria (gate missed after agreed iterations, data access blocked, adoption floor missed) in writing with the sponsor.
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply Scoping pilots: success metrics, launch criteria & eval gates under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a six-week pilot for contract-review assistance at a law firm. Week 1 secures data access and selects 40 lawyers; weeks 1-2 build ground truth from 350 historical contracts labelled by senior associates, with 100 held out. Weeks 3-4 prototype and hill-climb: initial clause-extraction accuracy is 84%, failure analysis shows scanned annexes dominate errors, OCR fixes lift accuracy to 92%. Week 5 runs shadow mode on live matters; week 6 limited live use with human approval. The gate — 90% extraction accuracy, zero missed high-risk clauses in held-out set, lawyer time per contract down 30% — is met on quality and time, so expansion proceeds with the annex workflow still human-checked.
 
-## Follow-up questions to expect
+Pilot staffing matters as much as pilot scope: name a customer-side owner with authority to unblock data and users, a vendor delivery lead, and the expert labellers whose time is the scarcest resource. Put their hours in the plan explicitly. A pilot that assumes unlimited expert time for ground truth and feedback will slip silently, and the slip will be misread as product weakness rather than resourcing failure.
 
-- How would you measure whether Scoping pilots: success metrics, launch criteria & eval gates is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
 
-## Common traps
+| Pilot element | Weak version | Strong version |
+| --- | --- | --- |
+| Scope | Whole department, all document types | One workflow slice, named cohort |
+| Data | Clean samples provided by sponsor | Production-like, exceptions included |
+| Ground truth | Vendor-judged demo outputs | Expert-labelled, held-out portion frozen |
+| Success metric | User satisfaction quotes | Quality + outcome + adoption + guardrails |
+| Duration | Open-ended | 4-8 weeks, dated milestones |
+| End decision | Roll forward by default | Launch / expand / kill criteria pre-agreed |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Demo pilot:** curated cases, no ground truth, success declared by applause.
+- **Scope creep:** new use cases added mid-pilot until nothing is proven well.
+- **Tuning on the test set:** iterating against the same examples used for the gate, inflating quality estimates.
+- **Data-access delay:** pilot clock running while security approvals for real data stall; make access a week-one milestone with an owner.
+- **No kill criteria:** failing pilots zombie on, consuming capacity and credibility.
+
+## Interview follow-ups
+
+**Q: Design a six-week pilot that can actually prove value.** A: One workflow slice, named cohort, expert-labelled ground truth with held-out set, layered metrics, shadow then limited live use, and written launch/expand/kill gates agreed with the sponsor upfront.
+
+**Q: How large must the ground-truth set be?** A: Large enough that confidence intervals around the gate threshold are decision-useful; a few hundred stratified cases usually beats thousands of easy ones.
+
+**Q: Pilot misses the gate narrowly — extend or kill?** A: Check failure clusters: a fixable dominant cluster justifies one bounded extension; diffuse errors or missed adoption floors argue for kill or rescope.
+
+**Q: Who labels ground truth?** A: Customer experts, with adjudication of disagreements; vendor-only labels do not persuade the customer or predict production.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Scoping pilots: success metrics, launch criteria & eval gates in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Pilot = bounded experiment: users, data, ground truth, gates, kill criteria in writing.
+- Ground truth expert-labelled, stratified, partly held out from tuning.
+- Metrics in layers: quality, outcome, adoption, guardrails.
+- Hill-climb largest failure cluster, re-eval on full set each iteration.
+- 4-8 weeks; data access is a week-one milestone with an owner.

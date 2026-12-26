@@ -5,64 +5,104 @@ order: 296
 ---
 # Multi-agent product patterns
 
-> L1. Agentic products & harness era (2026)
+## Definition
 
-## Why this matters
+Multi-agent product patterns are architectures where several specialised agents collaborate under some coordination scheme — orchestrator and workers, planner and executor, critic and generator, or peer handoffs — instead of one agent doing everything. The pattern choice determines cost, latency, reliability, and debuggability, and is justified only when it beats a single well-equipped agent on measured task outcomes.
 
-Multi-agent product patterns is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Specialisation helps humans because attention and expertise are scarce; for agents, the analogous scarcities are context and reliability. Splitting work isolates context (each agent sees only what it needs), allows parallel execution, and lets different models or prompts optimise different subtasks. But every handoff loses information, multiplies cost, and adds failure modes. The mature position is sceptical: multi-agent is a tool for specific structural problems, not a default architecture or a marketing claim.
 
-Multi-agent product patterns: orchestrator-worker, subagents, critic/reviewer, debate; cost and failure overhead vs single agent
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
+                 +------------------+
+   user task --> |  orchestrator    |
+                 +---+----------+---+
+                     |          |
+              +------v---+  +---v-------+
+              | worker A |  | worker B  |  (scoped tools/context)
+              +------+---+  +---+-------+
+                     +-----+----+
+                           v
+                     merged result
+```
 
-## Deep dive
+## How it works
 
-- **Multi-agent product patterns** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Orchestrator-worker** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Critic/reviewer, debate** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Cost and failure overhead vs single agent** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Common patterns and their product logic:
 
-## How to reason about it in an interview
+```
+Orchestrator-worker: central agent decomposes, delegates, integrates
+                     - control and coherence; orchestrator is bottleneck
+Planner-executor:    plan first, then execute steps, replan on failure
+                     - inspectable plan; plan quality caps outcome
+Generator-critic:    one produces, another evaluates against rubric
+                     - quality lift; cost roughly doubles per iteration
+Peer handoff/swarm:  agents transfer control by expertise
+                     - flexible; loop and accountability risks
+Parallel specialists: independent subtasks run concurrently, results merged
+                     - latency win; merge conflicts need resolution rules
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Multi-agent product patterns into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Design decisions: task decomposition boundaries (split by expertise or context need, not by org chart), shared state design (what each agent sees, blackboard versus message passing), result contracts (structured outputs the integrator can verify), budgets per agent and overall, loop prevention (handoff limits, progress checks), and trace design so a failure can be attributed to a specific agent and handoff. Evaluation must compare against the single-agent baseline on completion, quality, cost per successful task, and latency; patterns that win on quality but triple cost need a value justification.
+
+Start single-agent. Add agents when evidence shows context overload, parallelisable latency, or a verification gap that a critic demonstrably closes.
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply Multi-agent product patterns under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a credit-memo drafting product. Single agent baseline: drafts from financials and policy documents; quality rubric score 3.6 of 5, frequent missed policy clauses. Multi-agent design: researcher agent extracts financial facts with citations; drafter writes the memo from facts only; critic agent checks memo against policy checklist and arithmetic, returning specific defects; drafter revises once. Measured hypothetically on 80 historical cases: rubric score 4.3, policy-clause misses down 70%, cost per memo up 2.4x, latency up from 40 to 95 seconds. Product decision: adopt for memos above a value threshold where quality justifies cost; keep single-agent for small cases. Note the discipline — pattern adopted selectively, on measured lift, with the baseline comparison stated.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Multi-agent product patterns is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Pattern | Strength | Cost/risk |
+| --- | --- | --- |
+| Single agent + tools | Simple, cheap, coherent | Context overload, no verification |
+| Orchestrator-worker | Control, parallel workers | Bottleneck, integration burden |
+| Planner-executor | Inspectable, resumable | Bad plans executed faithfully |
+| Generator-critic | Measurable quality lift | Cost/latency multiply per round |
+| Peer handoff | Flexible expertise routing | Loops, diffuse accountability |
+| Parallel specialists | Latency reduction | Merge conflicts, duplicated work |
 
-## Common traps
+Central trade-off: quality and parallelism against cost, latency, and failure surface. Every additional agent is another probabilistic component whose errors compound; reliability maths punishes long chains of individually decent agents. Verification points and result contracts are how patterns earn back that reliability.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Multi-agent by fashion:** five agents where one with good tools suffices.
+- **Handoff information loss:** context summarised into uselessness at each transfer.
+- **Looping peers** passing a task back and forth without progress checks.
+- **Cost explosion:** critic iterations and parallel workers without budgets.
+- **Unattributable failures:** traces that cannot show which agent erred.
+- **No baseline comparison:** pattern adopted without single-agent benchmark.
+- **Shared-state chaos:** agents overwriting each other's work silently.
+- **Accountability diffusion:** no single owner for the final outcome.
+
+## Interview follow-ups
+
+**Q: "When do multiple agents beat one?"**
+Model answer: context isolation, parallel latency, specialisation, or a verification gap — demonstrated against a single-agent baseline on quality and cost per successful task.
+
+**Q: "Which pattern for a research-and-report product?"**
+Model answer: orchestrator with parallel researcher workers and a critic on the final report, with result contracts and per-agent budgets.
+
+**Q: "How do you prevent agent loops?"**
+Model answer: handoff limits, progress checks against task state, budget ceilings, and escalation when iterations stop improving quality.
+
+**Q: "How do you evaluate a multi-agent system?"**
+Model answer: end-task completion and quality versus baseline, cost and latency per success, plus per-agent and handoff failure attribution from traces.
+
+**Q: "What is the biggest hidden cost?"**
+Model answer: information loss and error compounding at handoffs, plus debugging complexity; structured result contracts and tracing mitigate both.
+
+## Applying it
+
+Organisationally, multi-agent systems need an owner for the whole, not just owners per agent. Someone must own decomposition choices, result contracts, end-to-end evaluation, and the decision to simplify back to fewer agents when evidence warrants. Without that ownership, patterns accrete — a critic added here, a specialist there — until cost and complexity exceed the value any single addition created, and nobody can reconstruct why the system looks as it does.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Multi-agent product patterns in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Start single-agent; add agents on measured evidence, not fashion.
+- Patterns: orchestrator-worker, planner-executor, generator-critic, handoff, parallel.
+- Split by context need or expertise; define structured result contracts.
+- Budgets per agent and overall; loop prevention and progress checks.
+- Always benchmark against single-agent baseline on cost per successful task.
+- Trace every handoff so failures are attributable.

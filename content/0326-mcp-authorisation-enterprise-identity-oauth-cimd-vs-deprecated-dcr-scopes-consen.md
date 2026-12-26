@@ -7,68 +7,75 @@ order: 326
 
 > L5. Agent protocols & interoperability deep dive (2026)
 
-## Why this matters
+## Definition
 
-MCP authorisation & enterprise identity: OAuth, CIMD vs deprecated DCR, scopes, consent UX is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+MCP authorisation governs how hosts, clients and servers prove identity and obtain permission to act: OAuth-based flows for remote servers, client identification via Client ID Metadata Documents (CIMD) replacing deprecated Dynamic Client Registration (DCR), scope design, consent UX, issuer validation, and enterprise-managed authorisation through identity providers. This is where enterprise MCP deals stall: security teams must be convinced that an agent acting through tools cannot exceed the user's authority or leak tokens across issuers.
 
-## Core intuition
+## Intuition
 
-[P0] PM angle: auth is where enterprise MCP deals stall; scope granularity, consent screens, issuer validation and enterprise-managed authorisation decide trust. Metrics: connection completion rate, scope-approval drop-off, audit coverage. Risk: token reuse across issuers, confused-deputy. Source: MCP project, 'The 2026-07-28 Specification' (2026-07-28) https://blog.modelcontextprotocol.io/posts/2026-07-28/ Interview: design this for an enterprise AI platform and defend trust, pricing and failure handling. Learn focus: protocol mechanics at PM depth, composition boundaries, auth/trust and ecosystem strategy.
+Connecting an agent to company systems is delegating a slice of an employee's authority to software that can be talked into things. Authorisation design decides how big that slice is, how visibly it is granted, how quickly it can be revoked, and whether audit can reconstruct who authorised what. Consent screens that ask for everything forever get clicked through and then blamed; scopes that mirror real tasks earn trust and pass security review.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+host/client --CIMD (client ID = metadata URL)--> authorisation server
+      |            (DCR deprecated, fallback only)        |
+      |<---------------- scoped token --------------------+
+      v
+MCP server checks issuer + audience + scopes + user consent
+```
 
-- **[P0] PM angle** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Auth is where enterprise MCP deals stall** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Scope granularity** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Consent screens** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Issuer validation and enterprise-managed authorisation decide trust. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Connection completion rate** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Scope-approval drop-off, audit coverage. Risk** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Token reuse across issuers, confused-deputy. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **MCP project, 'The 2026-07-28 Specification' (2026-07-28) https://blog.modelcontextprotocol.io/posts/2026-07-28/ Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Design this for an enterprise AI platform and defend trust** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Primary source: MCP project, "The 2026-07-28 Specification", https://blog.modelcontextprotocol.io/posts/2026-07-28/
 
-## How to reason about it in an interview
+## How it works / Formal theory
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break MCP authorisation & enterprise identity: OAuth, CIMD vs deprecated DCR, scopes, consent UX into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Flow sketch for remote MCP servers: the client discovers the server's authorisation requirements, redirects the user to the authorisation server (often the enterprise IdP), the user authenticates and consents to scopes, and the client receives tokens bound to that issuer and audience, presented per request. Key checks: issuer validation (tokens accepted only from expected issuers — token reuse across issuers is a known attack), audience/resource binding (a token for one server must not work at another), expiry and refresh discipline, and scope enforcement server-side on every call, not merely at consent time.
 
-## Worked example (hypothetical)
+Client identification: DCR let clients register dynamically, creating sprawl of unvetted client identities; CIMD instead lets a client publish a metadata document at a URL that serves as its client ID, so authorisation servers can fetch, verify and apply policy to known client metadata — better for enterprise allowlisting and accountability. Enterprise-managed authorisation lets the organisation's IdP and admin policy pre-authorise approved host/server combinations, reducing per-user consent fatigue while keeping central revocation. Scope design mirrors tasks: `payments:read`, `payments:refund:limited` rather than `admin`; step-up consent when a task needs a sensitive scope, instead of blanket upfront grants.
 
-Suppose a team must apply MCP authorisation & enterprise identity: OAuth, CIMD vs deprecated DCR, scopes, consent UX under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Metrics: connection completion rate, scope-approval drop-off, time-to-connect, revocation latency, audit coverage (percentage of tool calls attributable to user + client + scope). Risks: confused-deputy attacks (server tricked into using its privileges for an attacker), over-broad scopes, consent phishing lookalikes, tokens in logs. Source context: MCP project, "The 2026-07-28 Specification" (2026-07-28), https://blog.modelcontextprotocol.io/posts/2026-07-28/
 
-## Follow-up questions to expect
+Consent UX deserves the same design care as checkout. Show who is asking (host and server identity), what scopes mean in plain language, what data classes are involved, duration, and how to revoke — with deny as easy as allow. Progressive consent beats upfront walls: ask for read scopes at connect, step up for write scopes at first use with task context. Admin consoles need the fleet view: connected servers per user/team, scopes granted, last use, one-click revoke, and policy templates by role. These surfaces are where enterprise trust is won after the protocol works; budget them as first-class product, not settings-page afterthoughts.
 
-- How would you measure whether MCP authorisation & enterprise identity: OAuth, CIMD vs deprecated DCR, scopes, consent UX is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: an enterprise platform launches MCP connections to finance systems. Version one requests broad scopes upfront; security review blocks, and user consent completion is 41%. Redesign: CIMD-identified clients allowlisted by IT, IdP-managed authorisation for approved combinations, task-shaped scopes with step-up consent for refund actions, plain-language consent showing data classes and revocation path. Security approves in one cycle; connection completion rises to 78%, scope-approval drop-off concentrates on the refund step-up where it belongs, and audit covers 100% of tool calls with user/client/scope attribution (hypothetical). Auth design, not model quality, unblocked the deal.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Mechanism | Trust model | Enterprise fit | Friction | Watch out |
+|---|---|---|---|---|
+| API keys | Shared secret | Poor: no user context | Low | Leakage, no scoping/revocation granularity |
+| OAuth + DCR | Dynamic client registration | Weak: client sprawl | Medium | Unvetted clients |
+| OAuth + CIMD | Verifiable client metadata | Strong: allowlisting | Medium | Metadata hosting/validation |
+| Enterprise-managed auth | IdP/admin policy | Strongest | Low for users | Admin tooling burden |
+| Broad scopes | Grant everything once | Fails review | Low then high regret | Blast radius |
+
+## Failure modes & traps
+
+- **Token reuse across issuers:** accepting tokens from unexpected authorisation servers.
+- **Audience confusion:** token for one MCP server replayed at another.
+- **Confused deputy:** server privileges abused via crafted requests.
+- **Consent fatigue/phishing:** lookalike prompts training users to approve anything.
+- **Scope creep:** read access quietly expanding to write/admin.
+- **Revocation lag:** disconnected users retaining working tokens.
+
+## Interview follow-ups
+
+**Q1. Design MCP auth for an enterprise platform.** A: OAuth with IdP, CIMD client identity and allowlisting, task-shaped scopes, step-up consent, issuer/audience validation, audit, fast revocation.
+
+**Q2. CIMD vs DCR?** A: CIMD publishes verifiable client metadata at a URL for policy/allowlisting; DCR's dynamic registration created unvetted client sprawl and is deprecated.
+
+**Q3. Scope design principles?** A: Mirror tasks, least privilege, separate read/write/destructive, step-up for sensitive actions.
+
+**Q4. Consent UX that passes security and users?** A: Plain language, who/what/duration/revoke, progressive consent, deny as easy as allow, admin fleet view.
+
+**Q5. Metrics?** A: Connection completion, scope drop-off, revocation latency, audit coverage, auth-related incidents.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain MCP authorisation & enterprise identity: OAuth, CIMD vs deprecated DCR, scopes, consent UX in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- OAuth + enterprise IdP; validate issuer and audience on every call.
+- CIMD for verifiable client identity; DCR deprecated.
+- Task-shaped scopes, step-up consent, least privilege.
+- Enterprise-managed authorisation cuts fatigue, keeps central revocation.
+- Audit every tool call: user + client + scope + server.

@@ -7,62 +7,80 @@ order: 323
 
 > L4. AI economics, strategy & governance (2026)
 
-## Why this matters
+## Definition
 
-AI PM interviews 2026 is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+AI PM interviews in 2026 test whether a candidate can design agent products, plan evals, cost systems, handle failure and safety, reason build-versus-buy, diagnose metrics, and show product sense where AI changes the solution space. Formats include product-design cases ("design an agent for X"), execution/metrics cases, technical depth probes, and strategy questions. The differentiator is rarely model trivia; it is structured judgement under probabilistic behaviour, cost constraints and risk.
 
-## Core intuition
+## Intuition
 
-AI PM interviews 2026: design an agent, eval plan, cost it, handle failure/safety, build-vs-buy, metrics diagnosis, product sense with AI
+Interviewers are simulating the job's hardest meetings: an ambiguous mandate, incomplete data, a system that fails in new ways, and stakeholders who want certainty. Strong candidates clarify the user and outcome, structure the problem, make assumptions explicit, quantify, and discuss failure before being asked. Weak candidates list features, name models, and promise accuracy. Every answer should show you know AI behaviour is a distribution to be measured, bounded and priced — not magic to be invoked.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+product sense --> AI fluency (models, RAG, agents)
+        |                     |
+        v                     v
+execution/metrics ----> evals + strategy ----> offer
+   (each round: structure, trade-offs, numbers)
+```
 
-- **AI PM interviews 2026** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Design an agent** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Handle failure/safety** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Metrics diagnosis, product sense with AI** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+## How it works / Formal theory
 
-## How to reason about it in an interview
+A reusable structure for design-an-agent cases: (1) Clarify users, job, constraints, success metric and guardrails. (2) Map the workflow and where judgement/data bottlenecks sit; decide what the agent does, what humans keep, autonomy envelope. (3) Design the system: context/data sources with permissions, tools with privilege levels, memory, fallbacks and escalation. (4) Eval plan: golden set, slice thresholds, reliability thinking (Pass^k for autonomous actions), shadow/canary launch gates. (5) Economics: cost per successful task, routing/caching levers, pricing unit. (6) Safety/risk: injection, excessive agency, privacy, approval gates, audit. (7) Metrics and iteration: online outcome plus guardrails, failure taxonomy loop.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break AI PM interviews 2026 into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Quantify live with simple maths:
 
-## Worked example (hypothetical)
+```
+volume x success_rate x value_per_success - volume x cost_per_attempt = net value
+failures_per_1000 = (1-p) x 1000   # price the error rate explicitly
+```
 
-Suppose a team must apply AI PM interviews 2026 under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Metrics-diagnosis cases: decompose the funnel, segment by task/cohort/channel, separate measurement, distribution and model causes, propose instrumentation before solutions. Build-versus-buy: differentiation, data advantage, external pace, lock-in and exit. Product sense with AI: where does cheap judgement change the product — proactive, personalised, conversational, ambient — and where is AI a liability (trust, regulation, latency, cost)?
 
-## Follow-up questions to expect
+Preparation should mirror the structure. Practise cases aloud with timing, build a personal library of quantified examples from real work — translated honestly into product language, never fabricated — and rehearse failure/safety and costing sections until they are automatic, because candidates who reach them unprompted stand out. Study current agent patterns, eval practice and protocol basics (tools, MCP-style integration, memory, observability) at PM depth: enough to design and interrogate, not to impersonate an ML engineer. In the room, narrate assumptions, invite correction, and close with a recommendation, risks and next evidence you would gather. Interviewers hire judgement they can watch operating.
 
-- How would you measure whether AI PM interviews 2026 is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical prompt: "Design an AI agent for insurance claims." Strong arc: clarify retail motor claims, goal cycle time and cost per claim with complaint guardrail; workflow map shows document chasing and assessment drafting as bottlenecks; agent extracts/validates documents, requests missing items, drafts assessment with citations, humans decide declines and high-value claims; tools scoped read/write with approval gates; evals on 600 labelled claims with slice floors for handwritten and regional-language documents; cost model routes routine extraction to a small model, frontier for assessment, cost per claim budgeted; safety covers injection via uploaded documents and PII handling; launch via shadow then canary with rollback triggers. The answer wins on structure, quantification and failure handling, not model names.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+Questions you ask the interviewer also signal seniority: how evals gate launches, who owns agent quality in production, what the cost-per-success profile looks like, how data rights are handled, and where the last AI launch failed. These show operating-model awareness beyond case performance. After each interview, log questions, structure used and where quantification or safety discussion landed; patterns across loops reveal gaps faster than generic preparation. Treat every case as a rehearsal of the actual job's meetings, because that is precisely what the panel is simulating.
+
+## Comparisons & trade-offs
+
+| Case type | Tests | Strong signal | Weak signal |
+|---|---|---|---|
+| Design an agent | Product + system judgement | Autonomy, evals, cost, failure design | Feature list, model names |
+| Metrics diagnosis | Analytical structure | Segmentation, measurement vs model causes | Jumping to solutions |
+| Build vs buy | Strategy | Differentiation, lock-in, exit | "Build for control" slogans |
+| Safety/failure | Risk judgement | Privilege bounds, approval, audit | "Add guardrails" hand-wave |
+| Product sense | User insight | Where cheap judgement changes value | AI for AI's sake |
+
+## Failure modes & traps
+
+- **Feature-list answers:** no user, metric, structure or trade-offs.
+- **Accuracy promises:** "95% accurate" with no eval set, slice or reliability view.
+- **Cost blindness:** frontier model everywhere, no unit economics.
+- **Safety as afterthought:** injection/agency/privacy only when prompted.
+- **Fabricated experience:** invented metrics or ownership; interviewers probe and it collapses.
+- **No recommendation:** options without a decision, risks or next evidence.
+
+## Interview follow-ups
+
+**Q1. Design an agent for X — your first minute?** A: Clarify user, job, constraints, success metric and guardrails; state assumptions; then workflow and autonomy split.
+
+**Q2. How will you know it works?** A: Golden set with slice floors, reliability runs, shadow/canary gates, online outcome plus guardrail metrics.
+
+**Q3. Cost it.** A: Volume × tokens/model mix + tools + review, divided by successes; routing and caching levers; pricing unit aligned to outcome.
+
+**Q4. What breaks first?** A: Data quality/permissions, tool errors, injection, low-confidence behaviour — each with fallback and owner.
+
+**Q5. Build or buy?** A: Build differentiation and data advantage, buy commodity layers, abstraction for exit.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain AI PM interviews 2026 in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Structure: clarify → workflow/autonomy → system → evals → cost → safety → metrics.
+- Quantify value, failures per 1,000, cost per success — live.
+- Discuss failure, safety and fallbacks unprompted.
+- Honest experience, translated into product language; never fabricate.
+- Close with recommendation, risks, next evidence.

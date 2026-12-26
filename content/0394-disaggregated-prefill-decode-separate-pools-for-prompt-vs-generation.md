@@ -7,66 +7,61 @@ order: 394
 
 > L11. Inference economics & vLLM for PMs (2026)
 
-## Why this matters
+## Definition
+Disaggregated prefill/decode serving splits the two phases of LLM inference onto separate GPU pools: prefill workers process prompts (compute-bound, parallel), then transfer the resulting KV cache to decode workers that generate tokens (memory-bandwidth-bound, sequential). Each pool can use hardware, batching, and scaling policies matched to its phase. It is an at-scale architecture: powerful for large fleets with heavy mixed workloads, unjustified complexity for small deployments.
 
-Disaggregated prefill/decode: separate pools for prompt vs generation is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A restaurant separating prep kitchen from the pass: prep cooks chop in bulk with big machines, line cooks plate to order. When one station backs up, you staff that station, not the whole kitchen. Disaggregation lets operators scale prompt-processing and token-generation independently instead of compromising both on every machine.
 
-## Core intuition
+## Diagram
 
-[P2] Prefill is compute-heavy, decode is memory-bandwidth-heavy; splitting them onto different GPU pools improves utilisation at scale. PM awareness: when scale justifies complexity, vendor claims to probe. Metrics: GPU utilisation, cost per token at p95 SLO. Interview: do the cost/latency maths live and state the product decision it drives. Learn focus: plain-terms mechanics plus TTFT/TPOT, throughput and cost-per-task calculations. Source: vLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/
+```text
+prefill pool (compute-bound) --> KV transfer --> decode pool
+                                                    (memory-bound)
+  scale each pool independently; transfer cost is the tax
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
+Prefill and decode have opposing resource profiles. Prefill over a long prompt is a large matrix-multiply workload: high compute utilisation, benefits from compute-dense GPUs and large token batches. Decode reads all weights per token for a batch of sequences: bandwidth-bound, benefits from memory bandwidth and capacity for KV cache, with compute often underutilised. Colocating them forces interference — prefill bursts stall decode (the chunked-prefill problem) — and forces one hardware/batch compromise. Disaggregation removes interference and allows independent autoscaling: scale prefill pool for document-heavy traffic spikes, decode pool for many concurrent chat users. The cost is KV transfer: after prefill, the cache (prompt tokens × ~128KB/token for an 8B-class model; a 10K prompt ≈ 1.3GB) must move to a decode worker over fast interconnect, adding latency and requiring high-bandwidth networking (NVLink/InfiniBand-class) and careful scheduling so transfer overlaps and queues do not eat the gains:
 
-## Deep dive
+```
+gain = interference removed + independent scaling + hardware matching
+cost = KV transfer time/bandwidth + scheduling complexity + failure modes
+adopt when fleet scale × utilisation gain > operational complexity cost
+```
 
-- **[P2] Prefill is compute-heavy, decode is memory-bandwidth-heavy** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Splitting them onto different GPU pools improves utilisation at scale. PM awareness** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **When scale justifies complexity, vendor claims to probe. Metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **GPU utilisation, cost per token at p95 SLO. Interview** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Do the cost/latency maths live and state the product decision it drives. Learn focus** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Plain-terms mechanics plus TTFT/TPOT** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Throughput and cost-per-task calculations. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **VLLM documentation v0.34.0 (accessed Dec 2026) https://docs.vllm.ai/en/v0.34.0/features/automatic_prefix_caching/** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Vendor and framework claims (in the Dynamo / llm-d class of systems) should be probed at your workload: prompt-length distribution, concurrency, SLOs, and interconnect. PM awareness level: recognise when scale justifies it — sustained large fleets, long prompts mixed with interactive decode, utilisation targets that colocation cannot hit — and what questions expose hand-waving: measured TTFT/TPOT percentiles under mixed load, KV transfer overhead at your prompt lengths, failure handling when a pool saturates, and cost per successful task versus a well-tuned colocated baseline with chunked prefill.
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a platform serves 40M requests/day mixing 30K-token document analysis with interactive chat. Colocated fleet: chat p99 inter-token latency spikes during document bursts despite chunked prefill, and GPU utilisation averages 48% because pools are provisioned for combined peaks. A disaggregated design with prefill:decode ratio tuned to traffic (roughly 1:3 in this hypothetical) lifts utilisation to 71%, holds chat p99 inter-token latency under 200ms, and cuts cost per task ~25% after KV-transfer overhead. The same design proposed for a startup at 50K requests/day is rejected: two pools, interconnect, and scheduling complexity to save a fraction of one GPU.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Disaggregated prefill/decode: separate pools for prompt vs generation into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Architecture | Interference | Scaling | Complexity |
+|---|---|---|---|
+| Colocated, no chunking | High; decode stalls | Whole-fleet only | Lowest |
+| Colocated + chunked prefill | Managed | Whole-fleet | Low–medium |
+| Separate pools by workload | Isolated by product | Per-workload | Medium; utilisation loss |
+| Disaggregated prefill/decode | Removed by design | Per-phase, hardware-matched | Highest; KV transfer + scheduling |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- **Premature disaggregation:** adopting fleet-scale architecture at startup scale; complexity cost dwarfs utilisation gains.
+- **KV transfer underestimation:** long prompts mean gigabytes per request; interconnect becomes the bottleneck.
+- **Pool imbalance:** wrong prefill:decode ratio strands capacity in one pool while the other queues; ratio must follow traffic mix.
+- **Vendor benchmark transfer:** gains shown on their workload mix, not yours; demand mixed-load percentiles on your distributions.
+- **Failure-mode multiplication:** two pools plus transfer layer, each with saturation behaviour to design and rehearse.
 
-Suppose a team must apply Disaggregated prefill/decode: separate pools for prompt vs generation under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Scheduling across pools introduces a new queueing question: a request's latency is now prefill queue plus transfer plus decode queue, and each stage needs its own SLO and backpressure behaviour. When decode saturates, admitting more prefill only builds a KV traffic jam; admission control should throttle at the front door. Observability must follow the request across pools with a single trace, or the architecture that removed interference also removes diagnosability. These operational details are where disaggregation projects succeed or quietly revert to colocated serving.
 
-## Follow-up questions to expect
-
-- How would you measure whether Disaggregated prefill/decode: separate pools for prompt vs generation is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (user value) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Why split prefill and decode?** A: Opposite resource profiles — compute-bound versus bandwidth-bound — plus interference removal and independent scaling/hardware matching at fleet scale.
+**Q: What does disaggregation cost?** A: KV-cache transfer bandwidth/latency, scheduling complexity, and more failure modes; it pays only when utilisation gains at scale exceed those.
+**Q: Chunked prefill or disaggregation?** A: Chunking first — it solves most interference colocated; disaggregate when scale, prompt lengths, and utilisation targets outgrow it.
+**Q: Questions for a vendor claiming 2× efficiency?** A: Workload mix, prompt lengths, TTFT/TPOT percentiles under mixed load, KV transfer overhead, pool-ratio sensitivity, and cost per successful task versus tuned colocated baseline.
+**Q: How do you size the pools?** A: From traffic: prefill tokens/sec versus decode concurrency and TPOT SLO, with headroom and rebalancing as mix shifts.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Disaggregated prefill/decode: separate pools for prompt vs generation in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Prefill: compute-bound. Decode: bandwidth-bound. Colocation forces compromise + interference.
+- Disaggregation: separate pools, KV transfer between them, independent scaling.
+- KV transfer size ≈ prompt tokens × ~128KB (8B-class); interconnect matters.
+- Justified at large scale/mixed workloads; chunked prefill is the first step.
+- Probe vendor claims with your mix and percentile SLOs, cost per successful task.
