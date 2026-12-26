@@ -469,58 +469,65 @@
 </aside>
 <main><article><h1 id="data-pipelines-feature-stores-training-vs-serving-batch-vs-real-time-inference">data pipelines, feature stores, training vs serving, batch vs real-time inference</h1>
 <blockquote>B1. AI/ML foundations [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>data pipelines, feature stores, training vs serving, batch vs real-time inference is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>data pipelines, feature stores, training vs serving, batch vs real-time inference — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state data pipelines, feature stores, training vs serving, batch vs real-time inference in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break data pipelines, feature stores, training vs serving, batch vs real-time inference into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>A data pipeline moves and transforms data from source systems (app events, transaction databases, third-party feeds) into datasets for training and features for serving, via ETL/ELT jobs, streaming systems (Kafka/Kinesis) and orchestration (Airflow-style schedulers). A feature store is a managed layer that defines features once and serves them consistently to both training (offline store, point-in-time-correct historical values) and inference (online store, low-latency latest values), with metadata, lineage and freshness monitoring. Training is the offline process of fitting model parameters; serving/inference is applying the trained model to new inputs, either in batch (scoring many records on a schedule) or real-time (scoring per request within a latency budget).</p>
+<h2 id="intuition">Intuition</h2>
+<p>Most ML failures in production are data plumbing failures wearing a model costume. The classic is training-serving skew: the feature "transactions last 24h" is computed one way in the training SQL and slightly differently in the online service, so the live model sees a distribution it never trained on. Feature stores exist to kill that class of bug by making one definition serve both worlds. Batch vs real-time is a product decision disguised as architecture: how fresh must the decision be, and what latency can the user journey tolerate?</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Pipeline layers: ingestion (events, CDC from databases, files), validation (schema checks, null/range monitors, data contracts), transformation (cleaning, joins, aggregates), storage (warehouse/lakehouse for offline; key-value store like Redis/DynamoDB for online features). Point-in-time correctness: training rows must join feature values as they were at prediction time, not as later corrected — feature stores automate these "as-of" joins.</p>
+<p>Serving patterns: batch inference (nightly churn scores, credit portfolio re-scoring) — cheap, simple, stale by up to a day; real-time inference (fraud scoring inside the payment authorisation path, p99 latency budget often 50–200ms) — fresh features, strict latency/availability requirements, fallback logic when the model times out (approve with rules? decline? step-up? — a product decision); near-real-time streaming (features updated within seconds/minutes, scores computed on triggers). Model deployment mechanics: versioned artefacts, shadow mode, canary rollout, rollback, and logging inputs/outputs for monitoring and retraining.</p>
+<p>Cost shape: batch is compute-cheap and forgiving; real-time needs always-on infrastructure, feature freshness pipelines and on-call. Choose per use case: fraud needs real-time; churn offers tolerate daily batch; recommendations often precompute candidates in batch and rank in real time.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Sources -&gt; pipelines]
+            |
+            v
+        [Feature store (offline/online)]
+            |
+            v
+        [Train model versioned]
+            |
+            v
+        [Serve batch or real-time]
+            |
+            v
+        [Log predictions + outcomes]</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply data pipelines, feature stores, training vs serving, batch vs real-time inference under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether data pipelines, feature stores, training vs serving, batch vs real-time inference is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a fraud model scores transactions in the authorisation path. Budget: total added latency p99 ≤ 120ms. Breakdown: feature fetch from online store 15ms, model inference 25ms, network/orchestration 40ms, headroom 40ms. Features include velocity aggregates updated via streaming (transactions last 10 minutes) and batch features (30-day behaviour profile refreshed nightly). Incident drill: if the feature store times out, policy is step-up verification for high amounts, approve-with-monitoring for low amounts — never silent hard-decline of everything, never silent approve-all. Training data is built from the offline store with point-in-time joins; a skew check compares online vs offline feature distributions daily, alerting if means diverge beyond a threshold. Hypothetical result: skew incidents drop from monthly to near zero after feature-store adoption; model AUC live vs offline gap narrows from 0.04 to 0.01.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Pattern</th><th>Freshness</th><th>Latency/cost</th><th>Fits</th></tr></thead><tbody>
+<tr><td>Batch inference</td><td>Hours–day stale</td><td>Cheapest, simplest</td><td>Churn, portfolio risk, reports</td></tr>
+<tr><td>Real-time inference</td><td>Current request</td><td>Always-on, strict SLOs</td><td>Fraud, pricing, ranking</td></tr>
+<tr><td>Streaming features + batch score</td><td>Minutes</td><td>Middle complexity</td><td>Alerts, collections triggers</td></tr>
+<tr><td>Precompute + real-time rank</td><td>Mixed</td><td>Moderate</td><td>Recommendations, search</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<div class='table-wrap'><table><thead><tr><th>Store</th><th>Serves</th><th>Optimised for</th></tr></thead><tbody>
+<tr><td>Offline feature store</td><td>Training/backfill</td><td>Point-in-time joins, throughput</td></tr>
+<tr><td>Online feature store</td><td>Inference</td><td>Millisecond key-value reads</td></tr>
+</tbody></table></div>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain data pipelines, feature stores, training vs serving, batch vs real-time inference in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Training-serving skew from duplicated feature logic in SQL vs service code.</li>
+<li>Silent pipeline failures: features go stale, model keeps scoring on old values, metrics degrade gradually.</li>
+<li>No fallback policy for model/feature timeout in the payment path.</li>
+<li>Training joins that leak future data because point-in-time logic was hand-rolled wrong.</li>
+<li>Real-time everything: paying always-on costs for decisions that tolerate daily batch.</li>
+<li>Schema changes upstream breaking features without data contracts or validation alerts.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Batch or real-time for this feature?</strong> A: Ask how quickly the decision loses value and what the journey's latency budget is. Fraud and pricing: real-time. Churn, credit line reviews, marketing audiences: batch. Hybrid precompute-plus-rank for recommendations. Cost and reliability follow from that answer.</p>
+<p><strong>Q: What is training-serving skew and how do you prevent it?</strong> A: Features computed differently offline vs online, so live inputs differ from training. Prevent with a feature store (single definition), skew monitoring comparing distributions, and shadow scoring before launch.</p>
+<p><strong>Q: What happens when the model is down in a payment flow?</strong> A: A pre-agreed degraded policy by amount/risk: step-up, rules-only scoring, or approve-with-monitoring, with alerting and a kill switch. Deciding this during the incident is the failure.</p>
+<p><strong>Q: Why a feature store instead of just SQL and Redis?</strong> A: Point-in-time-correct training joins, single feature definitions, lineage, freshness SLAs and reuse across models. Below a few models it may be overkill; past that, hand-rolled joins become the top source of leakage and skew.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Feature store = one definition, offline point-in-time + online low-latency serving.</li>
+<li>Batch = cheap/stale; real-time = fresh/SLO-bound; choose by decision freshness value.</li>
+<li>Latency budget breakdown and timeout fallback are product decisions.</li>
+<li>Monitor feature freshness and online/offline distribution skew daily.</li>
+<li>Data contracts + validation catch upstream schema breaks before models do.</li>
 </ul></article><nav class='pager'><a href='0091-neural-networks-concept-layers-weights-training-loss-gradient-descent-intuition.html'>&larr; neural networks concept (layers, weights, training, loss, gradient descent intuition)</a><a class='next' href='0093-drift-data-concept-monitoring-retraining.html'>drift (data/concept), monitoring, retraining &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

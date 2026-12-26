@@ -469,58 +469,54 @@
 </aside>
 <main><article><h1 id="linear-logistic-regression-decision-trees-random-forests-gradient-boosting-xgboost-lightgbm">linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM</h1>
 <blockquote>B1. AI/ML foundations [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM) at PM depth</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Linear/logistic regression</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Decision trees</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Random forests, gradient boosting (XGBoost/LightGBM) at PM depth</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Linear regression predicts a continuous outcome as a weighted sum of features: ŷ = w·x + b, fit by minimising squared error. Logistic regression applies the sigmoid function to that sum to predict a probability: p = 1/(1+e^(−(w·x+b))), fit by minimising log loss. A decision tree recursively splits data on feature thresholds to minimise impurity (Gini/entropy) or variance, producing piecewise-constant predictions. A random forest averages many trees trained on bootstrap samples with random feature subsets, cutting variance. Gradient boosting (XGBoost, LightGBM, CatBoost) builds trees sequentially, each correcting the residual errors of the ensemble so far, with shrinkage (learning rate) and regularisation; it is the default champion on tabular business data.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Linear/logistic models draw one straight boundary: interpretable, stable, but blind to interactions unless you engineer them ("amount × country-risk"). A single tree is a flowchart: expressive, captures interactions, but high-variance — small data changes reshape it. Random forests stabilise flowcharts by voting. Gradient boosting is iterative error-correction: each new tree focuses on what the ensemble still gets wrong, which is powerful and also why it can overfit noise if depth, learning rate and rounds are not controlled with validation-based early stopping.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Logistic regression coefficients are log-odds: a coefficient of 0.7 means odds multiply by e^0.7 ≈ 2.0 per unit feature increase — the language of credit scorecards, where regulators and risk teams demand explainability and monotonicity. Regularisation: L2 (ridge) shrinks coefficients, L1 (lasso) zeroes some out for feature selection. Linear models need scaled features and handled outliers; they extrapolate linearly, which can be dangerous or desirable.</p>
+<p>Trees need no scaling, handle mixed types and missing values (XGBoost/LightGBM natively), and capture non-linearities automatically. Key hyperparameters: max depth (3–8 typical for boosting), learning rate (0.01–0.1), number of rounds with early stopping, subsample/colsample fractions, min child weight, L1/L2 penalties. LightGBM grows leaf-wise and is fast on large data; XGBoost level-wise with strong regularisation options; CatBoost handles categorical features elegantly. Random forests suit noisy data and need little tuning, but are larger/slower to serve and usually a few points behind tuned boosting.</p>
+<p>Explainability: coefficients for linear models; SHAP values and partial-dependence plots for trees; reason codes for adverse-action notices in credit (top factors pushing risk up). Calibration: logistic regression is often better calibrated when well specified, but still check calibration; boosted trees usually need Platt/isotonic recalibration before probabilities feed expected-loss maths.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>[Tabular prediction task]
+  +-- [Linear/logistic: interpretable]
+  +-- [Trees / random forest]
+  +-- [Gradient boosting (XGB/LGBM)]
+  +-- [Validate, calibrate, explain]</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: credit default prediction, 400,000 loans, 60 features, default rate 4%. Validation results: logistic regression AUC 0.78, PR-AUC 0.31; random forest AUC 0.81, PR-AUC 0.36; LightGBM (depth 6, lr 0.05, early stopping at 640 rounds) AUC 0.835, PR-AUC 0.41. At the operating cutoff (approve if PD &lt; 9%), LightGBM approves 71% with expected default among approved 3.1%, versus logistic 68% approval at 3.4%. Hypothetical value: 3% more approvals on 100,000 monthly applications = 3,000 loans × ₹6,000 margin = ₹1.8 crore/month gross, before losses. The PM still keeps logistic as challenger: it is the explainability fallback for regulators, a sanity check on drift, and cheap to serve. Model choice is performance × explainability × serving cost × governance, not AUC alone.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Model</th><th>Strengths</th><th>Weaknesses</th><th>Choose when</th></tr></thead><tbody>
+<tr><td>Linear/logistic</td><td>Interpretable, calibrated, stable, tiny</td><td>Misses interactions/non-linearity</td><td>Scorecards, small data, regulation</td></tr>
+<tr><td>Decision tree</td><td>Readable rules</td><td>High variance, crude probabilities</td><td>Simple policy extraction</td></tr>
+<tr><td>Random forest</td><td>Robust, low tuning</td><td>Bulky, behind boosting on accuracy</td><td>Noisy data, quick baseline</td></tr>
+<tr><td>XGBoost/LightGBM</td><td>Best tabular accuracy, fast</td><td>Needs tuning + calibration; less transparent</td><td>Most tabular production ML</td></tr>
+<tr><td>Neural net (tabular)</td><td>Embeddings for high cardinality</td><td>Data-hungry, tuning-heavy</td><td>Huge data, rich categoricals</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Boosting without early stopping/validation: training AUC climbs while live performance rots.</li>
+<li>Feeding uncalibrated boosted scores into pricing or expected-loss formulas.</li>
+<li>One-hot encoding merchant IDs with 500k categories into a linear model; use target encoding with fold discipline or embeddings.</li>
+<li>Ignoring monotonicity: a credit model where higher income raises predicted default will fail risk review and common sense.</li>
+<li>Comparing models on AUC only when the operating region (low FPR) is what matters — compare partial AUC or precision at the threshold.</li>
+<li>Serving a 2GB forest with 200ms latency budget; model size is a product constraint.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Why does gradient boosting beat neural nets on tabular data?</strong> A: Tabular features are heterogeneous with sharp thresholds and interactions trees exploit naturally; datasets are often modest; boosting's inductive bias fits this structure. Neural nets win where representation learning matters — text, image, audio — or with very large data and high-cardinality embeddings.</p>
+<p><strong>Q: When would you ship logistic regression over LightGBM?</strong> A: When explainability/regulation demands coefficients and reason codes, data is small, relationships are roughly linear, or serving/governance simplicity outweighs a small AUC gap. Often ship both: boosting as champion, logistic as challenger and fallback.</p>
+<p><strong>Q: How do you prevent boosting overfit?</strong> A: Validation-based early stopping, modest depth, learning-rate shrinkage, subsampling rows/columns, L1/L2 penalties, minimum leaf size, and time-based validation splits. Watch the train/validation gap.</p>
+<p><strong>Q: How do you explain a boosted model's decline decision?</strong> A: SHAP-based reason codes: top features pushing PD up, mapped to human language ("high utilisation, recent missed payments"), validated for stability and fairness. If reasons cannot be made faithful, that is a model-choice input, not a copywriting problem.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Logistic: p = sigmoid(w·x); coefficients = log-odds; naturally calibrated.</li>
+<li>Forest = averaged independent trees (variance cut); boosting = sequential error correction.</li>
+<li>LightGBM/XGBoost defaults: depth 4–8, lr 0.03–0.1, early stopping on validation.</li>
+<li>Recalibrate tree ensembles before using probabilities as money inputs.</li>
+<li>Choose on performance × explainability × latency × governance.</li>
 </ul></article><nav class='pager'><a href='0088-confusion-matrices-in-fraud-credit-terms.html'>&larr; confusion matrices in fraud/credit terms</a><a class='next' href='0090-embeddings-concept.html'>embeddings concept &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

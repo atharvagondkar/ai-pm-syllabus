@@ -469,61 +469,63 @@
 </aside>
 <main><article><h1 id="how-llms-work">How LLMs work</h1>
 <blockquote>B3. LLM and foundation-model fluency [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>How LLMs work is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>How LLMs work: tokens, context windows, next-token prediction, sampling (temperature, top-p/top-k), why outputs vary, hallucinations and their causes, knowledge cutoffs</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>How LLMs work</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Context windows</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Next-token prediction, sampling (temperature, top-p/top-k)</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Why outputs vary</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Hallucinations and their causes</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Knowledge cutoffs</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break How LLMs work into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Most current assistant LLMs are decoder-only transformers (some models use encoder–decoder or other variants) trained to predict the next token given previous tokens, over trillions of tokens of text (and increasingly code, images, audio), with billions to trillions of parameters. After pre-training, models are instruction-tuned on demonstration data and aligned with human/AI preference feedback (RLHF/RLAIF), producing assistants that follow instructions, use tools and refuse certain requests. At inference, the model computes a probability distribution over the vocabulary for the next token; decoding strategy (greedy, temperature sampling, top-p) selects tokens one at a time until a stop condition.</p>
+<h2 id="intuition">Intuition</h2>
+<p>An LLM is a compression of patterns in human text, queried by continuation. Everything it "knows" is encoded in weights as statistical regularities; it has no database, no clock, no grounding in the world except through tools and retrieval you provide. Fluency is native; truth is not — the training objective rewards plausible continuation, so hallucination is a feature of the objective, managed by retrieval, grounding, verification and UX design rather than eliminated. Capability emerges with scale in ways that are empirically predictable in aggregate (scaling laws) and surprising in detail (new abilities at thresholds), which is why evaluation, not intuition, must govern product claims.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Pipeline: tokenise input → embeddings plus positional encoding (RoPE) → stacked transformer blocks (multi-head causal self-attention + feed-forward networks; many frontier models use mixture-of-experts routing to activate a subset of parameters per token) → output logits → softmax probabilities → sampled token appended → repeat, with KV cache storing attention keys/values for speed. Context window (8k to 1M+ tokens depending on model) bounds input+output; cost and latency scale with tokens, prefill parallel, decode sequential.</p>
+<p>Key parameters for PMs: temperature (0 = deterministic-ish, higher = more diverse), top-p nucleus sampling, max output tokens, stop sequences, system prompt (privileged instructions), tool/function calling (model emits structured calls your code executes), structured outputs (JSON schema enforcement). Knowledge cutoff dates bound parametric knowledge; retrieval and tools supply freshness and private data.</p>
+<p>Capabilities and limits: strong at language transformation, summarisation, code, structured extraction, multi-step reasoning with chain-of-thought/reasoning models; weak at precise arithmetic without tools, counting, long-horizon consistency, source attribution without retrieval, and knowing what it does not know (calibration is poor by default). Prompt sensitivity, sycophancy, bias from training data and prompt-injection vulnerability are standing product risks requiring guardrails and evals.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Prompt tokenised]
+            |
+            v
+        [Transformer blocks + KV cache]
+            |
+            v
+        [Next-token probabilities]
+            |
+            v
+        [Sample token, append]
+            |
+            v
+        [Repeat until stop/tools]</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply How LLMs work under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether How LLMs work is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a banking assistant answering "Why was my card declined?" Architecture: intent classification routes to a tool-using LLM flow; the model calls get_recent_transactions and get_decline_reason APIs (authorised, scoped), receives structured results, and explains in plain language with next steps. Without tools, the same model would hallucinate a plausible reason — fluent, confident, wrong, and a compliance incident. With tools plus a system prompt constraining it to retrieved facts, hypothetical evaluation on 1,000 golden cases: factual accuracy 97.8%, appropriate escalation to human 94% of out-of-scope cases, median latency 1.8s streaming. Cost: average 2,400 tokens/conversation at hypothetical blended $4/1M tokens ≈ $0.01 per conversation vs ₹180 human-handled cost. The product is the system around the model: tools, permissions, evals, escalation.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Design choice</th><th>Effect</th><th>Trade-off</th></tr></thead><tbody>
+<tr><td>Temperature 0 vs 0.7</td><td>Deterministic vs diverse outputs</td><td>Consistency vs creativity</td></tr>
+<tr><td>Bigger model</td><td>Capability, reasoning</td><td>Cost, latency</td></tr>
+<tr><td>Longer context</td><td>More material in prompt</td><td>Cost, lost-in-the-middle</td></tr>
+<tr><td>Retrieval/tools</td><td>Grounded, fresh, private data</td><td>Pipeline complexity, failure modes</td></tr>
+<tr><td>Fine-tuning</td><td>Behaviour/format control</td><td>Frozen knowledge, maintenance</td></tr>
+<tr><td>Reasoning models</td><td>Multi-step accuracy</td><td>Thinking-token cost/latency</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain How LLMs work in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Treating the LLM as a database or calculator; ground facts via retrieval/tools, compute via code.</li>
+<li>No evals: prompt changes shipped on vibes, regressions discovered by users.</li>
+<li>Prompt injection: untrusted content (emails, webpages, documents) instructing the model; treat retrieved text as data, enforce tool permissions in code.</li>
+<li>Ignoring token economics and latency budgets until scale makes them emergencies.</li>
+<li>Over-trusting confidence; design UX for wrong answers (citations, undo, human escalation).</li>
+<li>Data leakage: sensitive data sent to APIs without retention/residency review.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Explain how an LLM works to an executive.</strong> A: It is a transformer trained to predict the next token over vast text, then tuned to follow instructions. It generates fluent language from learned patterns, not from a fact database — so we ground it with retrieval and tools, constrain it with guardrails, and measure it with evals. Cost and latency scale with tokens.</p>
+<p><strong>Q: Why do LLMs hallucinate?</strong> A: The objective is plausible continuation, not truth; where knowledge is absent or ambiguous, generation fills gaps fluently. Mitigations: retrieval with citations, tool use, constrained outputs, verification passes, abstention/escalation design, and evaluation that measures groundedness.</p>
+<p><strong>Q: Temperature and determinism in production?</strong> A: Low temperature for extraction/classification consistency, higher for creative variation; even at temperature 0, batching/hardware nondeterminism means outputs can vary slightly — design idempotency and regression tests accordingly.</p>
+<p><strong>Q: What makes an LLM product defensible?</strong> A: Proprietary data/feedback loops, workflow integration, distribution, evals and trust — rarely the base model, which competitors can rent too. Model choice is a replaceable component behind an abstraction layer.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>LLM = decoder transformer, next-token prediction, instruction/preference tuned.</li>
+<li>Fluency native, truth engineered: retrieval, tools, guardrails, evals.</li>
+<li>Tokens drive cost/latency; context window bounds input+output.</li>
+<li>Temperature/top-p control sampling; tools extend beyond parametric knowledge.</li>
+<li>Prompt injection and hallucination are standing risks, designed against.</li>
 </ul></article><nav class='pager'><a href='0107-recommender-systems-collaborative-content-based-ranking-cold-start.html'>&larr; recommender systems (collaborative/content-based, ranking, cold start)</a><a class='next' href='0109-pre-training-instruction-tuning-rlhf-rlaif-constitutional-ai-at-concept-level.html'>pre-training, instruction tuning, RLHF/RLAIF, constitutional AI at concept level &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

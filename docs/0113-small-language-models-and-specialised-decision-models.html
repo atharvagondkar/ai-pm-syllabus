@@ -468,59 +468,66 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="small-language-models-and-specialised-decision-models">small language models and specialised/decision models</h1>
-<blockquote>B3. LLM and foundation-model fluency [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>small language models and specialised/decision models is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>small language models and specialised/decision models — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state small language models and specialised/decision models in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break small language models and specialised/decision models into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply small language models and specialised/decision models under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether small language models and specialised/decision models is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h1 id="small-language-models-and-specialised-decision-models">Small language models and specialised/decision models</h1>
+<h2 id="definition">Definition</h2>
+<p>A small language model (SLM) is a transformer with roughly 0.5B–14B parameters, small enough to run cheaply on one GPU, a laptop, or sometimes a phone, yet trained to follow instructions. A specialised or decision model is narrower still: a classifier, extractor, reranker, embedding model, or fine-tuned SLM that makes one bounded decision — route this ticket, extract this amount, score this fraud risk — rather than open-ended conversation. The PM distinction matters: SLMs trade breadth for cost, latency, and deployability; decision models trade generality for measurability, because their output space is small enough to score with precision and recall.</p>
+<h2 id="intuition">Intuition</h2>
+<p>You do not hire a senior consultant to sort the mail. Most production AI calls are mail-sorting: classify, extract, summarise a short note, decide whether to escalate. A frontier model can do these, but paying frontier prices and latency for them is like chartering a plane for a grocery run. Small models, especially fine-tuned on your own labelled examples, often match or beat a generalist on the narrow task because all their capacity points at one distribution.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Capability in SLMs comes from three levers. First, distillation: train the small model on outputs of a large teacher, transferring behaviour cheaply. Second, fine-tuning (often LoRA) on task data, which teaches format and domain vocabulary. Third, quantisation to INT8/INT4, shrinking memory roughly 2x–4x versus FP16 with small quality loss. Serving cost scales with parameters and tokens: a 3B model generating 100 tokens is far cheaper and faster than a 200B model doing the same, and can run on-device, removing network latency and keeping data local.</p>
+<p>Decision models add a threshold. A classifier outputs a probability; you choose an operating point balancing false positives against false negatives.</p>
+<pre><code>expected cost = P(false positive) x cost_FP + P(false negative) x cost_FN
+route to human if confidence &lt; threshold_t   (t set from cost ratio, not vibes)</code></pre>
+<p>A practical architecture is a cascade: SLM handles the confident majority, frontier model or human handles the uncertain tail. If the SLM resolves 80% of traffic at 1/20th the unit cost, blended cost falls by roughly three quarters even if escalations stay expensive. Routing quality itself must be evaluated: a confident-but-wrong SLM is worse than an uncertain one, so calibration (does 90% confidence mean 90% correct?) is a first-class metric.</p>
+<p>Specialised models also include encoders for embeddings and cross-encoders for reranking, vision models for document fields, and classic gradient-boosted trees for tabular decisions like credit or fraud, where they often beat LLMs on structured features and are easier to explain to regulators.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Task narrow + high volume?]
+            |
+            v
+        [Small/specialised model]
+            |
+            v
+        [Distil / fine-tune / rules]
+            |
+            v
+        &lt; Escalate hard cases up &gt;
+            |
+            v
+        [Cost per success measured]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a payments firm triages 500,000 dispute emails/month. Frontier model: hypothetical $0.02/request = $10,000/month, 900 ms p50. A fine-tuned 3B SLM self-hosted costs a hypothetical $0.001/request = $500/month, 120 ms p50, with 93% routing accuracy versus 95% for the frontier model. Adding confidence-based escalation of the least-confident 12% to the frontier model lifts accuracy to 94.8% at blended cost $500 + 60,000 x $0.02 = $1,700/month — an 83% saving for 0.2 points of accuracy. Whether that trade is right depends on the cost of a misrouted dispute, which the PM must price explicitly.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Option</th><th>Strength</th><th>Weakness</th><th>Best for</th></tr></thead><tbody>
+<tr><td>Frontier LLM</td><td>Broad reasoning, zero-shot</td><td>Cost, latency, data leaves boundary</td><td>Ambiguous, high-value tasks</td></tr>
+<tr><td>Fine-tuned SLM</td><td>Cheap, fast, on-device, consistent format</td><td>Narrow, needs training data, retraining</td><td>High-volume bounded tasks</td></tr>
+<tr><td>Classic ML (trees/logistic)</td><td>Tabular accuracy, explainability</td><td>Feature engineering, no language understanding</td><td>Fraud, credit, churn scores</td></tr>
+<tr><td>Cascade/router</td><td>Best cost-quality blend</td><td>Routing errors, two systems to eval</td><td>Mixed-difficulty traffic</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain small language models and specialised/decision models in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Deploying an SLM zero-shot on a task needing world knowledge or multi-hop reasoning, then blaming "AI quality".</li>
+<li>Fine-tuning on unrepresentative labels (only easy cases got labelled) so production accuracy collapses on the hard tail.</li>
+<li>Treating confidence scores as calibrated without measuring them on held-out data.</li>
+<li>Forgetting retraining: a specialised model freezes yesterday's categories; new product lines silently misroute.</li>
+<li>Counting only inference savings while ignoring labelling, evaluation, and model-maintenance costs.</li>
+<li>Using an LLM where a deterministic rule or tree model would be auditable — a real problem in regulated decisions.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. When is a small model the right call?</strong> Bounded task, high volume, latency or privacy constraints, and enough labelled data to fine-tune and evaluate. I would benchmark against the frontier model on my own task set, not public leaderboards.</p>
+<p><strong>Q2. How do you set the escalation threshold?</strong> From the cost ratio of errors versus escalation, validated on held-out data, then monitored as traffic mix shifts.</p>
+<p><strong>Q3. SLM versus classic ML for fraud?</strong> Tabular features with delayed labels favour gradient boosting with calibrated probabilities; language signals (dispute text) can feed an SLM whose score becomes one feature.</p>
+<p><strong>Q4. What breaks first as you scale an SLM deployment?</strong> Distribution shift and category drift; I would monitor confidence histograms and sample low-confidence and random traffic for labelling.</p>
+<p><strong>Q5. How do you prove the cascade is better?</strong> Compare end-to-end accuracy, cost per resolved request, and latency against frontier-only on the same eval set, including the router's mistakes.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>SLM ≈ 0.5B–14B params; decision model = one bounded output, scored by precision/recall.</li>
+<li>Levers: distillation, LoRA fine-tune, INT4/INT8 quantisation.</li>
+<li>Cascade maths: resolve 80% at 1/20 cost → ~75% blended saving.</li>
+<li>Calibration matters more than raw accuracy for routing.</li>
+<li>Threshold from error costs: minimise P(FP)·cost_FP + P(FN)·cost_FN.</li>
 </ul></article><nav class='pager'><a href='0112-closed-vs-open-weight-models.html'>&larr; closed vs open-weight models</a><a class='next' href='0114-mixture-of-experts-awareness.html'>mixture-of-experts awareness &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

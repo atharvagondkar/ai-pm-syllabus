@@ -469,58 +469,63 @@
 </aside>
 <main><article><h1 id="recommender-systems-collaborative-content-based-ranking-cold-start">recommender systems (collaborative/content-based, ranking, cold start)</h1>
 <blockquote>B2. Deep learning, NLP, vision, speech foundations [P1/L1–L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>recommender systems (collaborative/content-based, ranking, cold start) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>recommender systems (collaborative/content-based, ranking, cold start) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state recommender systems (collaborative/content-based, ranking, cold start) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break recommender systems (collaborative/content-based, ranking, cold start) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Recommender systems select and order items for a user from a catalogue too large to browse. Collaborative filtering predicts from behaviour patterns: users who liked similar items, or matrix factorisation learning user/item embeddings whose dot product predicts affinity. Content-based filtering recommends items similar in attributes to what the user engaged with. Modern systems are hybrid multi-stage pipelines: candidate generation (retrieval from millions to hundreds via embeddings, rules, popularity), ranking (a model scoring candidates for predicted engagement/value), and re-ranking/business rules (diversity, freshness, policy, deduplication). Cold start is the problem of recommending for new users or new items with no interaction history.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Recommendations are predictions under feedback loops: what you show determines what gets clicked, which becomes training data justifying showing it more. Optimising clicks alone manufactures clickbait and filter bubbles; the PM must define the value being maximised — long-term retention, revenue, satisfaction, diversity of exposure — and encode it in ranking objectives and guardrail metrics. Position bias (top items get clicks because they are top) contaminates labels; exploration (occasionally showing uncertain items) is the price of learning, formalised by bandit algorithms.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Candidate generation sources: collaborative embeddings (two-tower models: user tower and item tower trained contrastively), content similarity, popularity/trending, social graph, rules (new releases, editorial). Ranking model: gradient boosting or deep networks over user features, item features, context (time, device) and cross features, predicting multiple objectives (click, dwell, purchase, hide/report) combined into a value score with explicit weights — those weights are product policy. Training data: logged impressions with position-bias correction, negative sampling, and care about feedback loops (popularity amplification).</p>
+<p>Cold start solutions: new user — onboarding preference picks, popularity/context defaults, rapid learning from first interactions, demographic/locale priors used carefully; new item — content features/embeddings, exploration budget guaranteeing initial impressions, creator/seller quality signals. Evaluation: offline recall@k/NDCG on held-out interactions (biased by logging policy), online A/B on retention/revenue/session quality, interleaving for sensitive ranking comparisons, and long-term holdouts to detect ecosystem effects.</p>
+<p>Diversity and serendipity: maximal marginal relevance re-ranking, category caps, freshness boosts; measure catalogue coverage and concentration (what share of impressions goes to top 1% items).</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [User + item signals]
+            |
+            v
+        [Candidate generation]
+            |
+            v
+        [Ranking model scores]
+            |
+            v
+        [Cold-start fallback rules]
+            |
+            v
+        [Feedback loop retrains]</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply recommender systems (collaborative/content-based, ranking, cold start) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether recommender systems (collaborative/content-based, ranking, cold start) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a commerce home feed, 2,000,000 items, 800,000 daily users. Retrieval: two-tower embeddings plus popularity and recent-category rules produce 600 candidates; ranker predicts purchase probability and click probability, value score = 10×P(purchase) + 1×P(click) − 5×P(hide); re-ranking caps same-category items at 3 per screen. Cold start: new items get exploration impressions to matched audiences until 200 impressions or confidence threshold. A/B results (hypothetical): conversion +4.2%, hide rate −11%, catalogue coverage up from 18% to 27% of items receiving weekly impressions. Guardrail watch: seller concentration — top 100 sellers' impression share capped by policy to keep marketplace health. The weights in the value score were debated as product strategy, not left as model defaults.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Strength</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>Collaborative filtering</td><td>Discovers taste beyond attributes</td><td>Cold start; popularity bias</td></tr>
+<tr><td>Content-based</td><td>Works for new items; explainable</td><td>Filter bubble; attribute quality bound</td></tr>
+<tr><td>Two-tower embeddings</td><td>Scalable retrieval, hybrid signals</td><td>Needs interaction data + infra</td></tr>
+<tr><td>Popularity baseline</td><td>Strong cold-start default</td><td>No personalisation; rich-get-richer</td></tr>
+<tr><td>Bandit exploration</td><td>Learns while serving</td><td>Short-term cost; complexity</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain recommender systems (collaborative/content-based, ranking, cold start) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Optimising CTR into clickbait; no long-term value or satisfaction objective.</li>
+<li>Feedback loops amplifying popularity until catalogue coverage collapses.</li>
+<li>Position bias treated as preference in training labels.</li>
+<li>Cold-start neglect: new users/items get generic or empty experiences and churn.</li>
+<li>Offline metrics improving while online retention falls (logging-policy bias).</li>
+<li>No diversity/policy layer: repetitive, unsafe or non-compliant items ranked purely by predicted engagement.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How do you design a recommender for a new product?</strong> A: Start with popularity/content rules and good instrumentation, define the value objective and guardrails, add collaborative retrieval as interaction data grows, then a ranker with explicit multi-objective weights, exploration for cold start, and A/B evaluation on retention/revenue.</p>
+<p><strong>Q: How do you handle cold start?</strong> A: New users: onboarding signals, context/popularity defaults, fast adaptation. New items: content embeddings plus guaranteed exploration impressions to relevant audiences. Measure cold-start cohort retention separately.</p>
+<p><strong>Q: Clicks up, retention down. Diagnosis?</strong> A: Objective misspecification — ranker optimising clickbait; check hide/report rates, dwell quality, diversity and long-term holdouts; reweight value score toward downstream satisfaction and add quality signals.</p>
+<p><strong>Q: How do you evaluate ranking changes?</strong> A: Offline NDCG/recall for screening, interleaving for sensitivity, A/B for business outcomes with guardrails, long-term holdouts for ecosystem effects. Offline alone is biased by the logging policy.</p>
+<p>Marketplace and media recommenders also carry ecosystem responsibilities: seller/creator fairness, exposure diversity, and policy enforcement for prohibited or low-quality items. Instrument impression share by supplier tier, new-creator survival, and user-level diversity, and treat breaches as guardrail incidents rather than ranking side-effects. Finally, give users controls — hide, see less, reset history, why-am-I-seeing-this — both because regulation increasingly expects explainability and because explicit negative feedback is high-quality training signal that implicit clicks cannot supply.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Pipeline: candidate generation → ranking (multi-objective value score) → re-ranking rules.</li>
+<li>Collaborative = behaviour patterns; content-based = attributes; hybrid wins.</li>
+<li>Cold start: onboarding/popularity for users, content + exploration for items.</li>
+<li>Value-score weights are product policy; clicks alone manufacture clickbait.</li>
+<li>Watch feedback loops, position bias, coverage and concentration.</li>
 </ul></article><nav class='pager'><a href='0106-diffusion-models-for-image-generation-at-concept-level.html'>&larr; diffusion models for image generation at concept level</a><a class='next' href='0108-how-llms-work.html'>How LLMs work &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

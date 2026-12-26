@@ -469,58 +469,63 @@
 </aside>
 <main><article><h1 id="embeddings-concept">embeddings concept</h1>
 <blockquote>B1. AI/ML foundations [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>embeddings concept is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>embeddings concept — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state embeddings concept in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break embeddings concept into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>An embedding is a dense vector of numbers (typically 128–3072 dimensions) representing an item — word, sentence, document, product, user, image — such that geometric closeness in vector space corresponds to semantic or behavioural similarity. Embeddings are learned: a model is trained so items that appear in similar contexts, or are labelled similar, end up near each other. Similarity is usually cosine similarity, cos(θ) = (a·b)/(‖a‖‖b‖), ranging −1 to 1. Embeddings turn unstructured stuff into coordinates, enabling search, recommendation, clustering, classification and retrieval for LLMs (RAG) with the same machinery.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Imagine a map where meaning is location: "refund" sits near "chargeback" and "money back", far from "mortgage". Nobody hand-places these points; training nudges them until neighbours make sense. The classic word2vec result — vector("king") − vector("man") + vector("woman") ≈ vector("queen") — shows directions in the space encode relationships. For a PM, embeddings are the reason semantic search finds "my card was charged twice" when the help article says "duplicate transaction": keyword search fails, geometry succeeds.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Production pipeline: choose an embedding model (general-purpose API models, open models like BGE/E5 families, or domain fine-tuned); embed documents offline and store vectors in a vector index (FAISS, pgvector, Pinecone, OpenSearch k-NN) using approximate nearest neighbour (ANN) algorithms such as HNSW for millisecond search over millions of vectors; embed the query at runtime; retrieve top-k by cosine similarity; optionally rerank with a cross-encoder for precision. Chunking strategy for long documents, metadata filters (language, permissions, freshness), and hybrid search (BM25 keywords + vectors) usually matter as much as model choice.</p>
+<p>Key parameters: dimensionality (higher captures nuance, costs storage/compute; 768–1536 is common), normalisation, distance metric, index recall vs latency trade-off, and refresh cadence when source content changes. Evaluation: retrieval recall@k and MRR on a labelled query set, plus downstream metrics (answer groundedness in RAG, click-through in recommendations). Embedding models carry biases from training data and can leak memorised text; permission-aware retrieval is essential in enterprise settings — the index must respect who may see what.</p>
+<p>Embeddings also serve as features: user/product embeddings feed ranking models; item embeddings power "similar items"; clustering embeddings reveals themes in support tickets or reviews.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Item: text/product/user]
+            |
+            v
+        [Embedding model encodes]
+            |
+            v
+        [Dense vector (dims)]
+            |
+            v
+        [Cosine similarity search]
+            |
+            v
+        [Nearest neighbours = similar]</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply embeddings concept under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether embeddings concept is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a fintech help centre, 4,000 articles, keyword search success (user clicks an article and does not contact support within 24h) at 38%. The PM ships hybrid search: BM25 + embeddings (1024-dim), reranker on top 50. Offline evaluation on 800 labelled queries: recall@5 rises from 0.61 to 0.84. Live: search success 38% → 52%, support contacts from search sessions down 18%, hypothetical saving 9,000 tickets/month × ₹220 handling cost ≈ ₹19.8 lakh/month, against embedding/index costs under ₹1 lakh/month. Failure analysis shows remaining misses are mostly account-specific questions ("where is my refund?") that need personal data, not better retrieval — routing those to an authenticated status tool is the next roadmap item, not a bigger embedding model.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Strength</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>Keyword (BM25)</td><td>Exact terms, IDs, names; cheap</td><td>Vocabulary mismatch, no semantics</td></tr>
+<tr><td>Embeddings (dense)</td><td>Semantic match, multilingual transfer</td><td>Fuzzy on exact strings/numbers; model dependency</td></tr>
+<tr><td>Hybrid + reranker</td><td>Best of both; precision at top</td><td>More moving parts, latency</td></tr>
+<tr><td>Fine-tuned embeddings</td><td>Domain vocabulary fit</td><td>Training data + maintenance cost</td></tr>
+<tr><td>LLM as retriever/judge</td><td>Reasoning over candidates</td><td>Slow, expensive at corpus scale</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain embeddings concept in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Embedding everything without chunking/metadata design; retrieving the right document's wrong section.</li>
+<li>No permission filtering: retrieval surfaces documents the user must not see — a security incident, not a bug.</li>
+<li>Stale index: content updated, vectors not refreshed; answers cite last quarter's policy.</li>
+<li>Evaluating retrieval by vibes instead of a labelled query set with recall@k.</li>
+<li>Cosine similarity thresholds copied from a blog; calibrate thresholds on your data and model.</li>
+<li>Switching embedding models without re-embedding the corpus — vectors from different models are incomparable.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Explain embeddings to a stakeholder.</strong> A: Each piece of text becomes coordinates on a meaning-map; similar meanings land nearby. Search becomes "find nearest neighbours to the question", which handles paraphrases keywords miss. We measure it with labelled queries and downstream deflection, not by admiring the map.</p>
+<p><strong>Q: Keyword vs semantic vs hybrid search?</strong> A: Hybrid almost always in production: BM25 nails exact terms, product names and error codes; embeddings handle paraphrase and intent; a reranker orders the merged candidates. Pure semantic search embarrasses itself on IDs and numbers.</p>
+<p><strong>Q: How do you evaluate an embedding change?</strong> A: Offline recall@k/MRR on a frozen labelled set, then A/B on downstream outcome (deflection, CTR, answer quality), watching latency and cost per query. Re-embedding the corpus is part of the migration cost.</p>
+<p><strong>Q: What breaks at 100× corpus size?</strong> A: ANN index recall/latency trade-offs, storage cost (vectors × dimensions × bytes), freshness pipeline throughput, and permission-filter performance. Sharding and quantisation (e.g. int8/binary vectors) enter the conversation.</p>
+<p>Choosing embedding dimensionality and index settings is a measurable trade: larger vectors and higher HNSW connectivity raise recall and cost together. Quantisation (float32 to int8 or binary) can cut memory fourfold or more with small recall loss, often worth it at corpus scale. Re-embedding cadence matters too: when content or the embedding model changes, plan backfills and dual-index cutovers rather than mixing vector generations. Treat the index as a database with migrations, backups and freshness SLAs, not as a by-product of a notebook.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Embedding = learned coordinates; closeness = similarity; cosine is the usual metric.</li>
+<li>Pipeline: chunk → embed → ANN index (HNSW) → retrieve top-k → rerank.</li>
+<li>Hybrid BM25 + vectors beats either alone in most products.</li>
+<li>Permission-aware retrieval and index freshness are launch requirements.</li>
+<li>Evaluate recall@k offline, business outcome online.</li>
 </ul></article><nav class='pager'><a href='0089-linear-logistic-regression-decision-trees-random-forests-gradient-boosting-xgboo.html'>&larr; linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM</a><a class='next' href='0091-neural-networks-concept-layers-weights-training-loss-gradient-descent-intuition.html'>neural networks concept (layers, weights, training, loss, gradient descent intuition) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

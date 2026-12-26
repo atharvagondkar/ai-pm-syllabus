@@ -469,58 +469,63 @@
 </aside>
 <main><article><h1 id="attention-and-self-attention-intuition">attention and self-attention intuition</h1>
 <blockquote>B2. Deep learning, NLP, vision, speech foundations [P1/L1–L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>attention and self-attention intuition is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real product decision. A strong answer connects the concept to user value, metric movement, cost and risk — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>attention and self-attention intuition — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state attention and self-attention intuition in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break attention and self-attention intuition into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on user value, metric movement, cost and risk; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Attention is a mechanism for weighted information retrieval inside a neural network: a query vector expresses what a token is looking for, key vectors advertise what each token offers, and value vectors carry the content to be mixed. Scaled dot-product attention computes Attention(Q,K,V) = softmax(QKᵀ/√d_k)V. Self-attention applies this within one sequence — every token queries all tokens including itself. Multi-head attention runs several attention operations in parallel with different learned projections, letting the model track different relationship types (syntax, coreference, position) simultaneously. Causal masking in decoders prevents attending to future tokens during generation.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Think of a meeting where each person, before speaking, listens to everyone else with different intensity depending on relevance: the verb attends to its subject, the pronoun to the noun it replaces, "it" in "the trophy doesn't fit in the suitcase because it is too big" attends to trophy. Queries are questions, keys are labels on folders, values are folder contents; softmax turns match scores into weights summing to one, and the output is a weighted blend of contents. Stacked across layers and heads, these blends build contextual meaning. Attention weights are suggestive but not faithful explanations — high weight does not prove causal importance.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Mechanics: input embeddings X projected to Q = XW_Q, K = XW_K, V = XW_V. Scores QKᵀ scaled by √d_k to keep softmax gradients healthy; mask applied (padding, causal); softmax row-wise; output = weights × V; heads concatenated and projected. Complexity O(n²d) for sequence length n — the root of context-window economics. Optimisations: FlashAttention (IO-aware exact attention, big speed/memory wins), grouped-query/multi-query attention (share K/V across heads, shrinking KV cache), sliding-window attention (attend locally), sparse/linear attention approximations.</p>
+<p>Cross-attention: queries from one sequence, keys/values from another — how encoder–decoder models read the source while generating, and how multimodal models attend from text to image patches. Positional information enters via learned embeddings, sinusoidal encodings, or rotary embeddings (RoPE, now standard in LLMs, encoding relative position into Q/K rotations and extrapolating better to longer contexts).</p>
+<p>Product relevance: context length limits, latency (prefill parallel, decode sequential), KV-cache memory per concurrent user, and failure modes like lost-in-the-middle (models attend less reliably to mid-context content) all trace back to attention mechanics. RAG design — chunk size, ordering, reranking — is applied attention management.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        [Tokens -&gt; Q, K, V projections]
+            |
+            v
+        [Scores QK^T / sqrt(d_k)]
+            |
+            v
+        [Mask + softmax weights]
+            |
+            v
+        [Weighted sum of V]
+            |
+            v
+        [Heads concat -&gt; output]</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply attention and self-attention intuition under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether attention and self-attention intuition is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (user value) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a contract-QA assistant with 32k-token context. Cost/latency test: stuffing a full 28k-token contract into every query vs retrieving top-8 relevant clauses (~3k tokens). Attention compute scales roughly with n² during prefill: (28k)² vs (3k)² is ~87× the attention work, reflected in time-to-first-token (hypothetical 6.5s vs 0.4s) and per-query cost. Accuracy also favours retrieval in tests, because relevant clauses are not buried mid-context. The PM decision: retrieval-first architecture, full-context only for whole-document tasks (summarisation, cross-clause contradiction checks) where global attention is the point. Attention maths, not vendor marketing, sets the architecture.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Variant</th><th>Idea</th><th>Trade-off</th></tr></thead><tbody>
+<tr><td>Full self-attention</td><td>All pairs attend</td><td>Best quality; O(n²) cost</td></tr>
+<tr><td>Multi-head</td><td>Parallel relationship types</td><td>More capacity; more compute</td></tr>
+<tr><td>Grouped-query attention</td><td>Share K/V across head groups</td><td>Smaller KV cache; slight quality cost</td></tr>
+<tr><td>Sliding-window</td><td>Attend to local window</td><td>Long context cheap; global links lost</td></tr>
+<tr><td>FlashAttention</td><td>Exact, IO-optimised</td><td>Engineering win, no quality change</td></tr>
+<tr><td>Cross-attention</td><td>Query one sequence, read another</td><td>Enables encoder–decoder/multimodal</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain attention and self-attention intuition in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Treating attention maps as explanations for compliance or debugging; they correlate, not prove.</li>
+<li>Stuffing maximum context by default: cost, latency and lost-in-the-middle all worsen.</li>
+<li>Ignoring KV-cache memory in capacity planning: concurrent long-context users exhaust GPU memory before compute.</li>
+<li>Assuming longer advertised context equals usable context; test needle-retrieval and reasoning at your actual lengths.</li>
+<li>Ordering retrieved chunks carelessly; position affects attention and answer quality.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Explain self-attention in one minute.</strong> A: Each token asks a question (query), every token advertises a label (key) and offers content (value). Match scores become weights; each token's new representation is a weighted blend of everyone's content. Multiple heads do this for different relationship types, layers stack it into meaning.</p>
+<p><strong>Q: Why is long context expensive?</strong> A: Attention compares all token pairs — quadratic compute in prefill — and the KV cache storing keys/values grows linearly per user, eating GPU memory. Pricing and latency follow from that maths.</p>
+<p><strong>Q: What is lost-in-the-middle and how do you design around it?</strong> A: Models use information at the start/end of context more reliably than the middle. Mitigations: retrieve fewer, better chunks; place key content at edges; rerank; summarise; test with your documents rather than trusting context-size specs.</p>
+<p><strong>Q: Causal masking — why?</strong> A: During training, a decoder predicting token t must not see future tokens, or it learns to copy rather than predict. The mask enforces left-to-right generation, matching inference conditions.</p>
+<p>One more intuition for multi-head attention: heads specialise during training without being assigned roles — some track syntactic dependencies, some positional patterns, some rare-token copying. Pruning studies show many heads can be removed with little loss, yet the redundancy aids training. For product purposes, the actionable points remain cost and context management: attention is why long prompts are expensive, why retrieval beats stuffing, why position of evidence matters, and why streaming output hides decode latency. Mechanics explain the economics; that is the level a PM must command.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Attention(Q,K,V) = softmax(QKᵀ/√d_k)V; Q asks, K advertises, V delivers.</li>
+<li>Multi-head = parallel relationship types; causal mask = no future peeking.</li>
+<li>O(n²) prefill + KV-cache memory drive context economics.</li>
+<li>FlashAttention/GQA/sliding-window are cost optimisations with different trade-offs.</li>
+<li>Attention weights ≠ faithful explanations.</li>
 </ul></article><nav class='pager'><a href='0099-rnn-lstm-to-transformers-why-attention-won.html'>&larr; RNN/LSTM to Transformers (why attention won)</a><a class='next' href='0101-encoder-vs-decoder-vs-encoder-decoder-models.html'>encoder vs decoder vs encoder–decoder models &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
