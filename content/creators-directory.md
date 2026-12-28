@@ -9,7 +9,7 @@ LinkedIn creators worth following for interview preparation and study, researche
 
 > Honesty notes: profile links are given only where the exact profile URL appeared in a source; otherwise only the verified post link is shown and no profile URL was guessed from a post slug. `reported` means the author claims a question was asked — that claim is the author's, not independently verified. `curated` is the author's own list/framework; `practice` is a mock or worked example. Company attributions are author claims. Dates are search-index labels from 2026-12-28 unless a publish date was shown. Questions are paraphrased, not copied; nothing here is leaked material, and no creator is affiliated with this site.
 
-**91 creators** in this directory (AI PM: 31, PM: 34, FDPM / FDE: 26; a creator can appear in more than one category).
+**98 creators** in this directory (AI PM: 31, PM: 34, FDPM / FDE: 26; a creator can appear in more than one category).
 
 ## Seed authors first
 
@@ -218,3 +218,19 @@ LinkedIn creators worth following for interview preparation and study, researche
 - **Deloitte Palantir FDE role spec (not a creator)** — Foundry/AIP/Maven, pod delivery, vertical expertise, rapid GenAI prototyping with clients; gap: Palantir-stack FDE skills
   [Representative post](https://www.linkedin.com/jobs/view/forward-deployed-engineer-palantir-at-deloitte-4419866019) · study · Recruiting ends 12/31/2026 in snippet
 
+## LLM evaluation creators — Dec 2026 eval sweep (7)
+
+- **Sivaranjan A** — LLM evaluation patterns — golden dataset, LLM-as-judge, pairwise comparison, RAG triad, human review, online A/B, red-teaming and CI eval gates as lifecycle discipline.
+  [LinkedIn profile](https://in.linkedin.com/in/sivaaiexpert) · [Representative post](https://lnkd.in/p/dPzf5dbq) · study · practice-style discussion prompt; profile verified 2026-12-28
+- **Ravi Shankar Giri** — LLM evals for AI PMs — offline vs online, golden datasets, rubrics, human override/fallback rates and pre-ship checklists.
+  [Representative post](https://www.linkedin.com/posts/ravi-shankar-giri-3996b062_aiproductmanagement-llmevals-generativeai-activity-7501356475282399232-g41K) · study · practice-style
+- **Ayush Khare** — Defining AI success before launch — golden dataset first, three-layer correctness, confidence-based routing to human review, eval on every knowledge-base update.
+  [Representative post](https://www.linkedin.com/posts/97ayushkhare_aiproduct-productmanagement-aiagents-activity-7467912826188148736-wkJ2) · study · practice-style
+- **Sebastian Kielmann** — Pairwise comparison over 1–5 ratings — relative judgement reliability, both-bad option, randomised sides, one-sentence rubrics.
+  [Representative post](https://www.linkedin.com/posts/sebastian-kielmann-ai_stop-rating-answers-on-a-1-to-5-scale-compare-activity-7412455051560009728-eB6Y) · study · practice-style
+- **Lan Chu** — Evals for AI engineers synthesis — trace coding to saturation, binary over Likert judging, TPR/TNR and kappa calibration, CI/CD eval split.
+  [Representative post](https://www.linkedin.com/posts/lanchuhuong_i-just-finished-reading-evals-for-ai-engineers-activity-7537540661839826944-oL84) · study · practice-style
+- **Amit Mutreja** — Measuring success of an agentic coding product — verified completed jobs over activity metrics, agent product metric structure.
+  [Representative post](https://www.linkedin.com/posts/activity-7535662899428663296-0SGP) · interview · practice-style scenario
+- **Sanidhya Charan Srivastava** — Diagnostic RAG-eval questions — correct-but-unhelpful answers, retrieval precision, hallucination root-cause, metrics-vs-satisfaction ship decisions.
+  [Representative post](https://www.linkedin.com/posts/sanidhya-charan-srivastava-9aaab6215_you-will-see-80-of-questions-in-next-ai-activity-7474737187314429952-LNdL) · interview · practice-style
