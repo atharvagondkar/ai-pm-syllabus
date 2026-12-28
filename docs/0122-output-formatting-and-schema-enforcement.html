@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Output formatting and schema enforcement</span></nav><article><h1 id="output-formatting-and-schema-enforcement">Output formatting and schema enforcement</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Output formatting and schema enforcement</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 3,151 words · ~16 min read</div><article><h1 id="output-formatting-and-schema-enforcement">Output formatting and schema enforcement</h1>
 <blockquote>From prose to contracts: formats, validation layers, repair loops, and consumer design.</blockquote>
 <h2 id="thesis-what-this-is-and-why-it-decides-products">Thesis: what this is and why it decides products</h2>
 <p>Output formatting decides whether model output is a product surface or a parsing liability. The spectrum runs from free prose (human consumption), through templated formats (markdown, tables), to schema-enforced structured data (machine consumption). Each step trades expressiveness for reliability. The PM discipline is matching format to consumer: humans get readable structure with citations; systems get schemas with validators; hybrid surfaces get structured data rendered by code, never model-formatted numbers trusted raw. Enforcement layers — constrained decoding, parsers, semantic validators, repair retries, human review — convert probabilistic generation into a contract with measured failure rates per layer.</p>
@@ -631,8 +631,8 @@ card = render(decision=engine.decision,               # from system of record
 <p><strong>Q3: Markdown or JSON for a chat product?</strong> A: Templated prose for humans with structure validation and graceful rendering; structured fields where UI components or systems consume output. Hybrid: structured core rendered by code.</p>
 <p><strong>Q4: Repair loop design?</strong> A: Feed specific validation errors back, cap attempts, log failure classes, escalate persistent failures to humans or fallback paths.</p>
 <h2 id="practice-problems-with-solutions">Practice problems (with solutions)</h2>
-<p><strong>P1.</strong> Parse 99%, schema 98%, semantic 94%, business 99%. Consumable rate? <strong>Solution:</strong> \(0.99\times0.98\times0.94\times0.99\approx90.3\%\\) — layers multiply.</p>
-<p><strong>P2.</strong> Repair succeeds 80% per attempt; cap 2 attempts. Residual failure from 5% initial? <strong>Solution:</strong> \(5\%\times0.2^2=0.2\%\\) escalates, plus retry cost/latency on the 5%.</p>
+<p><strong>P1.</strong> Parse 99%, schema 98%, semantic 94%, business 99%. Consumable rate? <strong>Solution:</strong> \(0.99\times0.98\times0.94\times0.99\approx90.3\%\) — layers multiply.</p>
+<p><strong>P2.</strong> Repair succeeds 80% per attempt; cap 2 attempts. Residual failure from 5% initial? <strong>Solution:</strong> \(5\%\times0.2^2=0.2\%\) escalates, plus retry cost/latency on the 5%.</p>
 <p><strong>P3.</strong> Dates wrong-format in 4% of prose answers. Structural fix? <strong>Solution:</strong> ISO date field in schema, code renders locale format; model stops emitting display dates.</p>
 <p><strong>P4.</strong> Enum addition breaks downstream parser. Process fix? <strong>Solution:</strong> Contract versioning, consumer notification, regression suite including parser tests.</p>
 <h2 id="annotated-walkthrough-applying-this-under-review-pressure">Annotated walkthrough: applying this under review pressure</h2>

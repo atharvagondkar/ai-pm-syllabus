@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Context compression / summarisation</span></nav><article><h1 id="context-compression-summarisation">Context compression / summarisation</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Context compression / summarisation</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 3,070 words · ~15 min read</div><article><h1 id="context-compression-summarisation">Context compression / summarisation</h1>
 <blockquote>Shrinking working memory without losing decisions: extractive, abstractive, structured state.</blockquote>
 <h2 id="thesis-what-this-is-and-why-it-decides-products">Thesis: what this is and why it decides products</h2>
 <p>Long tasks outgrow context windows and budgets; compression keeps working memory usable by summarising history, extracting structured state, and discarding resolved detail. Done naively, compression silently drops the number, commitment, or constraint that mattered — errors that surface turns later as confident inconsistency. Done well, it is a designed state-management system: verbatim preservation of decisions and entities, fidelity-tested summaries for narrative, and explicit forgetting policies. The PM questions are what must never be lost, how fidelity is measured, and what the product does when compressed state and user memory disagree.</p>
@@ -633,7 +633,7 @@ def compress(history, state):
 <p><strong>Q4: When is compression a quality win, not just cost?</strong> A: Removing resolved threads and dead ends reduces distraction; designed state often beats raw history even when it fits.</p>
 <h2 id="practice-problems-with-solutions">Practice problems (with solutions)</h2>
 <p><strong>P1.</strong> Raw 18k tokens → compressed 1.9k. Ratio and cost implication? <strong>Solution:</strong> ~9.5x ratio; per-turn input cost falls roughly proportionally for history portion.</p>
-<p><strong>P2.</strong> Summary fidelity 95% per cycle, 6 cycles. Retained fidelity? <strong>Solution:</strong> \(0.95^6\approx74\%\\) if losses compound — incremental state avoids re-summarisation decay.</p>
+<p><strong>P2.</strong> Summary fidelity 95% per cycle, 6 cycles. Retained fidelity? <strong>Solution:</strong> \(0.95^6\approx74\%\) if losses compound — incremental state avoids re-summarisation decay.</p>
 <p><strong>P3.</strong> Amount in summary differs from backend. Architecture fix? <strong>Solution:</strong> Amounts live in validated structured state sourced from backend, never in prose summary.</p>
 <p><strong>P4.</strong> Users report assistant 'forgot' a commitment. Debugging path? <strong>Solution:</strong> Inspect state extraction logs and compression triggers; check commitment capture eval coverage.</p>
 <h2 id="annotated-walkthrough-applying-this-under-review-pressure">Annotated walkthrough: applying this under review pressure</h2>

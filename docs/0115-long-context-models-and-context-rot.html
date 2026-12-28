@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Long-context models and context rot</span></nav><article><h1 id="long-context-models-and-context-rot">Long-context models and context rot</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Long-context models and context rot</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 3,429 words · ~17 min read</div><article><h1 id="long-context-models-and-context-rot">Long-context models and context rot</h1>
 <blockquote>Advertised context vs usable context: lost-in-the-middle, distraction, and when retrieval still wins.</blockquote>
 <h2 id="thesis-what-this-is-and-why-it-decides-products">Thesis: what this is and why it decides products</h2>
 <p>Context windows grew from 4k to 1M+ tokens, tempting teams to stuff entire corpora into every prompt and skip retrieval. The catch is context rot: as input length grows, models miss information in the middle, get distracted by irrelevant passages, dilute instructions, and cost more per query with superlinear prefill latency. Advertised context is a capacity limit, often reached by stretching position encodings beyond training lengths; usable context — where accuracy holds on your tasks — is an empirical curve you must measure. Long context genuinely wins for whole-document reasoning, cross-referencing, and small static corpora with prefix caching. Retrieval wins for large, fresh, permissioned corpora. The PM skill is measuring the accuracy–length curve and choosing per workload, not per fashion.</p>
@@ -629,7 +629,7 @@ for fill in [8_000, 32_000, 64_000, 128_000]:
 <p><strong>Q3: How was this model's long context achieved, and why ask?</strong> A: Native training vs RoPE stretching vs sparse attention trade fidelity differently. Stretched windows accept input they cannot reliably use at depth; demand accuracy at 50/90% fill.</p>
 <p><strong>Q4: When would you stuff context deliberately?</strong> A: Small static corpus with prefix caching, whole-document synthesis/contradiction checks, low-volume prototypes — where global attention is the point and cost is bounded.</p>
 <h2 id="practice-problems-with-solutions">Practice problems (with solutions)</h2>
-<p><strong>P1.</strong> Stuff 150k tokens/query, 20k queries/month, USD 2/M input. Monthly input cost? <strong>Solution:</strong> \(150000\times20000\times2/10^6=\\) USD 6,000/month before output and retries.</p>
+<p><strong>P1.</strong> Stuff 150k tokens/query, 20k queries/month, USD 2/M input. Monthly input cost? <strong>Solution:</strong> \(150000\times20000\times2/10^6=\) USD 6,000/month before output and retries.</p>
 <p><strong>P2.</strong> Accuracy 94% at 16k fill, 83% at 128k. Design response? <strong>Solution:</strong> Cap working context near 16–32k via retrieval/compression; treat 128k as capacity, not usable context.</p>
 <p><strong>P3.</strong> Critical instruction ignored in long prompts. Two fixes? <strong>Solution:</strong> Move/repeat it at the end (recency edge) and prune distracting content; then re-measure instruction adherence by length.</p>
 <p><strong>P4.</strong> Corpus 80k tokens, static, 200 queries/day, prefix cache available. Stuff or retrieve? <strong>Solution:</strong> Stuff with caching likely wins on simplicity; verify accuracy at 80k fill and cache hit economics.</p>

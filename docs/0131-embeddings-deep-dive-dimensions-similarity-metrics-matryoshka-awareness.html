@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Embeddings deep dive</span></nav><article><h1 id="embeddings-deep-dive">Embeddings deep dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Embeddings deep dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 3,093 words · ~15 min read</div><article><h1 id="embeddings-deep-dive">Embeddings deep dive</h1>
 <blockquote>Dimensions, similarity metrics, Matryoshka truncation, quantisation, and embedding-model selection.</blockquote>
 <h2 id="thesis-what-this-is-and-why-it-decides-products">Thesis: what this is and why it decides products</h2>
 <p>Embeddings map text (and images, audio, code) to vectors where semantic similarity becomes geometry. Retrieval, clustering, classification, deduplication, and recommendation all inherit embedding quality. Deep-dive literacy for PMs: dimensionality trades quality against storage/latency, similarity metrics must match training, Matryoshka models allow truncation to smaller dimensions with graceful degradation, quantisation compresses vectors for scale, and domain/language fit dominates leaderboard scores. Embedding-model changes force full re-indexing — a migration to plan, not a config flip. Choose embeddings like infrastructure: evaluated on your retrieval tasks, costed at your corpus scale, versioned with your index.</p>
@@ -633,7 +633,7 @@ print("recall@10 full vs truncated:", recall_at_k(full), recall_at_k(small))
 <p><strong>Q3: Why not the largest embedding model?</strong> A: Diminishing recall gains versus storage/latency at scale; quantised/truncated configurations often match recall per gigabyte far better.</p>
 <p><strong>Q4: Embedding model change implications?</strong> A: Full re-embed and index rebuild; dual-index migration with recall comparison and cutover plan.</p>
 <h2 id="practice-problems-with-solutions">Practice problems (with solutions)</h2>
-<p><strong>P1.</strong> 10M chunks, 1536 dims, float32. Storage? <strong>Solution:</strong> \(10M\times1536\times4\approx61\\)GB before index overhead; int8 ~15GB.</p>
+<p><strong>P1.</strong> 10M chunks, 1536 dims, float32. Storage? <strong>Solution:</strong> \(10M\times1536\times4\approx61\)GB before index overhead; int8 ~15GB.</p>
 <p><strong>P2.</strong> Truncation 1024→128 loses 6 recall points; 1024→256 loses 1.2. Choice? <strong>Solution:</strong> 256 as first-pass tier; 128 too lossy unless rescoring recovers it — measure.</p>
 <p><strong>P3.</strong> Recall high overall, poor on near-duplicate policies. Diagnosis? <strong>Solution:</strong> Hard-negative discrimination weakness; domain fine-tuning with contrastive near-duplicates, reranking.</p>
 <p><strong>P4.</strong> Vectors unnormalised, index uses dot product, model trained for cosine. Effect? <strong>Solution:</strong> Magnitude contaminates ranking; normalise or switch metric, then re-evaluate recall.</p>

@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Vendor evaluation and bake-offs</span></nav><article><h1 id="vendor-evaluation-and-bake-offs">Vendor evaluation and bake-offs</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Vendor evaluation and bake-offs</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 3,211 words · ~16 min read</div><article><h1 id="vendor-evaluation-and-bake-offs">Vendor evaluation and bake-offs</h1>
 <blockquote>Running a fair, decision-grade bake-off: harness, TCO, contracts, and exit terms.</blockquote>
 <h2 id="thesis-what-this-is-and-why-it-decides-products">Thesis: what this is and why it decides products</h2>
 <p>A bake-off is a controlled experiment that ends in a contract: identical tasks, prompts, tools, and scoring across pinned candidate versions, judged on task success by segment, latency under load, cost per successful resolution, data terms, and exit provisions. Done well, it converts vendor marketing into evidence and negotiation leverage. Done poorly — different prompts per vendor, demo datasets, aggregate scores, no load test — it launders preference into false rigor. The PM owns the harness, the golden set, the decision criteria written before results arrive, and the contract terms (pinning, deprecation, price, data) that determine whether the winner stays a winner after signature.</p>
@@ -632,7 +632,7 @@ for v in vendors:
 <p><strong>Q3: What contract terms matter most?</strong> A: Version pinning, deprecation notice, data retention/residency/training-use, price protection, rate-limit commitments, exit and data export.</p>
 <p><strong>Q4: How do you prevent bake-off gaming?</strong> A: Private rotating holdout, blind scoring, identical harness, production-sample validation in pilot.</p>
 <h2 id="practice-problems-with-solutions">Practice problems (with solutions)</h2>
-<p><strong>P1.</strong> Weights: quality .5, cost .5. A quality 94 cost-score 60; B quality 92 cost-score 85. Winner? <strong>Solution:</strong> A: \(47+30=77\\); B: \(46+42.5=88.5\\). B wins; check sensitivity to quality weight.</p>
+<p><strong>P1.</strong> Weights: quality .5, cost .5. A quality 94 cost-score 60; B quality 92 cost-score 85. Winner? <strong>Solution:</strong> A: \(47+30=77\); B: \(46+42.5=88.5\). B wins; check sensitivity to quality weight.</p>
 <p><strong>P2.</strong> Golden set 300 cases, gap 1.5 points near 93%. Decision-grade? <strong>Solution:</strong> Interval half-width ~2.9 points; gap is noise. Enlarge set or decide on other criteria explicitly.</p>
 <p><strong>P3.</strong> Vendor refuses version pinning. Bake-off consequence? <strong>Solution:</strong> Score contract down, require regression-gate rights and deprecation notice, or gate out for regulated use.</p>
 <p><strong>P4.</strong> Pilot underperforms bake-off by 6 points. Hypotheses? <strong>Solution:</strong> Golden-set overfit, distribution shift, prompt/tool differences in production, segment mix change — diagnose by segment before blaming the model.</p>

@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Reranking and cross-encoders deep dive</span></nav><article><h1 id="reranking-and-cross-encoders-deep-dive">Reranking and cross-encoders deep dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Reranking and cross-encoders deep dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,525 words · ~13 min read</div><article><h1 id="reranking-and-cross-encoders-deep-dive">Reranking and cross-encoders deep dive</h1>
 <blockquote>Split page from 0134: precision stage design, candidate depth, latency/quality frontier.</blockquote>
 <h2 id="thesis-what-this-is-and-why-it-decides-products">Thesis: what this is and why it decides products</h2>
 <p>Rerankers rescore candidate chunks with joint query–document understanding, converting high-recall candidate sets into high-precision context. Cross-encoders dominate quality; late-interaction and LLM rerankers trade cost/latency differently. Candidate depth, model choice, and score thresholds tune the frontier. Reranking cannot recover recall misses — it is the precision stage after hybrid candidate generation.</p>

@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Contextual retrieval and compression deep dive</span></nav><article><h1 id="contextual-retrieval-and-compression-deep-dive">Contextual retrieval and compression deep dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Contextual retrieval and compression deep dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,550 words · ~13 min read</div><article><h1 id="contextual-retrieval-and-compression-deep-dive">Contextual retrieval and compression deep dive</h1>
 <blockquote>Split page from 0134: chunk contextualisation at indexing, evidence compression at query time.</blockquote>
 <h2 id="thesis-what-this-is-and-why-it-decides-products">Thesis: what this is and why it decides products</h2>
 <p>Contextual retrieval enriches chunks with document/section context before indexing so orphaned chunks match relevant queries; contextual compression extracts query-relevant spans after retrieval so generation sees signal-dense evidence. Anthropic reported large retrieval-failure reductions combining contextual embeddings, contextual BM25, and reranking. Both techniques trade indexing/query compute for quality and must be evaluated for fidelity — compression especially can drop qualifiers.</p>

@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Ingestion pipelines for RAG</span></nav><article><h1 id="ingestion-pipelines-for-rag">Ingestion pipelines for RAG</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Ingestion pipelines for RAG</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 3,100 words · ~16 min read</div><article><h1 id="ingestion-pipelines-for-rag">Ingestion pipelines for RAG</h1>
 <blockquote>Parsing, OCR, metadata, deduplication, freshness, deletions: where enterprise RAG actually succeeds.</blockquote>
 <h2 id="thesis-what-this-is-and-why-it-decides-products">Thesis: what this is and why it decides products</h2>
 <p>Ingestion is the unglamorous majority of RAG quality: parsing PDFs and Office documents without destroying structure, OCR for scans, table extraction, metadata and permission capture, deduplication and version supersession, freshness pipelines, and deletion propagation. Retrieval and generation get the demos; ingestion determines whether the right, current, authorised content exists in the index at all. Enterprise corpora are hostile — scanned contracts, nested tables, tracked changes, duplicate versions across drives — and every ingestion defect becomes a confident wrong answer downstream. Treat ingestion as a data product with quality metrics, SLOs, and owners, not a one-time script.</p>
@@ -635,7 +635,7 @@ for deleted in source.deleted_since(watermark):
 <p><strong>Q3: Freshness and deletion design?</strong> A: Change detection, incremental indexing, lag SLOs by source criticality; deletion propagation verified by canaries across index and caches.</p>
 <p><strong>Q4: Duplicate policy versions in index. Fix?</strong> A: Near-duplicate detection, canonical version selection, supersession links and retrieval filters on effective version.</p>
 <h2 id="practice-problems-with-solutions">Practice problems (with solutions)</h2>
-<p><strong>P1.</strong> Parse 95%, current 90%, authorised 98%, findable 92%. Answerable corpus? <strong>Solution:</strong> \(0.95\times0.90\times0.98\times0.92\approx77\%\\) before ranking/generation.</p>
+<p><strong>P1.</strong> Parse 95%, current 90%, authorised 98%, findable 92%. Answerable corpus? <strong>Solution:</strong> \(0.95\times0.90\times0.98\times0.92\approx77\%\) before ranking/generation.</p>
 <p><strong>P2.</strong> OCR confidence low on scanned contracts with amounts. Routing? <strong>Solution:</strong> Better OCR/document-AI, human review queue for low-confidence financial fields, confidence metadata on chunks.</p>
 <p><strong>P3.</strong> Policy updated, answers stale for a day. SLO design? <strong>Solution:</strong> Source-criticality freshness tiers; policy source minutes-level lag with alerts, not nightly batch.</p>
 <p><strong>P4.</strong> Deleted document still cited. Investigation? <strong>Solution:</strong> Deletion propagation across index/caches/derived stores; canary verification; audit trail.</p>

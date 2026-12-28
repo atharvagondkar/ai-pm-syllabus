@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Token budgeting and token economics (yield per token)</span></nav><article><h1 id="token-budgeting-and-token-economics-yield-per-token">Token budgeting and token economics (yield per token)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Token budgeting and token economics (yield per token)</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 3,198 words · ~16 min read</div><article><h1 id="token-budgeting-and-token-economics-yield-per-token">Token budgeting and token economics (yield per token)</h1>
 <blockquote>Unit economics of intelligence: budgets per component, caching, routing, and yield metrics.</blockquote>
 <h2 id="thesis-what-this-is-and-why-it-decides-products">Thesis: what this is and why it decides products</h2>
 <p>Tokens are the currency of LLM products: every instruction, chunk, tool schema, history turn, reasoning step, and output word is metered, priced, and latency-bearing. Token economics is therefore product economics — gross margin, pricing, and feasibility at scale are decided by tokens per successful outcome. Yield per token — quality or revenue gained per token spent — is the allocation metric across components competing for budget: system prompt vs evidence vs history vs reasoning vs output length. Teams that budget tokens per component, exploit caching, route by difficulty, and monitor cost per success build sustainable products; teams that discover token costs at scale rebuild under margin pressure.</p>
@@ -632,9 +632,9 @@ ledger.record(bundle_id, {
 <p><strong>Q3: Why price from p95 cost per success?</strong> A: Token spend is right-tailed (power users, loops, retries); mean-based pricing loses money on the tail that dominates cost.</p>
 <p><strong>Q4: Caching risks in finance?</strong> A: Stale answers served as current. TTLs, version keys tied to source updates, correctness audits alongside hit-rate metrics.</p>
 <h2 id="practice-problems-with-solutions">Practice problems (with solutions)</h2>
-<p><strong>P1.</strong> Task: 8k input (6k cached at 10% price), 600 output. Prices USD 2/8 per M. Cost? <strong>Solution:</strong> Uncached 2k: 0.004; cached 6k: \(6000\times0.2/10^6=0.0012\\); output \(600\times8/10^6=0.0048\\); total USD 0.01.</p>
+<p><strong>P1.</strong> Task: 8k input (6k cached at 10% price), 600 output. Prices USD 2/8 per M. Cost? <strong>Solution:</strong> Uncached 2k: 0.004; cached 6k: \(6000\times0.2/10^6=0.0012\); output \(600\times8/10^6=0.0048\); total USD 0.01.</p>
 <p><strong>P2.</strong> Component yield: evidence +3pt/2k tokens, history +0.2pt/6k. Allocation? <strong>Solution:</strong> Fund evidence, compress history to state; yield differs ~45x per token.</p>
-<p><strong>P3.</strong> Cost/success USD 0.041, price USD 0.09, volume 2M tasks. Gross contribution? <strong>Solution:</strong> \((0.09-0.041)\times2M=\\) USD 98,000 before fixed costs.</p>
+<p><strong>P3.</strong> Cost/success USD 0.041, price USD 0.09, volume 2M tasks. Gross contribution? <strong>Solution:</strong> \((0.09-0.041)\times2M=\) USD 98,000 before fixed costs.</p>
 <p><strong>P4.</strong> Router sends 60% to small model saving 80% on those; router errors cost 1pt success. Evaluate. <strong>Solution:</strong> Blended token saving ~48%; compare against error-cost increase by segment before shipping.</p>
 <h2 id="annotated-walkthrough-applying-this-under-review-pressure">Annotated walkthrough: applying this under review pressure</h2>
 <p>Imagine the design review where this topic is challenged by a sceptical stakeholder asking why the team should invest here rather than in a larger model. The strong answer walks the diagram stage by stage — Account tokens by component → Ablate for yield → Cache + route + prune → Budget with alerts → Price from cost/success — naming the metric watched at each stage (Cost per successful resolution by segment, Tokens by component p50/p95, Cache hit rate + stale-hit incidents), the failure that stage is known for, and the evidence that the current design controls it. It distinguishes what was measured from what was assumed, states the cost and latency consequences in per-success terms, and identifies the reopening conditions that would change the decision. Weak answers cite vendor benchmarks, demo quality, or aggregate scores without segment breakdowns. Preparing the strong answer in advance is not presentation polish; it is the forcing function that reveals missing instrumentation, unowned failure modes, and unpriced operating costs while they are still cheap to fix. Teams that can walk their system this way ship fewer surprises and defend roadmap choices with evidence when priorities compete.</p>

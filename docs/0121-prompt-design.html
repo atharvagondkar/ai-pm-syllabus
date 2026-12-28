@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Prompt design</span></nav><article><h1 id="prompt-design">Prompt design</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Prompt design</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 3,385 words · ~17 min read</div><article><h1 id="prompt-design">Prompt design</h1>
 <blockquote>Instructions, examples, structure: designing prompts as testable product artefacts, not incantations.</blockquote>
 <h2 id="thesis-what-this-is-and-why-it-decides-products">Thesis: what this is and why it decides products</h2>
 <p>A prompt is a program written in natural language for a probabilistic interpreter: role and task definition, context and evidence, constraints, examples, output contract, and failure behaviour. Prompt design is therefore engineering — versioned, evaluated, regression-tested — not wordsmithing by vibe. The highest-leverage moves are unglamorous: state the task and audience precisely, supply the evidence the answer must use, show examples of edge cases, specify output structure, define what to do when information is absent, and measure on a golden set before and after every change. Clever phrasing tricks decay with each model release; clear task specification, good examples, and grounded context compound.</p>
@@ -633,7 +633,7 @@ Repeat: evidence only; cite; handoff when insufficient."""
 <p><strong>Q3: How do you know a prompt change helped?</strong> A: Delta on a frozen golden set by segment, exceeding noise, with cost/latency impact — never three manual spot checks.</p>
 <p><strong>Q4: Why do negative instructions fail?</strong> A: They prime forbidden content and yield to paraphrase; positive scope specification plus guardrails and permissions enforce boundaries.</p>
 <h2 id="practice-problems-with-solutions">Practice problems (with solutions)</h2>
-<p><strong>P1.</strong> Prompt grows 500→2,500 tokens, 1M calls/month, USD 2/M input, no cache. Extra cost? <strong>Solution:</strong> \(2000\times1M\times2/10^6=\\) USD 4,000/month — justify with quality delta or enable prefix caching.</p>
+<p><strong>P1.</strong> Prompt grows 500→2,500 tokens, 1M calls/month, USD 2/M input, no cache. Extra cost? <strong>Solution:</strong> \(2000\times1M\times2/10^6=\) USD 4,000/month — justify with quality delta or enable prefix caching.</p>
 <p><strong>P2.</strong> Success 88%→89% on 300-case golden set. Ship? <strong>Solution:</strong> Interval ~±3.6 points; difference is noise. Enlarge set, pair cases, or decide on other criteria.</p>
 <p><strong>P3.</strong> Model ignores length limit. Responses? <strong>Solution:</strong> Template + example, schema fields with max length where supported, post-validation/truncation design; models approximate counts.</p>
 <p><strong>P4.</strong> Users paste instructions in documents that override system rules. Defence? <strong>Solution:</strong> Delimit documents as data, hierarchy-aware design, tool permissions in code, injection evals — prompt wording alone is insufficient.</p>

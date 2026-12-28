@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Query rewriting, HyDE, reranking, contextual retrieval</span></nav><article><h1 id="query-rewriting-hyde-reranking-contextual-retrieval">Query rewriting, HyDE, reranking, contextual retrieval</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Query rewriting, HyDE, reranking, contextual retrieval</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 3,085 words · ~15 min read</div><article><h1 id="query-rewriting-hyde-reranking-contextual-retrieval">Query rewriting, HyDE, reranking, contextual retrieval</h1>
 <blockquote>Query-side and ranking-side quality levers between raw search and generation. Split: 0134a–0134c.</blockquote>
 <h2 id="thesis-what-this-is-and-why-it-decides-products">Thesis: what this is and why it decides products</h2>
 <p>Between the user's raw question and the model's context sits a ranking pipeline that decides answer quality: query rewriting clarifies and expands intent, HyDE retrieves via hypothetical answers, hybrid search recalls candidates, rerankers impose precision, contextual retrieval enriches chunks so they match queries, and compression trims evidence to signal. Each lever trades latency and cost for recall or precision; applied blindly they add failure modes, applied with labelled evaluation they compound. This page maps the pipeline; split pages 0134a–0134c go deep on rewriting/HyDE, reranking, and contextual retrieval/compression.</p>
