@@ -7,7 +7,7 @@ order: 0
 
 AI Product Manager syllabus: product sense, ML/LLM fluency, evals, agents, strategy and forward-deployed PM — topic-by-topic lessons.
 
-**551 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**555 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Featured: How Transformers Work
 
@@ -20,7 +20,7 @@ Start here for the architecture behind every LLM — Q/K/V derivation, scaled do
 - **TRACK C — AI Engineering (builder track: your technical stand-out)** — 3 pages
 - **TRACK D — Fintech Domain and Regional Depth** — 33 pages
 - **TRACK E — Interview and Career Execution** — 35 pages
-- **Latest — Dec 2026 update** — 165 pages
+- **Latest — Dec 2026 update** — 169 pages
 
 ## How to use this
 
@@ -38,3 +38,13 @@ Start here for the architecture behind every LLM — Q/K/V derivation, scaled do
 ## LinkedIn creators directory
 
 Creators worth following for interview prep and study, with profile and representative-post links: [LinkedIn creators directory](creators-directory.html)
+
+## New — harness anatomy + AI-engineering videos (Dec 2026)
+
+- [Capability placement rule: memory vs skill vs protocol vs harness rule vs governed tool](0478-capability-placement-rule-memory-vs-skill-vs-protocol-vs-harness-rule-vs-governed-tool.html)
+- [Harness disclosure (HarnessCard) in model and vendor bake-offs: unconfounding model vs scaffold](0479-harness-disclosure-harnesscard-in-model-and-vendor-bake-offs-unconfounding-model-vs-scaffo.html)
+- [Anti-slop economics: review capacity, autonomy without accountability, and software-factory quality gates](0480-anti-slop-economics-review-capacity-autonomy-without-accountability-and-software-factory-q.html)
+- [Reflective optimization (GEPA) as a product lever: text-space improvement vs RL/fine-tuning, and optimizer governance](0481-reflective-optimization-gepa-as-a-product-lever-text-space-improvement-vs-rl-fine-tuning-a.html)
+
+Creators from these sweeps are in the [creators directory](creators-directory.html).
+<!-- seed10-11-bumped -->
