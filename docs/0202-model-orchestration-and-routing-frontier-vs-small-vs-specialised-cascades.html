@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Model orchestration and routing (frontier vs small vs specialised, cascades)</span></nav><article><h1 id="model-orchestration-and-routing-frontier-vs-small-vs-specialised-cascades">model orchestration and routing (frontier vs small vs specialised, cascades)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Model orchestration and routing (frontier vs small vs specialised, cascades)</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 1,544 words · ~8 min read</div><article><h1 id="model-orchestration-and-routing-frontier-vs-small-vs-specialised-cascades">model orchestration and routing (frontier vs small vs specialised, cascades)</h1>
 <blockquote>B9. AI strategy, economics and transformation [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Model orchestration and routing is the layer that decides, per request, which model or sequence of models handles it — frontier, small, specialised or deterministic — based on task difficulty, quality needs, latency, cost and risk. Cascades try cheap models first and escalate on low confidence; routers classify upfront; orchestrators decompose tasks across models and tools.</p>
