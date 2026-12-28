@@ -113,7 +113,7 @@ PM: decision/value/roadmap/stakeholders. DS: modelling/evaluation/experiments. M
 
 Proposal: churn model for retention offers. 2M users, churn 4%/month, save value USD 120/retained user, offer cost USD 15/targeted user, capacity 100k offers/month.
 
-1. Baseline random targeting 100k: expected churners targeted $100k\\times4\\%=4{,}000$; if offer saves 20% →800 retained ×120=96,000 value −1.5M offer cost = deeply negative. Offer economics need targeting precision.
+1. Baseline random targeting 100k: expected churners targeted $100k\times4\%=4{,}000$; if offer saves 20% →800 retained ×120=96,000 value −1.5M offer cost = deeply negative. Offer economics need targeting precision.
 2. Model top-100k precision (churn rate in targeted) must satisfy: precision×save-rate×120 >15 → precision >15/(0.2×120)=62.5%?? Wait save rate among would-churn targeted: value per targeted = precision×0.2×120=24×precision; break-even precision 62.5% — implausible. Reframe: cheaper offer, higher save value segment, or uplift modelling (target persuadables, not just likely churners).
 3. Feasibility spike discovers uplift framing: predict treatment effect, not churn probability. Target variable changes from y=churn to uplift τ(x)=P(retain|offer)−P(retain|no offer), needs experiment data.
 4. Timeline: data audit 2w, baseline/uplift experiment design 3w, pilot 6w incl. outcome window, productionise 4w overlapping — staged gates, kill if uplift economics fail.

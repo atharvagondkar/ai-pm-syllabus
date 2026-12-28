@@ -12,7 +12,7 @@ This lesson is written to expert depth for an AI product manager: intuition firs
 
 ## 1. Intuition and mental model
 
-Picture a sorting office with a confidence dial. The model does not know; it estimates $P(y\\mid x)$ and the business decides how much confidence an action requires. Declining a good customer and approving a fraudster are different errors with different prices, so the threshold is an economic choice. Multi-class classification is sorting into many bins; multi-label is tagging with several labels at once; ordinal classification respects order (low/medium/high risk). Framing errors — treating ordinal as nominal, multi-label as multi-class, or scoring when you needed ranking — cost more than algorithm choice.
+Picture a sorting office with a confidence dial. The model does not know; it estimates $P(y\mid x)$ and the business decides how much confidence an action requires. Declining a good customer and approving a fraudster are different errors with different prices, so the threshold is an economic choice. Multi-class classification is sorting into many bins; multi-label is tagging with several labels at once; ordinal classification respects order (low/medium/high risk). Framing errors — treating ordinal as nominal, multi-label as multi-class, or scoring when you needed ranking — cost more than algorithm choice.
 
 <svg viewBox="0 0 640 170" width="100%" height="auto" role="img" aria-label="Flow diagram: Features x to Score p(y|x) to Threshold by cost to Action &amp; feedback" style="max-width:640px;display:block;margin:1rem auto;color:inherit">
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
@@ -51,10 +51,10 @@ Precision/recall trade off via threshold; $F_1$ harmonic mean punishes imbalance
 
 ### Derivation / step-by-step reasoning
 
-1. Assume $y\\sim\\text{Bernoulli}(p(x))$ with log-odds linear in $x$; likelihood product over examples; negative log gives cross-entropy.
-2. Differentiate: $\\partial\\mathcal{L}/\\partial z = p-y$ where $z=w^\\top x+b$; chain rule gives gradient $(p-y)x$. Convex objective — global optimum, no local minima (unlike deep nets).
+1. Assume $y\sim\text{Bernoulli}(p(x))$ with log-odds linear in $x$; likelihood product over examples; negative log gives cross-entropy.
+2. Differentiate: $\partial\mathcal{L}/\partial z = p-y$ where $z=w^\top x+b$; chain rule gives gradient $(p-y)x$. Convex objective — global optimum, no local minima (unlike deep nets).
 3. Decision theory: expected cost of acting $=(1-p)C_{FP}$; of not acting $=pC_{FN}$; act when $p>C_{FP}/(C_{FP}+C_{FN})$. Threshold derived, not defaulted.
-4. Softmax derivation mirrors logistic with categorical likelihood; cross-entropy gradient $p_k-\\mathbf{1}[y=k]$.
+4. Softmax derivation mirrors logistic with categorical likelihood; cross-entropy gradient $p_k-\mathbf{1}[y=k]$.
 5. Calibration follows from proper scoring: cross-entropy minimised in expectation by true probabilities, so well-specified, well-trained models tend toward calibration — verify, don't assume.
 
 Notice what the derivation buys you as a PM. It tells you which quantities are estimated from data, which are chosen by you (thresholds, costs, hyperparameters, label definitions), and which are assumptions you are silently making about the world. In model reviews, separate those three buckets explicitly: arguments about data are settled with diagnostics, arguments about choices are settled with costs and strategy, and arguments about assumptions are settled with experiments or monitoring. Conflating them is how teams talk past each other for weeks.
@@ -113,10 +113,10 @@ Real inputs include classes never seen: new fraud type, new intent. Confidence t
 
 Credit pre-screen: 10,000 applicants, default base rate 5% (500). Model at threshold 0.2: TP=400 defaults caught, FN=100 missed, FP=900 good applicants declined, TN=8,600. Loss per missed default USD 4,000; profit per good approval USD 300.
 
-1. Precision $=400/1300=30.8\\%$; recall $=400/500=80\\%$; accuracy $=9000/10000=90\\%$; specificity $=8600/9500=90.5\\%$.
-2. Economics vs approve-all: approve-all loss $=500\\times4000=\\text{USD }2{,}000{,}000$, profit $9500\\times300=2{,}850{,}000$, net $850{,}000$.
-3. Model policy: approved good $8600\\times300=2{,}580{,}000$; missed-default loss $100\\times4000=400{,}000$; net $2{,}180{,}000$. Improvement USD 1.33M per 10k applicants.
-4. Optimal threshold from costs: decline if $p\\times4000>(1-p)\\times300$, i.e. $p>300/4300=7.0\\%$. Threshold 0.2 is too conservative — lowering toward 0.07 should raise net, verify on validation ROC/cost curve.
+1. Precision $=400/1300=30.8\%$; recall $=400/500=80\%$; accuracy $=9000/10000=90\%$; specificity $=8600/9500=90.5\%$.
+2. Economics vs approve-all: approve-all loss $=500\times4000=\text{USD }2{,}000{,}000$, profit $9500\times300=2{,}850{,}000$, net $850{,}000$.
+3. Model policy: approved good $8600\times300=2{,}580{,}000$; missed-default loss $100\times4000=400{,}000$; net $2{,}180{,}000$. Improvement USD 1.33M per 10k applicants.
+4. Optimal threshold from costs: decline if $p\times4000>(1-p)\times300$, i.e. $p>300/4300=7.0\%$. Threshold 0.2 is too conservative — lowering toward 0.07 should raise net, verify on validation ROC/cost curve.
 
 **Interpretation.** Classification value is computed in money at the operating threshold, with base rates explicit. AUC improvements that don't move the cost curve at feasible thresholds are academic.
 

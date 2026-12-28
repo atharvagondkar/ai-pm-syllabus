@@ -31,7 +31,7 @@ Supervised learning learns from a teacher with answers; RL learns from consequen
 
 $$G_t = \sum_{k=0}^{\infty} \gamma^k R_{t+k+1}, \qquad 0 \le \gamma < 1$$
 
-Discounted return: future rewards weighted by $\gamma^k$. $\gamma$ encodes horizon — $\gamma=0$ is myopic (bandit-like), $\gamma\\to1$ values the long term but makes learning harder and variance higher.
+Discounted return: future rewards weighted by $\gamma^k$. $\gamma$ encodes horizon — $\gamma=0$ is myopic (bandit-like), $\gamma\to1$ values the long term but makes learning harder and variance higher.
 
 $$V^\pi(s) = \mathbb{E}_\pi[G_t \mid S_t=s], \qquad Q^\pi(s,a) = \mathbb{E}_\pi[G_t \mid S_t=s, A_t=a]$$
 
@@ -53,8 +53,8 @@ Policy gradient (REINFORCE): increase probability of actions that preceded high 
 
 1. Model the problem as an MDP: states, actions, transition probabilities, rewards, discount. If transitions don't depend on actions, it is a bandit; if rewards are known labels, it is supervised.
 2. Value of a policy satisfies Bellman expectation equations — linear system in tabular case, approximated by neural nets (DQN) at scale.
-3. Optimality replaces expectation over next actions with max, giving Q-learning update: $Q \\leftarrow Q + \\alpha[R + \\gamma\\max_{a'}Q(S',a') - Q]$.
-4. Bandit regret analysis: UCB/Thompson sampling achieve $O(\\log T)$ regret vs $O(T)$ for fixed exploration — exploration must decay intelligently.
+3. Optimality replaces expectation over next actions with max, giving Q-learning update: $Q \leftarrow Q + \alpha[R + \gamma\max_{a'}Q(S',a') - Q]$.
+4. Bandit regret analysis: UCB/Thompson sampling achieve $O(\log T)$ regret vs $O(T)$ for fixed exploration — exploration must decay intelligently.
 5. Policy gradients differentiate expected return via log-derivative trick; baselines/advantage reduce variance; PPO clips updates for stability — the recipe behind RLHF.
 
 Notice what the derivation buys you as a PM. It tells you which quantities are estimated from data, which are chosen by you (thresholds, costs, hyperparameters, label definitions), and which are assumptions you are silently making about the world. In model reviews, separate those three buckets explicitly: arguments about data are settled with diagnostics, arguments about choices are settled with costs and strategy, and arguments about assumptions are settled with experiments or monitoring. Conflating them is how teams talk past each other for weeks.
@@ -113,10 +113,10 @@ Long horizons with sparse reward (retention at day 90) make learning slow and at
 
 Bandit: two headlines, unknown CTRs. After 100 pulls each: A clicked 12 (12%), B clicked 8 (8%). Total pulls $t=200$, UCB constant $c=1$.
 
-1. Bonus each: $\\sqrt{\\ln 200/100} = \\sqrt{5.30/100} = 0.230$. UCB A $=0.12+0.23=0.35$; B $=0.08+0.23=0.31$. Pull A next — but bonus dominates because $c=1$ is large relative to CTR scale; in practice scale $c$ to reward range.
+1. Bonus each: $\sqrt{\ln 200/100} = \sqrt{5.30/100} = 0.230$. UCB A $=0.12+0.23=0.35$; B $=0.08+0.23=0.31$. Pull A next — but bonus dominates because $c=1$ is large relative to CTR scale; in practice scale $c$ to reward range.
 2. Greedy would pull A forever and never learn if B is actually better for a segment; epsilon-greedy (10% random) wastes 10% of traffic forever, regret linear in $T$.
-3. If true CTRs are A=10%, B=12%: greedy locking onto A loses 2% of clicks indefinitely. UCB's bonus for B grows as $\\ln t$ while A's shrinks with pulls, forcing re-exploration until evidence resolves.
-4. Regret framing: each pull of suboptimal arm costs $\\Delta=0.02$ expected clicks; good algorithms keep total regret $O(\\log T)$, i.e. exploration cost grows slowly while exploitation dominates.
+3. If true CTRs are A=10%, B=12%: greedy locking onto A loses 2% of clicks indefinitely. UCB's bonus for B grows as $\ln t$ while A's shrinks with pulls, forcing re-exploration until evidence resolves.
+4. Regret framing: each pull of suboptimal arm costs $\Delta=0.02$ expected clicks; good algorithms keep total regret $O(\log T)$, i.e. exploration cost grows slowly while exploitation dominates.
 
 **Interpretation.** Bandits formalise a universal PM trade-off: information has value, exploration has cost, and optimal exploration decays with evidence. Fixed 50/50 A/B tests and pure greedy personalisation are both special cases — usually suboptimal ones.
 

@@ -31,7 +31,7 @@ Library analogy: query is your question, keys are book spine labels, values are 
 
 $$\text{Attention}(Q,K,V)=\text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}+M\right)V$$
 
-Scaled dot-product with mask $M$ (causal/padding $-\infty$ entries). Scaling $1/\\sqrt{d_k}$ prevents dot products growing with dimension, softmax saturating, gradients vanishing.
+Scaled dot-product with mask $M$ (causal/padding $-\infty$ entries). Scaling $1/\sqrt{d_k}$ prevents dot products growing with dimension, softmax saturating, gradients vanishing.
 
 $$Q=XW_Q,\quad K=XW_K,\quad V=XW_V$$
 
@@ -43,7 +43,7 @@ Parallel heads different subspaces/relations; output projection mixes. Head coun
 
 $$\alpha_{ij}=\frac{\exp(q_i^\top k_j/\sqrt{d_k})}{\sum_{j'}\exp(q_i^\top k_{j'}/\sqrt{d_k})}, \qquad o_i=\sum_j\alpha_{ij}v_j$$
 
-Per-token attention weights sum 1 over allowed positions; output convex combination values. Causal mask restricts $j\\le i$ generation.
+Per-token attention weights sum 1 over allowed positions; output convex combination values. Causal mask restricts $j\le i$ generation.
 
 $$\text{KV cache size}\approx 2\times L\times T\times d_{kv}\times\text{bytes}\times\text{batch}$$
 
@@ -51,7 +51,7 @@ Autoregressive inference caches keys/values per layer/token; memory grows contex
 
 ### Derivation / step-by-step reasoning
 
-1. Dot product variance: q,k components unit variance independent → dot variance $d_k$, std $\\sqrt{d_k}$; scaling restores unit variance, softmax gradients healthy.
+1. Dot product variance: q,k components unit variance independent → dot variance $d_k$, std $\sqrt{d_k}$; scaling restores unit variance, softmax gradients healthy.
 2. Softmax weights differentiable selection; gradient flows queries/keys/values jointly learning routing + content.
 3. Causal mask derivation generation: position i cannot attend future or next-token prediction leaks answer; training parallel with mask, inference sequential with KV cache.
 4. Positional schemes: sinusoidal absolute, learned absolute, relative biases, RoPE rotates q/k by position encoding relative distance in dot product — length extrapolation properties differ.
@@ -116,7 +116,7 @@ One query q=(1,0), keys k1=(1,0), k2=(0,1), k3=(1,1), d_k=2. Values v1=(10,0), v
 1. Scores q·k/√2: [0.707, 0, 0.707]. Softmax: exp = [2.028,1,2.028], sum5.056, weights [0.401,0.198,0.401].
 2. Output $=0.401(10,0)+0.198(0,10)+0.401(10,10)=(8.02,5.99)$. Soft blend, strongest matching keys dominate but irrelevant k2 still 19.8% — softmax never exact zero without mask/sparsity.
 3. Causal mask if query position2, k3 future masked: weights renormalise [0.67,0.33,0], output (6.7,3.3). Mask changes distribution, not just zeros term.
-4. KV cache: L=32,T=8192,d_kv=1024,fp16 2bytes,batch8: $2\\times32\\times8192\\times1024\\times2\\times8\\approx8.6$GB. Serving memory arithmetic explicit.
+4. KV cache: L=32,T=8192,d_kv=1024,fp16 2bytes,batch8: $2\times32\times8192\times1024\times2\times8\approx8.6$GB. Serving memory arithmetic explicit.
 
 **Interpretation.** Attention arithmetic is simple; system consequences — masking, position, cache, cost, position bias — determine product behaviour.
 

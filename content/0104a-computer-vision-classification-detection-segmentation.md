@@ -123,7 +123,7 @@ Detection: predicted box area100, ground truth100, intersection70, union130. Cla
 
 1. IoU $=70/130=0.538$: TP at IoU0.5 threshold, FN+FP at IoU0.75 strict localisation. Product tolerance decides threshold relevance.
 2. mAP mean $(0.92+0.78+0.55)/3=0.75$ hides cyclist weakness safety-critical; per-class operating decisions/thresholds/data investment targeted cyclist.
-3. Dice $=2\\times850/(1000+900)=1700/1900=0.895$; IoU mask $=850/(1000+900-850)=850/1050=0.810$. Dice numerically higher, report metric definition.
+3. Dice $=2\times850/(1000+900)=1700/1900=0.895$; IoU mask $=850/(1000+900-850)=850/1050=0.810$. Dice numerically higher, report metric definition.
 4. Latency: preprocess5ms inference25ms NMS3ms =33ms/frame ≈30FPS edge target; resolution increase accuracy vs FPS/power measured device.
 
 **Interpretation.** Vision quality granularity, IoU strictness, class/condition slices, latency/power target device — aggregate mAP alone insufficient product evidence.

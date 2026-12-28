@@ -35,11 +35,11 @@ Precision conditions on predicted positive; recall on actual positive. Specifici
 
 $$F_1=\frac{2PR}{P+R}=\frac{2TP}{2TP+FP+FN}, \qquad F_\beta=\frac{(1+\beta^2)PR}{\beta^2 P+R}$$
 
-F1 harmonic mean punishes imbalance; count form shows FP and FN weighted equally. $F_\\beta$ with $\\beta>1$ weights recall more (screening), $\\beta<1$ precision more (auto-action).
+F1 harmonic mean punishes imbalance; count form shows FP and FN weighted equally. $F_\beta$ with $\beta>1$ weights recall more (screening), $\beta<1$ precision more (auto-action).
 
 $$\text{Precision}=\frac{\text{TPR}\cdot\pi}{\text{TPR}\cdot\pi+\text{FPR}\cdot(1-\pi)}$$
 
-Bayes form with prevalence $\\pi$: precision collapses as prevalence falls even at fixed TPR/FPR. Base-rate arithmetic every stakeholder must see.
+Bayes form with prevalence $\pi$: precision collapses as prevalence falls even at fixed TPR/FPR. Base-rate arithmetic every stakeholder must see.
 
 $$\text{Expected cost}=C_{FN}\cdot FN+C_{FP}\cdot FP+C_{TP}\cdot TP+\dots$$
 
@@ -113,8 +113,8 @@ Precision@k, recall@k for top-k lists; graded relevance needs NDCG (lesson 0083c
 
 Screening: 100,000 cases, prevalence 0.5% (500 positives). Threshold A: TP=450, FP=1,950. Threshold B (stricter): TP=350, FP=350. FN cost USD 1,000, FP cost USD 20.
 
-1. A: precision $=450/2400=18.75\\%$, recall $=450/500=90\\%$, F1 $=2(0.1875)(0.9)/(1.0875)=0.310$. Cost $=50\\times1000+1950\\times20=50{,}000+39{,}000=89{,}000$.
-2. B: precision $=350/700=50\\%$, recall $=70\\%$, F1 $=2(0.5)(0.7)/1.2=0.583$. Cost $=150\\times1000+350\\times20=150{,}000+7{,}000=157{,}000$.
+1. A: precision $=450/2400=18.75\%$, recall $=450/500=90\%$, F1 $=2(0.1875)(0.9)/(1.0875)=0.310$. Cost $=50\times1000+1950\times20=50{,}000+39{,}000=89{,}000$.
+2. B: precision $=350/700=50\%$, recall $=70\%$, F1 $=2(0.5)(0.7)/1.2=0.583$. Cost $=150\times1000+350\times20=150{,}000+7{,}000=157{,}000$.
 3. F1 prefers B; cost prefers A by USD 68,000 — because FN costs 50x FP, recall matters far more than F1 assumes. $F_2$ check: A $=5PR/(4P+R)=5(0.16875)/(0.75+0.9)=0.511$; B $=5(0.35)/(2+0.7)=0.648$ — even F2 prefers B; explicit cost wins as decision criterion.
 4. Prevalence halved to 0.25% at threshold A rates (TPR .9, FPR 1950/99500≈1.96%): TP≈225, FP≈1,955, precision≈10.3%. Same model, precision nearly halved.
 

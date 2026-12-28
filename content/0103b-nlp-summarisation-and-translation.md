@@ -113,7 +113,7 @@ Human post-edit time/quality vs from-scratch; reviewer tooling source alignment/
 
 Meeting summary evaluation: output 12 claims, 10 supported, 2 unsupported (invented deadline, wrong owner). Source key points 15, retained 11. ROUGE-2 0.42. Translation BLEU 38, COMET high, terminology errors 3/100 terms.
 
-1. Faithfulness $=10/12=83.3\\%$; coverage $=11/15=73.3\\%$. ROUGE 0.42 alone hides invented deadline — claim metrics gate launch for operational summaries.
+1. Faithfulness $=10/12=83.3\%$; coverage $=11/15=73.3\%$. ROUGE 0.42 alone hides invented deadline — claim metrics gate launch for operational summaries.
 2. Omission analysis: retained points miss budget exception and risk caveat — key-point weighting by importance, not count alone; rubric severity scoring.
 3. Translation terminology 97% accuracy; finance terms glossary constraint + post-edit sampling; BLEU corpus screening, human adequacy/fluency rubric decisive.
 4. Workflow: reviewer verification time with citations/highlighting 4 min vs 9 min without; automation value includes tooling, not model alone.

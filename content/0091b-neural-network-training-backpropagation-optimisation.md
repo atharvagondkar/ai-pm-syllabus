@@ -31,11 +31,11 @@ Imagine descending a foggy mountain by feeling slope underfoot: gradient points 
 
 $$\theta_{t+1}=\theta_t-\eta\nabla_\theta\mathcal{L}_{\text{batch}}(\theta_t)$$
 
-SGD update: learning rate $\\eta$ critical — too large diverges/oscillates, too small crawls. Schedules: warmup, cosine decay, step decay; LR range test finds scale.
+SGD update: learning rate $\eta$ critical — too large diverges/oscillates, too small crawls. Schedules: warmup, cosine decay, step decay; LR range test finds scale.
 
 $$\frac{\partial\mathcal{L}}{\partial W^{(l)}}=\delta^{(l)}(h^{(l-1)})^\top, \qquad \delta^{(l)}=\left(W^{(l+1)\top}\delta^{(l+1)}\right)\odot\phi'(z^{(l)})$$
 
-Backprop recursion: error signal $\\delta$ propagates backward through transposed weights and activation derivatives. Vanishing/exploding gradients when products of derivatives shrink/grow across layers.
+Backprop recursion: error signal $\delta$ propagates backward through transposed weights and activation derivatives. Vanishing/exploding gradients when products of derivatives shrink/grow across layers.
 
 $$m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,\quad v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2,\quad \theta\leftarrow\theta-\eta\frac{\hat{m}_t}{\sqrt{\hat{v}_t}+\epsilon}$$
 
@@ -113,9 +113,9 @@ Pretrained weights + low LR adaptation: data/compute efficient, catastrophic for
 
 Single neuron: x=2, w=0.5, b=0, target y=1, prediction sigmoid(wx+b), cross-entropy loss. Learning rate 0.1. Then scale: model 100M params, train 10B tokens.
 
-1. z=1.0, p=σ(1)=0.731. Loss $=-\\log0.731=0.313$. Gradient $\\partial\\mathcal{L}/\\partial z=p-y=-0.269$; $\\partial\\mathcal{L}/\\partial w=(p-y)x=-0.538$.
-2. Update $w\\leftarrow0.5-0.1(-0.538)=0.554$. New z=1.108, p=0.752, loss 0.285. One step, loss down — gradient descent in miniature; backprop generalises to millions of weights.
-3. Compute estimate: training FLOPs ≈$6\\times\\text{params}\\times\\text{tokens}=6\\times10^8\\times10^{10}=6\\times10^{18}$ FLOPs. At $10^{14}$ effective FLOP/s per GPU → 60,000 s ≈16.7 GPU-hours single run, before tuning/failures multiplier.
+1. z=1.0, p=σ(1)=0.731. Loss $=-\log0.731=0.313$. Gradient $\partial\mathcal{L}/\partial z=p-y=-0.269$; $\partial\mathcal{L}/\partial w=(p-y)x=-0.538$.
+2. Update $w\leftarrow0.5-0.1(-0.538)=0.554$. New z=1.108, p=0.752, loss 0.285. One step, loss down — gradient descent in miniature; backprop generalises to millions of weights.
+3. Compute estimate: training FLOPs ≈$6\times\text{params}\times\text{tokens}=6\times10^8\times10^{10}=6\times10^{18}$ FLOPs. At $10^{14}$ effective FLOP/s per GPU → 60,000 s ≈16.7 GPU-hours single run, before tuning/failures multiplier.
 4. Batch/LR: batch 32→256 (8x) typically LR scale ~sqrt/linear with warmup; steps per epoch fall 8x; wall-clock vs generalisation trade-off measured, not assumed.
 
 **Interpretation.** Training is arithmetic plus diagnostics: gradient steps, compute budget, curves. PMs who can estimate these run credible ML timelines.

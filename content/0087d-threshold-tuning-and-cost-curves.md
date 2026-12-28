@@ -54,7 +54,7 @@ Cost-curve curvature at optimum measures sensitivity. Flat optimum: threshold ch
 1. Derive t* from expected costs; extend with TP benefit/TN value terms: general form uses cost differences $(C_{FP}-C_{TN})/[(C_{FP}-C_{TN})+(C_{FN}-C_{TP})]$.
 2. Sweep threshold on validation, compute cost curve with bootstrap CI; choose optimum, check flatness and segment-level optima divergence.
 3. Capacity variant: sort by expected value descending, cumulative net value curve; optimal B where marginal value crosses review cost.
-4. Band policy: review zone where expected error cost exceeds review cost: $\\min(pC_{FN},(1-p)C_{FP})>C_{review}$ defines band boundaries.
+4. Band policy: review zone where expected error cost exceeds review cost: $\min(pC_{FN},(1-p)C_{FP})>C_{review}$ defines band boundaries.
 5. Sensitivity: vary prevalence, costs ±50%, recompute t*; report range and decision stability; choose robust threshold under uncertainty (minimax regret if stakes high).
 
 Notice what the derivation buys you as a PM. It tells you which quantities are estimated from data, which are chosen by you (thresholds, costs, hyperparameters, label definitions), and which are assumptions you are silently making about the world. In model reviews, separate those three buckets explicitly: arguments about data are settled with diagnostics, arguments about choices are settled with costs and strategy, and arguments about assumptions are settled with experiments or monitoring. Conflating them is how teams talk past each other for weeks.
@@ -113,9 +113,9 @@ Cost/prevalence estimates uncertain; choose threshold minimising maximum regret 
 
 Fraud review: FN cost USD 500 (fraud loss), FP cost USD 15 (review+friction), calibrated scores. Review capacity 1,000/day; volume 200,000/day, prevalence 0.3% (600 fraud/day).
 
-1. Cost-optimal $t^*=15/(15+500)=2.9\\%$. Flagging cases with ≥2.9% fraud probability is expected-value positive — far below naive 50%.
+1. Cost-optimal $t^*=15/(15+500)=2.9\%$. Flagging cases with ≥2.9% fraud probability is expected-value positive — far below naive 50%.
 2. At t=2.9% suppose TPR 92%, FPR 1.2%: TP=552, FP=0.012×199,400≈2,393, flags≈2,945/day > capacity 1,000. Capacity binds before cost optimum.
-3. Capacity policy: rank by expected value $p\\times\\text{amount}$ (stakes vary), review top 1,000. Effective threshold floats ~ where 1,000th case sits; precision@1000 and value captured reported daily.
+3. Capacity policy: rank by expected value $p\times\text{amount}$ (stakes vary), review top 1,000. Effective threshold floats ~ where 1,000th case sits; precision@1000 and value captured reported daily.
 4. Band variant: auto-block p≥80% (precision high, review wasteful), review 2.9–80% by expected value within capacity, pass below. Automation rate and overturn rate monitored.
 5. Sensitivity: FN cost USD 250–1,000 → t* range 5.7%–1.5%. Capacity binds across range, so decision robust: invest in ranking quality/capacity, not threshold decimal.
 

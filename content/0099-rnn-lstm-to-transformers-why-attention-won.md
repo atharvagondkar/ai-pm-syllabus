@@ -35,7 +35,7 @@ Vanilla RNN recurrence: same weights each step, hidden state summary of history.
 
 $$f_t=\sigma(W_f[h_{t-1},x_t]),\ i_t=\sigma(W_i[\cdot]),\ o_t=\sigma(W_o[\cdot])$$
 
-LSTM gates: forget/input/output sigmoids control cell state $c_t=f_t\\odot c_{t-1}+i_t\\odot\\tilde{c}_t$, $h_t=o_t\\odot\\tanh(c_t)$. Additive cell path preserves gradients/information longer.
+LSTM gates: forget/input/output sigmoids control cell state $c_t=f_t\odot c_{t-1}+i_t\odot\tilde{c}_t$, $h_t=o_t\odot\tanh(c_t)$. Additive cell path preserves gradients/information longer.
 
 $$\text{Attention}(Q,K,V)=\text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}\right)V$$
 
@@ -114,7 +114,7 @@ Transformer loss predictably improves params/data/compute (Chinchilla compute-op
 Sequence T=1024, d=512. Compare RNN serial steps, attention matrix size, gradient path.
 
 1. RNN: 1024 sequential steps, each matmul d²=262k multiply-adds approx; wall-clock serial dependency dominates despite modest FLOPs.
-2. Attention: score matrix $1024\\times1024=1{,}048{,}576$ entries/head/layer; QK^T FLOPs approx $T^2d=537M$ per head-set equivalent — parallel matmul GPU-efficient, memory quadratic.
+2. Attention: score matrix $1024\times1024=1{,}048{,}576$ entries/head/layer; QK^T FLOPs approx $T^2d=537M$ per head-set equivalent — parallel matmul GPU-efficient, memory quadratic.
 3. Gradient path token1→token1024: RNN 1023 Jacobian multiplications; attention direct edge 1 step (plus layers). Long-range learning qualitatively easier.
 4. T=128k context: attention matrix 16.4B entries naive — FlashAttention tiling, KV cache, sparse/linear methods, context engineering required; quadratic price explicit.
 

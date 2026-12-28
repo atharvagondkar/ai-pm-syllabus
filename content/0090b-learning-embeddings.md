@@ -39,7 +39,7 @@ Matrix factorisation for recommenders: user/item embeddings reconstruct observed
 
 $$\mathcal{L}_{\text{InfoNCE}}=-\log\frac{\exp(\mathrm{sim}(z,z^+)/\tau)}{\sum_j\exp(\mathrm{sim}(z,z_j)/\tau)}$$
 
-Contrastive loss with temperature $\\tau$: positive pair vs in-batch negatives. Small $\\tau$ sharpens focus on hard negatives; batch size/negative quality drive representation quality.
+Contrastive loss with temperature $\tau$: positive pair vs in-batch negatives. Small $\tau$ sharpens focus on hard negatives; batch size/negative quality drive representation quality.
 
 $$P(\text{relevant}\mid q,d)=\sigma(u_q^\top v_d + b)$$
 
@@ -51,7 +51,7 @@ Triplet loss with margin $m$: anchor closer to positive than negative by margin.
 
 ### Derivation / step-by-step reasoning
 
-1. SGNS derivation: logistic classification of real vs noise pairs; optimum $u_w^\\top v_c=\\text{PMI}(w,c)-\\log K$ — embeddings factorise pointwise mutual information.
+1. SGNS derivation: logistic classification of real vs noise pairs; optimum $u_w^\top v_c=\text{PMI}(w,c)-\log K$ — embeddings factorise pointwise mutual information.
 2. MF alternating least squares: fix items solve users (ridge regression), fix users solve items; SGD variant for implicit feedback (ALS-WR).
 3. InfoNCE as mutual-information lower bound / N-way classification; gradient weights negatives by softmax probability — hard negatives dominate automatically.
 4. Hard-negative mining loop: retrieve with current model/BM25, label non-relevant top results as negatives, retrain — iterative sharpening, watch false negatives.
@@ -113,7 +113,7 @@ Language, catalogue, behaviour drift; embedding model updates require re-embeddi
 
 Dual-encoder fine-tune: 50,000 query–document positive pairs, in-batch negatives batch 128, temperature 0.05. Similarities: positive cosine 0.80, hardest negative 0.75, typical negative 0.20.
 
-1. Logits sim/τ: positive 16, hard negative 15, typical 4. Softmax denominator dominated by positive+hard negative: $e^{16}$ vs $e^{15}$ ratio e≈2.72; loss $\\approx-\\log(2.72/3.72)=0.313$. Gradient focuses on separating hard negative — desired.
+1. Logits sim/τ: positive 16, hard negative 15, typical 4. Softmax denominator dominated by positive+hard negative: $e^{16}$ vs $e^{15}$ ratio e≈2.72; loss $\approx-\log(2.72/3.72)=0.313$. Gradient focuses on separating hard negative — desired.
 2. Temperature 0.5 instead: logits 1.6, 1.5, 0.4; softmax softer, loss higher, gradient spread across easy negatives — less fine discrimination.
 3. Batch 128 gives 127 in-batch negatives per query free; hard-negative mining adds retrieved-but-irrelevant documents batch may miss.
 4. Evaluation: judged 500 queries recall@10 pretrained 0.62 → fine-tuned 0.74; check segment/language slices and general-query regression before shipping; re-embed corpus cost priced.

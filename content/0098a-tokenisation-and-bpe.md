@@ -114,7 +114,7 @@ Shorter tokenisation of prompts/documents fits more context, lower cost/latency.
 Toy corpus word frequencies: 'low'×5, 'lower'×2, 'newest'×6, 'widest'×3, characters split with end marker. BPE merges illustrate. Production: English doc 10,000 words fertility 1.3; Hindi doc same meaning fertility 3.2. Context 128k tokens.
 
 1. Initial pairs: e-s in newest/widest frequent (6+3=9), l-o in low/lower (7), etc. First merges capture common substrings 'es', then 'est', 'low', progressively forming frequent subwords. Rare 'widest' shares 'est' suffix token — morphological sharing.
-2. English tokens $=10{,}000\\times1.3=13{,}000$. Hindi tokens $=32{,}000$ for equivalent content: 2.46x cost, context fits 2.46x less content. Pricing/fairness implication quantified.
+2. English tokens $=10{,}000\times1.3=13{,}000$. Hindi tokens $=32{,}000$ for equivalent content: 2.46x cost, context fits 2.46x less content. Pricing/fairness implication quantified.
 3. Vocabulary: V=100k, d=2048 embedding params $=204.8$M; tied output head saves duplicate matrix. Larger V shortens sequences but parameter/memory cost real.
 4. Number '1234567' tokenised [123,456,7] or [1234,567] depending tokeniser; arithmetic alignment inconsistent — digit-wise formatting/tool use for financial calculation.
 

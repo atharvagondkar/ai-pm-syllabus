@@ -113,9 +113,9 @@ Fraud/abuse actors probe and adapt to model/policy; drift is opponent strategy. 
 
 Score PSI bins expected [50%,30%,20%], actual [35%,35%,30%]. Fraud prevalence rises 0.2%→0.6% attack wave; TPR/FPR stable 80%/1%.
 
-1. PSI $=(0.35-0.50)\\ln(0.35/0.50)+(0.35-0.30)\\ln(0.35/0.30)+(0.30-0.20)\\ln(0.30/0.20)$
+1. PSI $=(0.35-0.50)\ln(0.35/0.50)+(0.35-0.30)\ln(0.35/0.30)+(0.30-0.20)\ln(0.30/0.20)$
 2. $=(-0.15)(-0.357)+(0.05)(0.154)+(0.10)(0.405)=0.0535+0.0077+0.0405=0.102$ — moderate drift threshold; investigate segment/cause, not automatic retrain.
-3. Precision before: $\\frac{0.8\\times0.002}{0.8\\times0.002+0.01\\times0.998}=13.8\\%$. During attack prevalence 0.6%: $\\frac{0.0048}{0.0048+0.00994}=32.6\\%$. Precision improves, flag volume surges — capacity crisis, not model failure.
+3. Precision before: $\frac{0.8\times0.002}{0.8\times0.002+0.01\times0.998}=13.8\%$. During attack prevalence 0.6%: $\frac{0.0048}{0.0048+0.00994}=32.6\%$. Precision improves, flag volume surges — capacity crisis, not model failure.
 4. Diagnosis sequence: check pipeline deploys/schema, segment mix (new channel?), seasonality, attack indicators, then label-confirmed performance on matured cohort.
 
 **Interpretation.** Drift statistics trigger diagnosis, not automatic retraining. Cause determines cure; wrong cure wastes money or entrenches bugs.

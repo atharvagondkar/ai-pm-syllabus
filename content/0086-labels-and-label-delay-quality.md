@@ -52,7 +52,7 @@ Maturity-adjusted prevalence: restrict denominator to fully-matured rows, or wei
 ### Derivation / step-by-step reasoning
 
 1. Define label spec: event, window, source, exclusions, handling of ambiguous/censored cases; version it like API.
-2. Model delay distribution: fraction of positives observed by age $a$, $F(a)$; recent cohorts' observed prevalence $\\approx\\pi F(a)$ — correct or wait.
+2. Model delay distribution: fraction of positives observed by age $a$, $F(a)$; recent cohorts' observed prevalence $\approx\pi F(a)$ — correct or wait.
 3. Estimate noise via double-labelling/adjudication sample; kappa and per-class agreement locate taxonomy ambiguity.
 4. Handle selective labels: exploration samples, propensity weighting, reject-inference models, bureau/external outcomes — each with assumptions stated.
 5. Evaluate on matured cohorts only, or maturity-weighted; report label maturity alongside every performance number.
@@ -113,7 +113,7 @@ Guidelines, training, QA sampling, adjudication, throughput/cost per label, vend
 
 Fraud labels: chargebacks confirm 50% of fraud by day 30, 80% by day 60, 95% by day 90. True fraud rate 0.20%. Team trains on transactions up to yesterday, labels as observed today; evaluates last week's model today.
 
-1. Recent cohort observed prevalence: transactions 7 days old have maybe 15% of fraud confirmed → observed rate $0.20\\%\\times0.15=0.03\\%$, 6–7x understatement. Model learns recency artefacts and underestimates risk.
+1. Recent cohort observed prevalence: transactions 7 days old have maybe 15% of fraud confirmed → observed rate $0.20\%\times0.15=0.03\%$, 6–7x understatement. Model learns recency artefacts and underestimates risk.
 2. Evaluation today of last week's flags: most true fraud among flags unconfirmed yet → measured precision drastically understated; team may kill working model.
 3. Fix options: train only on rows ≥90 days old (stale patterns), maturity-weighting/censoring methods, delay-aware losses, or faster proxy labels calibrated on matured gold data.
 4. Agreement check: two analysts label 500 cases, agree 88%, chance agreement 70% (prevalence-skewed). Kappa $=(0.88-0.70)/(1-0.70)=0.60$ — borderline; guideline/taxonomy work needed before scaling labels.

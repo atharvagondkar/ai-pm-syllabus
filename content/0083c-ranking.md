@@ -52,9 +52,9 @@ Two-tower dot product enables ANN retrieval over millions; cross-encoder re-rank
 ### Derivation / step-by-step reasoning
 
 1. Pointwise: regress/classify relevance per item independently — simple, ignores relative order and position importance.
-2. Pairwise: derive from Bradley–Terry preference probability $\\sigma(s_i-s_j)$; cross-entropy on observed preferences gives RankNet loss; gradient pushes scores apart proportional to surprise.
-3. Listwise: optimise metric surrogate directly — LambdaRank multiplies pairwise gradient by $|\\Delta\\text{NDCG}|$, ListNet/ListMLE model permutation probabilities.
-4. Debiasing: clicks biased by examination propensity $\\theta_{pos}$; IPS weighting $1/\\theta$ yields unbiased risk estimates at variance cost; dual learning / two-tower bias models are modern alternatives.
+2. Pairwise: derive from Bradley–Terry preference probability $\sigma(s_i-s_j)$; cross-entropy on observed preferences gives RankNet loss; gradient pushes scores apart proportional to surprise.
+3. Listwise: optimise metric surrogate directly — LambdaRank multiplies pairwise gradient by $|\Delta\text{NDCG}|$, ListNet/ListMLE model permutation probabilities.
+4. Debiasing: clicks biased by examination propensity $\theta_{pos}$; IPS weighting $1/\theta$ yields unbiased risk estimates at variance cost; dual learning / two-tower bias models are modern alternatives.
 5. Evaluation: offline NDCG on judged sets + IPS-corrected click metrics + online interleaving/A/B. Offline gains that ignore position bias routinely evaporate online.
 
 Notice what the derivation buys you as a PM. It tells you which quantities are estimated from data, which are chosen by you (thresholds, costs, hyperparameters, label definitions), and which are assumptions you are silently making about the world. In model reviews, separate those three buckets explicitly: arguments about data are settled with diagnostics, arguments about choices are settled with costs and strategy, and arguments about assumptions are settled with experiments or monitoring. Conflating them is how teams talk past each other for weeks.
@@ -113,7 +113,7 @@ Judged NDCG (expensive, unbiased), click metrics (cheap, biased), interleaving (
 
 Ranking with relevances $[3,2,3,0,1]$ at positions 1–5. Compute DCG@5 and NDCG@5.
 
-1. Gains $2^{rel}-1$: $[7,3,7,0,1]$. Discounts $\\log_2(i+1)$: $[1,1.585,2,2.322,2.585]$.
+1. Gains $2^{rel}-1$: $[7,3,7,0,1]$. Discounts $\log_2(i+1)$: $[1,1.585,2,2.322,2.585]$.
 2. DCG $=7/1+3/1.585+7/2+0+1/2.585=7+1.893+3.5+0+0.387=12.78$.
 3. Ideal order $[3,3,2,1,0]$: IDCG $=7+7/1.585+3/2+1/2.322+0=7+4.417+1.5+0.431=13.35$.
 4. NDCG $=12.78/13.35=0.957$. Swapping positions 2–3 (rel 2 and 3) recovers most loss; errors lower down matter little — exactly the attention economics NDCG encodes.

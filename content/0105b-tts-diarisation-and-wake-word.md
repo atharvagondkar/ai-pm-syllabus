@@ -121,8 +121,8 @@ TTS screen readers, voice control disabilities, speech impairments ASR/wake adap
 
 Wake word test 1,000 hours background TV/conversation false accepts5; genuine attempts500 false rejects25. Diarisation reference speech3600s missed120 false90 confusion180. TTS MOS4.3 intelligibility WER3%. Voice agent latency endpoint500 ASR200 LLM600 TTS first audio300 network100 ms.
 
-1. Wake FAR $=5/1000=0.005$/hour (1 per200h), FRR $=25/500=5\\%$. Threshold lowering FRR2% FAR maybe0.05/hour trade-off privacy/annoyance vs convenience DET decision.
-2. DER $=(120+90+180)/3600=390/3600=10.8\\%$; speaker confusion largest component clustering/embedding improvement priority, overlap segment analysis.
+1. Wake FAR $=5/1000=0.005$/hour (1 per200h), FRR $=25/500=5\%$. Threshold lowering FRR2% FAR maybe0.05/hour trade-off privacy/annoyance vs convenience DET decision.
+2. DER $=(120+90+180)/3600=390/3600=10.8\%$; speaker confusion largest component clustering/embedding improvement priority, overlap segment analysis.
 3. TTS MOS4.3 near human recording4.5 context dependent; intelligibility WER3% numbers/names slice separately pronunciation dictionary.
 4. Voice latency sum1700ms before playback buffer — sluggish turn-taking. Streaming sentence chunking, faster endpoint, LLM first-token, TTS first-chunk parallelisation target <900ms perceived.
 

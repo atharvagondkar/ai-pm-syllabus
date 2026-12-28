@@ -31,7 +31,7 @@ Face embedding maps face to vector; same person vectors close despite pose/light
 
 $$s=\cos(e_{selfie},e_{document}), \qquad \text{accept if } s\ge\tau \text{ and liveness pass}$$
 
-1:1 verification similarity threshold $\\tau$ set FAR/FRR economics/regulation. 1:N identification search gallery nearest neighbours, false positive identification rate scales gallery size.
+1:1 verification similarity threshold $\tau$ set FAR/FRR economics/regulation. 1:N identification search gallery nearest neighbours, false positive identification rate scales gallery size.
 
 $$\text{FAR}=\frac{\text{impostor accepts}}{\text{impostor attempts}}, \quad \text{FRR}=\frac{\text{genuine rejects}}{\text{genuine attempts}}, \quad \text{EER: FAR=FRR}$$
 
@@ -121,7 +121,7 @@ Score bands auto-accept/step-up/manual/reject combined device, behaviour, docume
 
 Onboarding 1M attempts: genuine 99%, fraud impostor 1%. Threshold A FAR0.1% FRR3%. Threshold B stricter FAR0.01% FRR8%. Fraud loss/accept USD 2,000, genuine reject friction/manual cost USD 20.
 
-1. A: impostor accepts $10{,}000\\times0.001=10$, loss USD20,000. Genuine rejects $990{,}000\\times0.03=29{,}700$, cost USD594,000. Total USD614,000.
+1. A: impostor accepts $10{,}000\times0.001=10$, loss USD20,000. Genuine rejects $990{,}000\times0.03=29{,}700$, cost USD594,000. Total USD614,000.
 2. B: impostor accepts1, loss2,000. Genuine rejects79,200 cost1,584,000. Total1,586,000 — stricter worse economics despite fraud reduction, exclusion/friction dominates. Regulatory/fairness constraints may still bound FAR.
 3. Review band: auto-accept high similarity+liveness, manual middle, reject low/attack. Review capacity targeted uncertainty, FRR cost reduced genuine borderline rescued.
 4. Demographic slice: FRR group X 9% vs overall3% at threshold A — inclusion/legal risk, capture/model/threshold mitigation and alternative path required before scale.

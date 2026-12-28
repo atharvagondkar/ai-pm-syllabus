@@ -113,9 +113,9 @@ KYC/financial documents PII, retention, access control, vendor data processing, 
 
 Invoice automation: 100k/month, fields vendor/date/amount/tax/account. Field accuracy 97% each approx independent. Review cost USD 1.20/doc, auto error correction cost USD 25/doc with error.
 
-1. All-fields-correct approx $0.97^5=85.9\\%$ if independent; STP ceiling ~86% before confidence routing stricter. Field accuracy headline overstates document automation.
-2. Confidence routing auto-accept 70% docs error rate 0.5%; review 30%. Cost/doc $=0.3\\times1.2+0.7\\times0.005\\times25=0.36+0.0875=0.4475$ plus platform. Vs review all USD1.20.
-3. Push STP 90% error auto 3%: cost $=0.1\\times1.2+0.9\\times0.03\\times25=0.12+0.675=0.795$ worse despite automation higher. Optimum coverage-accuracy economics.
+1. All-fields-correct approx $0.97^5=85.9\%$ if independent; STP ceiling ~86% before confidence routing stricter. Field accuracy headline overstates document automation.
+2. Confidence routing auto-accept 70% docs error rate 0.5%; review 30%. Cost/doc $=0.3\times1.2+0.7\times0.005\times25=0.36+0.0875=0.4475$ plus platform. Vs review all USD1.20.
+3. Push STP 90% error auto 3%: cost $=0.1\times1.2+0.9\times0.03\times25=0.12+0.675=0.795$ worse despite automation higher. Optimum coverage-accuracy economics.
 4. CER 1% prose acceptable, amount digit CER 1% catastrophic field errors; digit/ID field metrics weighted, validation checksums/totals cross-field rules catch.
 
 **Interpretation.** Document AI value STP at error tolerance total cost, field/document accuracy, validation/routing system — OCR CER alone not product metric.

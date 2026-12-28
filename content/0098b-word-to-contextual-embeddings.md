@@ -114,7 +114,7 @@ Contextual models inherit pretraining domain/language biases; finance/legal/medi
 Sentence pair similarity: 'bank approved loan' vs 'river bank erosion' static 'bank' identical vector contributes false similarity; contextual vectors differ. Retrieval: corpus 5M docs, bi-encoder d=768, cross-encoder re-rank top 100.
 
 1. Static averaging sentence vectors share 'bank' component exactly; contextual h_bank differs by neighbours approved/loan vs river/erosion, cosine separation improves.
-2. Bi-encoder storage $5M\\times768\\times4=15.4$GB float32; ANN retrieval milliseconds. Cross-encoder 100 pairs/query at 5ms/pair batched GPU ≈ manageable; cross-encoding 5M pairs/query impossible.
+2. Bi-encoder storage $5M\times768\times4=15.4$GB float32; ANN retrieval milliseconds. Cross-encoder 100 pairs/query at 5ms/pair batched GPU ≈ manageable; cross-encoding 5M pairs/query impossible.
 3. Pooling check: mean-pooled sentence encoder recall@10 0.74 vs CLS pooling same backbone untrained for CLS similarity 0.58 on judged set — pooling-objective match worth 16 points.
 4. Truncation: doc 2,000 tokens, encoder limit 512: chunk 400-token windows overlap 50, embed chunks, retrieve chunk-level with doc aggregation; tail content searchable.
 

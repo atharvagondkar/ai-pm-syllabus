@@ -31,11 +31,11 @@ Offline validation says challenger should win; production is where distribution,
 
 $$\Delta=\text{Metric}_{\text{challenger}}-\text{Metric}_{\text{champion}}, \qquad \text{promote if } \Delta>\delta_{\min}\ \text{and guardrails pass}$$
 
-Promotion rule pre-committed: minimum worthwhile improvement $\\delta_{\\min}$ plus guardrail constraints (segment, latency, cost, fairness). Post-hoc criteria invite rationalisation.
+Promotion rule pre-committed: minimum worthwhile improvement $\delta_{\min}$ plus guardrail constraints (segment, latency, cost, fairness). Post-hoc criteria invite rationalisation.
 
 $$n\approx\frac{2(z_{1-\alpha/2}+z_{1-\beta})^2\sigma^2}{\delta^2}\quad\text{per arm (continuous metric)}$$
 
-Sample size/power: smaller detectable effect $\\delta$ needs quadratically more traffic/time. Underpowered canaries produce noise decisions; compute duration before starting.
+Sample size/power: smaller detectable effect $\delta$ needs quadratically more traffic/time. Underpowered canaries produce noise decisions; compute duration before starting.
 
 $$\text{Shadow: challenger scores logged, champion acts; compare score/decision distributions}$$
 
@@ -113,7 +113,7 @@ Pre-registered criteria, decision log, rollback rehearsal, stakeholder communica
 
 Fraud challenger: primary metric net saving/day, guardrails precision@capacity, approval friction, latency p99. Shadow 1 week, canary 5% 2 weeks. Champion precision 16%, recall (matured) 80%. Challenger shadow flag volume +6%, agreement 92%.
 
-1. Power: detect recall +3 points (80→83%) among fraud cases: per arm fraud n approx $2(1.96+0.84)^2(0.8\\times0.2)/0.03^2$ rough ≈2,800 fraud/arm. At 2,000 fraud/month total, 5% canary yields 100 fraud/month — far underpowered for recall; use larger allocation, longer duration, or proxy/precision metrics with maturity plan.
+1. Power: detect recall +3 points (80→83%) among fraud cases: per arm fraud n approx $2(1.96+0.84)^2(0.8\times0.2)/0.03^2$ rough ≈2,800 fraud/arm. At 2,000 fraud/month total, 5% canary yields 100 fraud/month — far underpowered for recall; use larger allocation, longer duration, or proxy/precision metrics with maturity plan.
 2. Shadow interpretation: +6% flags within review capacity headroom 10%; disagreement concentrated new-merchant segment — inspect before canary.
 3. Canary guardrails: precision@capacity not below 14%, friction complaints +<5% relative, p99 latency <200ms, segment false-flag rates within bounds; sequential monitoring with alpha spending.
 4. Promotion requires net saving delta CI excluding zero/minimum worthwhile, guardrails pass, label-matured confirmation cohort scheduled post-ramp.

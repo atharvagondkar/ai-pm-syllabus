@@ -122,8 +122,8 @@ Random splits flatter models when users repeat, time matters or near-duplicates 
 Fraud model: 1,000,000 transactions, base rate 0.1% (1,000 fraud). At chosen threshold: catches 800 fraud (TP), misses 200 (FN), flags 4,000 good transactions (FP). Average fraud loss prevented USD 200; review cost per flag USD 5; friction cost per false flag USD 2.
 
 1. Precision $= 800/(800+4000) = 16.7\%$. Recall $= 800/1000 = 80\%$. Accuracy $= (800+995{,}000)/1{,}000{,}000 = 99.58\%$ — impressive and useless.
-2. Benefit: $800 \times USD 200 = USD 160{,}000$. Costs: reviews $4{,}800 \times USD 5 = USD 24{,}000$; friction $4{,}000 \\times USD 2 = USD 8{,}000$. Net $= USD 128{,}000$ per period before model ops.
-3. Threshold check via costs: act if $p > C/(B+C)$ with $B=200$, $C\\approx7$ → $p > 3.4\%$. Flagging low-probability cases is rational because fraud is expensive relative to review.
+2. Benefit: $800 \times USD 200 = USD 160{,}000$. Costs: reviews $4{,}800 \times USD 5 = USD 24{,}000$; friction $4{,}000 \times USD 2 = USD 8{,}000$. Net $= USD 128{,}000$ per period before model ops.
+3. Threshold check via costs: act if $p > C/(B+C)$ with $B=200$, $C\approx7$ → $p > 3.4\%$. Flagging low-probability cases is rational because fraud is expensive relative to review.
 4. If base rate halves to 0.05% with same TPR/FPR: TP=400, FP≈4,000, precision falls to 9.1%, net $=80{,}000-20{,}000-8{,}000=USD 52{,}000$. Same model, different economics — prevalence is a product variable.
 
 **Interpretation.** Supervised learning success is a joint property of model, threshold, base rate and costs. Report all four together; any subset misleads.

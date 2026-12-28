@@ -113,9 +113,9 @@ Offline store for training (point-in-time joins), online store for serving (low-
 
 Fraud feature: user made 6 transactions in last hour; 30-day baseline mean 0.2/hour. Amount USD 900 vs user median USD 40. Merchant category target encoding: category fraud rate from 200 txns with 10 fraud, global rate 0.5%, smoothing m=100.
 
-1. Velocity ratio $=6/(0.2+\\epsilon)\\approx30$x baseline — strong burst signal. Raw count 6 alone weaker: power users normally do 6/hour.
-2. Amount ratio $=900/40=22.5$x median; log-ratio $\\ln22.5=3.11$ — skewed ratios log-transformed for linear models, trees indifferent.
-3. Target encoding: $(10+100\\times0.005)/(200+100)=(10+0.5)/300=3.5\\%$ vs raw category rate 5% — shrinkage toward global 0.5% given modest count.
+1. Velocity ratio $=6/(0.2+\epsilon)\approx30$x baseline — strong burst signal. Raw count 6 alone weaker: power users normally do 6/hour.
+2. Amount ratio $=900/40=22.5$x median; log-ratio $\ln22.5=3.11$ — skewed ratios log-transformed for linear models, trees indifferent.
+3. Target encoding: $(10+100\times0.005)/(200+100)=(10+0.5)/300=3.5\%$ vs raw category rate 5% — shrinkage toward global 0.5% given modest count.
 4. If encoding computed on full data including each row's own label, fraud rows inflate own feature — out-of-fold computation mandatory; difference can be several AUC points of phantom performance.
 
 **Interpretation.** Features encode hypotheses (burst vs baseline, amount vs habit, category risk shrunk by evidence). Review the hypothesis, timestamp and shrinkage — not just importance rank.

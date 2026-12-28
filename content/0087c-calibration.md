@@ -113,7 +113,7 @@ LLM verbalised confidence poorly calibrated; classifier guardrails, abstention t
 
 Reliability bins (equal count): predicted means [0.05,0.15,0.35,0.65,0.90], observed rates [0.04,0.18,0.30,0.55,0.72], each bin 20% of data.
 
-1. Gaps: |0.04−0.05|=0.01, |0.18−0.15|=0.03, |0.30−0.35|=0.05, |0.55−0.65|=0.10, |0.72−0.90|=0.18. ECE $=0.2(0.01+0.03+0.05+0.10+0.18)=0.2\\times0.37=0.074$.
+1. Gaps: |0.04−0.05|=0.01, |0.18−0.15|=0.03, |0.30−0.35|=0.05, |0.55−0.65|=0.10, |0.72−0.90|=0.18. ECE $=0.2(0.01+0.03+0.05+0.10+0.18)=0.2\times0.37=0.074$.
 2. Pattern: overconfident at high end (predict 0.90, observe 0.72) — classic boosted-tree/deep-net overconfidence. Pricing on 0.90 overstates risk 25% relatively.
 3. Temperature/Platt recalibration on held-out data compresses high scores toward observed rates; AUC unchanged, expected-value decisions corrected.
 4. Brier intuition: predicting 0.9 on event occurring 72%: expected Brier contribution $0.72(0.1)^2+0.28(0.9)^2=0.0072+0.2268=0.234$ vs calibrated 0.72: $0.72(0.28)^2+0.28(0.72)^2=0.056+0.145=0.202$. Honesty scores better.

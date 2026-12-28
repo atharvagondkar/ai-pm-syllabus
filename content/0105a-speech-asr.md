@@ -113,7 +113,7 @@ Recordings content+voiceprint sensitive, consent, retention, vendor processing, 
 
 Reference 20 words, ASR substitutions2 deletions1 insertions1. Streaming chunk320ms compute120ms network80ms endpoint silence600ms. Entity numbers 100, errors6.
 
-1. WER $=(2+1+1)/20=20\\%$ sentence; corpus WER aggregate counts. Entity error 6% task-critical despite overall WER maybe 8% — slice metrics gate.
+1. WER $=(2+1+1)/20=20\%$ sentence; corpus WER aggregate counts. Entity error 6% task-critical despite overall WER maybe 8% — slice metrics gate.
 2. Turn latency approx endpoint600+chunk/compute/network pipeline overlapped; perceived response delay budget voice agent <800ms target design, partial transcripts mask latency.
 3. Accent slice WER: native8%, regional accent16%, code-switch24% aggregate11% hides inclusion/quality gap; data/model/biasing investment targeted.
 4. Silence hallucination: 2% silent segments invented phrases; VAD/no-speech filtering + confidence gate before downstream summary/action.

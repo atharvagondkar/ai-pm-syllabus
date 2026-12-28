@@ -113,7 +113,7 @@ Fraud/anomaly targets adapt: probe limits, mimic normals, poison feedback. Featu
 
 Anomaly system: 1M events/day, true incident rate 0.01% (100/day). Investigation budget 200 alerts/day. Model top-200 alerts contain 60 true incidents.
 
-1. Precision@200 $=60/200=30\\%$; recall@200 $=60/100=60\\%$. Analysts waste 140 investigations/day; 40 incidents missed.
+1. Precision@200 $=60/200=30\%$; recall@200 $=60/100=60\%$. Analysts waste 140 investigations/day; 40 incidents missed.
 2. If threshold lowered to 1,000 alerts capturing 85 incidents: precision 8.5%, recall 85% — needs 5x staffing. Budget, not model, binds.
 3. Random alerting precision = base rate 0.01%; model lift = 30%/0.01% = 3000x. Report lift and absolute precision together.
 4. Cluster stability check: bootstrap ARI 0.85 = stable segments; ARI 0.3 = artefacts. Do not build playbooks on ARI 0.3 clusters.

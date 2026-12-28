@@ -31,7 +31,7 @@ Leakage is studying with the answer key hidden in the questions. The model learn
 
 $$x_{\text{leak}} = h(y) \ \text{or}\ x_{\text{leak}} = g(\text{events}_{t \ge t_{\text{decision}}})$$
 
-Target leakage (feature derived from label) and temporal leakage (future events). Both violate point-in-time correctness $x=g(\\text{events}_{t<t_d})$.
+Target leakage (feature derived from label) and temporal leakage (future events). Both violate point-in-time correctness $x=g(\text{events}_{t<t_d})$.
 
 $$\hat{R}_{\text{val}}^{\text{leaked}} \ll R_{\text{production}}$$
 
@@ -47,7 +47,7 @@ Near-duplicates across splits (same user, reposted listing, augmented image) let
 
 $$\text{Selection leak: } \hat{f}=\arg\min_{f\in\{f_1..f_m\}}\hat{R}_{\text{test}}(f)$$
 
-Choosing model/threshold by test performance leaks through human decisions. $m$ comparisons inflate optimism ~$\\sqrt{2\\ln m}$ standard errors.
+Choosing model/threshold by test performance leaks through human decisions. $m$ comparisons inflate optimism ~$\sqrt{2\ln m}$ standard errors.
 
 ### Derivation / step-by-step reasoning
 

@@ -51,7 +51,7 @@ Newsvendor critical fractile: underage cost $C_u$ (stockout) vs overage $C_o$ (l
 
 ### Derivation / step-by-step reasoning
 
-1. Mean optimality: $E[(y-c)^2]$ derivative $-2E[y-c]=0\\Rightarrow c=E[y]$; conditional version gives regression function.
+1. Mean optimality: $E[(y-c)^2]$ derivative $-2E[y-c]=0\Rightarrow c=E[y]$; conditional version gives regression function.
 2. Median/quantile optimality via subgradients of absolute/pinball loss; hence quantile regression needs no distributional assumption.
 3. Time-series validation: rolling-origin evaluation — train on past, test on next horizon, roll forward. Random splits leak future into training and flatter scores.
 4. Interval calibration: nominal 80% intervals should contain ~80% of outcomes, by horizon and segment; conformal prediction gives distribution-free coverage guarantees under exchangeability (careful with time dependence).
@@ -113,9 +113,9 @@ Forecasting under intervention (price change, promotion) needs causal response, 
 
 Weekly demand forecast: actuals $[100,120,110,130]$, forecasts $[95,125,105,120]$. Stockout cost USD 9/unit, overstock cost USD 1/unit.
 
-1. Errors $e=y-\\hat{y}=[5,-5,5,10]$. MAE $=(5+5+5+10)/4=6.25$. RMSE $=\\sqrt{(25+25+25+100)/4}=\\sqrt{43.75}=6.61$. Bias $=(5-5+5+10)/4=+3.75$ (systematic under-forecast).
-2. MAPE $=\\frac{100}{4}(5/100+5/120+5/110+10/130)=\\frac{100}{4}(0.050+0.042+0.045+0.077)=5.35\\%$.
-3. Critical fractile $\\tau^*=9/(9+1)=0.90$: stock to 90th percentile of demand distribution, well above mean forecast. If demand ~ Normal(mean 120, sd 15), $q_{0.9}\\approx120+1.28\\times15=139$.
+1. Errors $e=y-\hat{y}=[5,-5,5,10]$. MAE $=(5+5+5+10)/4=6.25$. RMSE $=\sqrt{(25+25+25+100)/4}=\sqrt{43.75}=6.61$. Bias $=(5-5+5+10)/4=+3.75$ (systematic under-forecast).
+2. MAPE $=\frac{100}{4}(5/100+5/120+5/110+10/130)=\frac{100}{4}(0.050+0.042+0.045+0.077)=5.35\%$.
+3. Critical fractile $\tau^*=9/(9+1)=0.90$: stock to 90th percentile of demand distribution, well above mean forecast. If demand ~ Normal(mean 120, sd 15), $q_{0.9}\approx120+1.28\times15=139$.
 4. Seasonal-naive baseline check: if last-week actuals were $[98,115,108,125]$, its MAE $=(2+5+2+5)/4=3.5$ beats model MAE 6.25 — model destroys value; fix or discard.
 
 **Interpretation.** Regression/forecasting quality = error metric in business units + bias + interval coverage + baseline comparison + cost-optimal quantile. Report all five.

@@ -113,9 +113,9 @@ Matrix evaluates decision at threshold; AUC/calibration evaluate scorer. Both ne
 
 Fraud: 1,000,000 txns/month, fraud prevalence 0.2% (2,000). Threshold flags 10,000: TP=1,600, FP=8,400, FN=400, TN=989,600. Avg fraud amount USD 250, review cost USD 6/flag, FP friction USD 3, chargeback fee USD 25/FN.
 
-1. Precision $=1600/10000=16\\%$; recall/TPR $=1600/2000=80\\%$; FPR $=8400/998000=0.84\\%$; specificity 99.16%; accuracy 99.12% (meaningless headline).
-2. Money: fraud prevented $1600\\times250=400{,}000$; FN loss $400\\times(250+25)=110{,}000$; review $10000\\times6=60{,}000$; friction $8400\\times3=25{,}200$. Net vs no-model (loss $2000\\times275=550{,}000$): model cost total $110{,}000+60{,}000+25{,}200=195{,}200$, saving USD 354,800/month before platform cost.
-3. Credit translation same counts, positive=default, approve=not flagged: approval rate $=990000/1000000=99\\%$ unrealistic for credit — prevalence/threshold differ; bad rate among approved $=400/990000=0.04\\%$. Dialect translation exposes domain differences.
+1. Precision $=1600/10000=16\%$; recall/TPR $=1600/2000=80\%$; FPR $=8400/998000=0.84\%$; specificity 99.16%; accuracy 99.12% (meaningless headline).
+2. Money: fraud prevented $1600\times250=400{,}000$; FN loss $400\times(250+25)=110{,}000$; review $10000\times6=60{,}000$; friction $8400\times3=25{,}200$. Net vs no-model (loss $2000\times275=550{,}000$): model cost total $110{,}000+60{,}000+25{,}200=195{,}200$, saving USD 354,800/month before platform cost.
+3. Credit translation same counts, positive=default, approve=not flagged: approval rate $=990000/1000000=99\%$ unrealistic for credit — prevalence/threshold differ; bad rate among approved $=400/990000=0.04\%$. Dialect translation exposes domain differences.
 4. Capacity: 10,000 flags × 6 min review = 1,000 analyst-hours/month ≈ 6–7 FTE. Precision 16% means 5 of 6 reviews clear good customers — staffing and morale plan accordingly.
 
 **Interpretation.** Confusion matrix + cell economics + capacity + maturity = complete operating picture. Present that page; AUC belongs in appendix.

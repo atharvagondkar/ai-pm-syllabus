@@ -51,8 +51,8 @@ Partial AUC restricts to operationally relevant FPR range (e.g. ≤1% fraud). Mo
 
 ### Derivation / step-by-step reasoning
 
-1. AUC as integral $\\int \\text{TPR}\\,d\\text{FPR}$; empirical estimator counts concordant positive-negative pairs — Mann–Whitney U normalised.
-2. Gini coefficient in credit scoring: $\\text{Gini}=2\\text{AUC}-1$, rescaling random=0, perfect=1. Same information, industry dialect.
+1. AUC as integral $\int \text{TPR}\\,d\text{FPR}$; empirical estimator counts concordant positive-negative pairs — Mann–Whitney U normalised.
+2. Gini coefficient in credit scoring: $\text{Gini}=2\text{AUC}-1$, rescaling random=0, perfect=1. Same information, industry dialect.
 3. PR curve derivation from threshold sweep; precision non-monotone finite-sample; AP step interpolation avoids Davis–Goadrich trapezoidal optimism.
 4. Uncertainty: DeLong test / bootstrap for AUC differences on same test set (paired); unpaired CIs overstate difference uncertainty.
 5. Curve crossing: if ROC curves cross, neither dominates; choice depends operating region — partial AUC / cost curve decides.
@@ -113,9 +113,9 @@ Ranking improvement value depends where: top-decile lift for targeting, tail for
 
 Scores: positives $[0.9,0.7,0.4]$, negatives $[0.8,0.3,0.2,0.1]$. Prevalence in production 0.1%, model TPR 80% at FPR 1%.
 
-1. Pairwise AUC: pairs $3\\times4=12$. Pos 0.9 beats 4 negatives; 0.7 beats 3 (loses 0.8); 0.4 beats 3. Concordant $10/12=0.833$ AUC. Gini $=2(0.833)-1=0.667$.
-2. Production precision at TPR/FPR point: $\\frac{0.8\\times0.001}{0.8\\times0.001+0.01\\times0.999}=\\frac{0.0008}{0.01079}=7.4\\%$. Respectable ranking, 13 alerts per true case.
-3. Halving FPR to 0.5% at same TPR: precision $=0.0008/(0.0008+0.004995)=13.8\\%$ — near double. Operating-region improvement worth more than global AUC point.
+1. Pairwise AUC: pairs $3\times4=12$. Pos 0.9 beats 4 negatives; 0.7 beats 3 (loses 0.8); 0.4 beats 3. Concordant $10/12=0.833$ AUC. Gini $=2(0.833)-1=0.667$.
+2. Production precision at TPR/FPR point: $\frac{0.8\times0.001}{0.8\times0.001+0.01\times0.999}=\frac{0.0008}{0.01079}=7.4\%$. Respectable ranking, 13 alerts per true case.
+3. Halving FPR to 0.5% at same TPR: precision $=0.0008/(0.0008+0.004995)=13.8\%$ — near double. Operating-region improvement worth more than global AUC point.
 4. AP baseline at prevalence 0.001 is 0.001; model AP 0.15 would be 150x baseline yet look 'low' to ROC-trained intuition. Contextualise always.
 
 **Interpretation.** AUC measures ranking; operations live at thresholds with prevalence. Report curve, operating region, precision@capacity and AP with prevalence — four numbers, no illusions.

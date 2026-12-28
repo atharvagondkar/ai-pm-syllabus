@@ -35,7 +35,7 @@ Cosine similarity: angle between vectors, magnitude-invariant. Standard for text
 
 $$\|u-v\|^2=\|u\|^2+\|v\|^2-2u^\top v$$
 
-Euclidean vs dot relationship: for unit-normalised vectors, squared Euclidean $=2-2\\cos$, so rankings identical. Unnormalised, magnitude (popularity, frequency) influences dot/Euclidean differently — choose deliberately.
+Euclidean vs dot relationship: for unit-normalised vectors, squared Euclidean $=2-2\cos$, so rankings identical. Unnormalised, magnitude (popularity, frequency) influences dot/Euclidean differently — choose deliberately.
 
 $$u = E[x]\in\mathbb{R}^d, \qquad d \in \{64,\dots,4096\}$$
 
@@ -53,7 +53,7 @@ Anisotropy: random pairs have high cosine (e.g. 0.7) because vectors cluster in 
 
 1. Choose similarity from semantics: direction-only (cosine) vs magnitude-aware (dot: popularity/confidence encoded in norm, as in recommender factorisation).
 2. Normalise for ANN index efficiency and cosine equivalence; verify model card's intended metric — wrong metric silently degrades retrieval.
-3. Dimension/cost arithmetic: storage $=N\\times d\\times$bytes; ANN latency/recall trade-off via HNSW/IVF parameters; quantisation (int8/binary) compresses with recall cost.
+3. Dimension/cost arithmetic: storage $=N\times d\times$bytes; ANN latency/recall trade-off via HNSW/IVF parameters; quantisation (int8/binary) compresses with recall cost.
 4. Evaluate: judged query set, recall@k/NDCG by segment/language; neighbour inspection qualitative; downstream task lift decisive.
 5. Version embeddings like models: re-embedding corpus on model change, dual-index migration, similarity threshold recalibration — vectors across versions incomparable.
 
@@ -113,8 +113,8 @@ Intrinsic: analogy, neighbour inspection. Extrinsic: retrieval NDCG/recall, clus
 
 Vectors u=(1,2,2), v=(2,1,2). Corpus 10M documents, d=768, float32. Random-pair mean cosine 0.72, relevant-pair mean 0.85.
 
-1. Dot $u^\\top v=2+2+4=8$; norms $\\|u\\|=3$, $\\|v\\|=3$; cosine $=8/9=0.889$. Euclidean distance $\\sqrt{(1)^2+(1)^2+0}=1.414$. Check: $2-2\\cos$ for normalised $=0.222$, sqrt $=0.471$; unnormalised distance differs — metric choice matters.
-2. Storage: $10^7\\times768\\times4$ bytes $=30.7$ GB raw vectors; int8 quantisation → 7.7 GB, binary → 0.96 GB with recall trade-off. ANN index overhead additional.
+1. Dot $u^\top v=2+2+4=8$; norms $\\|u\\|=3$, $\\|v\\|=3$; cosine $=8/9=0.889$. Euclidean distance $\sqrt{(1)^2+(1)^2+0}=1.414$. Check: $2-2\cos$ for normalised $=0.222$, sqrt $=0.471$; unnormalised distance differs — metric choice matters.
+2. Storage: $10^7\times768\times4$ bytes $=30.7$ GB raw vectors; int8 quantisation → 7.7 GB, binary → 0.96 GB with recall trade-off. ANN index overhead additional.
 3. Anisotropy: random cosine 0.72 vs relevant 0.85 — threshold 0.8 separates means but distributions overlap; absolute threshold fragile across domains. Rank-based retrieval + re-ranking safer than fixed cutoff.
 4. Dimension cut 768→256 (Matryoshka prefix): storage 10.2 GB; measure recall@10 drop on judged set; often small loss, large cost saving.
 

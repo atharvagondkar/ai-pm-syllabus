@@ -51,10 +51,10 @@ Heuristic ratio governing overfit risk. Effective sample size shrinks with corre
 
 ### Derivation / step-by-step reasoning
 
-1. Decomposition: write $y=f(x)+\\varepsilon$, expand $E[(y-\\hat{f})^2]$, cross terms vanish under independence, leaving bias²+variance+noise.
+1. Decomposition: write $y=f(x)+\varepsilon$, expand $E[(y-\hat{f})^2]$, cross terms vanish under independence, leaving bias²+variance+noise.
 2. Capacity sweep: as flexibility rises, bias falls monotonically, variance rises; total test error U-shaped classically — optimum where marginal bias reduction equals variance increase.
-3. Regularisation path: penalised objective equivalent to Bayesian prior; $\\lambda$ chosen by validation; scaling features first so penalty treats them comparably.
-4. Bagging derivation: bootstrap resampling + averaging cuts variance term $(1-\\rho)/M$; random forests also cut $\\rho$ via feature subsampling.
+3. Regularisation path: penalised objective equivalent to Bayesian prior; $\lambda$ chosen by validation; scaling features first so penalty treats them comparably.
+4. Bagging derivation: bootstrap resampling + averaging cuts variance term $(1-\rho)/M$; random forests also cut $\rho$ via feature subsampling.
 5. Double descent: at interpolation threshold variance peaks, then implicit regularisation (min-norm solutions, SGD bias) can reduce error again — regime-dependent, validate empirically.
 
 Notice what the derivation buys you as a PM. It tells you which quantities are estimated from data, which are chosen by you (thresholds, costs, hyperparameters, label definitions), and which are assumptions you are silently making about the world. In model reviews, separate those three buckets explicitly: arguments about data are settled with diagnostics, arguments about choices are settled with costs and strategy, and arguments about assumptions are settled with experiments or monitoring. Conflating them is how teams talk past each other for weeks.

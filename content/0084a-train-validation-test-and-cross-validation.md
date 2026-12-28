@@ -113,8 +113,8 @@ Historical test estimates past performance. Forward validation (train older, tes
 
 Churn model: 100,000 users, 5% churn. Team tries 200 configurations on validation set with 1,000 churners; best validation AUC 0.84 vs typical 0.81. Locked test AUC of winner: 0.805.
 
-1. Selection bias: max of 200 noisy estimates (SE≈0.01) expected optimism ≈ $0.01\\times\\sqrt{2\\ln 200}\\approx0.01\\times3.25=0.033$ — matches observed 0.84 vs true ~0.81.
-2. Recall estimate uncertainty: with 1,000 positives and recall 0.6, SE $=\\sqrt{0.6\\times0.4/1000}=0.0155$, 95% CI ±3 points. Differences under 3 points are noise at this size.
+1. Selection bias: max of 200 noisy estimates (SE≈0.01) expected optimism ≈ $0.01\times\sqrt{2\ln 200}\approx0.01\times3.25=0.033$ — matches observed 0.84 vs true ~0.81.
+2. Recall estimate uncertainty: with 1,000 positives and recall 0.6, SE $=\sqrt{0.6\times0.4/1000}=0.0155$, 95% CI ±3 points. Differences under 3 points are noise at this size.
 3. Random split gave AUC 0.87; user-group split 0.82; time split (train Jan–Jun, test Jul–Sep) 0.80. Deployment resembles time+new-user: honest estimate ≈0.79–0.80, not 0.87.
 4. Decision: report test 0.805 with CI, choose simpler model within noise of winner, invest in features/labels rather than 200-configuration search.
 

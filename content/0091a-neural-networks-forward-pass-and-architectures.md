@@ -31,7 +31,7 @@ Each neuron asks a soft question: weighted evidence sum, thresholded nonlinearly
 
 $$h^{(l)}=\phi\left(W^{(l)}h^{(l-1)}+b^{(l)}\right), \qquad h^{(0)}=x$$
 
-Layer recursion: affine transform $W h+b$ then elementwise nonlinearity $\\phi$. $W$ shape (out×in); parameter count $\\sum_l (d_{l-1}d_l+d_l)$.
+Layer recursion: affine transform $W h+b$ then elementwise nonlinearity $\phi$. $W$ shape (out×in); parameter count $\sum_l (d_{l-1}d_l+d_l)$.
 
 $$\text{ReLU}(z)=\max(0,z), \quad \sigma(z)=\frac{1}{1+e^{-z}}, \quad \text{GELU}(z)\approx z\Phi(z)$$
 
@@ -113,9 +113,9 @@ Parameters, sequence length, batch size, precision (fp16/int8), hardware determi
 
 MLP: input 20 features → hidden 64 → hidden 32 → output 1. Transformer layer d=512, sequence 1024.
 
-1. MLP params: layer1 $20\\times64+64=1{,}344$; layer2 $64\\times32+32=2{,}080$; output $32\\times1+1=33$; total 3,457 parameters — tiny; tabular GBM likely competitive, NN needs justification.
-2. Transformer layer approx: attention projections $4d^2=4\\times262{,}144=1{,}048{,}576$; MLP block $8d^2$ (4x expansion, two matrices) $=2{,}097{,}152$; total ≈3.1M params/layer before embeddings/norms. 12 layers ≈38M.
-3. Forward FLOPs/token ≈$2\\times38M=76M$; sequence 1024 → 78 GFLOPs per forward pass approx (attention score term additional). Latency/cost budgeting from arithmetic, not vibes.
+1. MLP params: layer1 $20\times64+64=1{,}344$; layer2 $64\times32+32=2{,}080$; output $32\times1+1=33$; total 3,457 parameters — tiny; tabular GBM likely competitive, NN needs justification.
+2. Transformer layer approx: attention projections $4d^2=4\times262{,}144=1{,}048{,}576$; MLP block $8d^2$ (4x expansion, two matrices) $=2{,}097{,}152$; total ≈3.1M params/layer before embeddings/norms. 12 layers ≈38M.
+3. Forward FLOPs/token ≈$2\times38M=76M$; sequence 1024 → 78 GFLOPs per forward pass approx (attention score term additional). Latency/cost budgeting from arithmetic, not vibes.
 4. Activation check: hidden ReLU, output logit + sigmoid for binary; probabilities calibrated separately before money decisions.
 
 **Interpretation.** Parameter/FLOP arithmetic demystifies architecture proposals and exposes cost drivers before procurement.

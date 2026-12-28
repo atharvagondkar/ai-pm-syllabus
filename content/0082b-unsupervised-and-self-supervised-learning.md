@@ -52,7 +52,7 @@ Masked prediction (BERT-style): reconstruct hidden tokens from context. Next-tok
 ### Derivation / step-by-step reasoning
 
 1. k-means: fix centres, optimal assignment is nearest centre; fix assignments, optimal centre is the mean (set gradient of squared distance to zero). Alternate until convergence.
-2. PCA: maximise $w^\\top\\Sigma w$ subject to $\\|w\\|=1$; Lagrange condition gives eigenvector equation; sort by eigenvalue for components.
+2. PCA: maximise $w^\top\Sigma w$ subject to $\\|w\\|=1$; Lagrange condition gives eigenvector equation; sort by eigenvalue for components.
 3. Mixtures: likelihood is intractable to maximise directly due to latent assignments; EM lower-bounds it and monotonically improves it.
 4. Contrastive: InfoNCE lower-bounds mutual information between views; minimising it maximises shared information while discarding view-specific noise.
 5. Evaluation derivation: no labels means no accuracy; validate by stability (bootstrap clusters), held-out likelihood, or downstream task lift — in increasing order of persuasiveness.
@@ -113,10 +113,10 @@ Elbow, silhouette, BIC, gap statistic — all heuristics. The decisive test is d
 
 K-means by hand: points $(0,0),(0,2),(8,8),(10,8)$, $K=2$, initial centres $\mu_1=(0,0)$, $\mu_2=(10,8)$.
 
-1. Assign: $(0,0)\\to\\mu_1$ (d=0), $(0,2)\\to\\mu_1$ (d=2 vs 11.7), $(8,8)\\to\\mu_2$ (d=2), $(10,8)\\to\\mu_2$ (d=0).
+1. Assign: $(0,0)\to\mu_1$ (d=0), $(0,2)\to\mu_1$ (d=2 vs 11.7), $(8,8)\to\mu_2$ (d=2), $(10,8)\to\mu_2$ (d=0).
 2. Update: $\mu_1=(0,1)$, $\mu_2=(9,8)$. Objective $=1+1+1+1=4$.
 3. Reassign: no point switches; converged. Within-cluster SSE fell from initial $0+4+4+0=8$ to $4$.
-4. PCA check: if covariance eigenvalues are $\\lambda_1=9, \\lambda_2=1$, PC1 explains $9/10=90\\%$ of variance; compressing 2D→1D keeps 90% of variance but may discard the discriminative direction entirely.
+4. PCA check: if covariance eigenvalues are $\lambda_1=9, \lambda_2=1$, PC1 explains $9/10=90\%$ of variance; compressing 2D→1D keeps 90% of variance but may discard the discriminative direction entirely.
 
 **Interpretation.** Both methods optimise exactly what their objective says — compactness, variance — which may or may not be business structure. State the objective in the product review and defend its alignment.
 
