@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Agent Skills (SKILL.md)</span></nav><article><h1 id="agent-skills-skill-md">Agent Skills (SKILL.md)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Agent Skills (SKILL.md)</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,844 words · ~14 min read</div><article><h1 id="agent-skills-skill-md">Agent Skills (SKILL.md)</h1>
 <p>Agent Skills are packaged, reusable instruction sets — commonly a SKILL.md file plus supporting resources — that teach an agent how to perform a specific task or follow a specific workflow. A skill typically contains a name and description for discovery, step-by-step instructions, examples, and optionally scripts or reference files, loaded into context only when relevant.</p>
 <p><strong>Version check (December 2026).</strong> Agent Skills is an open format specified at agentskills.io, originated by Anthropic (October 2025) and later donated to the Agentic AI Foundation. Required frontmatter is only name (1-64 chars, matching the folder) and description (1-1024 chars); body under about 5,000 tokens and 500 lines is recommended.</p>
 <p>Agent interoperability stopped being a slideware topic when MCP moved to a stateless core in the 2026-07-28 specification, A2A reached a stable 1.0 in March 2026, AG-UI froze a 1.0 event specification in September 2026, and Agent Skills became an open format. The product question is no longer whether to speak a protocol, but which boundary each protocol owns, what version you pin, how identity and consent travel across it, and what you do when the other side upgrades, deprecates or misbehaves. Version discipline is now a PM deliverable, not an engineering footnote.</p>
@@ -578,14 +578,14 @@
 <p>Treat skill authoring as product writing for a model reader: explicit steps, decision criteria, worked examples, and named failure modes outperform vague exhortations to "be thorough".</p>
 <p>The quantitative core can be written compactly:</p>
 <div class="math-display">\[\text{Context cost} \approx 100S + \sum_{\text{triggered}} B_i + \sum_{\text{read}} R_j\]</div>
-<p>With \(S\\) installed skills, metadata cost grows linearly even when nothing triggers, while body cost \(B_i\\) and reference cost \(R_j\\) are paid only on use. At 200 skills, metadata alone is about 20,000 tokens per session — curation and description discipline are context economics, not tidiness.</p>
+<p>With \(S\) installed skills, metadata cost grows linearly even when nothing triggers, while body cost \(B_i\) and reference cost \(R_j\) are paid only on use. At 200 skills, metadata alone is about 20,000 tokens per session — curation and description discipline are context economics, not tidiness.</p>
 <p>Read the formula as a sensitivity map, not decoration. Each term is a lever a PM can fund, cap or trade: ask which term dominates at your operating point, what happens when it doubles, and which term you are implicitly assuming stays constant. The most common expert error is optimising the visible term while a hidden term — retries, verification, human review, cache misses, grader error — quietly sets the real cost or risk. Put the dominant term on the dashboard and the assumption in the PRD.</p>
 <p>Skill libraries also benefit from ownership metadata: author, reviewer, last-verified date, and the evaluation that justifies the skill's existence. When practice changes, owners update or retire their skills on a schedule rather than leaving stale instructions in circulation. Search and discovery matter as libraries grow — duplicate skills with divergent instructions are a predictable failure, prevented by a registry with clear naming and deprecation paths that agents and humans both respect.</p>
 <h2 id="4-worked-examples">4. Worked examples</h2>
 <h3 id="4-1-scenario-walkthrough">4.1 Scenario walkthrough</h3>
 <p>Hypothetical: a product team creates an "eval-design" skill for its internal agent. Description triggers on requests to evaluate AI features. Instructions: define the quality claim, construct a golden set with edge and adversarial slices, choose metrics and launch gates, specify labelling process and agreement checks, report results with failure clusters. Examples include a completed eval plan for a support-drafting feature and an anti-pattern plan with vanity metrics. A template file standardises output format. Measured hypothetically across twenty eval plans before and after: plans including adversarial slices rise from 25% to 90%, reviewer-rated completeness from 3.1 to 4.4 of 5, drafting time down by a third. The skill encoded senior practice once and applied it everywhere — the PM leverage is obvious, and so is the governance need when the practice evolves.</p>
 <h3 id="4-2-quantitative-drill-hypothetical-teaching-numbers">4.2 Quantitative drill (hypothetical teaching numbers)</h3>
-<p>Hypothetical: a team installs 120 skills. Metadata: about 12,000 tokens every session. A typical task triggers 2 skills with 3,500-token bodies and reads one 2,000-token reference: total skill overhead about 21,000 tokens. Pruning to 40 curated skills and tightening bodies to 2,500 tokens cuts overhead to roughly \(4{,}000 + 5{,}000 + 2{,}000 = 11{,}000\\) tokens, freeing budget for task evidence and reducing wrong-trigger risk. Measure trigger precision and recall on a labelled task set before and after pruning.</p>
+<p>Hypothetical: a team installs 120 skills. Metadata: about 12,000 tokens every session. A typical task triggers 2 skills with 3,500-token bodies and reads one 2,000-token reference: total skill overhead about 21,000 tokens. Pruning to 40 curated skills and tightening bodies to 2,500 tokens cuts overhead to roughly \(4{,}000 + 5{,}000 + 2{,}000 = 11{,}000\) tokens, freeing budget for task evidence and reducing wrong-trigger risk. Measure trigger precision and recall on a labelled task set before and after pruning.</p>
 <h2 id="5-code-and-artefacts">5. Code and artefacts</h2>
 <pre><code>---
 name: dispute-evidence-pack
@@ -665,7 +665,7 @@ metadata:
 <p>Model answer: triggering misses, context bloat, stale practice, and probabilistic deviation — hence harness enforcement for safety-critical steps.</p>
 <h2 id="10-practice-problems-with-solutions">10. Practice problems with solutions</h2>
 <p><strong>Problem 1.</strong> 200 skills installed, none triggered. Context cost?</p>
-<p>Solution: About \(200\times100=20{,}000\\) tokens of metadata. Curate or tier the library.</p>
+<p>Solution: About \(200\times100=20{,}000\) tokens of metadata. Curate or tier the library.</p>
 <p><strong>Problem 2.</strong> A skill triggers on unrelated tasks. First fix?</p>
 <p>Solution: Tighten the description with explicit when-not-to-use cues and add negative trigger eval cases.</p>
 <p><strong>Problem 3.</strong> Body is 14,000 tokens. Restructure how?</p>

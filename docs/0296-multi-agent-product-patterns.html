@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Multi-agent product patterns</span></nav><article><h1 id="multi-agent-product-patterns">Multi-agent product patterns</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Multi-agent product patterns</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,681 words · ~13 min read</div><article><h1 id="multi-agent-product-patterns">Multi-agent product patterns</h1>
 <p>Multi-agent product patterns are architectures where several specialised agents collaborate under some coordination scheme — orchestrator and workers, planner and executor, critic and generator, or peer handoffs — instead of one agent doing everything. The pattern choice determines cost, latency, reliability, and debuggability, and is justified only when it beats a single well-equipped agent on measured task outcomes.</p>
 <p>The centre of gravity in AI products has moved from the model call to the system around it: the loop, tools, state, verification, permissions and recovery that turn a stochastic model into a dependable colleague. Anthropic's engineering guidance makes the same point from production experience — start with the simplest composable pattern, curate the smallest set of high-signal tokens, and grade outcomes in the environment rather than the final message. A PM who specs only the prompt is speccing perhaps a fifth of the product; the rest is where reliability, cost and trust are won or lost.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -588,7 +588,7 @@ Parallel specialists: independent subtasks run concurrently, results merged
 <h3 id="4-1-scenario-walkthrough">4.1 Scenario walkthrough</h3>
 <p>Hypothetical: a credit-memo drafting product. Single agent baseline: drafts from financials and policy documents; quality rubric score 3.6 of 5, frequent missed policy clauses. Multi-agent design: researcher agent extracts financial facts with citations; drafter writes the memo from facts only; critic agent checks memo against policy checklist and arithmetic, returning specific defects; drafter revises once. Measured hypothetically on 80 historical cases: rubric score 4.3, policy-clause misses down 70%, cost per memo up 2.4x, latency up from 40 to 95 seconds. Product decision: adopt for memos above a value threshold where quality justifies cost; keep single-agent for small cases. Note the discipline — pattern adopted selectively, on measured lift, with the baseline comparison stated.</p>
 <h3 id="4-2-quantitative-drill-hypothetical-teaching-numbers">4.2 Quantitative drill (hypothetical teaching numbers)</h3>
-<p>Hypothetical: single agent solves 78% of research tasks at 0.40 dollars and 90 seconds. A five-worker system solves 88% at 3.20 dollars and 150 seconds. If a solved task is worth 25 dollars, expected value rises from USD 19.50-0.40=19.10\( to USD 22.00-3.20=18.80\\) dollars: the impressive system loses. At 60 dollars per solved task it wins clearly. Multi-agent decisions are value-of-quality decisions; compute them per task class.</p>
+<p>Hypothetical: single agent solves 78% of research tasks at 0.40 dollars and 90 seconds. A five-worker system solves 88% at 3.20 dollars and 150 seconds. If a solved task is worth 25 dollars, expected value rises from USD 19.50-0.40=19.10$ to USD 22.00-3.20=18.80$ dollars: the impressive system loses. At 60 dollars per solved task it wins clearly. Multi-agent decisions are value-of-quality decisions; compute them per task class.</p>
 <h2 id="5-code-and-artefacts">5. Code and artefacts</h2>
 <pre><code>async def research(question, lead, workers, verifier, budget):
     plan = lead.decompose(question, max_workers=budget.workers)
@@ -663,9 +663,9 @@ Parallel specialists: independent subtasks run concurrently, results merged
 <p>Model answer: information loss and error compounding at handoffs, plus debugging complexity; structured result contracts and tracing mitigate both.</p>
 <h2 id="10-practice-problems-with-solutions">10. Practice problems with solutions</h2>
 <p><strong>Problem 1.</strong> Quality rises 5 points, cost triples from 1 to 3 dollars, task value 30 dollars. Net?</p>
-<p>Solution: Gain \(0.05\times30=1.50\\) versus extra 2 dollars: negative. Reject or restrict to higher-value tasks.</p>
+<p>Solution: Gain \(0.05\times30=1.50\) versus extra 2 dollars: negative. Reject or restrict to higher-value tasks.</p>
 <p><strong>Problem 2.</strong> Five workers each 90% reliable, all results required. Joint success?</p>
-<p>Solution: \(0.9^5\approx59\%\\) before synthesis. Design partial-result tolerance.</p>
+<p>Solution: \(0.9^5\approx59\%\) before synthesis. Design partial-result tolerance.</p>
 <p><strong>Problem 3.</strong> First multi-agent pattern to ship?</p>
 <p>Solution: Agents-as-tools or orchestrator-worker with caps; keep one accountable controller.</p>
 <h2 id="11-cheat-sheet">11. Cheat sheet</h2>

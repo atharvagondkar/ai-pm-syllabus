@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>A2A and agent-to-agent delegation</span></nav><article><h1 id="a2a-and-agent-to-agent-delegation">A2A and agent-to-agent delegation</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>A2A and agent-to-agent delegation</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,878 words · ~14 min read</div><article><h1 id="a2a-and-agent-to-agent-delegation">A2A and agent-to-agent delegation</h1>
 <p>A2A, agent-to-agent communication, refers to protocols and patterns by which autonomous agents delegate tasks to other agents — often built by different teams or vendors — exchanging requests, status, and results. Where MCP connects an agent to tools and data, A2A connects an agent to another agent as a peer worker with its own capabilities, reasoning, and accountability boundary.</p>
 <p><strong>Version check (December 2026).</strong> A2A specification 1.0 is the stable baseline (released March 2026; protocol version sent as A2A-Version: 1.0, patch releases do not change compatibility). Agent Cards live at /.well-known/agent-card.json with supportedInterfaces replacing the single legacy url field. A2A joined the Linux Foundation's Agentic AI Foundation in 2026.</p>
 <p>Agent interoperability stopped being a slideware topic when MCP moved to a stateless core in the 2026-07-28 specification, A2A reached a stable 1.0 in March 2026, AG-UI froze a 1.0 event specification in September 2026, and Agent Skills became an open format. The product question is no longer whether to speak a protocol, but which boundary each protocol owns, what version you pin, how identity and consent travel across it, and what you do when the other side upgrades, deprecates or misbehaves. Version discipline is now a PM deliverable, not an engineering footnote.</p>
@@ -586,7 +586,7 @@ Accountability: identity, authorisation scope, audit trail across agents</code><
 <h3 id="4-1-scenario-walkthrough">4.1 Scenario walkthrough</h3>
 <p>Hypothetical: a merchant-support agent receives a complex chargeback dispute. Instead of handling evidence assembly itself, it delegates to a specialist dispute agent operated by the payments platform: task includes transaction identifiers, dispute reason, deadline, and a budget cap; context is scoped to the case, excluding unrelated merchant data. The specialist agent gathers evidence from transaction systems, drafts the representment, and returns it with citations and a confidence assessment. The support agent verifies the draft against acceptance checks — amounts match records, evidence items present, no unsupported claims — then presents it for human approval before submission. Hypothetical pilot metrics: evidence assembly time down from 45 to 12 minutes per case, representment acceptance rate unchanged, cost per case predictable under the cap. Delegation worked because the subtask was bounded, verifiable, and owned by a specialist with better data access.</p>
 <h3 id="4-2-quantitative-drill-hypothetical-teaching-numbers">4.2 Quantitative drill (hypothetical teaching numbers)</h3>
-<p>Hypothetical: discovery succeeds 99%, task acceptance 97%, completion 92%, artifact validity 96%. End-to-end: \(0.99\times0.97\times0.92\times0.96 \approx 84.8\%\\). Raising completion to 96% lifts the product to about 88.5%, while perfecting discovery gains under a point. The PM lesson: instrument each factor per partner agent and invest where the product of terms is actually leaking.</p>
+<p>Hypothetical: discovery succeeds 99%, task acceptance 97%, completion 92%, artifact validity 96%. End-to-end: \(0.99\times0.97\times0.92\times0.96 \approx 84.8\%\). Raising completion to 96% lifts the product to about 88.5%, while perfecting discovery gains under a point. The PM lesson: instrument each factor per partner agent and invest where the product of terms is actually leaking.</p>
 <h2 id="5-code-and-artefacts">5. Code and artefacts</h2>
 <pre><code>{
   "name": "Payments Dispute Agent",
@@ -667,7 +667,7 @@ Accountability: identity, authorisation scope, audit trail across agents</code><
 <p><strong>Problem 1.</strong> A partner card lists streaming false but tasks take 20 minutes. Product implication?</p>
 <p>Solution: You need polling or push design, progress UX and timeout policy; or require streaming in your partner bar.</p>
 <p><strong>Problem 2.</strong> Compute end-to-end success for factors 0.98, 0.95, 0.90, 0.99.</p>
-<p>Solution: \(0.98\times0.95\times0.90\times0.99\approx83.0\%\\). Completion dominates the loss.</p>
+<p>Solution: \(0.98\times0.95\times0.90\times0.99\approx83.0\%\). Completion dominates the loss.</p>
 <p><strong>Problem 3.</strong> Why does the protocol version travel as Major.Minor only?</p>
 <p>Solution: Patch releases must not break compatibility; clients send A2A-Version: 1.0 and servers reject unsupported major/minor explicitly.</p>
 <h2 id="11-cheat-sheet">11. Cheat sheet</h2>

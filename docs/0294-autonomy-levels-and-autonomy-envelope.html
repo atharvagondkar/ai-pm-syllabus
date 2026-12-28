@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Autonomy levels and autonomy envelope</span></nav><article><h1 id="autonomy-levels-and-autonomy-envelope">Autonomy levels and autonomy envelope</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Autonomy levels and autonomy envelope</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,735 words · ~14 min read</div><article><h1 id="autonomy-levels-and-autonomy-envelope">Autonomy levels and autonomy envelope</h1>
 <p>Autonomy levels describe how much an agent may do without human involvement, from suggesting actions to executing them end to end. The autonomy envelope is the bounded region — action types, value limits, counterparties, time windows, confidence thresholds — inside which that autonomy is permitted. Product design consists of setting the level per task, drawing the envelope tightly, and expanding it only on evidence.</p>
 <p>The centre of gravity in AI products has moved from the model call to the system around it: the loop, tools, state, verification, permissions and recovery that turn a stochastic model into a dependable colleague. Anthropic's engineering guidance makes the same point from production experience — start with the simplest composable pattern, curate the smallest set of high-signal tokens, and grade outcomes in the environment rather than the final message. A PM who specs only the prompt is speccing perhaps a fifth of the product; the rest is where reliability, cost and trust are won or lost.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -583,7 +583,7 @@ L4 Autonomous: agent executes and self-monitors; humans handle escalations</code
 <h3 id="4-1-scenario-walkthrough">4.1 Scenario walkthrough</h3>
 <p>Hypothetical: a support agent handling refund requests. Launch at L1: drafts resolution and refund amount; human sends. After 2,000 cases with draft acceptance at 92% and amount accuracy within tolerance, graduate low-value cases to L3: refunds up to 25 auto-executed for accounts older than a year with no prior abuse flags; everything else stays L2 with approval. Envelope also caps daily auto-refund total per account and overall, with anomaly alerts. Sampling review of 5% of auto-actions weekly; error rate holds at 0.4%, mostly goodwill over-refunds averaging 3. Hypothetical economics: handle time down 55%, refund error cost roughly 0.1% of refund volume — an explicit, monitored trade. When a fraud pattern spikes, the envelope auto-tightens to L2 until review. Autonomy expanded on evidence, contracted on signal.</p>
 <h3 id="4-2-quantitative-drill-hypothetical-teaching-numbers">4.2 Quantitative drill (hypothetical teaching numbers)</h3>
-<p>Hypothetical: an agent auto-refunds up to a cap. At 10,000 refunds a month averaging 40 dollars, a 1.5% wrong-refund rate with 60% recovery loses \(10{,}000\times0.015\times40\times0.4 = 2{,}400\\) dollars monthly, while saving roughly 800 agent-hours. Raising the cap fivefold multiplies severity and likely error mix; the PM should raise caps in steps, watching error rate by amount band, and keep approval above the band where expected loss exceeds handling cost. Numbers are teaching values; the banding method is the point.</p>
+<p>Hypothetical: an agent auto-refunds up to a cap. At 10,000 refunds a month averaging 40 dollars, a 1.5% wrong-refund rate with 60% recovery loses \(10{,}000\times0.015\times40\times0.4 = 2{,}400\) dollars monthly, while saving roughly 800 agent-hours. Raising the cap fivefold multiplies severity and likely error mix; the PM should raise caps in steps, watching error rate by amount band, and keep approval above the band where expected loss exceeds handling cost. Numbers are teaching values; the banding method is the point.</p>
 <h2 id="5-code-and-artefacts">5. Code and artefacts</h2>
 <pre><code>autonomy_envelope:
   action: issue_refund
@@ -659,7 +659,7 @@ L4 Autonomous: agent executes and self-monitors; humans handle escalations</code
 <p>Model answer: envelope specification, audit logs, sampling review, demotion triggers, and kill switch, demonstrated with pilot data.</p>
 <h2 id="10-practice-problems-with-solutions">10. Practice problems with solutions</h2>
 <p><strong>Problem 1.</strong> Error rate 3%, severity 200, exposure 5,000 actions. Expected loss?</p>
-<p>Solution: \(0.03\times200\times5{,}000=30{,}000\\) currency units before recovery. Compare with review cost for the same volume.</p>
+<p>Solution: \(0.03\times200\times5{,}000=30{,}000\) currency units before recovery. Compare with review cost for the same volume.</p>
 <p><strong>Problem 2.</strong> Approval override rate is 2%. Healthy?</p>
 <p>Solution: Suspicious: either gates are too lax, approvers are rubber-stamping, or the agent is far better than the envelope assumes. Audit a sample.</p>
 <p><strong>Problem 3.</strong> Name three envelope dimensions beyond money.</p>

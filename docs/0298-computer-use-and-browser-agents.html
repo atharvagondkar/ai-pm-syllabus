@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Computer-use and browser agents</span></nav><article><h1 id="computer-use-and-browser-agents">Computer-use and browser agents</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Computer-use and browser agents</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,680 words · ~13 min read</div><article><h1 id="computer-use-and-browser-agents">Computer-use and browser agents</h1>
 <p>Computer-use and browser agents operate software through the interface built for humans: screenshots or DOM/accessibility trees in, mouse clicks, keystrokes and scrolling out. They differ from API agents, which call typed tools with schemas and predictable errors. The product appeal is reach — any website or desktop app becomes automatable without an integration. The product danger is the same reach: the agent acts inside a logged-in session, sees whatever the page shows, and can be steered by content on that page. Capability limits, sandboxing, credential handling and the separation between proposing an action and having authority to execute it define this category.</p>
 <p>The centre of gravity in AI products has moved from the model call to the system around it: the loop, tools, state, verification, permissions and recovery that turn a stochastic model into a dependable colleague. Anthropic's engineering guidance makes the same point from production experience — start with the simplest composable pattern, curate the smallest set of high-signal tokens, and grade outcomes in the environment rather than the final message. A PM who specs only the prompt is speccing perhaps a fifth of the product; the rest is where reliability, cost and trust are won or lost.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -579,7 +579,7 @@
 <p>Hypothetical: an operations agent reconciles supplier invoices in a legacy portal with no API. Each invoice needs 12 steps; measured step success is 98.5%, so unaided task success is about 0.985^12 ≈ 83%. The PM adds a verification screenshot after data entry and routes the 17% failures to a human queue with the agent's state preserved. Effective completion rises to 99% with humans touching roughly one invoice in six. Read-only extraction runs autonomously; the final "Approve payment" click always requires a named human, and amounts above a hypothetical ₹50,000 need a second approver. Cost per reconciled invoice falls from 9 human minutes to about 2.</p>
 <p>Operationally, PMs should tier tasks by reversibility before automating any of them. Read-only extraction can run broadly with sampling audits. Form-filling with a human submit step is the sweet spot for most operations teams. Fully autonomous submission belongs only where verification is deterministic, amounts are bounded, and a compensating undo exists. Roll out per site and per task type, because success on one portal says little about another with different session handling, layout stability or anti-bot behaviour. Maintain a site-compatibility register with last-verified dates, so a redesign at a target site triggers retesting before users discover breakage through failed tasks.</p>
 <h3 id="4-2-quantitative-drill-hypothetical-teaching-numbers">4.2 Quantitative drill (hypothetical teaching numbers)</h3>
-<p>Hypothetical: a 25-step booking flow at 97% per step succeeds \(0.97^{25}\approx47\%\\) of the time. Checkpoint verification every 5 steps with repair lifts effective success to roughly 78% in simulation (teaching numbers), while an API shortcut for the payment step removes the riskiest 4 steps entirely. The PM roadmap writes itself: verify, shortcut, and only then market autonomy for that flow.</p>
+<p>Hypothetical: a 25-step booking flow at 97% per step succeeds \(0.97^{25}\approx47\%\) of the time. Checkpoint verification every 5 steps with repair lifts effective success to roughly 78% in simulation (teaching numbers), while an API shortcut for the payment step removes the riskiest 4 steps entirely. The PM roadmap writes itself: verify, shortcut, and only then market autonomy for that flow.</p>
 <h2 id="5-code-and-artefacts">5. Code and artefacts</h2>
 <pre><code>def gui_task(goal, browser, policy, budget):
     while budget.remaining():
@@ -646,7 +646,7 @@
 <p><strong>Q5. What do you never automate?</strong> A: Unbounded payments, credential changes, account recovery, and anything irreversible without confirmation and an undo path.</p>
 <h2 id="10-practice-problems-with-solutions">10. Practice problems with solutions</h2>
 <p><strong>Problem 1.</strong> Per-step 98%, 40 steps. Success?</p>
-<p>Solution: \(0.98^{40}\approx44.6\%\\). Checkpointing or task shortening is mandatory.</p>
+<p>Solution: \(0.98^{40}\approx44.6\%\). Checkpointing or task shortening is mandatory.</p>
 <p><strong>Problem 2.</strong> Agent double-submits a payment. Root-cause classes?</p>
 <p>Solution: Missing state verification, no idempotency or duplicate detection, retry without checking outcome.</p>
 <p><strong>Problem 3.</strong> Vision-only versus accessibility tree?</p>

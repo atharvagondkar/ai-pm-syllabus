@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Enterprise knowledge products</span></nav><article><h1 id="enterprise-knowledge-products">Enterprise knowledge products</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Enterprise knowledge products</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,559 words · ~13 min read</div><article><h1 id="enterprise-knowledge-products">Enterprise knowledge products</h1>
 <p>An enterprise knowledge product answers employee or customer questions from an organisation's own corpus — policies, tickets, wikis, contracts, code, chats — with permission-aware retrieval, authoritative-source ranking, freshness and deletion handling, and citations that let users verify groundedness. It is retrieval-augmented generation under enterprise constraints: access control lists, data residency, audit, and the reality that the corpus contains duplicates, drafts, and confidently wrong pages. The product succeeds when users trust it enough to stop asking colleagues, which requires being right, current, and visibly sourced.</p>
 <p>Retrieval is no longer one technique with a vector database attached. By late 2026 the design space spans hybrid lexical-plus-dense search, graph and schema-constrained reasoning, cache-preloaded corpora, personal memory, table and API augmentation, and agentic search that plans its own retrieval — each fixing a different failure of naive chunk-and-embed RAG and each importing a different operational burden. The PM skill is matching the knowledge architecture to the question type, freshness, permission model and cost envelope, then proving the match with retrieval and answer evals rather than demos.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -580,7 +580,7 @@
 <h3 id="4-1-scenario-walkthrough">4.1 Scenario walkthrough</h3>
 <p>Hypothetical: a 5,000-employee firm deploys a policy assistant over 120k documents. Initial accuracy on 400 labelled questions is 68%; error analysis shows 40% of failures are stale versions outranking current policy, 25% retrieval misses on acronyms, 20% ungrounded synthesis, 15% permission-filtered sources the user could not see. Fixes: version-aware ranking with effective dates, hybrid keyword search for acronyms and codes, citation-required generation with abstention, and "request access" flow instead of silent omission. Accuracy rises to a hypothetical 87%, HR ticket deflection 34%, and stale-answer rate becomes a tracked SLO under 1%. The model never changed.</p>
 <h3 id="4-2-quantitative-drill-hypothetical-teaching-numbers">4.2 Quantitative drill (hypothetical teaching numbers)</h3>
-<p>Hypothetical: retrieval recall 90%, faithfulness 94%, freshness compliance 92%, permission correctness 99.5%. Trustworthy-answer rate: \(0.90\times0.94\times0.92\times0.995\approx77.4\%\\). Improving the model lifts faithfulness a point; fixing ingestion freshness lifts the product more. Roadmap by factor analysis, and never average away the permission term — its failures are incidents, not percentages.</p>
+<p>Hypothetical: retrieval recall 90%, faithfulness 94%, freshness compliance 92%, permission correctness 99.5%. Trustworthy-answer rate: \(0.90\times0.94\times0.92\times0.995\approx77.4\%\). Improving the model lifts faithfulness a point; fixing ingestion freshness lifts the product more. Roadmap by factor analysis, and never average away the permission term — its failures are incidents, not percentages.</p>
 <h2 id="5-code-and-artefacts">5. Code and artefacts</h2>
 <pre><code>def answer(question, user, index, model):
     docs = index.search(question, acl_filter=user.groups, k=40)
@@ -645,7 +645,7 @@
 <p><strong>Q5. Success metrics?</strong> A: Answer accuracy, citation precision, stale rate, deflection, time-to-answer, abstention quality, repeat usage by department.</p>
 <h2 id="10-practice-problems-with-solutions">10. Practice problems with solutions</h2>
 <p><strong>Problem 1.</strong> Factors 0.95, 0.90, 0.85, 0.999. Trustworthy rate?</p>
-<p>Solution: \(0.95\times0.90\times0.85\times0.999\approx72.6\%\\). Retrieval is the lever.</p>
+<p>Solution: \(0.95\times0.90\times0.85\times0.999\approx72.6\%\). Retrieval is the lever.</p>
 <p><strong>Problem 2.</strong> Citation points to a deleted document. Systemic fix?</p>
 <p>Solution: Tombstone propagation into index and cache, citation revalidation at answer time, freshness checks.</p>
 <p><strong>Problem 3.</strong> Abstention rate rises after a reorg. Interpretation?</p>

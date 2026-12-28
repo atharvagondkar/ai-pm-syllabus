@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Pass@k vs Pass^k reliability thinking</span></nav><article><h1 id="pass-k-vs-pass-k-reliability-thinking">Pass@k vs Pass^k reliability thinking</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Pass@k vs Pass^k reliability thinking</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,608 words · ~13 min read</div><article><h1 id="pass-k-vs-pass-k-reliability-thinking">Pass@k vs Pass^k reliability thinking</h1>
 <p>Pass@k measures whether at least one of k attempts succeeds — a capability metric. Pass^k (pass-hat-k) measures whether all k attempts succeed — a reliability metric. For agents that must work every time, for every user, without a human picking the best of several tries, Pass^k is the honest number. The gap between the two exposes variance: a system can look brilliant under Pass@k while being unusable in production, where each customer gets exactly one run.</p>
 <p><strong>Version check (December 2026).</strong> pass^k comes from tau-bench (Yao et al., 2024; ICLR 2025): gpt-4o scored about 61% pass^1 on tau-retail yet under 25% at pass^8. Anthropic's 2026 eval guidance adopts the same capability-versus-reliability split. Quote benchmark versions precisely; scores do not travel across benchmark releases.</p>
 <p>Evals became the core PM skill because model capability stopped being the bottleneck: measurement is. Anthropic's January 2026 eval guidance, the tau-bench reliability results and the LLM-as-judge literature all converge on one lesson — a single success rate on an easy set is marketing, while sliced, calibrated, repeated-trial measurement with known grader error is engineering. Every launch, pricing and autonomy decision in this syllabus ultimately rests on whether the measurement system can detect the change you care about at the slice where harm or value concentrates.</p>
@@ -577,13 +577,13 @@ p=0.99: Pass^5 = 0.95        Pass^20 = 0.82</code></pre>
 <p>Reporting discipline: always state k, runs per task, temperature/settings, and task set version alongside either metric; a bare "92% pass rate" is meaningless. Segment Pass^k by task risk tier — a blended number hides the payment slice failing one run in four. Track consistency over releases: a model upgrade that raises mean success from 88% to 90% but widens variance on hard tasks may lower Pass^5 where it matters. For customer-facing SLAs, translate Pass^k into operational terms: expected failures per 1,000 tasks, human-review load, and compensation/refund exposure. That translation is what turns an eval metric into a launch decision executives can price.</p>
 <p>The quantitative core can be written compactly:</p>
 <div class="math-display">\[\widehat{\text{pass}^k} = \mathbb{E}_{\text{tasks}}\left[\frac{\binom{c}{k}}{\binom{n}{k}}\right], \qquad \widehat{\text{pass@}k} = 1 - \mathbb{E}\left[\frac{\binom{n-c}{k}}{\binom{n}{k}}\right]\]</div>
-<p>Here \(n\\) trials per task yield \(c\\) successes. At \(k=1\\) both metrics equal the success rate; as \(k\\) grows they diverge dramatically, which is the point. Never estimate either by plugging the mean rate into a power — heterogeneity makes that badly wrong.</p>
+<p>Here \(n\) trials per task yield \(c\) successes. At \(k=1\) both metrics equal the success rate; as \(k\) grows they diverge dramatically, which is the point. Never estimate either by plugging the mean rate into a power — heterogeneity makes that badly wrong.</p>
 <p>Read the formula as a sensitivity map, not decoration. Each term is a lever a PM can fund, cap or trade: ask which term dominates at your operating point, what happens when it doubles, and which term you are implicitly assuming stays constant. The most common expert error is optimising the visible term while a hidden term — retries, verification, human review, cache misses, grader error — quietly sets the real cost or risk. Put the dominant term on the dashboard and the assumption in the PRD.</p>
 <h2 id="4-worked-examples">4. Worked examples</h2>
 <h3 id="4-1-scenario-walkthrough">4.1 Scenario walkthrough</h3>
 <p>Hypothetical: a vendor demos an invoice-processing agent with "99% Pass@5." The PM runs their own eval: 200 tasks × 5 runs. Single-run success p = 0.86, Pass@5 = 99.5%, but Pass^5 = 47% — on a given task, all five runs agree in success less than half the time, meaning roughly one in seven production invoices needs correction. At 50,000 invoices/month, that is about 7,000 manual fixes, erasing the automation saving. Negotiation shifts: contract on single-run success and Pass^3 on the customer's task set, add a verification step that lifts p to 0.94 (Pass^5 ≈ 73%), and route low-confidence cases to humans. The demo number was not false; it was answering the wrong question.</p>
 <h3 id="4-2-quantitative-drill-hypothetical-teaching-numbers">4.2 Quantitative drill (hypothetical teaching numbers)</h3>
-<p>Hypothetical: one task, n=8 trials, c=6 successes. pass^4 estimate: \(\binom{6}{4}/\binom{8}{4} = 15/70 \approx 21.4\%\\). pass@4: \(1 - \binom{2}{4}/\binom{8}{4} = 100\%\\) since at most 2 failures cannot fill 4 draws. Same agent, opposite headlines. A PM quoting pass@4 for an autonomous refund agent is misleading the launch review; quoting pass^4 starts the right reliability conversation.</p>
+<p>Hypothetical: one task, n=8 trials, c=6 successes. pass^4 estimate: \(\binom{6}{4}/\binom{8}{4} = 15/70 \approx 21.4\%\). pass@4: \(1 - \binom{2}{4}/\binom{8}{4} = 100\%\) since at most 2 failures cannot fill 4 draws. Same agent, opposite headlines. A PM quoting pass@4 for an autonomous refund agent is misleading the launch review; quoting pass^4 starts the right reliability conversation.</p>
 <h2 id="5-code-and-artefacts">5. Code and artefacts</h2>
 <pre><code>from math import comb
 
@@ -649,9 +649,9 @@ print(pass_hat_k(8, 6, 4), pass_at_k(8, 6, 4))   # 0.214 1.0</code></pre>
 <p><strong>Q5. Launch gate for an autonomous payments agent?</strong> A: Pass^k per risk slice above threshold, forbidden-action rate near zero, cost per success and failure-handling proven.</p>
 <h2 id="10-practice-problems-with-solutions">10. Practice problems with solutions</h2>
 <p><strong>Problem 1.</strong> n=10, c=7, k=3. pass^3 estimate?</p>
-<p>Solution: \(\binom{7}{3}/\binom{10}{3}=35/120\approx29.2\%\\).</p>
+<p>Solution: \(\binom{7}{3}/\binom{10}{3}=35/120\approx29.2\%\).</p>
 <p><strong>Problem 2.</strong> Selection setting with perfect verifier, k=5, per-trial 40%. pass@5 approx?</p>
-<p>Solution: \(1-0.6^5\approx92.2\%\\) under independence; verify empirically with the unbiased estimator.</p>
+<p>Solution: \(1-0.6^5\approx92.2\%\) under independence; verify empirically with the unbiased estimator.</p>
 <p><strong>Problem 3.</strong> CI computed over pooled trials looks tiny. Flaw?</p>
 <p>Solution: Tasks cluster; resample tasks for honest intervals.</p>
 <h2 id="11-cheat-sheet">11. Cheat sheet</h2>

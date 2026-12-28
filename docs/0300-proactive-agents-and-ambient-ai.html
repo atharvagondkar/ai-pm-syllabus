@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Proactive agents and ambient AI</span></nav><article><h1 id="proactive-agents-and-ambient-ai">Proactive agents and ambient AI</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Proactive agents and ambient AI</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,433 words · ~7 min read</div><article><h1 id="proactive-agents-and-ambient-ai">Proactive agents and ambient AI</h1>
 <p>A proactive agent initiates contact or action without being asked in the moment: it watches triggers — calendar changes, price moves, deadlines, sensor or account events — and decides whether to notify, prepare work, or act. Ambient AI is the broader posture: assistance woven into background context rather than a chat window the user must open. The defining product problems are consent (what may it watch and do), timing (when is an interruption worth it), notification fatigue, and trust calibration through transparent opt-out and undo.</p>
 <p>The centre of gravity in AI products has moved from the model call to the system around it: the loop, tools, state, verification, permissions and recovery that turn a stochastic model into a dependable colleague. Anthropic's engineering guidance makes the same point from production experience — start with the simplest composable pattern, curate the smallest set of high-signal tokens, and grade outcomes in the environment rather than the final message. A PM who specs only the prompt is speccing perhaps a fifth of the product; the rest is where reliability, cost and trust are won or lost.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -578,7 +578,7 @@
 <p>Hypothetical: a finance app launches proactive alerts. Version one sends an average of 3.1 pushes/day; open rate 6%, opt-out 22% in a month. The team introduces tiers: fraud and failed payments immediate; spending insights batched into a Sunday digest; bill reminders only when balance is projected insufficient. Pushes fall to 0.4/day, open rate rises to 31%, opt-out drops to 5% (all hypothetical). The insight: projected-insufficiency reminders prevented a hypothetical 1,900 failed payments monthly, while generic "you spent more on dining" alerts had near-zero action rate and most of the fatigue. Value concentrated in a few trigger types; the rest was noise wearing a smart costume.</p>
 <p>Cold start is the fragile phase. With no behavioural history, relevance estimates are guesses, so launch with explicit user-set triggers and high-confidence event types, then earn broader latitude as action and dismissal data accumulate. Onboarding should let users pick alert categories and quiet hours in plain language, preview example messages, and set authority limits before the first interruption arrives. Early opt-outs are disproportionately informative: interview or survey a sample, classify whether timing, relevance, accuracy or creepiness drove the exit, and fix the dominant class before scaling volume. A proactive system that survives its first month with trust intact has usually found its few valuable triggers.</p>
 <h3 id="4-2-quantitative-drill-hypothetical-teaching-numbers">4.2 Quantitative drill (hypothetical teaching numbers)</h3>
-<p>Hypothetical: 100 nudges a month per user, 25% useful worth 6 dollars of saved effort, 75% false alarms costing 1.50 dollars of attention and annoyance: net \(25\times6 - 75\times1.5 = 150 - 112.5 = 37.5\\) dollars, before privacy cost and disablement risk. Raising precision to 45% at half the volume gives \(22.5\times6 - 27.5\times1.5 \approx 93.75\\) dollars. Fewer, better interruptions win; the roadmap is precision, not coverage.</p>
+<p>Hypothetical: 100 nudges a month per user, 25% useful worth 6 dollars of saved effort, 75% false alarms costing 1.50 dollars of attention and annoyance: net \(25\times6 - 75\times1.5 = 150 - 112.5 = 37.5\) dollars, before privacy cost and disablement risk. Raising precision to 45% at half the volume gives \(22.5\times6 - 27.5\times1.5 \approx 93.75\) dollars. Fewer, better interruptions win; the roadmap is precision, not coverage.</p>
 <h2 id="5-code-and-artefacts">5. Code and artefacts</h2>
 <pre><code>def maybe_intervene(signal, user, policy):
     p_useful = model.predict(signal, user.history)
@@ -644,7 +644,7 @@
 <p><strong>Q5. Biggest risk?</strong> A: Fatigue destroying the channel for critical alerts, and autonomous action without bounds; both are policy failures, not model failures.</p>
 <h2 id="10-practice-problems-with-solutions">10. Practice problems with solutions</h2>
 <p><strong>Problem 1.</strong> Precision 20%, value 10, attention cost 3. Intervene?</p>
-<p>Solution: Expected net \(0.2\times10-0.8\times3=-0.4\\): stay silent or improve the signal.</p>
+<p>Solution: Expected net \(0.2\times10-0.8\times3=-0.4\): stay silent or improve the signal.</p>
 <p><strong>Problem 2.</strong> Users disable after week two. Likely cause?</p>
 <p>Solution: Novelty masked low precision; interruption budget too high. Cut volume, raise threshold.</p>
 <p><strong>Problem 3.</strong> Name three consent controls.</p>

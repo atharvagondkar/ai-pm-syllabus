@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Synthetic data products and risks</span></nav><article><h1 id="synthetic-data-products-and-risks">Synthetic data products and risks</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Synthetic data products and risks</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,574 words · ~13 min read</div><article><h1 id="synthetic-data-products-and-risks">Synthetic data products and risks</h1>
 <p>Synthetic data is artificially generated training, evaluation or test data — produced by models, simulators, or rule-based generators — used where real data is scarce, expensive, sensitive, or imbalanced. As a product, it may be sold as datasets, generated inside a platform for fine-tuning and evals, or used internally to bootstrap cold-start domains. The risks define the category: contamination (synthetic data leaking test answers or memorised real data), quality collapse when models train on their own output, hidden bias amplification, and legal exposure if generation reproduces copyrighted or personal data.</p>
 <p>Retrieval is no longer one technique with a vector database attached. By late 2026 the design space spans hybrid lexical-plus-dense search, graph and schema-constrained reasoning, cache-preloaded corpora, personal memory, table and API augmentation, and agentic search that plans its own retrieval — each fixing a different failure of naive chunk-and-embed RAG and each importing a different operational burden. The PM skill is matching the knowledge architecture to the question type, freshness, permission model and cost envelope, then proving the match with retrieval and answer evals rather than demos.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -580,7 +580,7 @@ collapse risk rises as synthetic_share -&gt; 1 and real_data_anchor -&gt; 0</cod
 <h3 id="4-1-scenario-walkthrough">4.1 Scenario walkthrough</h3>
 <p>Hypothetical: a fraud team has 800 confirmed examples of a new scam pattern but needs 50,000 training cases. They generate synthetic variants from scenario templates (channel × script × amount band), filter with rules (valid account formats, plausible amounts) and human-audit 500. A model trained on real+synthetic improves recall on a held-out real set from 71% to 82% at fixed false-positive rate (hypothetical). A second experiment training on synthetic only scores 96% on synthetic validation but 63% on real holdout — the generator's artefacts became the lesson. The PM ships the mixed recipe with a 30% synthetic cap, provenance tags, and monthly real-data revalidation.</p>
 <h3 id="4-2-quantitative-drill-hypothetical-teaching-numbers">4.2 Quantitative drill (hypothetical teaching numbers)</h3>
-<p>Hypothetical: generating 500,000 support dialogues costs 18,000 dollars; filters pass 46%, deduplication leaves 140,000 unique, human audit finds 91% label accuracy. Effective examples roughly \(140{,}000\times0.91\approx127{,}000\\) at about 14 cents each. A real-data programme at 2.50 dollars per labelled dialogue would cost over 300,000 dollars for the same count — but if the synthetic distribution misses angry-customer language, the cheap data teaches the wrong lesson. Coverage audit decides.</p>
+<p>Hypothetical: generating 500,000 support dialogues costs 18,000 dollars; filters pass 46%, deduplication leaves 140,000 unique, human audit finds 91% label accuracy. Effective examples roughly \(140{,}000\times0.91\approx127{,}000\) at about 14 cents each. A real-data programme at 2.50 dollars per labelled dialogue would cost over 300,000 dollars for the same count — but if the synthetic distribution misses angry-customer language, the cheap data teaches the wrong lesson. Coverage audit decides.</p>
 <h2 id="5-code-and-artefacts">5. Code and artefacts</h2>
 <pre><code>def synthetic_batch(scenarios, generator, verifier):
     kept = []
@@ -646,7 +646,7 @@ collapse risk rises as synthetic_share -&gt; 1 and real_data_anchor -&gt; 0</cod
 <p><strong>Q5. Pricing a synthetic data product?</strong> A: By validated quality tier and domain specificity, not raw row count; include provenance and contamination warranty.</p>
 <h2 id="10-practice-problems-with-solutions">10. Practice problems with solutions</h2>
 <p><strong>Problem 1.</strong> Generated 200k, pass 50%, unique 60% of passed. Effective before accuracy?</p>
-<p>Solution: \(200{,}000\times0.5\times0.6=60{,}000\\) unique verified examples.</p>
+<p>Solution: \(200{,}000\times0.5\times0.6=60{,}000\) unique verified examples.</p>
 <p><strong>Problem 2.</strong> Synthetic eval scores jump 8 points; real-case scores flat. Diagnosis?</p>
 <p>Solution: Generator-family contamination or distribution mismatch. Rebuild evals from real cases.</p>
 <p><strong>Problem 3.</strong> Privacy claim for synthetic patient dialogues. Required checks?</p>

@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Golden sets, rubrics, human eval ops, inter-rater agreement, LLM-as-judge calibration and biases</span></nav><article><h1 id="golden-sets-rubrics-human-eval-ops-inter-rater-agreement-llm-as-judge-calibration-and-biases">Golden sets, rubrics, human eval ops, inter-rater agreement, LLM-as-judge calibration and biases</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Golden sets, rubrics, human eval ops, inter-rater agreement, LLM-as-judge calibration and biases</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,100 words · ~10 min read</div><article><h1 id="golden-sets-rubrics-human-eval-ops-inter-rater-agreement-llm-as-judge-calibration-and-biases">Golden sets, rubrics, human eval ops, inter-rater agreement, LLM-as-judge calibration and biases</h1>
 <p>A golden set is a curated, labelled collection of representative tasks with expected outcomes or scoring criteria, used to measure AI quality consistently across versions. Rubrics define what good means per dimension; human eval operations produce trustworthy labels; inter-rater agreement measures whether humans applying the rubric actually agree; and LLM-as-judge uses a model to score at scale, calibrated against those human labels with known biases. Together they are the measurement system every other AI claim depends on.</p>
 <p>Evals became the core PM skill because model capability stopped being the bottleneck: measurement is. Anthropic's January 2026 eval guidance, the tau-bench reliability results and the LLM-as-judge literature all converge on one lesson — a single success rate on an easy set is marketing, while sliced, calibrated, repeated-trial measurement with known grader error is engineering. Every launch, pricing and autonomy decision in this syllabus ultimately rests on whether the measurement system can detect the change you care about at the slice where harm or value concentrates.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -574,13 +574,13 @@ kappa &gt; 0.8 strong; 0.6-0.8 usable; &lt; 0.4 rubric or training is broken</co
 <p>Operating cadence keeps the system honest. Refresh a portion of the golden set monthly from recent production so it tracks distribution shift, while keeping a frozen core for longitudinal comparison; report both. Quarantine any case that enters training or prompt examples — leaked cases must be retired from measurement. Budget for labelling as a permanent cost of goods, roughly proportional to release velocity and risk: high-risk domains need expert raters, not generic crowd labels. Publish an internal eval card per release: set version, slice sizes, kappa, judge calibration, known blind spots. When stakeholders dispute a score, the eval card turns the argument into a checkable claim about cases, not taste.</p>
 <p>The quantitative core can be written compactly:</p>
 <div class="math-display">\[\kappa = \frac{p_o - p_e}{1 - p_e}, \qquad n \approx \frac{z^2 p(1-p)}{e^2} \; \text{for margin } e\]</div>
-<p>Kappa corrects observed agreement \(p_o\\) for chance agreement \(p_e\\). The sample-size sketch reminds PMs that detecting a 3-point change near 85% needs several hundred cases per slice. Report kappa, slice sizes and judge-human agreement beside every quality claim, or the claim is uninterpretable.</p>
+<p>Kappa corrects observed agreement \(p_o\) for chance agreement \(p_e\). The sample-size sketch reminds PMs that detecting a 3-point change near 85% needs several hundred cases per slice. Report kappa, slice sizes and judge-human agreement beside every quality claim, or the claim is uninterpretable.</p>
 <p>Read the formula as a sensitivity map, not decoration. Each term is a lever a PM can fund, cap or trade: ask which term dominates at your operating point, what happens when it doubles, and which term you are implicitly assuming stays constant. The most common expert error is optimising the visible term while a hidden term — retries, verification, human review, cache misses, grader error — quietly sets the real cost or risk. Put the dominant term on the dashboard and the assumption in the PRD.</p>
 <h2 id="4-worked-examples">4. Worked examples</h2>
 <h3 id="4-1-scenario-walkthrough">4.1 Scenario walkthrough</h3>
 <p>Hypothetical: a team claims quality rose from 81% to 88% after a model swap. Audit finds the golden set had 120 easy cases, judge was the same model family as the product, and answers got 40% longer — verbosity bias. Rebuilt system: 900 stratified cases including 150 hard/risk cases, rubric with five binary dimensions, double-labelled sample with kappa 0.74, judge from a different family calibrated to 89% human agreement, order randomised. True quality: 84% → 85.5%, with groundedness down 2 points on finance cases. The launch decision changes from celebrate to fix groundedness first. Measurement quality, not model quality, was the bottleneck.</p>
 <h3 id="4-2-quantitative-drill-hypothetical-teaching-numbers">4.2 Quantitative drill (hypothetical teaching numbers)</h3>
-<p>Hypothetical: raters agree on 86% of cases; chance agreement given label distribution is 58%. Kappa \(=(0.86-0.58)/(1-0.58)=0.28/0.42\approx0.67\\): usable, with rubric tightening needed on the disagreeing dimension. Separately, a judge agreeing with humans 89% overall but only 74% on finance groundedness must not gate finance releases. Per-dimension calibration is where judge programmes earn or lose trust.</p>
+<p>Hypothetical: raters agree on 86% of cases; chance agreement given label distribution is 58%. Kappa \(=(0.86-0.58)/(1-0.58)=0.28/0.42\approx0.67\): usable, with rubric tightening needed on the disagreeing dimension. Separately, a judge agreeing with humans 89% overall but only 74% on finance groundedness must not gate finance releases. Per-dimension calibration is where judge programmes earn or lose trust.</p>
 <h2 id="5-code-and-artefacts">5. Code and artefacts</h2>
 <pre><code>def cohens_kappa(a_labels, b_labels):
     n = len(a_labels)
@@ -647,9 +647,9 @@ kappa &gt; 0.8 strong; 0.6-0.8 usable; &lt; 0.4 rubric or training is broken</co
 <p><strong>Q5. How often refresh?</strong> A: Frozen core for trend plus rotating fresh production slice; retire leaked cases immediately.</p>
 <h2 id="10-practice-problems-with-solutions">10. Practice problems with solutions</h2>
 <p><strong>Problem 1.</strong> Agreement 78%, chance 50%. Kappa?</p>
-<p>Solution: \((0.78-0.50)/0.50=0.56\\): marginal; tighten rubric anchors and retrain.</p>
+<p>Solution: \((0.78-0.50)/0.50=0.56\): marginal; tighten rubric anchors and retrain.</p>
 <p><strong>Problem 2.</strong> Detect 2-point change near 90% with margin 1 point. Rough n?</p>
-<p>Solution: \(n\approx1.96^2\times0.9\times0.1/0.01^2\approx3{,}457\\) per slice by the simple sketch; paired designs reduce this.</p>
+<p>Solution: \(n\approx1.96^2\times0.9\times0.1/0.01^2\approx3{,}457\) per slice by the simple sketch; paired designs reduce this.</p>
 <p><strong>Problem 3.</strong> Judge prefers longer answers; new model is verbose. Controls?</p>
 <p>Solution: Length-controlled scoring, pairwise with order randomisation, human audit, report length beside quality.</p>
 <h2 id="11-cheat-sheet">11. Cheat sheet</h2>

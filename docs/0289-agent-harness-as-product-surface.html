@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Agent harness as product surface</span></nav><article><h1 id="agent-harness-as-product-surface">Agent harness as product surface</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Agent harness as product surface</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,865 words · ~14 min read</div><article><h1 id="agent-harness-as-product-surface">Agent harness as product surface</h1>
 <p>The agent harness is the runtime scaffolding around a language model that turns it into an agent: the loop that calls the model, executes tools, manages state and context, enforces permissions, handles errors, and records traces. As a product surface, the harness is where reliability, safety, cost, and user experience are actually determined — the model proposes, but the harness disposes.</p>
 <p>The centre of gravity in AI products has moved from the model call to the system around it: the loop, tools, state, verification, permissions and recovery that turn a stochastic model into a dependable colleague. Anthropic's engineering guidance makes the same point from production experience — start with the simplest composable pattern, curate the smallest set of high-signal tokens, and grade outcomes in the environment rather than the final message. A PM who specs only the prompt is speccing perhaps a fifth of the product; the rest is where reliability, cost and trust are won or lost.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -578,13 +578,13 @@ Observability: traces of model calls, tool calls, costs, decisions</code></pre>
 <p>Evaluate the harness, not just the model: task completion rate, steps per task, cost per successful task, recovery rate after tool errors, and approval-gate precision (how often gated actions were actually risky). A model upgrade tested inside a weak harness shows muted gains; harness improvements often beat model swaps on cost per successful task.</p>
 <p>The quantitative core can be written compactly:</p>
 <div class="math-display">\[P(\text{task success}) = \prod_{i=1}^{m} p_i \;\approx\; p^{m} \quad\text{for equal step reliability } p\]</div>
-<p>With \(m\\) sequential steps each succeeding with probability \(p_i\\), end-to-end success multiplies. At \(p=0.95\\) and \(m=20\\), success is about \(0.36\\); verification and recovery change the equation by catching and repairing failed steps instead of letting them compound. This is why harness work — checkpoints, verifiers, retries with new information — often beats a model upgrade.</p>
+<p>With \(m\) sequential steps each succeeding with probability \(p_i\), end-to-end success multiplies. At \(p=0.95\) and \(m=20\), success is about \(0.36\); verification and recovery change the equation by catching and repairing failed steps instead of letting them compound. This is why harness work — checkpoints, verifiers, retries with new information — often beats a model upgrade.</p>
 <p>Read the formula as a sensitivity map, not decoration. Each term is a lever a PM can fund, cap or trade: ask which term dominates at your operating point, what happens when it doubles, and which term you are implicitly assuming stays constant. The most common expert error is optimising the visible term while a hidden term — retries, verification, human review, cache misses, grader error — quietly sets the real cost or risk. Put the dominant term on the dashboard and the assumption in the PRD.</p>
 <h2 id="4-worked-examples">4. Worked examples</h2>
 <h3 id="4-1-scenario-walkthrough">4.1 Scenario walkthrough</h3>
 <p>Hypothetical: an operations agent resolves payment exceptions by reading case data, querying transaction systems, drafting resolutions, and executing refunds up to a limit. Harness decisions: refunds above 50 require human approval; every tool call is schema-validated and logged with case ID; step limit 25 with graceful handoff summary on exhaustion; context compacted by summarising resolved sub-cases; tool timeouts retry twice with backoff, then escalate. Measured over a hypothetical pilot of 1,000 cases: completion without human touch 62%, cost per resolved case down 45% versus manual handling, zero refunds above limit executed without approval, recovery from tool errors in 89% of affected tasks. The model was a commodity choice; the harness design produced the safety case and the economics.</p>
 <h3 id="4-2-quantitative-drill-hypothetical-teaching-numbers">4.2 Quantitative drill (hypothetical teaching numbers)</h3>
-<p>Hypothetical: a 12-step workflow at 96% per step succeeds \(0.96^{12} \approx 61\%\\) of the time. Add a verifier after every 4 steps that detects 90% of errors and a repair path that fixes 80% of detected errors: effective per-block failure falls from \(1-0.96^4=15.1\%\\) to about \(15.1\% \times (1-0.9\times0.8)=4.3\%\\), so three blocks succeed about \(0.957^3 \approx 88\%\\). The verifier costs extra calls; the PM question is whether 27 points of task success is worth that latency and spend — usually yes for anything user-visible.</p>
+<p>Hypothetical: a 12-step workflow at 96% per step succeeds \(0.96^{12} \approx 61\%\) of the time. Add a verifier after every 4 steps that detects 90% of errors and a repair path that fixes 80% of detected errors: effective per-block failure falls from \(1-0.96^4=15.1\%\) to about \(15.1\% \times (1-0.9\times0.8)=4.3\%\), so three blocks succeed about \(0.957^3 \approx 88\%\). The verifier costs extra calls; the PM question is whether 27 points of task success is worth that latency and spend — usually yes for anything user-visible.</p>
 <h2 id="5-code-and-artefacts">5. Code and artefacts</h2>
 <pre><code>def run_agent(task, model, tools, policy, budget):
     state = init_state(task)
@@ -664,7 +664,7 @@ Observability: traces of model calls, tool calls, costs, decisions</code></pre>
 <p>Model answer: step limits, token budgets, per-task cost ceilings, model routing by difficulty, and kill switches on anomaly.</p>
 <h2 id="10-practice-problems-with-solutions">10. Practice problems with solutions</h2>
 <p><strong>Problem 1.</strong> Per-step reliability is 0.98 over 30 steps. End-to-end success?</p>
-<p>Solution: \(0.98^{30}\approx54.5\%\\). Long chains need verification or step reduction, not optimism.</p>
+<p>Solution: \(0.98^{30}\approx54.5\%\). Long chains need verification or step reduction, not optimism.</p>
 <p><strong>Problem 2.</strong> A verifier catches 95% of errors but adds 40% latency. When is it worth it?</p>
 <p>Solution: When failure cost — refunds, rework, trust, compliance — exceeds latency cost on the affected slice; measure both per successful task.</p>
 <p><strong>Problem 3.</strong> Name three harness artefacts an enterprise buyer will ask for.</p>

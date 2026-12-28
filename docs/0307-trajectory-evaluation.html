@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Trajectory evaluation</span></nav><article><h1 id="trajectory-evaluation">Trajectory evaluation</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Trajectory evaluation</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,620 words · ~13 min read</div><article><h1 id="trajectory-evaluation">Trajectory evaluation</h1>
 <p>Trajectory evaluation assesses an agent's whole path to an outcome — the sequence of plans, tool calls, observations, retries and decisions — not only the final answer. It scores task success, tool-call correctness (right tool, right arguments, right order), plan adherence, step efficiency, recovery from errors, and cost/latency per successful task. Two agents can both "succeed" while one takes 4 steps and the other 40, calls a destructive tool twice, or succeeds by luck; trajectory evaluation is how a PM sees and prices that difference.</p>
 <p>Evals became the core PM skill because model capability stopped being the bottleneck: measurement is. Anthropic's January 2026 eval guidance, the tau-bench reliability results and the LLM-as-judge literature all converge on one lesson — a single success rate on an easy set is marketing, while sliced, calibrated, repeated-trial measurement with known grader error is engineering. Every launch, pricing and autonomy decision in this syllabus ultimately rests on whether the measurement system can detect the change you care about at the slice where harm or value concentrates.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -581,7 +581,7 @@ cost_per_success = total_cost_all_attempts / successful_tasks</code></pre>
 <p>Hypothetical: two agent versions both resolve 88% of billing-dispute tasks on a 500-task eval. Version A averages 6.2 steps, USD 0.19 per success, 1.1% forbidden-call attempts. Version B averages 11.8 steps, USD 0.41 per success, and succeeds often by re-querying and re-issuing adjustments — 4% of successes contain a duplicate credit later reversed. Outcome-only evaluation calls them equal; trajectory evaluation ships A and sends B back with specific fixes: argument validation before write tools, loop detection after two identical calls, and a plan-adherence check. The PM also sets a release gate: cost per success must not rise more than 10% without a success gain.</p>
 <p>Dataset design for trajectory evals needs environments, not just prompts: sandboxed tools with realistic state, seeded data, and assertions on final state. Build task suites that include adversarial observations — tool results containing injection, stale records, contradictory sources — because path robustness under hostile or messy observations is where agents differ most. Rotate environment data so agents cannot memorise expected paths, and keep a frozen suite for release comparison. Budget for trace storage and labelling as recurring costs; trajectory evaluation is an operations programme, not a one-off benchmark run before launch.</p>
 <h3 id="4-2-quantitative-drill-hypothetical-teaching-numbers">4.2 Quantitative drill (hypothetical teaching numbers)</h3>
-<p>Hypothetical: 200 tasks, outcome success 84%. Path audit finds 11% of successes involved a policy shortcut, 6% had duplicate side effects, and median steps were 14 against an optimal 9. True clean success is roughly \(84\% \times (1-0.11) \approx 74.8\%\\) before duplicate penalties. The launch conversation changes from '84% ready' to fixing the shortcut cluster, which error analysis shows is one missing confirmation step.</p>
+<p>Hypothetical: 200 tasks, outcome success 84%. Path audit finds 11% of successes involved a policy shortcut, 6% had duplicate side effects, and median steps were 14 against an optimal 9. True clean success is roughly \(84\% \times (1-0.11) \approx 74.8\%\) before duplicate penalties. The launch conversation changes from '84% ready' to fixing the shortcut cluster, which error analysis shows is one missing confirmation step.</p>
 <h2 id="5-code-and-artefacts">5. Code and artefacts</h2>
 <pre><code>def grade_trajectory(task, trace, env):
     outcome = env.state == task.goal_state          # deterministic
@@ -647,7 +647,7 @@ cost_per_success = total_cost_all_attempts / successful_tasks</code></pre>
 <p><strong>Q5. Key release gate?</strong> A: Success, cost per success, forbidden-action rate, p95 latency — per high-risk slice, not just global mean.</p>
 <h2 id="10-practice-problems-with-solutions">10. Practice problems with solutions</h2>
 <p><strong>Problem 1.</strong> Outcome 90%, violations in 8% of successes. Clean success?</p>
-<p>Solution: \(0.90\times0.92=82.8\%\\) approximately.</p>
+<p>Solution: \(0.90\times0.92=82.8\%\) approximately.</p>
 <p><strong>Problem 2.</strong> Median steps 18 vs reference 10, success equal. Concern?</p>
 <p>Solution: Cost, latency and failure exposure per step; optimise path or justify exploration.</p>
 <p><strong>Problem 3.</strong> Judge grades final text only. Blind spots?</p>
