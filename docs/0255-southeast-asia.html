@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK D — Fintech Domain and Regional Depth &rsaquo; <span>Southeast Asia</span></nav><article><h1 id="southeast-asia">Southeast Asia</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK D — Fintech Domain and Regional Depth &rsaquo; <span>Southeast Asia</span></nav><div class='page-meta'>TRACK D — Fintech Domain and Regional Depth · 2,365 words · ~12 min read</div><article><h1 id="southeast-asia">Southeast Asia</h1>
 <h2 id="definition">Definition</h2>
 <p>Southeast Asia as a fintech region is a collection of distinct national markets — Indonesia, Philippines, Vietnam, Thailand, Malaysia, Singapore, and others — each with its own regulator, licensing regime, currency, language, and dominant payment habits, connected by trade, remittances, and regional platforms. Common threads include mobile-first users, wallet and QR payment ecosystems, large informal economies, and rapid real-time payment adoption; the differences decide product strategy country by country.</p>
 <h2 id="intuition">Intuition</h2>
@@ -568,17 +568,17 @@ Market entry score = population x digital readiness x regulatory clarity
 <p>Hypothetical: a payments firm expands from one market into two neighbours. The shared core — ledger, fraud models, reconciliation — transfers; almost everything else is rebuilt per country: e-money licence application with local capital, integration to the national QR standard and real-time rail, wallet partnerships, local-language onboarding and support, agent or merchant acquisition playbooks, and pricing in local currency with local fee norms. Timelines differ by a year between the two markets due to licensing. The lesson for planning: regional roadmaps are portfolios of national launches with shared technology, and headcount plans must fund local compliance and partnerships, not only engineering.</p>
 <p>Partnerships are the region's operating system. Local banks provide licences, rails access, and trust; wallet platforms provide distribution; agent networks provide cash conversion; logistics and e-commerce platforms provide transaction flow. Foreign or regional entrants rarely succeed by replicating these assets; they succeed by integrating with them under clear commercial and compliance terms. Due diligence must cover partner licensing, financial strength, data practices, and exit arrangements, because partner failure becomes the product's failure in customers' eyes. Roadmaps should sequence partnership development alongside engineering, since signed agreements and regulatory approvals, not code, usually sit on the critical path to launch in each new market.</p>
 <h2 id="worked-numerical-decision-arithmetic">Worked numerical: decision arithmetic</h2>
-<p>A payments firm enters 3 SEA markets. Each needs local licensing/compliance fixed cost \(900,000/year and local ops \\)600,000/year. Shared platform cost \(2,000,000/year. Contribution per active user \\)3.20/month. Market actives at maturity: 400k, 250k, 120k.</p>
+<p>A payments firm enters 3 SEA markets. Each needs local licensing/compliance fixed cost $900,000/year and local ops $600,000/year. Shared platform cost $2,000,000/year. Contribution per active user $3.20/month. Market actives at maturity: 400k, 250k, 120k.</p>
 <div class='table-wrap'><table><thead><tr><th>Item</th><th>Calculation</th></tr></thead><tbody>
 <tr><td>Fixed cost per market</td><td>$1,500,000/year</td></tr>
-<tr><td>Total fixed</td><td>3 × \(1.5M + \\)2M = $6,500,000</td></tr>
-<tr><td>Annual contribution</td><td>770,000 × \(3.20 × 12 = \\)29,568,000</td></tr>
-<tr><td>Smallest market contribution</td><td>120,000 × \(3.20 × 12 = \\)4,608,000</td></tr>
-<tr><td>Smallest market vs its fixed + platform share</td><td>\(4.61M vs \\)1.5M + ~$0.31M share — viable at maturity</td></tr>
+<tr><td>Total fixed</td><td>3 × \(1.5M +\)2M = $6,500,000</td></tr>
+<tr><td>Annual contribution</td><td>770,000 × \(3.20 × 12 =\)29,568,000</td></tr>
+<tr><td>Smallest market contribution</td><td>120,000 × \(3.20 × 12 =\)4,608,000</td></tr>
+<tr><td>Smallest market vs its fixed + platform share</td><td>$4.61M vs $1.5M + ~$0.31M share — viable at maturity</td></tr>
 </tbody></table></div>
 <p><strong>Formula:</strong> Market viability = actives × contribution × 12 − local fixed − platform share. <strong>Result:</strong> All three clear fixed costs at maturity actives.</p>
-<p>The risk is ramp time: at 30% of maturity actives, smallest-market contribution is \(1.38M, below its \\)1.81M cost load. Sequencing entries to fund later markets from earlier cash flow is the regional craft.</p>
-<p>Sensitivity: if contribution/user is \(1.80 not \\)3.20, smallest market needs ~84,000 actives just to cover local fixed cost — subscale markets should be partner-led.</p>
+<p>The risk is ramp time: at 30% of maturity actives, smallest-market contribution is \(1.38M, below its\)1.81M cost load. Sequencing entries to fund later markets from earlier cash flow is the regional craft.</p>
+<p>Sensitivity: if contribution/user is \(1.80 not\)3.20, smallest market needs ~84,000 actives just to cover local fixed cost — subscale markets should be partner-led.</p>
 <p>Note the method, because it transfers: state assumptions before arithmetic, keep units explicit, compute the decision-relevant quantity (net contribution, risk-adjusted return, conversion impact) rather than the vanity quantity, then stress the one assumption most likely to be wrong. In interviews, narrating that sequence earns more credit than the final number; in production, it is how pricing, threshold and roadmap decisions survive scrutiny from finance, risk and engineering partners who each distrust a different assumption.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
 <div class='table-wrap'><table><thead><tr><th>Market</th><th>Payment character</th><th>Notable rails/habits</th><th>Product note</th></tr></thead><tbody>

@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK D — Fintech Domain and Regional Depth &rsaquo; <span>Australia</span></nav><article><h1 id="australia">Australia</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK D — Fintech Domain and Regional Depth &rsaquo; <span>Australia</span></nav><div class='page-meta'>TRACK D — Fintech Domain and Regional Depth · 2,346 words · ~12 min read</div><article><h1 id="australia">Australia</h1>
 <h2 id="definition">Definition</h2>
 <p>Australia as a fintech market combines a concentrated banking sector, the New Payments Platform (NPP) for real-time payments including PayID alias addressing, the Consumer Data Right (CDR) giving customers rights to share their banking (and expanding sector) data with accredited providers, and prudential supervision by APRA alongside conduct regulation by ASIC. AI governance expectations in regulated financial services emphasise accountability, risk management, and consumer outcomes within existing prudential and conduct frameworks.</p>
 <h2 id="intuition">Intuition</h2>
@@ -567,13 +567,13 @@
 <p>Hypothetical: a lending fintech uses CDR data with customer consent to assess affordability from real transaction history, approving thin-file applicants banks' bureau-only processes decline. Disbursement and repayments run over NPP for instant funding and reliable collection. Consent UX shows exactly which data, for how long, with one-tap revocation; data retention is minimised to assessment needs. The credit model sits under documented model-risk governance with bias testing and adverse-action explanations. Each regulatory feature doubles as a trust feature in marketing — the pattern that works in this market.</p>
 <p>Market structure shapes strategy: four major banks hold large shares, a long tail of mutuals and fintechs compete on service and niches, and payment and data infrastructure is increasingly treated as shared national utility. Partnership and white-label routes — fintech experience on bank balance sheet and licence — are common, requiring clear allocation of customer ownership, compliance duties, and economics. Consumer expectations set by instant payments and CDR data rights generalise: customers ask why any payment takes days or why data cannot move with consent. Product teams should design for that expectation frontier while respecting the governance standards that make the system trusted.</p>
 <h2 id="worked-numerical-decision-arithmetic">Worked numerical: decision arithmetic</h2>
-<p>An Australian payments firm processes A\(30 million/month. Card cost 1.5% all-in; PayID/NPP cost 0.35% but requires A\\)18,000/month extra fraud/scam controls and causes 1% conversion loss on A$70 average orders at 25% margin if pushed to all users.</p>
+<p>An Australian payments firm processes A$30 million/month. Card cost 1.5% all-in; PayID/NPP cost 0.35% but requires A$18,000/month extra fraud/scam controls and causes 1% conversion loss on A$70 average orders at 25% margin if pushed to all users.</p>
 <div class='table-wrap'><table><thead><tr><th>Item</th><th>Calculation</th></tr></thead><tbody>
 <tr><td>Card cost</td><td>A$450,000</td></tr>
-<tr><td>NPP cost</td><td>A\(105,000 + A\\)18,000 = A$123,000</td></tr>
+<tr><td>NPP cost</td><td>A\(105,000 + A\)18,000 = A$123,000</td></tr>
 <tr><td>Gross saving</td><td>A$327,000</td></tr>
 <tr><td>Orders</td><td>≈428,571; 1% lost = 4,286</td></tr>
-<tr><td>Lost margin</td><td>4,286 × A\(70 × 25% ≈ A\\)75,000</td></tr>
+<tr><td>Lost margin</td><td>4,286 × A$70 × 25% ≈ A$75,000</td></tr>
 <tr><td>Net benefit</td><td>≈A$252,000/month</td></tr>
 </tbody></table></div>
 <p><strong>Formula:</strong> Net = rail saving − control cost − conversion margin loss. <strong>Result:</strong> NPP steering is strongly positive here.</p>
