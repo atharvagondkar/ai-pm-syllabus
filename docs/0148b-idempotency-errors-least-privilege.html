@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Idempotency, error handling, least privilege deep dive</span></nav><article><h1 id="idempotency-error-handling-least-privilege-deep-dive">Idempotency, error handling, least privilege deep dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Idempotency, error handling, least privilege deep dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,472 words · ~12 min read</div><article><h1 id="idempotency-error-handling-least-privilege-deep-dive">Idempotency, error handling, least privilege deep dive</h1>
 <blockquote>Split page from 0148: safe retries, instructive errors, authority tiers and gates.</blockquote>
 <h2 id="thesis-what-this-is-and-why-it-decides-products">Thesis: what this is and why it decides products</h2>
 <p>State-changing tools need idempotency so retries do not duplicate effects, error semantics that enable model recovery, and least-privilege authority bounding misuse. Together they convert agent action from liability into governable product capability. This split page covers design patterns, drills, and metrics.</p>

@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>MCP (Model Context Protocol)</span></nav><article><h1 id="mcp-model-context-protocol">MCP (Model Context Protocol)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>MCP (Model Context Protocol)</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 3,125 words · ~16 min read</div><article><h1 id="mcp-model-context-protocol">MCP (Model Context Protocol)</h1>
 <blockquote>Standardised tool/context integration: hosts, clients, servers, primitives, security, and adoption strategy.</blockquote>
 <h2 id="thesis-what-this-is-and-why-it-decides-products">Thesis: what this is and why it decides products</h2>
 <p>Model Context Protocol (MCP), introduced by Anthropic in late 2024, standardises how AI applications connect to tools, data, and prompts: hosts run MCP clients that connect to MCP servers exposing tools, resources, and prompts over a common protocol. It is USB-C for AI integrations — build a server once, use it across compatible hosts — replacing bespoke per-application connectors. For PMs, MCP decisions are ecosystem and security decisions: which servers to adopt or build, permission and consent models for tool execution, server trust and supply-chain risk, and how standardisation affects build-versus-buy and vendor leverage. Protocol adoption does not remove tool-design, authorisation, or evaluation obligations; it relocates them into server governance.</p>

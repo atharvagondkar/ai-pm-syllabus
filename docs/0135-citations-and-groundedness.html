@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Citations and groundedness</span></nav><article><h1 id="citations-and-groundedness">Citations and groundedness</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Citations and groundedness</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 3,028 words · ~15 min read</div><article><h1 id="citations-and-groundedness">Citations and groundedness</h1>
 <blockquote>Claim-level provenance: citation design, groundedness evaluation, and abstention when evidence fails.</blockquote>
 <h2 id="thesis-what-this-is-and-why-it-decides-products">Thesis: what this is and why it decides products</h2>
 <p>Citations convert answers from assertions into auditable claims — if they are real. Groundedness means every factual claim is supported by retrieved evidence the user or auditor can inspect. The failure mode is citation theatre: plausible-looking references that do not support the claims, invented sources, or citations to chunks that say something else. Engineering groundedness requires claim-level design: evidence with stable IDs, generation constrained to cite, verification that citations support claims, UI that surfaces provenance, and abstention when evidence is insufficient. In finance, health, and legal contexts, groundedness is the difference between an assistant and a liability.</p>
@@ -636,7 +636,7 @@ def verify(answer, chunks):
 <p><strong>Q3: Evidence is weak or contradictory. Behaviour?</strong> A: Abstain, clarify, or escalate; surface contradictions with provenance. Parametric fill-in is the failure mode.</p>
 <p><strong>Q4: Why claim-level over answer-level?</strong> A: One wrong fee in a correct paragraph is the incident; answer-level scores average it away.</p>
 <h2 id="practice-problems-with-solutions">Practice problems (with solutions)</h2>
-<p><strong>P1.</strong> 2,850 claims, 165 unsupported. Groundedness? <strong>Solution:</strong> \((2850-165)/2850\approx94.2\%\\); inspect unsupported by claim type before celebrating.</p>
+<p><strong>P1.</strong> 2,850 claims, 165 unsupported. Groundedness? <strong>Solution:</strong> \((2850-165)/2850\approx94.2\%\); inspect unsupported by claim type before celebrating.</p>
 <p><strong>P2.</strong> Citation precision 91%, groundedness 97%. Interpretation? <strong>Solution:</strong> Claims mostly supported but citations often point elsewhere — provenance unreliable for audit; fix citation assignment/verification.</p>
 <p><strong>P3.</strong> Abstention rate rises after verification pass. Good or bad? <strong>Solution:</strong> Good if abstentions concentrate on weak-evidence cases; measure abstention correctness, not rate alone.</p>
 <p><strong>P4.</strong> Judge groundedness 98%, human audit 93%. Action? <strong>Solution:</strong> Recalibrate/replace judge, check fluency bias, gate on human-audited samples until aligned.</p>

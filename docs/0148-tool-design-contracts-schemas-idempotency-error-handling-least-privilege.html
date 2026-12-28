@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Tool design: contracts, schemas, idempotency, least privilege</span></nav><article><h1 id="tool-design-contracts-schemas-idempotency-least-privilege">Tool design: contracts, schemas, idempotency, least privilege</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Tool design: contracts, schemas, idempotency, least privilege</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,958 words · ~15 min read</div><article><h1 id="tool-design-contracts-schemas-idempotency-least-privilege">Tool design: contracts, schemas, idempotency, least privilege</h1>
 <blockquote>Designing tools models use safely: contracts, error semantics, idempotency, authority. Split: 0148a–0148b.</blockquote>
 <h2 id="thesis-what-this-is-and-why-it-decides-products">Thesis: what this is and why it decides products</h2>
 <p>Tool design is API design for a probabilistic caller: contracts precise enough for correct selection and arguments, schemas that prevent invalid calls, idempotency that makes retries safe, error semantics that enable recovery, and least-privilege authority that bounds misuse. Poor tool design manifests as wrong-tool selection, hallucinated arguments, duplicate side effects, and security incidents — all blamed on the model. Excellent tool design is invisible: models call correctly, errors self-correct, retries are safe, blast radius is bounded. Split pages 0148a–0148b cover contracts/schemas and idempotency/error-handling/least-privilege in depth.</p>
@@ -634,7 +634,7 @@ def prepare_payment(amount_minor: int, currency: Literal["INR","SGD","USD"],
 <p><strong>Q3: Least privilege design?</strong> A: Scoped credentials per tool, read/write/irreversible tiers, limits/allowlists, approval gates; blast radius of manipulated model bounded by construction.</p>
 <p><strong>Q4: Tool selection accuracy dropping?</strong> A: Curate subsets per task, sharpen when-not-to-use descriptions, merge overlaps, measure selection explicitly.</p>
 <h2 id="practice-problems-with-solutions">Practice problems (with solutions)</h2>
-<p><strong>P1.</strong> Selection 98%, argument validity 92%. Correct-call rate and fix priority? <strong>Solution:</strong> \(0.98\times0.92\approx90.2\%\\); schema/argument design is the lever.</p>
+<p><strong>P1.</strong> Selection 98%, argument validity 92%. Correct-call rate and fix priority? <strong>Solution:</strong> \(0.98\times0.92\approx90.2\%\); schema/argument design is the lever.</p>
 <p><strong>P2.</strong> Retry after timeout on payment tool. Safe design? <strong>Solution:</strong> Idempotency key plus status query; never blind-retry non-idempotent writes.</p>
 <p><strong>P3.</strong> Model invents recipient from email content. Controls? <strong>Solution:</strong> Saved-recipient allowlist in code, prepare/confirm with user approval, injection evals.</p>
 <p><strong>P4.</strong> 40 tools, selection accuracy 84%. Interventions? <strong>Solution:</strong> Task-based subsets/tool retrieval, contract sharpening, merge overlaps; re-measure.</p>

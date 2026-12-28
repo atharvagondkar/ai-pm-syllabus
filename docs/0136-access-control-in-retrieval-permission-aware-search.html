@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Access control in retrieval (permission-aware search)</span></nav><article><h1 id="access-control-in-retrieval-permission-aware-search">Access control in retrieval (permission-aware search)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Access control in retrieval (permission-aware search)</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 3,149 words · ~16 min read</div><article><h1 id="access-control-in-retrieval-permission-aware-search">Access control in retrieval (permission-aware search)</h1>
 <blockquote>Permission-aware retrieval: ACL sync, filtering architecture, leakage channels, and audit.</blockquote>
 <h2 id="thesis-what-this-is-and-why-it-decides-products">Thesis: what this is and why it decides products</h2>
 <p>Enterprise RAG searches corpora where users have unequal rights: HR files, deal documents, customer records, privileged legal material. Permission-aware retrieval ensures a user only retrieves — and only learns from — content they are authorised for, enforced inside retrieval, synchronised with source ACLs, and audited. The failure modes are severe and subtle: post-filtering leaks through snippets and counts, stale ACLs retain revoked access, generated answers paraphrase restricted content retrieved under a service account, and embeddings themselves can leak membership. Access control is a security architecture with retrieval-quality consequences, designed with security teams from the first prototype.</p>

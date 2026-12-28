@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Structured data + LLM: text-to-SQL, semantic layers</span></nav><article><h1 id="structured-data-llm-text-to-sql-semantic-layers">Structured data + LLM: text-to-SQL, semantic layers</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Structured data + LLM: text-to-SQL, semantic layers</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 3,009 words · ~15 min read</div><article><h1 id="structured-data-llm-text-to-sql-semantic-layers">Structured data + LLM: text-to-SQL, semantic layers</h1>
 <blockquote>Asking questions of databases safely: schema linking, semantic layers, validation, and governed metrics.</blockquote>
 <h2 id="thesis-what-this-is-and-why-it-decides-products">Thesis: what this is and why it decides products</h2>
 <p>Business questions over structured data — revenue by segment, fraud rate trend, cohort retention — tempt text-to-SQL: let the LLM write queries. Raw text-to-SQL over production schemas fails on ambiguous definitions ('active user', 'revenue'), schema complexity, joins, and silent wrong answers that look precise. Semantic layers and metrics stores fix definitions centrally: governed metrics, dimensions, and joins defined once, queried by humans and LLMs alike. The mature architecture: LLM interprets intent and selects governed metrics/dimensions or drafts SQL within guardrails, deterministic layers validate and execute read-only with limits, results return with definitions and provenance. Numbers demand definition governance more than generation fluency.</p>
@@ -630,7 +630,7 @@ answer = render(rows, definition=METRICS[selection.metric].definition,
 <p><strong>Q3: Ambiguous question handling?</strong> A: Clarify when definitions diverge materially; eval clarification correctness on labelled ambiguous sets.</p>
 <p><strong>Q4: Execution safety?</strong> A: Read-only credentials, cost/row/time limits, SQL allowlisting, sanity checks — generated SQL is untrusted code.</p>
 <h2 id="practice-problems-with-solutions">Practice problems (with solutions)</h2>
-<p><strong>P1.</strong> Intent 95%, definition 80%, query 85%, interpretation 98%. Correct-answer rate? <strong>Solution:</strong> \(0.95\times0.80\times0.85\times0.98\approx63\%\\) — definition/query governance is the lever.</p>
+<p><strong>P1.</strong> Intent 95%, definition 80%, query 85%, interpretation 98%. Correct-answer rate? <strong>Solution:</strong> \(0.95\times0.80\times0.85\times0.98\approx63\%\) — definition/query governance is the lever.</p>
 <p><strong>P2.</strong> Join fan-out double-counts revenue. Semantic-layer prevention? <strong>Solution:</strong> Tested join paths with grain declarations; metrics defined at correct grain, compiled consistently.</p>
 <p><strong>P3.</strong> User asks ungoverned metric. Behaviour options? <strong>Solution:</strong> Clarify, offer nearest governed metric with definition, or analyst queue — never invent definition silently.</p>
 <p><strong>P4.</strong> Result rows 2M from generated query. Guardrails? <strong>Solution:</strong> Row/cost limits, aggregation enforcement, timeout, dry-run estimation before execution.</p>

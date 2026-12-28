@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Planning and task decomposition</span></nav><article><h1 id="planning-and-task-decomposition">Planning and task decomposition</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Planning and task decomposition</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,945 words · ~15 min read</div><article><h1 id="planning-and-task-decomposition">Planning and task decomposition</h1>
 <blockquote>Breaking goals into executable steps: plan representations, replanning, and decomposition evaluation.</blockquote>
 <h2 id="thesis-what-this-is-and-why-it-decides-products">Thesis: what this is and why it decides products</h2>
 <p>Planning converts goals into ordered, executable sub-tasks with dependencies, resources, and verification criteria. Decomposition quality decides agent success more than raw model intelligence: well-scoped sub-tasks with clear inputs/outputs succeed and compose; vague mega-steps fail opaquely. Planning approaches range from implicit next-action selection, through explicit plan artefacts revised as observations arrive, to search over plan trees with evaluators. PM concerns: plan visibility for user trust and correction, replanning triggers, sub-task verification, cost of planning itself, and knowing when predefined workflows beat generated plans.</p>
@@ -634,7 +634,7 @@ for task in topological_order(plan):
 <p><strong>Q3: Replanning design?</strong> A: Triggers (failure, contradiction, dead end, budget), local vs global repair, bounded replans, change logging.</p>
 <p><strong>Q4: Plan visibility value?</strong> A: Trust, early scope correction, steering for consequential/expensive tasks.</p>
 <h2 id="practice-problems-with-solutions">Practice problems (with solutions)</h2>
-<p><strong>P1.</strong> Sub-task success 92% each, 8 sub-tasks, verified inputs. Plan success approx? <strong>Solution:</strong> \(0.92^8\approx51\%\\) without recovery; verification/retry per sub-task raises effective rate.</p>
+<p><strong>P1.</strong> Sub-task success 92% each, 8 sub-tasks, verified inputs. Plan success approx? <strong>Solution:</strong> \(0.92^8\approx51\%\) without recovery; verification/retry per sub-task raises effective rate.</p>
 <p><strong>P2.</strong> Planning tokens +40%, completion +2pt on trivial tasks. Decision? <strong>Solution:</strong> Over-planning; reduce depth for that class, reallocate to complex tasks.</p>
 <p><strong>P3.</strong> Parallel branches duplicate research. Plan defect? <strong>Solution:</strong> Dependency/scope declaration missing; partition sub-task scopes explicitly.</p>
 <p><strong>P4.</strong> Plan fails at step 3 of 10, environment changed. Policy? <strong>Solution:</strong> Local repair or global replan by trigger class; bounded, logged, verified.</p>

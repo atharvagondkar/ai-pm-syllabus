@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>RAG failure taxonomy</span></nav><article><h1 id="rag-failure-taxonomy">RAG failure taxonomy</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>RAG failure taxonomy</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,938 words · ~15 min read</div><article><h1 id="rag-failure-taxonomy">RAG failure taxonomy</h1>
 <blockquote>Retrieval vs generation vs stale/unauthorised: diagnosing which stage broke before fixing anything. Split: 0140a–0140c.</blockquote>
 <h2 id="thesis-what-this-is-and-why-it-decides-products">Thesis: what this is and why it decides products</h2>
 <p>RAG failures look identical from outside — a wrong answer — but arise from distinct stages with distinct fixes: ingestion gaps, retrieval misses, ranking errors, context assembly defects, generation unfaithfulness, stale or unauthorised content, and evaluation blindness. A taxonomy with stage-wise diagnostics converts incident response from model-swapping superstition into engineering: reproduce with labelled cases, localise the stage, apply the class remedy, add regression cases. This page maps the taxonomy; split pages 0140a–0140c go deep on retrieval failure, generation failure, and stale/unauthorised content.</p>
@@ -635,7 +635,7 @@ def diagnose(case):
 <p><strong>Q3: Stale vs unauthorised failures?</strong> A: Stale: superseded content answered confidently — freshness/supersession fixes. Unauthorised: permission architecture failure — security incident process.</p>
 <p><strong>Q4: Why taxonomy over aggregate accuracy?</strong> A: Stages multiply; aggregate cannot localise investment. Failure distribution directs fixes to highest-return stage.</p>
 <h2 id="practice-problems-with-solutions">Practice problems (with solutions)</h2>
-<p><strong>P1.</strong> Ingested .95, retrieved .89, ranked .93, faithful .95. Ceiling? <strong>Solution:</strong> \(0.95\times0.89\times0.93\times0.95\approx74.7\%\\); retrieval factor smallest — fix first.</p>
+<p><strong>P1.</strong> Ingested .95, retrieved .89, ranked .93, faithful .95. Ceiling? <strong>Solution:</strong> \(0.95\times0.89\times0.93\times0.95\approx74.7\%\); retrieval factor smallest — fix first.</p>
 <p><strong>P2.</strong> Oracle-context accuracy 96%, production 84%. Localisation? <strong>Solution:</strong> Retrieval/ranking/assembly lose 12 points; generation near ceiling.</p>
 <p><strong>P3.</strong> Gold chunk rank 23, context top-4. Class and fix? <strong>Solution:</strong> Ranking precision; reranking/fusion, candidate depth.</p>
 <p><strong>P4.</strong> Canary restricted doc retrieved by test user. Process? <strong>Solution:</strong> Security incident: halt, root-cause ACL path, exposure audit.</p>

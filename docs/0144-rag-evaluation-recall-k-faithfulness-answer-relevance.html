@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>RAG evaluation: recall@k, faithfulness, answer relevance</span></nav><article><h1 id="rag-evaluation-recall-k-faithfulness-answer-relevance">RAG evaluation: recall@k, faithfulness, answer relevance</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>RAG evaluation: recall@k, faithfulness, answer relevance</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,981 words · ~15 min read</div><article><h1 id="rag-evaluation-recall-k-faithfulness-answer-relevance">RAG evaluation: recall@k, faithfulness, answer relevance</h1>
 <blockquote>Measuring retrieval and generation separately: metrics, golden sets, judges, and regression gates. Split: 0144a–0144c.</blockquote>
 <h2 id="thesis-what-this-is-and-why-it-decides-products">Thesis: what this is and why it decides products</h2>
 <p>RAG evaluation decomposes end-to-end quality into retrieval (recall@k, precision, ranking), generation faithfulness (claims supported by evidence), and answer relevance/correctness — because each stage has different fixes and aggregate scores conceal which stage regressed. Golden sets with labelled relevant chunks and reference answers, calibrated LLM judges, claim-level faithfulness audits, and segment reporting form the measurement system. Evaluation is not a launch checklist; it is the regression gate for every corpus, chunking, embedding, prompt, and model change, plus production sampling that catches distribution drift. Split pages 0144a–0144c go deep on retrieval metrics, faithfulness, and answer relevance/end-to-end evaluation.</p>
@@ -634,7 +634,7 @@ for case in golden:  # query, relevant_chunk_ids, reference, segment tags
 <p><strong>Q3: LLM-as-judge risks?</strong> A: Fluency/confidence bias, position bias, drift. Calibrate against human labels, audit samples, use rubrics and pairwise designs carefully.</p>
 <p><strong>Q4: Golden set maintenance?</strong> A: Refresh with traffic/corpus, append production failures, rotate private holdout, version sets with corpus snapshots.</p>
 <h2 id="practice-problems-with-solutions">Practice problems (with solutions)</h2>
-<p><strong>P1.</strong> Relevant chunks 4, retrieved top-10 contains 3. Recall@10? <strong>Solution:</strong> \(3/4=75\%\\); answer ceiling constrained accordingly.</p>
+<p><strong>P1.</strong> Relevant chunks 4, retrieved top-10 contains 3. Recall@10? <strong>Solution:</strong> \(3/4=75\%\); answer ceiling constrained accordingly.</p>
 <p><strong>P2.</strong> Faithfulness 97%, recall@10 80%, accuracy 78%. Bottleneck? <strong>Solution:</strong> Retrieval: generation faithful to insufficient evidence. Fix recall first.</p>
 <p><strong>P3.</strong> Judge scores rise, human audit flat after prompt change. Interpretation? <strong>Solution:</strong> Judge gaming/fluency bias; recalibrate, gate on human-audited sample.</p>
 <p><strong>P4.</strong> Aggregate +1pt, Hindi segment −6pt. Ship? <strong>Solution:</strong> No under segment non-regression gates; fix or route segment.</p>

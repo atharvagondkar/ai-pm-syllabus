@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Function calling in depth</span></nav><article><h1 id="function-calling-in-depth">Function calling in depth</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Function calling in depth</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,965 words · ~15 min read</div><article><h1 id="function-calling-in-depth">Function calling in depth</h1>
 <blockquote>Parallel calls, streaming, error recovery, evaluation, and production runtime design for tool use.</blockquote>
 <h2 id="thesis-what-this-is-and-why-it-decides-products">Thesis: what this is and why it decides products</h2>
 <p>Function calling in production is a runtime system: parallel and dependent call scheduling, streaming partial arguments, validation and authorisation layers, error recovery loops, cost/latency accounting, and trajectory evaluation. Page 0117 covered the mechanism; this page covers operating it at scale and quality. The recurring lessons: models propose, code disposes; argument accuracy and selection accuracy are separate metrics; error recovery design decides robustness; and tool-use evals must include adversarial, ambiguous, and failure-injected cases — not only happy paths where the right call is obvious.</p>
@@ -635,7 +635,7 @@
 <p><strong>Q4: Provider portability?</strong> A: Abstraction layer over formats/semantics plus per-provider regression suites; tool behaviour varies by model.</p>
 <h2 id="practice-problems-with-solutions">Practice problems (with solutions)</h2>
 <p><strong>P1.</strong> Three independent tools 400/600/900ms. Parallel vs sequential latency? <strong>Solution:</strong> Parallel ~900ms batch max vs 1,900ms sequential, plus model time.</p>
-<p><strong>P2.</strong> Per-call success 94%, recovery rescues 70% of failures, 4 calls. Task success approx? <strong>Solution:</strong> Effective per call \(0.94+0.06\times0.7=0.982\\); task \(0.982^4\approx93\%\\).</p>
+<p><strong>P2.</strong> Per-call success 94%, recovery rescues 70% of failures, 4 calls. Task success approx? <strong>Solution:</strong> Effective per call \(0.94+0.06\times0.7=0.982\); task \(0.982^4\approx93\%\).</p>
 <p><strong>P3.</strong> Tool results 4,800 tokens/step, 5 steps. Context/cost concern? <strong>Solution:</strong> 24k tokens of results alone, re-sent each step — shape results, summarise state.</p>
 <p><strong>P4.</strong> Model calls tools on conversational turns unnecessarily. Controls? <strong>Solution:</strong> Tool choice settings, subsetting by turn intent, descriptions with when-not-to-use, eval by turn type.</p>
 <h2 id="annotated-walkthrough-applying-this-under-review-pressure">Annotated walkthrough: applying this under review pressure</h2>

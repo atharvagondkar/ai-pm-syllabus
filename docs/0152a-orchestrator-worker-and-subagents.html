@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Orchestrator-worker and subagents</span></nav><article><h1 id="orchestrator-worker-and-subagents">Orchestrator-worker and subagents</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Orchestrator-worker and subagents</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,419 words · ~12 min read</div><article><h1 id="orchestrator-worker-and-subagents">Orchestrator-worker and subagents</h1>
 <h2 id="definition">Definition</h2>
 <p>The orchestrator-worker pattern splits a task between a coordinating agent that plans, delegates, and synthesises, and worker agents (subagents) that execute bounded subtasks in isolated contexts. It is the most widely used multi-agent pattern because it mirrors how human teams already divide research, analysis, and drafting work — and because context isolation is a genuine engineering benefit: each worker reads deeply into its slice without polluting the coordinator's context with raw material. The pattern succeeds when decomposition is clean, output contracts are explicit, and the orchestrator's synthesis is evaluated as rigorously as the workers' outputs. It fails when decomposition is arbitrary, workers duplicate or contradict each other, and coordination cost exceeds the value of parallelism.</p>
 <h2 id="deep-dive-the-mechanisms-that-decide-quality">Deep dive: the mechanisms that decide quality</h2>
