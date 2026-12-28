@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Hybrid search &amp; reranking as product trade-offs: BM25 + vectors + cross-encoders</span></nav><article><h1 id="hybrid-search-reranking-as-product-trade-offs-bm25-vectors-cross-encoders">Hybrid search &amp; reranking as product trade-offs: BM25 + vectors + cross-encoders</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Hybrid search &amp; reranking as product trade-offs: BM25 + vectors + cross-encoders</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,559 words · ~13 min read</div><article><h1 id="hybrid-search-reranking-as-product-trade-offs-bm25-vectors-cross-encoders">Hybrid search &amp; reranking as product trade-offs: BM25 + vectors + cross-encoders</h1>
 <p>Hybrid search combines lexical retrieval (BM25 keyword matching) with semantic retrieval (vector embeddings), typically fused and then reordered by a cross-encoder reranker. Each component covers the others' blindness: BM25 excels at exact terms, identifiers, names and rare words; vectors capture meaning across paraphrase; cross-encoders, which read query and document together, judge relevance far more precisely than either first-stage method — at a per-pair compute cost that restricts them to reordering a shortlist.</p>
 <p>Retrieval is no longer one technique with a vector database attached. By late 2026 the design space spans hybrid lexical-plus-dense search, graph and schema-constrained reasoning, cache-preloaded corpora, personal memory, table and API augmentation, and agentic search that plans its own retrieval — each fixing a different failure of naive chunk-and-embed RAG and each importing a different operational burden. The PM skill is matching the knowledge architecture to the question type, freshness, permission model and cost envelope, then proving the match with retrieval and answer evals rather than demos.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -646,7 +646,7 @@ latency budget: retrieval (parallel) + rerank + generation &lt;= p95 target</cod
 <p><strong>Q: BM25 still relevant in the embedding era?</strong> A: Yes — exactness, interpretability, cost and no index-embedding drift; hybrid is the production default for a reason.</p>
 <h2 id="10-practice-problems-with-solutions">10. Practice problems with solutions</h2>
 <p><strong>Problem 1.</strong> Doc ranks 2nd lexical, 5th dense, k=60. RRF score?</p>
-<p>Solution: \(1/62+1/65\approx0.0315\\). Compare across documents for fusion order.</p>
+<p>Solution: \(1/62+1/65\approx0.0315\). Compare across documents for fusion order.</p>
 <p><strong>Problem 2.</strong> Recall high, precision low. Lever?</p>
 <p>Solution: Reranking, chunk quality, metadata filters; generation sees less noise.</p>
 <p><strong>Problem 3.</strong> Embedding model upgrade. Migration plan?</p>

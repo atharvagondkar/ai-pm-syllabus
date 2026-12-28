@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Trajectory &amp; tool-call evals deep dive: plan quality, step efficiency, side effects</span></nav><article><h1 id="trajectory-tool-call-evals-deep-dive-plan-quality-step-efficiency-side-effects">Trajectory &amp; tool-call evals deep dive: plan quality, step efficiency, side effects</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Trajectory &amp; tool-call evals deep dive: plan quality, step efficiency, side effects</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,830 words · ~14 min read</div><article><h1 id="trajectory-tool-call-evals-deep-dive-plan-quality-step-efficiency-side-effects">Trajectory &amp; tool-call evals deep dive: plan quality, step efficiency, side effects</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Trajectory evals grade an agent's whole path to an outcome — the plan it formed, the tools it called, the arguments it passed, the order and number of steps, and the side effects it caused — rather than only the final answer. Tool-call evals are the step-level component: was the right tool chosen, with valid and correct arguments, at the right time, and was its result used correctly? A trajectory can end in a correct answer via a dangerous route (deleting then recreating a record) or fail despite sound reasoning because one API returned an error. Final-answer scoring alone cannot distinguish luck, recklessness, and competence.</p>
@@ -578,7 +578,7 @@ tool recall    = required calls made / required calls</code></pre>
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Efficiency}=\frac{\text{reference steps}}{\text{actual steps}},\qquad \text{side-effect risk}=\sum_i P(\text{error}_i)\times \text{blast radius}_i\]</div>
 <p>Efficiency below 1 quantifies waste; side-effect risk sums error probability times consequence across write actions.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a refunds agent is evaluated on 120 tasks, 5 runs each. Outcome success is 88% per run, so pass^5 ≈ 0.53 — far below the 90% consistency bar for autonomous refunds. Tool precision is 0.94 but recall is 0.81: the agent often skips the policy-lookup call and refunds from memory of the prompt. Median steps on successes is 6 versus a reference 4; 9% of runs call the payment tool twice without an idempotency key, a side-effect failure even when the customer is refunded correctly. Fixes: force policy lookup via a harness precondition, add idempotency keys, and cap steps at 12 with escalation. Per-run success rises to 95%, pass^5 to ~0.77, duplicate-payment calls to zero. Still short of autonomous bar, so launch is human-approved refunds with the trajectory shown to the approver.</p>

@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Naive vs advanced vs modular RAG: architecture ladder and when to climb it</span></nav><article><h1 id="naive-vs-advanced-vs-modular-rag-architecture-ladder-and-when-to-climb-it">Naive vs advanced vs modular RAG: architecture ladder and when to climb it</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Naive vs advanced vs modular RAG: architecture ladder and when to climb it</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,527 words · ~13 min read</div><article><h1 id="naive-vs-advanced-vs-modular-rag-architecture-ladder-and-when-to-climb-it">Naive vs advanced vs modular RAG: architecture ladder and when to climb it</h1>
 <p>Retrieval-augmented generation (RAG) grounds a model's answers in retrieved documents rather than parametric memory alone. The architecture ladder runs from <strong>naive RAG</strong> (chunk, embed, retrieve top-k, stuff into prompt, generate), through <strong>advanced RAG</strong> (query rewriting, hybrid search, reranking, fusion, better chunking), to <strong>modular RAG</strong> (routable, composable components — different retrievers, indexes and generators selected per query type, with feedback loops). Climbing the ladder buys quality on harder questions at rising cost, latency and operational complexity; the PM skill is matching rung to measured failure modes.</p>
 <p>Retrieval is no longer one technique with a vector database attached. By late 2026 the design space spans hybrid lexical-plus-dense search, graph and schema-constrained reasoning, cache-preloaded corpora, personal memory, table and API augmentation, and agentic search that plans its own retrieval — each fixing a different failure of naive chunk-and-embed RAG and each importing a different operational burden. The PM skill is matching the knowledge architecture to the question type, freshness, permission model and cost envelope, then proving the match with retrieval and answer evals rather than demos.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -647,7 +647,7 @@ climb a rung only if: measured failure mode matches that rung's fix
 <p><strong>Q: RAG versus long context?</strong> A: Long context suits small stable corpora; RAG scales, respects permissions and freshness better, and costs less per query at volume.</p>
 <h2 id="10-practice-problems-with-solutions">10. Practice problems with solutions</h2>
 <p><strong>Problem 1.</strong> Accuracy 70%, retrieval recall 75%, faithfulness 93%. Lever?</p>
-<p>Solution: Retrieval: \(0.75\times0.93\approx70\%\\); generation is not the bottleneck.</p>
+<p>Solution: Retrieval: \(0.75\times0.93\approx70\%\); generation is not the bottleneck.</p>
 <p><strong>Problem 2.</strong> Reranker adds 400ms, accuracy +1 point. Ship?</p>
 <p>Solution: Only where task value prices latency; route reranking to hard queries.</p>
 <p><strong>Problem 3.</strong> Corpus is 40 stable pages. Architecture?</p>

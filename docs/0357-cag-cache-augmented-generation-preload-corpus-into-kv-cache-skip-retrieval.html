@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>CAG (Cache Augmented Generation): preload corpus into KV cache, skip retrieval</span></nav><article><h1 id="cag-cache-augmented-generation-preload-corpus-into-kv-cache-skip-retrieval">CAG (Cache Augmented Generation): preload corpus into KV cache, skip retrieval</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>CAG (Cache Augmented Generation): preload corpus into KV cache, skip retrieval</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,607 words · ~13 min read</div><article><h1 id="cag-cache-augmented-generation-preload-corpus-into-kv-cache-skip-retrieval">CAG (Cache Augmented Generation): preload corpus into KV cache, skip retrieval</h1>
 <p>CAG (Cache Augmented Generation) preloads a bounded corpus into a long-context model's context and caches the resulting key–value (KV) state, then answers questions against that cached state without per-query retrieval. Instead of chunking, embedding and searching for each question, the model has already "read" the whole corpus; queries reuse the precomputed KV cache, so the expensive corpus-processing happens once and each answer is a comparatively cheap continuation. It inverts RAG's trade-off: pay memory and preload cost, skip retrieval errors.</p>
 <p><strong>Version check (December 2026).</strong> CAG from Chan et al., Don't Do RAG (arXiv 2412.15605, WWW 2025 companion): tested 21k-85k token corpora on Llama 3.1 8B, winning most settings but falling below sparse RAG at the largest size. Authors scope it to small knowledge bases and propose cache-plus-retrieval hybrids.</p>
 <p>Retrieval is no longer one technique with a vector database attached. By late 2026 the design space spans hybrid lexical-plus-dense search, graph and schema-constrained reasoning, cache-preloaded corpora, personal memory, table and API augmentation, and agentic search that plans its own retrieval — each fixing a different failure of naive chunk-and-embed RAG and each importing a different operational burden. The PM skill is matching the knowledge architecture to the question type, freshness, permission model and cost envelope, then proving the match with retrieval and answer evals rather than demos.</p>

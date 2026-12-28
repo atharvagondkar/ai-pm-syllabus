@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>KAG (Knowledge Augmented Generation): schema-constrained graph + logical reasoning</span></nav><article><h1 id="kag-knowledge-augmented-generation-schema-constrained-graph-logical-reasoning">KAG (Knowledge Augmented Generation): schema-constrained graph + logical reasoning</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>KAG (Knowledge Augmented Generation): schema-constrained graph + logical reasoning</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,563 words · ~13 min read</div><article><h1 id="kag-knowledge-augmented-generation-schema-constrained-graph-logical-reasoning">KAG (Knowledge Augmented Generation): schema-constrained graph + logical reasoning</h1>
 <p>KAG (Knowledge Augmented Generation) is a framework for professional-domain question answering that restructures knowledge into a schema-constrained graph mutually indexed with the original text, then reasons over it with logical-form-guided hybrid retrieval. Where GraphRAG extracts an open graph, KAG imposes a domain schema — defined entity types, relation types and attributes — and decomposes questions into logical steps (retrieve, reason, compute, compare) executed against graph and text together. It targets domains where vector similarity misses structure: medicine, law, finance, industrial maintenance.</p>
 <p><strong>Version check (December 2026).</strong> KAG is a specific framework from Ant Group's knowledge graph team (Liang et al., arXiv 2409.13731, 2024) built on OpenSPG — not a generic synonym for graph RAG. The paper reports multi-hop QA gains over RAG baselines; treat vendor-reported numbers as claims to reproduce on your domain.</p>
 <p>Retrieval is no longer one technique with a vector database attached. By late 2026 the design space spans hybrid lexical-plus-dense search, graph and schema-constrained reasoning, cache-preloaded corpora, personal memory, table and API augmentation, and agentic search that plans its own retrieval — each fixing a different failure of naive chunk-and-embed RAG and each importing a different operational burden. The PM skill is matching the knowledge architecture to the question type, freshness, permission model and cost envelope, then proving the match with retrieval and answer evals rather than demos.</p>

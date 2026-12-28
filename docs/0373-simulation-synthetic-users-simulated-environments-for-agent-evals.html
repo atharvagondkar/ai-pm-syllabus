@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Simulation &amp; synthetic users: simulated environments for agent evals</span></nav><article><h1 id="simulation-synthetic-users-simulated-environments-for-agent-evals">Simulation &amp; synthetic users: simulated environments for agent evals</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Simulation &amp; synthetic users: simulated environments for agent evals</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,856 words · ~14 min read</div><article><h1 id="simulation-synthetic-users-simulated-environments-for-agent-evals">Simulation &amp; synthetic users: simulated environments for agent evals</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Simulation-based eval runs an agent against simulated users, tools, and environments — LLM-driven personas with goals and hidden state, mock APIs with realistic data, and scenario scripts — so thousands of multi-turn episodes can be tested before real users are exposed. A synthetic user might be an impatient customer who changes their mind mid-refund; a simulated environment returns plausible flight inventory, payment failures, and policy documents. The output is a distribution of episode outcomes (resolved, escalated, abandoned, policy violated) under controlled, repeatable conditions.</p>
@@ -573,7 +573,7 @@
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\rho_{sim,real}=\text{corr}(\text{sim score by variant},\ \text{online score by variant})\]</div>
 <p>Rank correlation between simulator and production across variants is the simulator's own quality metric. Below roughly 0.6, treat sim results as exploratory.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a telecom support agent is tested on 2,000 simulated episodes across 40 scenarios before launch. Overall simulated resolution is 81%. Slices reveal weakness: users who switch topic mid-task resolve at 54%, and a persona instructed to be terse and typo-prone resolves at 61%, versus 88% for cooperative verbose users. Two fixes follow — explicit topic-switch acknowledgement and confirmation summaries for terse users. Simulated resolution rises to 87%. In a 5% production canary, real resolution is 79% and the slice ranking matches simulation (topic-switchers worst), giving sim-to-real rank correlation the team trusts for regression testing, while treating absolute simulated numbers as optimistic by roughly 8 points.</p>

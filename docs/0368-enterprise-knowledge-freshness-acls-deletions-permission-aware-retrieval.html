@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Enterprise knowledge: freshness, ACLs, deletions &amp; permission-aware retrieval</span></nav><article><h1 id="enterprise-knowledge-freshness-acls-deletions-permission-aware-retrieval">Enterprise knowledge: freshness, ACLs, deletions &amp; permission-aware retrieval</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Enterprise knowledge: freshness, ACLs, deletions &amp; permission-aware retrieval</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,785 words · ~14 min read</div><article><h1 id="enterprise-knowledge-freshness-acls-deletions-permission-aware-retrieval">Enterprise knowledge: freshness, ACLs, deletions &amp; permission-aware retrieval</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Enterprise knowledge retrieval must satisfy three constraints consumer RAG can ignore: <strong>permission-awareness</strong> (retrieval respects who may see what, at chunk level, mirroring source-system ACLs), <strong>freshness</strong> (updates and deletions reflected within stated SLAs), and <strong>provability</strong> (audit records of what was retrieved for whom, supporting compliance and incident investigation). The retrieval index becomes a security boundary: anything indexed is potentially answerable, so access control cannot be an afterthought filter on generated text.</p>
@@ -579,7 +579,7 @@ deletion SLA compliance = deletions propagated within SLA / total deletions</cod
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Leak risk}\propto P(\text{unauthorised chunk in context})\times P(\text{model surfaces it}\mid\text{in context})\]</div>
 <p>Once unauthorised text enters the context window, prompt instructions are not a security boundary. Keep the first probability at zero by construction.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a 20,000-employee company deploys an internal knowledge assistant over Drive, Confluence and ticketing systems. V1 indexes content with nightly ACL sync and post-generation filtering. Red-team finds two leak classes: documents unshared in the morning remain retrievable until night sync, and paraphrased restricted content passes text filters. V2: ACL-aware pre-filtering in the index, near-real-time ACL change propagation (p95 lag 4 minutes), chunk-level permissions for mixed documents, deletion SLA of 1 hour with compliance dashboard, adversarial permission tests in CI. Hypothetical results: zero leaks in quarterly red-team, stale-answer rate 0.6%, index lag p95 9 minutes for content. The cost is connector engineering exceeding the RAG pipeline itself — the normal enterprise ratio.</p>

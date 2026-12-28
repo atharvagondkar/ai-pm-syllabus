@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Human review operations: annotation quality, reviewer UX, cost per label</span></nav><article><h1 id="human-review-operations-annotation-quality-reviewer-ux-cost-per-label">Human review operations: annotation quality, reviewer UX, cost per label</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Human review operations: annotation quality, reviewer UX, cost per label</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,772 words · ~14 min read</div><article><h1 id="human-review-operations-annotation-quality-reviewer-ux-cost-per-label">Human review operations: annotation quality, reviewer UX, cost per label</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Human review operations is the production system that turns human judgement into reliable labels at scale: reviewer recruitment and training, annotation guidelines, labelling tool UX, quality assurance sampling, adjudication of disagreements, and throughput management. Its outputs — golden datasets, calibration labels, preference pairs, production quality audits — are only as trustworthy as the operation behind them. The PM treats labelling as a product with users (reviewers), a spec (guidelines), quality metrics (inter-rater agreement), and unit economics (cost per usable label).</p>
@@ -576,7 +576,7 @@ labels needed for ±e precision on a rate p ≈ z²·p(1−p)/e²   (e.g. p=0.8,
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Cost/label}=\frac{\text{reviewer time}+\text{QA}+\text{adjudication}+\text{tooling}}{\text{accepted labels}}\]</div>
 <p>Fully loaded cost per accepted label; compare against judge cost per verdict at equal measured accuracy, not headline prices.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a team needs 2,000 preference pairs for fine-tuning. Pilot: two reviewers per item, kappa 0.52 — disagreements cluster on "helpful but verbose" versus "concise but incomplete". Guidelines are rewritten with a priority rule (correctness &gt; completeness &gt; brevity) and six worked examples; kappa rises to 0.74. Throughput is 45 pairs/hour at a loaded cost of USD 18/hour, plus 15% double-labelling and adjudication, giving roughly USD 0.52 per usable pair and a total near USD 1,040. Seeded gold items catch one reviewer at 78% accuracy; retraining lifts them to 93%. The dataset ships with agreement statistics attached, so downstream model gains can be interpreted against label noise.</p>

@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>GraphRAG deep dive: entity graphs, community summaries, global vs local search</span></nav><article><h1 id="graphrag-deep-dive-entity-graphs-community-summaries-global-vs-local-search">GraphRAG deep dive: entity graphs, community summaries, global vs local search</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>GraphRAG deep dive: entity graphs, community summaries, global vs local search</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,556 words · ~13 min read</div><article><h1 id="graphrag-deep-dive-entity-graphs-community-summaries-global-vs-local-search">GraphRAG deep dive: entity graphs, community summaries, global vs local search</h1>
 <p>GraphRAG augments retrieval with a knowledge graph extracted from the corpus: entities and relationships are identified by an LLM during indexing, clustered into communities, and summarised at multiple levels. At query time, <strong>local search</strong> traverses the graph around specific entities for detailed questions, while <strong>global search</strong> reasons over community summaries to answer corpus-level, thematic questions ("what are the main risks across these reports?") that chunk retrieval cannot answer because no single chunk contains the answer.</p>
 <p><strong>Version check (December 2026).</strong> GraphRAG from Microsoft Research (Edge et al., arXiv 2404.16130, 2024): LLM-extracted entity graph, hierarchical Leiden communities, bottom-up community reports, map-reduce global search. Indexing is LLM-expensive; the open-source project is a research codebase — validate maintenance status before building on it.</p>
 <p>Retrieval is no longer one technique with a vector database attached. By late 2026 the design space spans hybrid lexical-plus-dense search, graph and schema-constrained reasoning, cache-preloaded corpora, personal memory, table and API augmentation, and agentic search that plans its own retrieval — each fixing a different failure of naive chunk-and-embed RAG and each importing a different operational burden. The PM skill is matching the knowledge architecture to the question type, freshness, permission model and cost envelope, then proving the match with retrieval and answer evals rather than demos.</p>

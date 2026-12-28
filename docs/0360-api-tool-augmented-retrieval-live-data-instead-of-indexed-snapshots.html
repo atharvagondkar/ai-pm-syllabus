@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>API/tool-augmented retrieval: live data instead of indexed snapshots</span></nav><article><h1 id="api-tool-augmented-retrieval-live-data-instead-of-indexed-snapshots">API/tool-augmented retrieval: live data instead of indexed snapshots</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>API/tool-augmented retrieval: live data instead of indexed snapshots</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,487 words · ~12 min read</div><article><h1 id="api-tool-augmented-retrieval-live-data-instead-of-indexed-snapshots">API/tool-augmented retrieval: live data instead of indexed snapshots</h1>
 <p>API/tool-augmented retrieval answers questions using live data fetched through tools and APIs at query time, instead of (or alongside) indexed document snapshots. Balances, inventory, order status, prices, availability and account state change faster than indexes refresh and are often per-user, so the correct architecture calls the system of record. The design work is blending live records with retrieved documents in one answer with clear provenance, while managing freshness SLAs, rate limits, latency and tool failure.</p>
 <p>Retrieval is no longer one technique with a vector database attached. By late 2026 the design space spans hybrid lexical-plus-dense search, graph and schema-constrained reasoning, cache-preloaded corpora, personal memory, table and API augmentation, and agentic search that plans its own retrieval — each fixing a different failure of naive chunk-and-embed RAG and each importing a different operational burden. The PM skill is matching the knowledge architecture to the question type, freshness, permission model and cost envelope, then proving the match with retrieval and answer evals rather than demos.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>

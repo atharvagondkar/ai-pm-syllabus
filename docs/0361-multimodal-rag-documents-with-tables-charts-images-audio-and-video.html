@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Multimodal RAG: documents with tables, charts, images, audio and video</span></nav><article><h1 id="multimodal-rag-documents-with-tables-charts-images-audio-and-video">Multimodal RAG: documents with tables, charts, images, audio and video</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Multimodal RAG: documents with tables, charts, images, audio and video</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,871 words · ~14 min read</div><article><h1 id="multimodal-rag-documents-with-tables-charts-images-audio-and-video">Multimodal RAG: documents with tables, charts, images, audio and video</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Multimodal RAG retrieves evidence across media types — text, tables, charts, images, scanned documents, audio and video — and grounds generated answers in the relevant pieces, with citations appropriate to each modality. Ingestion must parse layout (which caption belongs to which figure, which table cell sits under which header), embed or transcribe non-text content, and preserve pointers back to pages, timestamps and regions so users can verify claims that came from a chart or a video segment, not just a paragraph.</p>
@@ -578,7 +578,7 @@ retrieval recall sliced by modality (table questions, chart questions…)</code>
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[G_m=\frac{\text{supported claims from modality }m}{\text{all claims from modality }m},\quad C=\sum_m N_m c_m\]</div>
 <p>Groundedness must be sliced by modality m; total ingestion cost C sums units N_m times unit parse/embed cost c_m. An aggregate groundedness score can hide a broken chart slice.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: an engineering-standards assistant over 40,000 PDFs dense with tables and diagrams. Text-only RAG: 63% correct overall, but only 38% on table-lookup questions and 44% on diagram questions. Multimodal pipeline: layout parsing with table structure extraction, figure captioning plus image embeddings, page-region citations. Hypothetical result: 81% overall, table questions 78%, diagram questions 71%, ingestion cost USD 0.11/page one-time, query latency +400ms. Citation click-through rises because highlights land on the exact table rows. The remaining gap is scanned legacy drawings, where OCR quality caps everything — flagged as a corpus-digitisation decision, not a model problem.</p>

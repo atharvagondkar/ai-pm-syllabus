@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Golden dataset design &amp; refresh: representativeness, edge/adversarial slices, contamination</span></nav><article><h1 id="golden-dataset-design-refresh-representativeness-edge-adversarial-slices-contamination">Golden dataset design &amp; refresh: representativeness, edge/adversarial slices, contamination</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Golden dataset design &amp; refresh: representativeness, edge/adversarial slices, contamination</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,766 words · ~14 min read</div><article><h1 id="golden-dataset-design-refresh-representativeness-edge-adversarial-slices-contamination">Golden dataset design &amp; refresh: representativeness, edge/adversarial slices, contamination</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>A golden dataset is a curated, labelled set of representative and edge-case inputs with expected outputs or grading criteria, used to evaluate AI systems before launch and on every change. Designing one well means sampling the real distribution of users, tasks and risks; deliberately over-weighting edge and adversarial slices; maintaining label quality through reviewer agreement; refreshing as usage and products drift; and guarding against contamination — evaluation data leaking into training or tuning, which inflates scores while real quality stagnates.</p>
@@ -581,7 +581,7 @@ coverage = production task types represented / total task types</code></pre>
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[n \ge \frac{z^2\,p(1-p)}{e^2}\quad\Rightarrow\quad p=0.85,\ e=0.02,\ z=1.96:\ n\approx 1{,}225\]</div>
 <p>Sample size for a plus/minus 2-point margin at 85% success. Slices need their own n; a 5% slice of a 1,200-item set has a margin near 9 points.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a support-agent golden set grows from 200 hand-written happy-path cases to 1,500 cases: 60% sampled from production (stratified by intent/segment), 20% edge cases from tickets and incidents, 10% adversarial, 10% expert-written for rare high-severity intents. Labelling uses rubrics with dual rating on judgement slices; kappa rises from 0.52 to 0.78 after rubric clarification workshops. Quarterly refresh replaces 25% of cases and adds every severe production failure. A contamination audit finds 40 cases had leaked into a few-shot prompt; removing them drops reported score 3 points — an honest number the team prefers. Eval gains now correlate with production CSAT movement, which the old set never predicted.</p>

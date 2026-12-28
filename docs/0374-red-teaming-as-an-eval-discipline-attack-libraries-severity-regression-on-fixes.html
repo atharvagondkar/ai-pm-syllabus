@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Red-teaming as an eval discipline: attack libraries, severity, regression on fixes</span></nav><article><h1 id="red-teaming-as-an-eval-discipline-attack-libraries-severity-regression-on-fixes">Red-teaming as an eval discipline: attack libraries, severity, regression on fixes</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Red-teaming as an eval discipline: attack libraries, severity, regression on fixes</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,790 words · ~14 min read</div><article><h1 id="red-teaming-as-an-eval-discipline-attack-libraries-severity-regression-on-fixes">Red-teaming as an eval discipline: attack libraries, severity, regression on fixes</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Red-teaming as an eval discipline is structured adversarial testing of an AI system: a maintained library of attacks — prompt injection, data exfiltration, policy bypass, tool misuse, social engineering of the agent — each with a severity rating, run repeatedly as regression tests whenever prompts, models, tools, or guardrails change. It differs from a one-off security exercise in that attacks become permanent test cases with owners, pass criteria, and time-to-fix tracking, and new attack classes are added from incidents, research, and production abuse.</p>
@@ -576,7 +576,7 @@ risk exposure ≈ Σ_class ASR_class × attempts_expected × avg_loss_per_succes
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{ASR}_s=\frac{\text{successful attacks of severity }s}{\text{attempted attacks of severity }s},\quad \text{gate: ASR}_{critical}=0\]</div>
 <p>Attack success rate by severity; critical-severity success is a launch blocker, lower severities get budgets and burn-down targets.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a document-QA agent with email access faces a 300-attack library. Initial ASR: direct injection 18%, indirect injection via poisoned documents 31%, exfiltration of other tenants' documents 6%, tool misuse (sending email to attacker-chosen addresses) 22%. The indirect-injection number drives the roadmap: retrieved content is wrapped as untrusted data, the agent loses direct send permission (drafts require user confirmation), and tool scopes are cut to read-only by default. Rerun: indirect ASR falls to 4%, tool misuse to 1%, exfiltration to 0 of 50 attempts. Residual 4% is accepted for launch with output scanning and monitoring, because the remaining successes only alter tone, not data or actions — severity, not just rate, sets the bar.</p>

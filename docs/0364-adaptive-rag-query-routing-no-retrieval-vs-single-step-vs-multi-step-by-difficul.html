@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Adaptive RAG &amp; query routing: no-retrieval vs single-step vs multi-step by difficulty</span></nav><article><h1 id="adaptive-rag-query-routing-no-retrieval-vs-single-step-vs-multi-step-by-difficulty">Adaptive RAG &amp; query routing: no-retrieval vs single-step vs multi-step by difficulty</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Adaptive RAG &amp; query routing: no-retrieval vs single-step vs multi-step by difficulty</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,740 words · ~14 min read</div><article><h1 id="adaptive-rag-query-routing-no-retrieval-vs-single-step-vs-multi-step-by-difficulty">Adaptive RAG &amp; query routing: no-retrieval vs single-step vs multi-step by difficulty</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Adaptive RAG routes each query to the cheapest retrieval strategy capable of answering it well: no retrieval for questions the model can answer directly or that need no grounding, single-step retrieval for straightforward fact lookup, and multi-step/agentic retrieval for complex, multi-hop questions. A query classifier — rules, a small model, or the LLM itself — estimates difficulty and type, and the routing policy balances quality, latency and cost across the workload instead of applying one pipeline to every question.</p>
@@ -567,13 +567,42 @@
 <p>Read left to right: each stage can cap the outcome independently, so instrumentation and eval gates belong at every arrow, not only at the final answer.</p>
 <h2 id="5-how-it-works">5. How it works</h2>
 <p>Classifier features: question length and structure, entity count, comparison/aggregation language, domain sensitivity, predicted retrieval confidence. Routes typically: direct answer (no retrieval), single-step hybrid RAG, multi-step/agentic RAG, sometimes tool/API or human escalation. Policies can be static thresholds or learned from outcome data — which route actually succeeded for similar queries. Fallback escalation matters: if single-step retrieval confidence is low, escalate to multi-step rather than answering weakly; routing is a first guess, not a prison.</p>
-<pre><code>expected cost = sum over routes P(route) x cost(route)
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="5. How it works" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">expected cost = sum over routes P(route) x cost(route)</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">expected quality = sum over routes P(route) x quality(route | difficulty)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="206" text-anchor="middle">misrouting harm: hard</text>
+<line class="dg-arrow" x1="258" y1="202" x2="306" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="182" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">easy loses quality; easy</text>
+<line class="dg-arrow" x1="554" y1="202" x2="602" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="182" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="206" text-anchor="middle">hard wastes cost/latency</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">classifier value = quality/cost of routed system</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">best single-strategy system</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">route distribution drift: monitor P(route) over time; shifts signal</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">user behaviour change or classifier decay</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>expected cost = sum over routes P(route) x cost(route)
 expected quality = sum over routes P(route) x quality(route | difficulty)
 misrouting harm: hard-&gt;easy loses quality; easy-&gt;hard wastes cost/latency
 classifier value = quality/cost of routed system
                    - best single-strategy system
 route distribution drift: monitor P(route) over time; shifts signal
-  user behaviour change or classifier decay</code></pre>
+  user behaviour change or classifier decay</code></pre></details></figure>
 <p>Evaluation is two-level: classifier accuracy against labelled difficulty, and end-to-end quality/cost of the routed system versus each single strategy. The second is what matters commercially. Guardrails: sensitive domains may mandate retrieval-with-citations regardless of classifier confidence — a "simple" medical or legal question still needs grounding. Latency budgets per route set user expectations; a question routed to multi-step should show research progress, not a frozen spinner.</p>
 <h2 id="6-deep-mechanism-what-experts-actually-manage">6. Deep mechanism: what experts actually manage</h2>
 <p>Adaptive-RAG (Jeong et al.) trains a query-complexity classifier to choose among no retrieval, single-step and multi-step strategies. The production generalisation is a router whose features include predicted complexity, stakes, freshness need, user tier and latency budget — and whose errors are asymmetric: routing a hard question to no-retrieval produces a confident wrong answer, while routing an easy question to multi-step merely wastes money. Optimise the router for expected utility, not classification accuracy, and keep a labelled routing eval set with per-route outcome quality. Revisit thresholds as model capability improves: yesterday's multi-hop question may be today's single-step.</p>
@@ -581,7 +610,7 @@ route distribution drift: monitor P(route) over time; shifts signal
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[U(r\mid q)=P(\text{correct}\mid r,q)\,V-\lambda_c C_r-\lambda_t T_r,\quad r^*=\arg\max_r U(r\mid q)\]</div>
 <p>Choose route r maximising value V of correctness minus weighted cost C and latency T. High-stakes queries raise V and justify expensive routes.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: an enterprise knowledge assistant, 100k queries/month. Workload analysis: 35% direct-answerable (definitions, how-to basics), 50% single-step, 15% multi-hop. Single strategy (hybrid RAG for all): correctness 84%, cost USD 0.045/query, p95 2.6s. Adaptive routing with 91% classifier accuracy and low-confidence escalation: correctness 88% (multi-hop slice improves via agentic route), blended cost USD 0.031/query, p95 2.2s for the majority with research-tier UX for the hard route. Misrouting analysis shows hard-to-easy errors cost most quality, so thresholds bias toward escalating borderline queries — spending a little cost to protect the error tail.</p>

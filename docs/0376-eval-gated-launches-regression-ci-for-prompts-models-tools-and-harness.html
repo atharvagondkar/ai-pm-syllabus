@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Eval-gated launches &amp; regression CI for prompts, models, tools and harness</span></nav><article><h1 id="eval-gated-launches-regression-ci-for-prompts-models-tools-and-harness">Eval-gated launches &amp; regression CI for prompts, models, tools and harness</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Eval-gated launches &amp; regression CI for prompts, models, tools and harness</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,795 words · ~14 min read</div><article><h1 id="eval-gated-launches-regression-ci-for-prompts-models-tools-and-harness">Eval-gated launches &amp; regression CI for prompts, models, tools and harness</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Eval-gated launches make quality evidence a precondition for shipping: every change to prompt, model version, tools, retrieval, or agent harness runs a regression eval suite in CI, and rollout proceeds through canary stages only while quality gates hold. A gate is a pre-registered rule — metric, threshold, slice, minimum sample — that can block a release automatically. The discipline converts "we tested it and it seemed fine" into an auditable, repeatable decision that survives team turnover and deadline pressure.</p>
@@ -576,7 +576,7 @@ minimum detectable regression ≈ 2 × SE_paired  # paired designs shrink this</
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\Delta=\hat{q}_{new}-\hat{q}_{base},\quad \text{block if }\Delta &lt; -\delta\ \text{and}\ |\Delta|&gt;z\cdot SE_{\Delta}\]</div>
 <p>Block only when the drop exceeds both the tolerance delta and statistical noise; otherwise you are gating on randomness.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a team swaps to a cheaper model. Offline suite on 600 items: overall success 86.1% versus 87.0% current — within noise. But the Spanish-language slice (n=90) drops from 84% to 76%, and tool-argument errors double. The slice gate blocks launch. Investigation shows the cheaper model mishandles Spanish date formats in tool calls; a prompt fix plus argument validation recovers the slice to 83%. Shadow mode confirms parity on live traffic, canary at 5% holds quality and cuts cost per task 31%, and rollout completes. Without slice gates, the average would have shipped a regression concentrated on one user population.</p>

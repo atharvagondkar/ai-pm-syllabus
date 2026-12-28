@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Self-RAG &amp; CRAG (Corrective RAG): self-critique and retrieval correction loops</span></nav><article><h1 id="self-rag-crag-corrective-rag-self-critique-and-retrieval-correction-loops">Self-RAG &amp; CRAG (Corrective RAG): self-critique and retrieval correction loops</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Self-RAG &amp; CRAG (Corrective RAG): self-critique and retrieval correction loops</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,849 words · ~14 min read</div><article><h1 id="self-rag-crag-corrective-rag-self-critique-and-retrieval-correction-loops">Self-RAG &amp; CRAG (Corrective RAG): self-critique and retrieval correction loops</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Self-RAG and Corrective RAG (CRAG) add self-critique to retrieval pipelines. <strong>Self-RAG</strong> trains or prompts the model to emit reflection judgements — is retrieval needed, are retrieved passages relevant, does the answer follow from them — and to retrieve or revise accordingly. <strong>CRAG</strong> inserts a retrieval evaluator that grades retrieved documents; if they are poor, it triggers corrective actions such as query rewriting, broader search, or web fallback before generation. Both attack the same failure: generating fluently from irrelevant or insufficient retrieved context.</p>
@@ -580,7 +580,7 @@ net value = error reduction x cost of error
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{action}=\begin{cases}\text{use} &amp; s\ge \tau_{hi}\\ \text{refine+supplement} &amp; \tau_{lo}\le s&lt;\tau_{hi}\\ \text{fallback} &amp; s&lt;\tau_{lo}\end{cases}\]</div>
 <p>s is the evaluator's retrieval-quality score; thresholds tau trade answer quality against fallback cost and latency. Tune them on labelled retrieval outcomes, not vibes.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a customer-support knowledge assistant. Baseline hybrid RAG: unsupported-claim rate 9%, mostly when retrieval returns near-miss articles for new product features. CRAG-style evaluator with tuned thresholds: 18% of queries trigger correction (query rewrite plus wider search), unsupported claims fall to 4.5%, correction precision 78%. Latency p95 rises 700ms on triggered queries only. A Self-RAG-style prompted self-check on generation catches a further slice of unsupported claims but adds false alarms on correct answers, so it is kept as a flag for human review rather than an automatic rewrite. Hypothetical net: correctness up 5 points, cost per answer up 22%, support escalations down.</p>

@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Subagents &amp; context isolation: parallel work, result contracts, cost control</span></nav><article><h1 id="subagents-context-isolation-parallel-work-result-contracts-cost-control">Subagents &amp; context isolation: parallel work, result contracts, cost control</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Subagents &amp; context isolation: parallel work, result contracts, cost control</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,440 words · ~12 min read</div><article><h1 id="subagents-context-isolation-parallel-work-result-contracts-cost-control">Subagents &amp; context isolation: parallel work, result contracts, cost control</h1>
 <p>Subagents are worker agents spawned by a parent agent to handle bounded subtasks in isolated context windows, returning distilled results rather than full transcripts. Isolation is the point: the subagent can read fifty files, run twenty searches, or explore three dead ends without polluting the parent's context, and several subagents can work in parallel. The parent retains ownership, merges results, and remains accountable — subagents are a context-management and parallelism primitive, not a transfer of responsibility.</p>
 <p>The centre of gravity in AI products has moved from the model call to the system around it: the loop, tools, state, verification, permissions and recovery that turn a stochastic model into a dependable colleague. Anthropic's engineering guidance makes the same point from production experience — start with the simplest composable pattern, curate the smallest set of high-signal tokens, and grade outcomes in the environment rather than the final message. A PM who specs only the prompt is speccing perhaps a fifth of the product; the rest is where reliability, cost and trust are won or lost.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>

@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Vectorless / grep-style agentic search: exact search, file navigation, code search</span></nav><article><h1 id="vectorless-grep-style-agentic-search-exact-search-file-navigation-code-search">Vectorless / grep-style agentic search: exact search, file navigation, code search</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Vectorless / grep-style agentic search: exact search, file navigation, code search</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,805 words · ~14 min read</div><article><h1 id="vectorless-grep-style-agentic-search-exact-search-file-navigation-code-search">Vectorless / grep-style agentic search: exact search, file navigation, code search</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Vectorless, grep-style agentic search lets an agent explore a corpus with exact-match tools — grep/ripgrep, file-tree navigation, symbol indexes, structured queries — instead of embedding-based retrieval. The agent forms hypotheses, searches for exact strings, reads files or records, follows references, and iterates. It excels where corpora are structured and vocabulary is precise — codebases, logs, configuration, legal clauses with defined terms — and where determinism and auditability matter: every found item is an exact match a human can reproduce.</p>
@@ -579,7 +579,7 @@ freshness lag = 0 (search over live corpus); index cost = 0</code></pre>
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Precision}_{exact}\approx 1\ \text{for identifiers},\qquad \text{Recall}_{exact}=P(\text{query terms appear verbatim})\]</div>
 <p>Exact search trades recall for precision deterministically; its recall ceiling is set by vocabulary overlap between question and corpus.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a codebase assistant for a 2M-line monorepo. Vector RAG baseline: 58% of "where/how is X implemented" tasks answered correctly with right file references; embeddings stale within days of refactors. Agentic grep with symbol tools: 79% correct, median 7 steps, cost USD 0.14/task versus USD 0.05, freshness perfect, citations are exact file:line references engineers trust. Semantic questions ("which modules handle payments conceptually?") remain weaker, so the shipped product routes: conceptual discovery to embeddings, precise location/usage questions to grep-agent, with the agent able to invoke both. Hypothetical blended success 84%.</p>

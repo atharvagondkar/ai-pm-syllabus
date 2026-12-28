@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Agentic RAG: agents that plan retrieval, iterate, and verify before answering</span></nav><article><h1 id="agentic-rag-agents-that-plan-retrieval-iterate-and-verify-before-answering">Agentic RAG: agents that plan retrieval, iterate, and verify before answering</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Agentic RAG: agents that plan retrieval, iterate, and verify before answering</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,773 words · ~14 min read</div><article><h1 id="agentic-rag-agents-that-plan-retrieval-iterate-and-verify-before-answering">Agentic RAG: agents that plan retrieval, iterate, and verify before answering</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Agentic RAG puts an agent in control of retrieval: instead of one retrieve-then-generate pass, the agent plans what information it needs, issues searches, judges whether results suffice, reformulates queries, follows references, possibly calls tools, and only then answers — verifying claims against gathered evidence. It trades the predictability and low latency of fixed pipelines for quality on complex, multi-hop, ambiguous questions where the right retrieval strategy cannot be known in advance.</p>
@@ -580,7 +580,7 @@ latency variance: p95/p50 ratio is the user-experience risk</code></pre>
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[P(\text{correct})\approx P(\text{plan covers})\times P(\text{retrieve}\mid\text{plan})\times P(\text{synthesise}\mid\text{evidence})\]</div>
 <p>Multiplicative reliability: three stages at 95% each give about 86% end-to-end. Improving the weakest stage beats polishing the strongest.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a regulatory-research assistant. Fixed hybrid RAG: 88% correct on single-hop questions, 52% on multi-hop questions requiring three-plus documents. Agentic RAG with 6-step budget: multi-hop correctness 74%, single-hop unchanged, but median latency 18s versus 2.5s and cost per question USD 0.21 versus USD 0.03. Routing sends only classifier-flagged complex questions (22% of volume) to the agent; the rest use the pipeline. Hypothetical blended result: overall correctness up 7 points, blended cost up 60%, p95 latency contained by tiered progress UX ("researching — usually under a minute"). Loop rate 3%, mostly questions the corpus cannot answer, now ending in explicit insufficiency reports.</p>

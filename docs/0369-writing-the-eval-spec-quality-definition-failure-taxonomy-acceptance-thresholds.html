@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Writing the eval spec: quality definition, failure taxonomy, acceptance thresholds</span></nav><article><h1 id="writing-the-eval-spec-quality-definition-failure-taxonomy-acceptance-thresholds">Writing the eval spec: quality definition, failure taxonomy, acceptance thresholds</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Writing the eval spec: quality definition, failure taxonomy, acceptance thresholds</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,753 words · ~14 min read</div><article><h1 id="writing-the-eval-spec-quality-definition-failure-taxonomy-acceptance-thresholds">Writing the eval spec: quality definition, failure taxonomy, acceptance thresholds</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>An eval spec is the product document that defines quality for an AI feature before it is measured: what "good" means per user and task, the failure taxonomy with severity levels, the datasets and methods that will detect each failure, and the acceptance thresholds that govern launch, iteration and rollback decisions. It is the eval equivalent of a PRD — written by the PM with engineering and domain experts — and it prevents the common failure of building a demo, then shopping for a metric it happens to pass.</p>
@@ -580,7 +580,7 @@ severity-weighted score = sum over failures (count x severity weight)</code></pr
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Ship iff }\forall s\in\text{slices}:\ \hat{q}_s - z\cdot SE(\hat{q}_s)\ \ge\ \tau_s\]</div>
 <p>Gate on the lower confidence bound per slice, not the point estimate, so small slices cannot pass by luck.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a PM writes the eval spec for an agent that drafts customer emails. Quality: factual accuracy about account state, policy compliance, tone, no invented commitments. Taxonomy: invented commitment (severe), wrong account fact (major), policy breach (severe), tone miss (minor), formatting (trivial). Measurement: 800-case golden set sliced by intent, LLM judge calibrated against human labels for tone, deterministic checks for account facts, weekly production sampling. Gates: zero severe failures in golden set, major-failure rate under 1%, tone pass 90%, latency p95 under 8s. First eval run: overall pass 91% but invented commitments in 1.8% of refund-intent cases — slice gate blocks launch, team adds a commitment-checking verifier, re-eval passes. The spec converted a launch argument into an engineering task.</p>

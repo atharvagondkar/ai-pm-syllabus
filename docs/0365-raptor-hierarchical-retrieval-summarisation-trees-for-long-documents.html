@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>RAPTOR &amp; hierarchical retrieval: summarisation trees for long documents</span></nav><article><h1 id="raptor-hierarchical-retrieval-summarisation-trees-for-long-documents">RAPTOR &amp; hierarchical retrieval: summarisation trees for long documents</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>RAPTOR &amp; hierarchical retrieval: summarisation trees for long documents</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,802 words · ~14 min read</div><article><h1 id="raptor-hierarchical-retrieval-summarisation-trees-for-long-documents">RAPTOR &amp; hierarchical retrieval: summarisation trees for long documents</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>RAPTOR (Recursive Abstractive Processing for Tree-Organized Retrieval) builds a hierarchical tree over a document collection: chunks are embedded, clustered, and summarised; summaries are embedded, clustered and summarised again, recursively, until a root summary remains. Retrieval can then draw from any level — leaf chunks for specific details, mid-level summaries for section themes, high-level summaries for whole-corpus questions — giving one index that serves both detail and overview questions over long documents.</p>
@@ -580,7 +580,7 @@ summary faithfulness: upper levels compound lower-level errors</code></pre>
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[N_{nodes}\approx N_{leaf}\left(1+\frac{1}{b}+\frac{1}{b^2}+\cdots\right)=\frac{N_{leaf}\,b}{b-1}\]</div>
 <p>With branching factor b (chunks per cluster), total nodes are a geometric series: b=8 gives about 1.14x leaf count — storage is cheap; summarisation calls are the real cost.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a research assistant over 300 long industry reports (average 80 pages). Flat hybrid RAG: detail questions 85% correct, thematic questions ("how is the sector's stance on X evolving?") 47%. RAPTOR index with three levels: detail 84% (unchanged), thematic 69%, because mid/high summaries capture cross-report themes. Indexing cost a hypothetical USD 1,900 in summarisation calls; monthly report additions trigger partial rebuilds costing USD 220 and a 6-hour freshness lag. The team accepts this for a research product where thematic questions are 40% of usage, and keeps flat retrieval for a separate policy-lookup tool where they are 3%.</p>
