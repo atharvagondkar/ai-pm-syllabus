@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Enterprise identity &amp; governance: SSO/SCIM, RBAC, audit logs, admin controls</span></nav><article><h1 id="enterprise-identity-governance-sso-scim-rbac-audit-logs-admin-controls">Enterprise identity &amp; governance: SSO/SCIM, RBAC, audit logs, admin controls</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Enterprise identity &amp; governance: SSO/SCIM, RBAC, audit logs, admin controls</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,746 words · ~14 min read</div><article><h1 id="enterprise-identity-governance-sso-scim-rbac-audit-logs-admin-controls">Enterprise identity &amp; governance: SSO/SCIM, RBAC, audit logs, admin controls</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Enterprise identity and governance is the control layer that lets a large organisation adopt an AI product without losing authority over who can use it, what agents may do, and what evidence exists afterwards. Its components are single sign-on via SAML or OpenID Connect, SCIM provisioning that creates and deprovisions accounts from the customer's identity provider, role-based access control (RBAC) for users and agents, audit logs exportable to the customer's SIEM, and admin policy controls over models, tools, data sources and autonomy levels. These features rarely win a demo, but their absence reliably kills enterprise deals in security review.</p>
@@ -577,7 +577,7 @@ deprovisioning_latency = time from IdP disable to access revoked everywhere     
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Access risk}\propto \text{privilege breadth}\times \text{credential lifetime}\times \text{revocation lag}\]</div>
 <p>Shrink all three factors for human and agent principals; audit logs verify the shrinkage.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a hospital group requires SSO through its IdP, automatic deprovisioning, and audit export to its SIEM before an agent may summarise clinical documents. You map IdP groups to three roles — clinician (invoke), department lead (approve agent changes), IT admin (policy) — and give the summarisation agent a scoped identity that can read only the document store, never write. During pilot, SCIM deprovisioning is tested with a dummy leaver account: access disappears in 12 minutes. Audit logs show every document the agent touched, which satisfies the privacy officer. The feature work took three weeks, but it unblocked a contract that two model-quality improvements had not, because the buying constraint was governance, not capability.</p>

@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Scoping pilots: success metrics, launch criteria &amp; eval gates</span></nav><article><h1 id="scoping-pilots-success-metrics-launch-criteria-eval-gates">Scoping pilots: success metrics, launch criteria &amp; eval gates</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Scoping pilots: success metrics, launch criteria &amp; eval gates</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,685 words · ~13 min read</div><article><h1 id="scoping-pilots-success-metrics-launch-criteria-eval-gates">Scoping pilots: success metrics, launch criteria &amp; eval gates</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Scoping a pilot means defining, before building, the users, data, workflow slice, ground-truth evaluation set, success metrics, eval gates and the launch, expand or kill criteria that will be judged at the end. For AI deployments the pilot is an experiment with commercial consequences: it must be small enough to run in weeks, realistic enough that results predict production, and instrumented enough that the decision afterwards is evidence-based. Ground truth — labelled examples judged by customer experts — is the pilot's foundation, because without it quality claims are opinions.</p>
@@ -578,7 +578,7 @@ hill_climb: fix largest failure cluster -&gt; re-eval on full set -&gt; repeat u
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Expand iff outcome}\ge\tau_O\land quality\ge\tau_Q\land adoption\ge\tau_A\land guardrails\ ok\]</div>
 <p>Four-condition gate agreed before pilot start; renegotiating thresholds mid-pilot requires written rationale.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a six-week pilot for contract-review assistance at a law firm. Week 1 secures data access and selects 40 lawyers; weeks 1-2 build ground truth from 350 historical contracts labelled by senior associates, with 100 held out. Weeks 3-4 prototype and hill-climb: initial clause-extraction accuracy is 84%, failure analysis shows scanned annexes dominate errors, OCR fixes lift accuracy to 92%. Week 5 runs shadow mode on live matters; week 6 limited live use with human approval. The gate — 90% extraction accuracy, zero missed high-risk clauses in held-out set, lawyer time per contract down 30% — is met on quality and time, so expansion proceeds with the annex workflow still human-checked.</p>

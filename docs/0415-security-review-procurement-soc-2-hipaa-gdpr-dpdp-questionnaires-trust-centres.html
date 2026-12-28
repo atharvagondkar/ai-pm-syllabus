@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Security review &amp; procurement: SOC 2, HIPAA, GDPR/DPDP, questionnaires, trust centres</span></nav><article><h1 id="security-review-procurement-soc-2-hipaa-gdpr-dpdp-questionnaires-trust-centres">Security review &amp; procurement: SOC 2, HIPAA, GDPR/DPDP, questionnaires, trust centres</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Security review &amp; procurement: SOC 2, HIPAA, GDPR/DPDP, questionnaires, trust centres</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,718 words · ~14 min read</div><article><h1 id="security-review-procurement-soc-2-hipaa-gdpr-dpdp-questionnaires-trust-centres">Security review &amp; procurement: SOC 2, HIPAA, GDPR/DPDP, questionnaires, trust centres</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Security review and procurement is the process by which an enterprise verifies a vendor before purchase: certifications such as SOC 2 and ISO 27001, sector regimes such as HIPAA for health data, privacy law compliance under GDPR or DPDP, penetration-test summaries, data-flow diagrams, sub-processor lists and long security questionnaires. For AI products the review adds model providers, training-data terms, human-review access, eval practices and incident handling for model failures. A PM who treats this as paperwork after the sale discovers it is actually a product surface: review cycle time determines revenue timing.</p>
@@ -577,7 +577,7 @@ blocked_deals       = deals_stalled_on_compliance / total_enterprise_deals</code
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Review cycle time}= \text{evidence assembly}+\text{customer analysis}+\text{remediation negotiation}\]</div>
 <p>Cut assembly time with maintained evidence; analysis time falls when evidence is scoped and current.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a bank's vendor-risk process asks 380 questions and requests data-flow diagrams showing every model call. Your canonical library answers 310 questions immediately; the remaining 70 cluster on prompt retention and human review. You respond with the zero-retention configuration, named model sub-processors, and a policy that human reviewers see only customer-approved redacted samples. Review completes in 5 weeks instead of the bank's typical 12. The PM lesson is quantified: if average enterprise deal is USD 240,000 and review delay pushes two deals per quarter across a quarter boundary, evidence quality is a revenue feature worth dedicated roadmap capacity.</p>

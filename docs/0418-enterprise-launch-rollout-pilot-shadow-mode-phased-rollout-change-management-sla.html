@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Enterprise launch &amp; rollout: pilot, shadow mode, phased rollout, change management, SLA/support tiers</span></nav><article><h1 id="enterprise-launch-rollout-pilot-shadow-mode-phased-rollout-change-management-sla-support-tiers">Enterprise launch &amp; rollout: pilot, shadow mode, phased rollout, change management, SLA/support tiers</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Enterprise launch &amp; rollout: pilot, shadow mode, phased rollout, change management, SLA/support tiers</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,740 words · ~14 min read</div><article><h1 id="enterprise-launch-rollout-pilot-shadow-mode-phased-rollout-change-management-sla-support-tiers">Enterprise launch &amp; rollout: pilot, shadow mode, phased rollout, change management, SLA/support tiers</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Enterprise launch and rollout is the staged introduction of an AI system into a large organisation: a pilot with a bounded cohort, shadow mode where the system runs against real inputs without affecting decisions, phased rollout expanding by team, region or use case behind quality gates, plus the change management — training, communications, workflow redesign — and SLA/support tiers that make adoption stick. Unlike a consumer launch, success is not downloads but sustained usage inside governed processes, with support obligations priced by criticality.</p>
@@ -578,7 +578,7 @@ support_cost_per_account = support_hours x loaded_rate / active_accounts</code><
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Expand cohort iff } Q_{slice}\ge\tau_Q\ \land\ A_{adoption}\ge\tau_A\ \land\ I_{incidents}\le\tau_I\]</div>
 <p>Gate expansion on quality, adoption and incident thresholds jointly; any one failing pauses the rollout.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: an insurer rolls a claims-triage agent to 10,000 staff. Shadow mode runs four weeks on live claims: agreement with human triage is 91%, and disagreement analysis shows the agent is actually right in a third of mismatches, refining the baseline. Pilot wave of 300 users hits 68% weekly adoption after role-based training; support tickets average 0.4 per user in week one, falling to 0.1 by week four. Suppose each wave doubles cohort size and gates require eval pass rate above 90% and adoption above 55%. Two waves pass, one region pauses when document quality drops adoption to 41%, and targeted scanning fixes precede resumption — a controlled delay instead of an organisation-wide credibility loss.</p>

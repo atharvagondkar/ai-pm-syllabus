@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Migration, multi-cloud strategy &amp; exit/portability planning</span></nav><article><h1 id="migration-multi-cloud-strategy-exit-portability-planning">Migration, multi-cloud strategy &amp; exit/portability planning</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Migration, multi-cloud strategy &amp; exit/portability planning</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,680 words · ~13 min read</div><article><h1 id="migration-multi-cloud-strategy-exit-portability-planning">Migration, multi-cloud strategy &amp; exit/portability planning</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Migration is moving workloads, data and users between platforms; multi-cloud strategy is deliberately running on more than one cloud; exit and portability planning is ensuring you can leave a provider within acceptable cost and time. For AI products the moving parts include model endpoints, prompts, retrieval indexes, agent state, eval datasets, identity integration and customer approvals — several of which are harder to move than compute. The PM question is never 'cloud A or B forever' but how much optionality to buy, at what ongoing complexity tax, and how a transition would actually sequence without breaking customers.</p>
@@ -579,7 +579,7 @@ optionality_value = probability_of_forced_move x cost_without_portability
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Migration ROI}= \frac{\text{annual saving}+\text{risk reduction value}}{\text{migration cost}+\text{dual-run cost}}\]</div>
 <p>Include dual-run and re-validation costs; migrations justified on licence savings alone often disappoint.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a provider announces a 25% price rise and deprecates the model your agent depends on. Your exit plan, rehearsed the previous year, shows prompts and tools portable, embeddings exportable, but agent memory proprietary. You dual-run for six weeks: new cloud serves shadow traffic, eval pass rate must match within 2 points on the golden set before cohort cutover. Suppose migration costs USD 180,000 including dual-running on USD 90,000/month spend, versus USD 540,000 extra annual cost from the price rise. The plan pays for itself, and merely presenting the costed timeline in negotiation wins a partial concession even before cutover begins.</p>

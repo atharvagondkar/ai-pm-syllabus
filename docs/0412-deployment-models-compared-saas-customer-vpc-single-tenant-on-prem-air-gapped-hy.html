@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Deployment models compared: SaaS, customer VPC, single-tenant, on-prem/air-gapped, hybrid, edge</span></nav><article><h1 id="deployment-models-compared-saas-customer-vpc-single-tenant-on-prem-air-gapped-hybrid-edge">Deployment models compared: SaaS, customer VPC, single-tenant, on-prem/air-gapped, hybrid, edge</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Deployment models compared: SaaS, customer VPC, single-tenant, on-prem/air-gapped, hybrid, edge</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,758 words · ~14 min read</div><article><h1 id="deployment-models-compared-saas-customer-vpc-single-tenant-on-prem-air-gapped-hybrid-edge">Deployment models compared: SaaS, customer VPC, single-tenant, on-prem/air-gapped, hybrid, edge</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>A deployment model defines where AI software runs, who operates it, where data resides and how updates arrive. The main options are multi-tenant SaaS (vendor cloud, shared infrastructure), single-tenant SaaS (dedicated instance in vendor cloud), customer VPC deployment (vendor software inside the customer's cloud account), on-premises or air-gapped installation (customer data centre, possibly no internet), hybrid splits (control plane with vendor, data plane with customer), and edge deployment (models running on devices or local gateways). Each step toward customer control buys residency and security assurance at the price of update velocity, support burden and unit cost.</p>
@@ -578,7 +578,7 @@
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Price}_{model}\ge COGS_{infra}+COGS_{support}+COGS_{upgrade\ lag}+ \text{margin}\]</div>
 <p>Each deployment model carries distinct support and version-skew costs; price them or subsidise them knowingly.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a defence-adjacent manufacturer demands air-gapped deployment for a document agent. You scope what that truly means: model weights and software delivered on physical media, no telemetry, updates quarterly after their security review, support via their staff running your diagnostics. Suppose each release costs 60 engineer-hours to package and validate for their environment versus near-zero marginal cost in SaaS, and support runs 15 hours/month. At a USD 150 loaded rate that is roughly USD 27,000/year of extra cost before infrastructure. You quote a dedicated-deployment tier at 2.5x SaaS price with a two-year minimum and quarterly update cadence written into the contract, and offer customer-VPC as the cheaper alternative if their regulator accepts cloud residency.</p>

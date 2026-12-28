@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Designing agent solutions with engineering pods: architecture trade-offs for PMs</span></nav><article><h1 id="designing-agent-solutions-with-engineering-pods-architecture-trade-offs-for-pms">Designing agent solutions with engineering pods: architecture trade-offs for PMs</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Designing agent solutions with engineering pods: architecture trade-offs for PMs</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,684 words · ~13 min read</div><article><h1 id="designing-agent-solutions-with-engineering-pods-architecture-trade-offs-for-pms">Designing agent solutions with engineering pods: architecture trade-offs for PMs</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Designing agent solutions with engineering pods is the forward deployed PM's technical partnership role: making product-level architecture calls — model choice, retrieval versus fine-tuning versus agent workflow, context management, tool design, autonomy level and build-versus-buy per layer — with the lead engineer, balancing delivery velocity against extensibility. The PM need not write production code, but must reason about quality, cost, latency, reliability and eval design at a level that makes trade-offs explicit and prevents architecture by default.</p>
@@ -577,7 +577,7 @@ latency_budget: p95 end-to-end target allocated across retrieval, model and tool
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Design score}= \text{quality}-\lambda_1\text{cost}-\lambda_2\text{latency}-\lambda_3\text{risk}-\lambda_4\text{bespoke debt}\]</div>
 <p>Architecture options scored on quality minus weighted penalties; weights agreed with customer and engineering upfront.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a customer wants an agent resolving IT support tickets. Options: fine-tune on historical tickets, RAG over the knowledge base with tool access to account systems, or a fully autonomous agent. Historical tickets encode outdated fixes, so fine-tuning risks confident staleness; RAG keeps answers citable and current. You design a hybrid: deterministic intake and identity checks, retrieval plus a mid-tier model drafting resolutions, frontier model only for multi-system diagnosis, human approval before any account-changing action. Suppose routing cuts cost per resolved ticket from USD 0.90 to USD 0.34 while eval pass rate holds at 91%, and approval gates keep erroneous actions at zero in pilot. Architecture followed error cost, not fashion.</p>

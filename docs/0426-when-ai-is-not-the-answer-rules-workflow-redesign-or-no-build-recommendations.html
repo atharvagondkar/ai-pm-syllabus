@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>When AI is not the answer: rules, workflow redesign, or no-build recommendations</span></nav><article><h1 id="when-ai-is-not-the-answer-rules-workflow-redesign-or-no-build-recommendations">When AI is not the answer: rules, workflow redesign, or no-build recommendations</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>When AI is not the answer: rules, workflow redesign, or no-build recommendations</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,717 words · ~14 min read</div><article><h1 id="when-ai-is-not-the-answer-rules-workflow-redesign-or-no-build-recommendations">When AI is not the answer: rules, workflow redesign, or no-build recommendations</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Recommending against AI is the disciplined judgement that a customer's problem is better solved by deterministic rules, workflow redesign, conventional software or nothing at all. Deterministic automation fits stable, well-specified rules; workflow redesign fits problems caused by process structure rather than information processing; no-build fits cases where value cannot cover cost and risk at achievable quality. For a forward deployed PM, the willingness to make this call — with evidence — is a credibility asset that protects customer trust, deployment margins and the product's reputation.</p>
@@ -577,7 +577,7 @@ compare against rules_cost and redesign_cost on the same outcome metric</code></
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Choose } \arg\max_{option\in\{AI,rules,redesign,no\text{-}build\}} (\text{value}-\text{cost}-\text{risk})\]</div>
 <p>AI competes against non-AI options in the same arithmetic; sometimes it should lose.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a customer wants an agent to validate supplier invoices against purchase orders. Inspection shows 92% of invoices match structured PO data exactly; mismatches follow a handful of patterns — tax rounding, partial deliveries, currency conversion. A rules engine handles the structured majority at near-zero marginal cost with perfect auditability, while an agent adds cost and probabilistic errors to a deterministic task. You recommend rules for matching, reserving AI for the genuinely unstructured residue: reading emailed invoice attachments and extracting fields. Suppose rules cover 92% at USD 0.01 per invoice and extraction handles the rest at USD 0.20, versus USD 0.35 for agent-everything with lower accuracy. The customer gets the outcome cheaper, and trust rises.</p>

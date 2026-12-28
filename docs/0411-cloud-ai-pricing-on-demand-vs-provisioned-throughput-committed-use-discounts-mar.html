@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Cloud AI pricing: on-demand vs provisioned throughput, committed-use discounts, marketplaces &amp; co-sell</span></nav><article><h1 id="cloud-ai-pricing-on-demand-vs-provisioned-throughput-committed-use-discounts-marketplaces-co-sell">Cloud AI pricing: on-demand vs provisioned throughput, committed-use discounts, marketplaces &amp; co-sell</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Cloud AI pricing: on-demand vs provisioned throughput, committed-use discounts, marketplaces &amp; co-sell</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,758 words · ~14 min read</div><article><h1 id="cloud-ai-pricing-on-demand-vs-provisioned-throughput-committed-use-discounts-marketplaces-co-sell">Cloud AI pricing: on-demand vs provisioned throughput, committed-use discounts, marketplaces &amp; co-sell</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Cloud AI pricing has three interacting layers. On-demand pricing charges per token or request with no commitment, subject to quotas and variable latency. Provisioned throughput reserves dedicated capacity — measured in provisioned throughput units or equivalent — for a fixed hourly or monthly fee, guaranteeing throughput and more predictable latency. Committed-use discounts and enterprise agreements reduce unit prices in exchange for spend commitments over one to three years. Around these sit marketplaces and co-sell programmes, where buying through a cloud marketplace can count against a customer's existing cloud commitment and unlock the cloud vendor's sales force as a channel.</p>
@@ -580,7 +580,7 @@ margin_at_commit    = price_per_task - effective_unit_cost   # test at 50% forec
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Provisioned wins iff utilisation} &gt; \frac{P_{provisioned\ per\ unit}}{P_{on-demand\ per\ unit}}\]</div>
 <p>Break-even utilisation is the ratio of provisioned to on-demand unit price; forecast utilisation honestly by hour, not monthly average.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: your agent uses 900M tokens/month at peak forecast. On-demand at a blended USD 4 per million tokens costs USD 3,600. Provisioned capacity for 1.2B tokens/month costs USD 2,900 flat. Break-even volume is 725M tokens, about 60% utilisation. Actual demand is 700M in month one, so on-demand would have been cheaper; by month four demand reaches 1B tokens and provisioned saves roughly USD 1,100/month with better p95 latency. You therefore start on-demand, set a trigger — two consecutive months above 750M tokens — then provision for base load and keep on-demand overflow for campaign spikes, rechecking the maths after any committed-use discount.</p>

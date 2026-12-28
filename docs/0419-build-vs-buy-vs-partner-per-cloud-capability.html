@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Build vs buy vs partner per cloud capability</span></nav><article><h1 id="build-vs-buy-vs-partner-per-cloud-capability">Build vs buy vs partner per cloud capability</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Build vs buy vs partner per cloud capability</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,675 words · ~13 min read</div><article><h1 id="build-vs-buy-vs-partner-per-cloud-capability">Build vs buy vs partner per cloud capability</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Build versus buy versus partner is the per-layer decision of whether a capability should be developed in-house, purchased from a cloud or vendor platform, or obtained through a partner whose product embeds in yours. For AI systems the layers include foundation models, agent runtime, memory and state, retrieval, evaluations, observability, gateway and policy, and identity. The decision is rarely uniform across the stack: differentiation argues for building, commodity maturity argues for buying, and ecosystem access argues for partnering. The PM owns the portfolio of these choices and its combined effect on speed, margin and lock-in.</p>
@@ -577,7 +577,7 @@ build only if differentiation_value + control_value &gt; build_TCO - buy_TCO</co
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Decision score}= \sum_i w_i s_i,\ i\in\{\text{differentiation, speed, cost, control, risk}\}\]</div>
 <p>Score per capability with explicit weights; revisit annually or when a vendor ships your roadmap item.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: your team debates building an agent runtime versus using a hyperscaler's managed runtime. Building takes two engineers six months (roughly USD 180,000 loaded) plus ongoing maintenance, delays launch by a quarter, and produces parity features. Buying costs USD 4,000/month at current scale and launches in six weeks. The differentiation test fails: customers buy your domain workflow and eval quality, not your runtime. You buy the runtime, build the domain eval harness and tool contracts portably, and revisit if runtime fees exceed 15% of revenue or a customer segment demands self-hosting. The saved quarter goes into the layer that actually wins deals.</p>

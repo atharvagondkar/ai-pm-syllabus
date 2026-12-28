@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Bespoke vs generalisable: turning field evidence into roadmap &amp; platform feedback</span></nav><article><h1 id="bespoke-vs-generalisable-turning-field-evidence-into-roadmap-platform-feedback">Bespoke vs generalisable: turning field evidence into roadmap &amp; platform feedback</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Bespoke vs generalisable: turning field evidence into roadmap &amp; platform feedback</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,626 words · ~13 min read</div><article><h1 id="bespoke-vs-generalisable-turning-field-evidence-into-roadmap-platform-feedback">Bespoke vs generalisable: turning field evidence into roadmap &amp; platform feedback</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>The bespoke-versus-generalisable judgement decides which customer needs become product capability for everyone, which become configuration, and which stay one-off services work. Forward deployed PMs sit on the evidence stream: every deployment surfaces requests, workarounds and integration patterns. Turning that stream into roadmap input requires synthesis — frequency across customers, value, build and maintenance cost, strategic fit — rather than forwarding the loudest request. Done well, field evidence is the product team's highest-quality discovery source; done badly, the roadmap becomes a patchwork of single-customer features.</p>
@@ -578,7 +578,7 @@ field_to_roadmap_rate  = platform_features_sourced_from_field / total_platform_f
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Generalise if } \sum_{accounts} \text{value}_{account} &gt; \text{build cost}+\text{maintenance}+\text{complexity tax}\]</div>
 <p>Aggregate cross-account value must clear build plus lifetime complexity cost; single-account enthusiasm is insufficient.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: three customers request variants of document-approval logic. Customer A wants dual approval above a value threshold, B wants approval by document type, C wants escalation after 48 hours. Built separately, each is a small feature with permanent maintenance. Synthesised, they are one configurable routing-rules engine: conditions on value, type and age, actions approve, escalate or dual-approve. Suppose the engine costs six engineer-weeks versus two weeks each bespoke — equal build cost, but one maintenance surface and a sellable capability for future customers. The FDPM's evidence pack shows request frequency, workaround hours in each deployment and the primitive design; core PM prioritises it next quarter.</p>

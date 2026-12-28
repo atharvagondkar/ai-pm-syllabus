@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Data residency, sovereignty, retention &amp; training-data terms</span></nav><article><h1 id="data-residency-sovereignty-retention-training-data-terms">Data residency, sovereignty, retention &amp; training-data terms</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Data residency, sovereignty, retention &amp; training-data terms</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,688 words · ~13 min read</div><article><h1 id="data-residency-sovereignty-retention-training-data-terms">Data residency, sovereignty, retention &amp; training-data terms</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Data residency is where data is physically stored and processed; sovereignty adds which jurisdiction's laws and government-access regimes apply; retention is how long data is kept; and training-data terms state whether customer inputs may be used to improve models. For AI products the relevant data is broader than a database: prompts, retrieved documents, outputs, embeddings, logs, traces, feedback and backups all carry customer content. Regulations such as GDPR in Europe and DPDP in India, plus sector rules in banking and health, turn these choices into contractual commitments that architecture must be able to honour region by region.</p>
@@ -577,7 +577,7 @@ residency_coverage = customer_data_classes_fully_pinned / total_data_classes</co
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Compliance surface}= \text{data classes}\times\text{regions}\times\text{processors}\times\text{retention tiers}\]</div>
 <p>Every combination needs an answer in security review; minimise combinations by architecture.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: an Indian insurer requires in-country processing under DPDP-aligned terms and zero retention of prompts. You check the stack: inference can pin to an India region, but trace logs default to a US region and the eval tool stores prompts for 90 days. Remediation means regional log storage, disabling prompt capture in traces, contractual zero-retention from the model provider, and deletion verification for embeddings. Suppose regional capacity raises inference cost 18% and the compliant model is one generation behind the global default, costing 3 points of eval accuracy. You present that trade explicitly, price the compliant tier 25% higher, and let the customer's risk owner choose with eyes open rather than discovering the gap in audit.</p>

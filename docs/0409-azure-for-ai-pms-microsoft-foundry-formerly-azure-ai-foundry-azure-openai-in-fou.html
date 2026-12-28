@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Azure for AI PMs: Microsoft Foundry (formerly Azure AI Foundry) + Azure OpenAI in Foundry Models</span></nav><article><h1 id="azure-for-ai-pms-microsoft-foundry-formerly-azure-ai-foundry-azure-openai-in-foundry-models">Azure for AI PMs: Microsoft Foundry (formerly Azure AI Foundry) + Azure OpenAI in Foundry Models</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Azure for AI PMs: Microsoft Foundry (formerly Azure AI Foundry) + Azure OpenAI in Foundry Models</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,853 words · ~14 min read</div><article><h1 id="azure-for-ai-pms-microsoft-foundry-formerly-azure-ai-foundry-azure-openai-in-foundry-models">Azure for AI PMs: Microsoft Foundry (formerly Azure AI Foundry) + Azure OpenAI in Foundry Models</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Microsoft Foundry, formerly Azure AI Foundry, is Azure's unified platform for building and operating AI applications and agents: model deployments including Azure OpenAI models in Foundry Models, the Foundry Agent Service, evaluations, content-safety tooling, and governance through Azure RBAC, Azure Policy and Microsoft Entra ID. For a PM, Foundry is rarely evaluated on model quality alone. Its decisive advantage is fit with an existing Microsoft estate — Entra identity, Microsoft 365 data, Azure networking, procurement agreements — which can collapse security review and identity integration from months to configuration. The corresponding danger is that convenience quietly standardises the product on Azure-specific agent, eval and identity constructs.</p>
@@ -577,7 +577,7 @@ headroom     = granted_quota_TPM - required_TPM   # must stay positive per regio
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Upgrade value}= \text{new capabilities} - \text{re-validation cost},\quad \text{endpoint/keys preserved per Microsoft}\]</div>
 <p>In-place upgrade lowers migration friction; budget still for security/eval re-validation.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a bank standardised on Microsoft 365 wants a document-review agent over SharePoint content. Entra ID groups already encode who may see which libraries, so the agent inherits permissions instead of rebuilding them — the single biggest schedule saving. You deploy an Azure OpenAI model in Foundry in the bank's home region, request quota for 3x pilot peak, and run evaluations on 400 labelled documents before any user sees output. Suppose provisioned throughput costs USD 18,000/month and handles 90,000 reviews, i.e. USD 0.20 of capacity per review before platform costs, while on-demand at the same volume would cost USD 26,000 with worse latency variance. Provisioned wins only above roughly 62% utilisation, so you start on-demand for the pilot and convert when two consecutive months clear that threshold.</p>

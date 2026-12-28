@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>FDPM interview prep: customer case &amp; product sense under deployment constraints</span></nav><article><h1 id="fdpm-interview-prep-customer-case-product-sense-under-deployment-constraints">FDPM interview prep: customer case &amp; product sense under deployment constraints</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>FDPM interview prep: customer case &amp; product sense under deployment constraints</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,721 words · ~14 min read</div><article><h1 id="fdpm-interview-prep-customer-case-product-sense-under-deployment-constraints">FDPM interview prep: customer case &amp; product sense under deployment constraints</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>FDPM interview preparation for customer cases tests whether a candidate can take an ambiguous enterprise AI request and drive it to a scoped, measurable deployment plan under real constraints: messy data, legacy systems, organisational politics and commercial pressure. Interviewers probe structure, customer empathy, technical judgement and commercial sense in one conversation, with follow-up chains that tighten constraints. Product sense here differs from consumer product sense: the user, buyer, data owner and blocker are different people, and the best solution is the one that survives their combined reality.</p>
@@ -577,7 +577,7 @@ pilot_gate: quality threshold + adoption floor + guardrails, agreed before build
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Case score}\approx \text{structure}+\text{quantification}+\text{deployment realism}+\text{generalisation}+\text{communication}\]</div>
 <p>Five scored dimensions in most rubric-style assessments; weakness in deployment realism is the FDPM-specific filter.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical case prompt: a regional bank wants AI to 'modernise loan processing' in one quarter. Clarifying questions surface the sponsor (head of lending), pain (nine-day cycle time, 30% rework), constraint (core banking system cannot change) and data (scanned documents, inconsistent labels). Your plan: two-week embedded discovery, intake-completeness agent as first use case because rework concentrates there, ground truth from 300 historical files, pilot in one region with gates on extraction accuracy and rework reduction, hybrid architecture with human approval on credit decisions. Quantified: suppose 20,000 applications monthly, rework reduction saves 25 minutes on 30% of files at USD 30/hour loaded — roughly USD 75,000 monthly gross benefit at full adoption, sensitivity-tested at half. Closing summary restates outcome, pilot, gates and risks in ninety seconds.</p>

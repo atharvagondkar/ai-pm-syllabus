@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>COGS &amp; pricing by deployment model; GPU capacity constraints as product risk</span></nav><article><h1 id="cogs-pricing-by-deployment-model-gpu-capacity-constraints-as-product-risk">COGS &amp; pricing by deployment model; GPU capacity constraints as product risk</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>COGS &amp; pricing by deployment model; GPU capacity constraints as product risk</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,752 words · ~14 min read</div><article><h1 id="cogs-pricing-by-deployment-model-gpu-capacity-constraints-as-product-risk">COGS &amp; pricing by deployment model; GPU capacity constraints as product risk</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>COGS for an AI product is the direct cost of delivering each unit: model inference, GPU or provisioned capacity, retrieval and storage, networking, third-party tool calls, human review, and the support and operations labour attributable to a deployment model. Pricing by deployment model recognises that SaaS, customer-VPC and on-premises delivery have different cost structures — notably who pays for idle GPUs, upgrades and support. GPU capacity constraints add a supply risk: quotas, regional shortages and allocation decisions can cap growth regardless of demand, making capacity a product-management variable rather than a back-office detail.</p>
@@ -578,7 +578,7 @@ capacity_headroom = (quota_or_reserved_capacity - peak_demand) / peak_demand</co
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Gross margin}=1-\frac{COGS_{infra}+COGS_{support}+COGS_{capacity\ risk}}{\text{revenue}}\]</div>
 <p>Capacity-risk cost belongs in COGS planning: spot premiums, idle reservations and expedite fees are real.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a customer-VPC deployment reserves GPU capacity costing USD 22,000/month, but utilisation averages 35% because demand peaks for three hours daily. Inference at full utilisation would cost USD 0.08 per task; allocated idle capacity raises true cost to roughly USD 0.23 per task. At a USD 0.30 task price, margin is 23%, far below the 70% SaaS cohort. Fixes: share capacity across the customer's regions, shift batch work into idle hours, route simple tasks to a smaller model cutting inference 40%, and reprice the dedicated tier with a capacity minimum. Combined, cost per task falls toward USD 0.13 and margin recovers above 55% — still below SaaS, which is why dedicated pricing must start higher.</p>

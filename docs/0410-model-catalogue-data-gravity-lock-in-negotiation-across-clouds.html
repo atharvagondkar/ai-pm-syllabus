@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Model catalogue, data gravity &amp; lock-in negotiation across clouds</span></nav><article><h1 id="model-catalogue-data-gravity-lock-in-negotiation-across-clouds">Model catalogue, data gravity &amp; lock-in negotiation across clouds</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Model catalogue, data gravity &amp; lock-in negotiation across clouds</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,756 words · ~14 min read</div><article><h1 id="model-catalogue-data-gravity-lock-in-negotiation-across-clouds">Model catalogue, data gravity &amp; lock-in negotiation across clouds</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Data gravity is the tendency of applications and AI workloads to cluster where large datasets already live, because moving data is slow, expensive and risky. A model catalogue is the set of models a cloud makes available under its commercial and compliance wrapper. Lock-in is the total cost — technical, contractual and organisational — of leaving. For an AI PM these three combine into one negotiation: the cloud whose catalogue contains the model you want, sitting next to the data you cannot move, will try to convert that advantage into proprietary agent services, committed spend and egress fees that raise your future switching cost.</p>
@@ -579,7 +579,7 @@ lock_in_ratio  = switching_cost / annual_platform_spend</code></pre>
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Switching cost}= \text{re-platforming}+\text{re-validation}+\text{egress}+\text{retraining}+\text{downtime risk}\]</div>
 <p>Estimate switching cost annually; if it grows faster than value received, renegotiate or re-architect.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: your product runs on one cloud with USD 1.2M annual spend. The audit finds prompts and tools portable, but agent memory and eval history are proprietary, and 40 TB of customer documents would incur egress fees. Rebuild is estimated at 14 engineer-weeks (USD 70,000 loaded), egress at USD 0.05/GB is about USD 2,000, dual-running for three months costs USD 300,000, and customer revalidation adds USD 80,000. Switching cost is roughly USD 452,000, a lock-in ratio near 0.38 — meaningful but not captive. You use that number to negotiate a 3% annual price cap, egress waiver on termination, and quarterly export of memory and eval data in open formats, reducing future switching cost before signing a larger commitment.</p>

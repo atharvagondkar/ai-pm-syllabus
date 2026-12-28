@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Use-case portfolio selection &amp; ROI/business-case building with customers</span></nav><article><h1 id="use-case-portfolio-selection-roi-business-case-building-with-customers">Use-case portfolio selection &amp; ROI/business-case building with customers</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Use-case portfolio selection &amp; ROI/business-case building with customers</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,718 words · ~14 min read</div><article><h1 id="use-case-portfolio-selection-roi-business-case-building-with-customers">Use-case portfolio selection &amp; ROI/business-case building with customers</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Use-case portfolio selection is choosing which AI applications to pursue for a customer from a longer wish list, scoring each on business value, feasibility, data readiness, risk and generalisability to other customers. ROI or business-case building turns the chosen cases into numbers a finance owner can sign: baseline cost, expected improvement, implementation and running costs, payback period and sensitivity to adoption. For a forward deployed PM this is where credibility is earned — killing weak use cases early and sequencing strong ones so early wins fund later ambition.</p>
@@ -580,7 +580,7 @@ expected_value = P(success) x annual_benefit - annual_cost   # compare across po
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[ROI=\frac{\sum_t \frac{B_t-C_t}{(1+r)^t}}{\sum_t \frac{C_t}{(1+r)^t}},\qquad \text{payback when cumulative }B\ge C\]</div>
 <p>Discounted benefits over costs with ramp; present payback and sensitivity, not a single ROI point estimate.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a logistics customer proposes twelve use cases. Scoring shows invoice-matching automation first: 60,000 invoices monthly, 9 minutes manual handling at USD 28/hour loaded, so baseline cost is about USD 252,000/month. An agent resolving 75% with 2 minutes review on the rest cuts handling cost by roughly 65%, saving near USD 164,000/month before platform fees of USD 25,000. Payback on a USD 180,000 deployment is under two months even at half adoption. A customer chatbot ranks lower: high visibility but deflection estimates are speculative and error cost is reputational. You sequence invoice matching, then shipment-exception triage reusing the same document pipeline, and kill four cases explicitly with the sponsor's agreement.</p>
