@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>empty/error/loading states</span></nav><article><h1 id="empty-error-loading-states">empty/error/loading states</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>empty/error/loading states</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,693 words · ~8 min read</div><article><h1 id="empty-error-loading-states">empty/error/loading states</h1>
 <blockquote>A2. Product sense, design and UX [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Empty, error and loading states are the non-happy-path screens every product shows constantly: no data yet (empty), something failed (error), or work is in progress (loading). They are where trust is built or destroyed, especially in finance, because they answer the user's anxious questions: Did it work? Where is my money? What do I do now? A state is well designed when it explains what happened in plain language, preserves the user's work and context, and offers a clear next action.</p>
@@ -562,7 +562,24 @@ Error:  what + why + impact on money/data + next action + reference ID
         + preserved input + safe retry</code></pre>
 <p>Instrument states: how often each error occurs, retry success rate, empty-state conversion to first action. A frequent error state is a product bug with good manners.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        [State: empty / loading / error]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[State: empty / loading / error]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Explain what + why]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Offer next action / retry]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">&lt; Preserve user input &gt;</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Recover to success state]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[State: empty / loading / error]
             |
             v
         [Explain what + why]
@@ -574,7 +591,7 @@ Error:  what + why + impact on money/data + next action + reference ID
         &lt; Preserve user input &gt;
             |
             v
-        [Recover to success state]</code></pre>
+        [Recover to success state]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a payout dashboard shows new merchants a blank table and the word "No data." Activation stalls: merchants do not know whether payouts are broken or simply absent. Redesign: first-use empty explains "Your first payout will appear here after a customer pays you," with a sample payout row greyed as an example, a "Share payment link" action, and expected settlement timing. Separately, payout failures previously showed "Error 500"; now they show reason categories — "Beneficiary bank rejected: account closed" — with next action and reference ID, and a safe retry for transient failures. Loading a 400-row report gets a skeleton plus progress text instead of a frozen screen. First-payout activation rises 11 points, "where is my money" tickets fall 38% (hypothetical).</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -631,7 +648,7 @@ Error:  what + why + impact on money/data + next action + reference ID
 <p>The full state matrix per screen — default, loading, empty, partial, error, offline, permission-denied, success — belongs in specs and Figma, not discovered in QA. Finance adds ambiguous states: payment pending with bank, refund initiated but not credited, KYC under review. Each needs expected timeline, what the user should and should not do (do not pay again), and proactive notification when resolved.</p>
 <p>AI features add generating/streaming, low-confidence, refused and tool-failure states; design them as first-class, with graceful degradation to search, templates or human help.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Error-state economics (hypothetical): payment failure rate 6% on 500,000 monthly attempts = 30,000 failures. Current generic error → 55% abandon, 20% call support (6,000 calls × ₹180 = ₹10.8 lakh/month). Clear error taxonomy (insufficient funds, bank timeout — do not retry yet, wrong details) with specific recovery could cut support calls 40% (save ₹4.3 lakh/month) and recover 15% more retries (4,500 transactions × ₹45 contribution = ₹2 lakh/month). $\(\text{State design ROI} = \text{deflection} + \text{recovered conversion}\\)$ — states are revenue work.</p>
+<p>Error-state economics (hypothetical): payment failure rate 6% on 500,000 monthly attempts = 30,000 failures. Current generic error → 55% abandon, 20% call support (6,000 calls × ₹180 = ₹10.8 lakh/month). Clear error taxonomy (insufficient funds, bank timeout — do not retry yet, wrong details) with specific recovery could cut support calls 40% (save ₹4.3 lakh/month) and recover 15% more retries (4,500 transactions × ₹45 contribution = ₹2 lakh/month). <span class="math-display">\[\text{State design ROI} = \text{deflection} + \text{recovered conversion}\]</span> — states are revenue work.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> error rate by type, recovery/retry success, support contacts per error type, empty-state first-action conversion, loading abandonment. Decision: enumerate the state matrix in every spec; instrument errors as product analytics, not just engineering logs.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

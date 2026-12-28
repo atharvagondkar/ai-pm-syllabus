@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>Prioritisation (RICE, impact/effort/confidence, Kano, MoSCoW</span></nav><article><h1 id="prioritisation-rice-impact-effort-confidence-kano-moscow">Prioritisation (RICE, impact/effort/confidence, Kano, MoSCoW</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>Prioritisation (RICE, impact/effort/confidence, Kano, MoSCoW</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,675 words · ~8 min read</div><article><h1 id="prioritisation-rice-impact-effort-confidence-kano-moscow">Prioritisation (RICE, impact/effort/confidence, Kano, MoSCoW</h1>
 <blockquote>A4. Execution and delivery [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Prioritisation is deciding the order in which limited team capacity is spent, and — the harder half — what will not be done. Frameworks structure the judgement: <strong>RICE</strong> (Reach, Impact, Confidence, Effort) from Intercom scores initiatives; <strong>impact/effort</strong> (with confidence added in ICE) plots quick wins against big bets; <strong>Kano</strong> classifies features by how they affect satisfaction (must-be, performance, attractive, indifferent, reverse); <strong>MoSCoW</strong> sorts scope into Must have, Should have, Could have, Won't have (this time), common in fixed-date delivery. None replaces judgement; each forces assumptions into the open where they can be argued with evidence.</p>
@@ -560,7 +560,24 @@ ICE = Impact x Confidence x Ease (each 1-10) - faster, coarser</code></pre>
 <p>Impact/effort matrix: quick wins (high/low) do now, big bets (high/high) plan and de-risk, fill-ins (low/low) delegate or batch, time sinks (low/high) refuse. Kano surveys ask functional/dysfunctional question pairs ("how would you feel if present/absent?") to classify features; must-be features (security, basic reliability) cause outrage when absent and no delight when present, so they never win impact scoring yet must be funded — Kano exists to catch exactly that. MoSCoW fits constrained releases: Must = launch fails without it (regulatory, core job), Should = important but survivable, Could = nice if capacity remains, Won't = explicitly out, which protects the team from scope creep.</p>
 <p>Good practice: score with the triad, expose inputs, sensitivity-check (does ranking flip if impact halves?), reserve capacity buckets (e.g. roughly 60% core outcome work, 20% platform/tech health, 10% compliance, 10% exploration — proportions vary), and revisit quarterly as evidence changes.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        [Candidates + evidence]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Candidates + evidence]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[RICE / ICE scoring]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Kano must-be check]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[MoSCoW for fixed scope]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Ranked roadmap + capacity]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Candidates + evidence]
             |
             v
         [RICE / ICE scoring]
@@ -572,7 +589,7 @@ ICE = Impact x Confidence x Ease (each 1-10) - faster, coarser</code></pre>
         [MoSCoW for fixed scope]
             |
             v
-        [Ranked roadmap + capacity]</code></pre>
+        [Ranked roadmap + capacity]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: three candidates for one quarter. (A) One-click repeat payment: reach 400,000 users/quarter, impact 1, confidence 80%, effort 2 person-months → RICE = 400,000×1×0.8/2 = 160,000. (B) AI expense insights: reach 60,000, impact 2, confidence 50%, effort 4 → 60,000×2×0.5/4 = 15,000. (C) Settlement-status transparency: reach 250,000, impact 0.5, confidence 100% (support data), effort 1 → 125,000. Ranking A &gt; C &gt; B. Kano check: status transparency is a must-be for merchants (absence drives tickets and churn), reinforcing C despite lower impact score. MoSCoW for the quarter: A and C Must/Should, B Could pending a discovery test to raise confidence. The formula ordered the discussion; Kano and judgement adjusted it (numbers hypothetical).</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -630,7 +647,7 @@ ICE = Impact x Confidence x Ease (each 1-10) - faster, coarser</code></pre>
 <p>Expert use means knowing each framework's blind spots. RICE undervalues platform/risk work with diffuse reach, strategic bets with low initial confidence, and anything whose impact is avoiding catastrophe. Kano needs survey craft and ages quickly. MoSCoW inflates Musts under stakeholder pressure. The PM therefore scores transparently, then applies strategy, risk and sequencing judgment openly — documenting overrides rather than fudging inputs to reach a preferred answer, which destroys framework credibility.</p>
 <p>AI initiatives add cost/latency/eval-quality terms: an AI feature's effort includes eval set creation and monitoring, and confidence should reflect measured model quality, not demo impressions.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>RICE worked example (hypothetical): Feature A, refund tracker: Reach 400,000 users/quarter, Impact 1 (medium scale 0.25–3), Confidence 80%, Effort 6 person-weeks. Score $\(= \frac{400{,}000 \times 1 \times 0.8}{6} \approx 53{,}333\\)\(. Feature B, rewards: Reach 900,000, Impact 0.5, Confidence 40%, Effort 14. Score \\)\(= \frac{900{,}000 \times 0.5 \times 0.4}{14} \approx 12{,}857\\)$. A wins 4:1 despite lower reach — confidence and effort dominate. Sensitivity check: B would need confidence above 100% at current effort to tie, so debate should focus on cutting B's effort or raising evidence, not on advocacy.</p>
+<p>RICE worked example (hypothetical): Feature A, refund tracker: Reach 400,000 users/quarter, Impact 1 (medium scale 0.25–3), Confidence 80%, Effort 6 person-weeks. Score <span class="math-display">\[= \frac{400{,}000 \times 1 \times 0.8}{6} \approx 53{,}333\]</span>. Feature B, rewards: Reach 900,000, Impact 0.5, Confidence 40%, Effort 14. Score <span class="math-display">\[= \frac{900{,}000 \times 0.5 \times 0.4}{14} \approx 12{,}857\]</span>. A wins 4:1 despite lower reach — confidence and effort dominate. Sensitivity check: B would need confidence above 100% at current effort to tie, so debate should focus on cutting B's effort or raising evidence, not on advocacy.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> forecast-vs-actual impact per shipped item (calibrates future confidence), share of capacity by category (growth, retention, risk, platform), override log. Decision: score in the open, decide with strategy overlay, review calibration quarterly.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

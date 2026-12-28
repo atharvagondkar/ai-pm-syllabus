@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>sprint planning, stand-ups, retros</span></nav><article><h1 id="sprint-planning-stand-ups-retros">sprint planning, stand-ups, retros</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>sprint planning, stand-ups, retros</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,658 words · ~8 min read</div><article><h1 id="sprint-planning-stand-ups-retros">sprint planning, stand-ups, retros</h1>
 <h2 id="definition">Definition</h2>
 <p>Sprint planning, daily stand-ups, and retrospectives are Scrum's recurring inspection points. Planning (timebox roughly 8 hours for a one-month Sprint, pro-rata less) answers why this Sprint is valuable, what can be done, and how the work will be done. The Daily Scrum is a 15-minute developer-owned synchronisation toward the Sprint Goal. The retrospective (about 3 hours monthly pro-rata) inspects people, interactions, process, and tools, and produces at least one improvement action for the next Sprint. The Sprint Review, often confused with these, inspects the Increment with stakeholders.</p>
 <h2 id="intuition">Intuition</h2>
@@ -556,7 +556,27 @@ Commit to a Sprint Goal; forecast items are the current best plan, not a contrac
 <p>A healthy plan leaves slack — many teams plan to 70–85% of demonstrated capacity — because unplanned work (incidents, reviews, dependency unblocking) reliably arrives. The stand-up's useful unit is the board walked right-to-left: closest-to-done items first, asking what blocks finishing, rather than each person reciting yesterday. Retrospectives need psychological safety and a memory: last retro's action is reviewed first, new actions get an owner and a date, and one or two actions beat a list of twelve. Formats (Start/Stop/Continue, 4Ls, sailboat) matter less than data: carry-over rate, blocked days, escaped defects, review wait time.</p>
 <p>PM role per event: in planning, present the goal and ordering rationale and negotiate scope; in stand-up, listen, unblock external dependencies, and take detailed discussion offline; in retro, participate as a team member, own PM-caused friction (late decisions, shifting priorities) explicitly.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        [Sprint planning: goal+capacity]
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Sprint planning: goal+capacity]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Stand-ups: blockers + flow]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Build / review / demo]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Retro: one process change]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Next sprint, adjusted]</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">repeat (with updated evidence/state)</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Sprint planning: goal+capacity]
             |
             v
         [Stand-ups: blockers + flow]
@@ -570,7 +590,7 @@ Commit to a Sprint Goal; forecast items are the current best plan, not a contrac
             v
         [Next sprint, adjusted]
             ^
-            +---- repeat (with updated evidence/state)</code></pre>
+            +---- repeat (with updated evidence/state)</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: six engineers, 10-day Sprint, gives 60 team-days. Leave and on-call remove 9, support rotation 5, leaving 46. Recent throughput is 14–17 items. The team forecasts 13 items around one goal — "merchants can refund without support help" — holding roughly 15% slack. On day 4 a payment-gateway sandbox outage blocks two items; the stand-up surfaces it, the PM escalates with the vendor and swaps in a reporting item of similar size. The retro notes sandbox outages caused 6 blocked days in three Sprints; action: contract-test stubs, owner named, due next Sprint.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -625,7 +645,7 @@ Commit to a Sprint Goal; forecast items are the current best plan, not a contrac
 <p>Each ceremony fails characteristically. Planning without ready items becomes estimation theatre. Stand-ups become status reporting upward, so impediments hide. Reviews with no stakeholders present, or where feedback cannot change the backlog, teach teams that feedback is decorative. Retrospectives that never change anything teach cynicism. The PM's role across all four: bring customer evidence and outcome clarity, protect the team from mid-sprint scope injection (with a real emergency path), and close the loop on feedback visibly.</p>
 <p>Async/remote variants work when written updates replace status meetings and synchronous time is reserved for decisions and unblocking — measure impediment resolution time, not meeting attendance.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Meeting-cost arithmetic: a 9-person team, daily stand-up 15 minutes = 2.25 person-hours/day ≈ 11 person-hours/week. If it surfaces impediments a day earlier twice a week and each blocked engineer-day costs ~8 hours, saving ~16 hours against 11 spent — positive. If it is status theatre surfacing nothing, it burns ~570 person-hours/year. $\(\text{Ceremony ROI} = \text{impediment-days avoided} - \text{person-hours spent}\\)$ — audit ceremonies with this ledger and redesign or drop negative ones.</p>
+<p>Meeting-cost arithmetic: a 9-person team, daily stand-up 15 minutes = 2.25 person-hours/day ≈ 11 person-hours/week. If it surfaces impediments a day earlier twice a week and each blocked engineer-day costs ~8 hours, saving ~16 hours against 11 spent — positive. If it is status theatre surfacing nothing, it burns ~570 person-hours/year. <span class="math-display">\[\text{Ceremony ROI} = \text{impediment-days avoided} - \text{person-hours spent}\]</span> — audit ceremonies with this ledger and redesign or drop negative ones.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> sprint goal hit rate, impediment age, review feedback items actioned, retrospective experiment completion. Decision: keep ceremonies that unblock or decide; convert pure status to async writing.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

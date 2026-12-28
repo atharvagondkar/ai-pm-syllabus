@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>estimation with engineering (t-shirt, story points, ranges, cone of uncertainty)</span></nav><article><h1 id="estimation-with-engineering-t-shirt-story-points-ranges-cone-of-uncertainty">estimation with engineering (t-shirt, story points, ranges, cone of uncertainty)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>estimation with engineering (t-shirt, story points, ranges, cone of uncertainty)</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,666 words · ~8 min read</div><article><h1 id="estimation-with-engineering-t-shirt-story-points-ranges-cone-of-uncertainty">estimation with engineering (t-shirt, story points, ranges, cone of uncertainty)</h1>
 <h2 id="definition">Definition</h2>
 <p>Estimation with engineering is forecasting effort and duration under uncertainty. T-shirt sizes (XS–XL) give coarse relative buckets for roadmap horizons. Story points estimate relative complexity, effort, and risk against a reference story, using a non-linear scale such as Fibonacci (1, 2, 3, 5, 8, 13). Ranges express forecasts as intervals with confidence, for example "6–10 weeks, 80% confident". The cone of uncertainty (Boehm, later McConnell) shows estimate error shrinking as a project is defined: roughly 0.25x–4x at initial concept, narrowing toward 0.9x–1.1x near completion.</p>
 <h2 id="intuition">Intuition</h2>
@@ -556,7 +556,24 @@ Example: O=4, M=7, P=16 weeks -&gt; (4+28+16)/6 = 8 weeks, sd = 2 weeks</code></
 <p>Reference-class forecasting (Kahneman) corrects optimism bias: instead of estimating this migration from its insides, ask how long the last five similar migrations actually took. Monte Carlo simulation over throughput history turns "when will 40 items finish?" into a probability distribution. Story points work only with stable team composition and consistent sizing; converting points to hours destroys the relativity that made them safe. Estimation techniques include planning poker (independent votes, discuss outliers), affinity grouping for large backlogs, and splitting any item larger than about a third of a Sprint, because big items dominate forecast variance.</p>
 <p>PM duties: supply the "why" and acceptance scope so engineers estimate the same thing, record assumptions beside the estimate, and re-estimate when scope or dependencies change rather than defending the first number.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        [Slice work smaller]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Slice work smaller]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[T-shirt / points / ranges]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[PERT: O, M, P estimate]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Cone narrows over time]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Commit with buffer + scope flex]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Slice work smaller]
             |
             v
         [T-shirt / points / ranges]
@@ -568,7 +585,7 @@ Example: O=4, M=7, P=16 weeks -&gt; (4+28+16)/6 = 8 weeks, sd = 2 weeks</code></
         [Cone narrows over time]
             |
             v
-        [Commit with buffer + scope flex]</code></pre>
+        [Commit with buffer + scope flex]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a card-tokenisation migration is T-shirt L at roadmap stage. Reference class: three past migrations took 9, 13, and 17 weeks. Three-point estimate from engineers: O=8, M=12, P=20, giving (8+48+20)/6 ≈ 12.7 weeks, sd 2. The PM communicates "about 13 weeks, plausibly 11–17", and schedules the scheme certification slot with a fallback date. After a two-week spike proves the vault API, P drops to 15 and the range tightens — discovery bought certainty cheaper than padding would have.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -625,7 +642,7 @@ Example: O=4, M=7, P=16 weeks -&gt; (4+28+16)/6 = 8 weeks, sd = 2 weeks</code></
 <p>Expert practice: estimate after clarification, not before; use reference-class forecasting (how long did similar past work actually take?) to counter optimism bias; separate estimate (effort), target (business desire) and commitment (promise) — conflating them corrupts all three; and re-forecast as evidence arrives rather than defending the first number. Monte Carlo simulation over throughput history gives probabilistic delivery forecasts (85% chance by date X) that executives can plan around better than single dates.</p>
 <p>AI work widens the cone: model quality, data readiness and eval pass rates are unknown until tested. Estimate AI features as discovery spikes with decision gates, then delivery ranges — never as fixed-date commitments before eval evidence.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Range arithmetic (hypothetical): a migration estimated optimistic 6, likely 10, pessimistic 20 weeks. PERT expected duration $\(= \frac{O + 4M + P}{6} = \frac{6 + 40 + 20}{6} = 11\text{ weeks}\\)$ — already beyond the likely case, because skew matters. Reference class: last five similar migrations took 9, 12, 14, 11, 18 weeks (median 12). A commitment of 8 weeks contradicts both methods; P85 planning would use ~16 weeks. Presenting the distribution, not the hope, is the PM's job.</p>
+<p>Range arithmetic (hypothetical): a migration estimated optimistic 6, likely 10, pessimistic 20 weeks. PERT expected duration <span class="math-display">\[= \frac{O + 4M + P}{6} = \frac{6 + 40 + 20}{6} = 11\text{ weeks}\]</span> — already beyond the likely case, because skew matters. Reference class: last five similar migrations took 9, 12, 14, 11, 18 weeks (median 12). A commitment of 8 weeks contradicts both methods; P85 planning would use ~16 weeks. Presenting the distribution, not the hope, is the PM's job.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> forecast accuracy by horizon (P50/P85 hit rates), estimate-vs-actual calibration, spillover rate. Decision: match technique to stage — T-shirt early, points for sprint planning, ranges/probabilistic forecasts for stakeholder commitments.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

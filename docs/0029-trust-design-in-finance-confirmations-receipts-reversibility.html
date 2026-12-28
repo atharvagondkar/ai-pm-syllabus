@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>trust design in finance (confirmations, receipts, reversibility)</span></nav><article><h1 id="trust-design-in-finance-confirmations-receipts-reversibility">trust design in finance (confirmations, receipts, reversibility)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>trust design in finance (confirmations, receipts, reversibility)</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,690 words · ~8 min read</div><article><h1 id="trust-design-in-finance-confirmations-receipts-reversibility">trust design in finance (confirmations, receipts, reversibility)</h1>
 <blockquote>A2. Product sense, design and UX [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Trust design in finance is the set of product choices that make users confident their money is safe, movements are accurate, and mistakes are recoverable. Its core mechanisms are confirmations before commitment (review amount, payee, fees, timing), unambiguous status during processing, receipts and records after completion, and reversibility — undo windows, cancellation, refunds, dispute paths — or honest clarity where reversal is impossible. Trust is a conversion and retention feature in finance: users abandon flows that feel risky and churn after one unexplained debit.</p>
@@ -564,7 +564,24 @@ Friction rule: add confirmation friction ∝ amount x irreversibility
                x first-time-payee risk; remove it elsewhere</code></pre>
 <p>Behavioural evidence: name-verification and confirmation steps reduce wrong-payee errors and fraud losses; clear refund timelines reduce "where is my money" contacts, the largest support category in most payment products. Measure trust operationally: abandonment at confirmation, wrong-payee rate, dispute rate, support contacts per 1,000 transactions, repeat rate after a failure (recovery quality).</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        [Show amount, fee, recipient]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Show amount, fee, recipient]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Confirm proportional to risk]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Execute + status tracking]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Receipt + record]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Reversal / dispute path]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Show amount, fee, recipient]
             |
             v
         [Confirm proportional to risk]
@@ -576,7 +593,7 @@ Friction rule: add confirmation friction ∝ amount x irreversibility
         [Receipt + record]
             |
             v
-        [Reversal / dispute path]</code></pre>
+        [Reversal / dispute path]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a remittance product sees 23% abandonment at the final step and heavy support volume asking whether money arrived. Diagnosis: fees appear only at the end, recipient name is typed but never verified, and after payment users get a generic success tick with no reference or arrival estimate. Redesign: upfront total-cost display on the amount screen (send amount, fee, exchange rate, recipient receives), recipient-name verification against bank records with a warning on mismatch, a review screen for first-time recipients, live status tracker (sent → with partner bank → credited), receipt with reference number and PDF, and a 30-minute cancel window before payout. Abandonment falls to 14%, status-enquiry tickets drop 46%, and repeat sending within 60 days rises 9 points (all hypothetical). The added review step cost 4 seconds and bought measurable trust.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -635,7 +652,7 @@ Friction rule: add confirmation friction ∝ amount x irreversibility
 <p>Trust also has a negative space: no dark patterns, no hidden fees, no fake urgency, no burying the complaint channel. Regulators increasingly codify this — clear disclosure, cooling-off, grievance timelines — so trust design is compliance design. For AI money features, add: show reasoning/sources, confidence, human override, and an audit trail the user can inspect; an agent that moves money without a readable record will not be trusted twice.</p>
 <p>Measure trust behaviourally: repeat usage after a failure, dispute rates, complaint themes, and whether users verify recipient details when given the chance.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Confirmation-of-payee arithmetic (hypothetical, modelled on UK experience): misdirected payments from wrong account details cost users heavily and are often irrecoverable. If name-check warnings intercept even 30% of 2,000 monthly misdirected attempts averaging ₹18,000, prevented loss $\(= 2{,}000 \times 0.3 \times 18{,}000 = ₹1.08\text{ crore/month}\\)$ of customer harm avoided, against minor friction on legitimate payments. Trust features with this asymmetry — small friction, large harm prevention — should never be cut for conversion without quantifying both sides.</p>
+<p>Confirmation-of-payee arithmetic (hypothetical, modelled on UK experience): misdirected payments from wrong account details cost users heavily and are often irrecoverable. If name-check warnings intercept even 30% of 2,000 monthly misdirected attempts averaging ₹18,000, prevented loss <span class="math-display">\[= 2{,}000 \times 0.3 \times 18{,}000 = ₹1.08\text{ crore/month}\]</span> of customer harm avoided, against minor friction on legitimate payments. Trust features with this asymmetry — small friction, large harm prevention — should never be cut for conversion without quantifying both sides.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> misdirected-payment rate, dispute/chargeback rate, complaint rate and resolution time, repeat-after-failure retention, receipt/notification delivery. Decision: risk-proportional confirmation; every money movement gets status, receipt and a visible help/dispute path.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

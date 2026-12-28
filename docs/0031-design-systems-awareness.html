@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>design systems awareness</span></nav><article><h1 id="design-systems-awareness">design systems awareness</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>design systems awareness</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,659 words · ~8 min read</div><article><h1 id="design-systems-awareness">design systems awareness</h1>
 <blockquote>A2. Product sense, design and UX [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A design system is the shared library of reusable components, design tokens (colour, typography, spacing values), patterns, guidelines and code that lets teams build consistent interfaces fast. Brad Frost's Atomic Design (2013) organises it from atoms (buttons, inputs) through molecules (search box) and organisms (header) to templates and pages. Mature public examples: Google's Material Design, Apple's Human Interface Guidelines, Atlassian, Shopify Polaris, IBM Carbon. The system exists in two synced forms: design assets (Figma libraries) and production code components, governed by versioning and contribution rules.</p>
@@ -560,7 +560,24 @@ Snowflake rule: a one-off component must justify its lifetime
 <p>PM responsibilities: prioritise system investment against feature work with evidence (design/engineering hours saved, defect and inconsistency reduction), enforce usage in reviews, plan migrations when the system versions, and treat system gaps discovered in feature work as backlog items, not silent one-offs. Adoption is the health metric; a beautiful unused system is a museum.</p>
 <p>Accessibility and localisation compound through the system: fix contrast or focus behaviour in the button component once, every screen improves; tokenised spacing and flexible components absorb text expansion and RTL.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+---------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Design tokens</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Components + patterns</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Guidelines + code library</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Product screens inherit</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Governance + adoption metrics</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+---------------+
 | Design tokens |
   +-----------------------+
   | Components + patterns |
@@ -570,7 +587,7 @@ Snowflake rule: a one-off component must justify its lifetime
       | Product screens inherit |
         +-------------------------------+
         | Governance + adoption metrics |
-        +-------------------------------+</code></pre>
+        +-------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a fintech with four products audits its UI and finds 17 button styles, 6 date pickers and 3 shades of brand blue; a new screen takes design 3 days and engineering 5, largely reconciling inconsistencies. The company funds a two-person design-system pod for two quarters: tokens, 28 core components in Figma and code, form and empty-state patterns, contribution guide. Adoption reaches 82% of new screens within six months; new-screen design time falls to 1 day, engineering to 2.5; an accessibility fix to focus states ships once and covers 140 screens; the rebrand the following year is a token change plus QA, not a redesign (all hypothetical). Feature teams initially resist two constraints (one modal pattern, one table component) until their own delivery speed becomes the argument.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -626,7 +643,7 @@ Snowflake rule: a one-off component must justify its lifetime
 <p>The failure modes are organisational: a system built in isolation that product teams route around, components so rigid that real use cases fork them, no adoption metrics, and versioning chaos where three button styles coexist. Healthy systems are products with users (the product teams), roadmaps, support and adoption targets; contribution models let teams propose components that get generalised.</p>
 <p>AI interfaces need system extensions: streaming text, citation chips, confidence indicators, approval cards, agent action logs. Defining these once, accessibly, beats every team improvising chatbot UI.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Reuse arithmetic (hypothetical): a form pattern (inputs, validation, errors, accessibility) built bespoke costs 5 engineer-days per team; 8 teams = 40 days, with inconsistent quality. Building it once in the system costs 10 days + 0.5 day adoption per team = 14 days. Saving $\(40 - 14 = 26\text{ engineer-days}\\)$ per pattern cycle, plus accessibility fixes propagate to all 8 surfaces at once. The case collapses if adoption is low — hence adoption rate is the system's North Star.</p>
+<p>Reuse arithmetic (hypothetical): a form pattern (inputs, validation, errors, accessibility) built bespoke costs 5 engineer-days per team; 8 teams = 40 days, with inconsistent quality. Building it once in the system costs 10 days + 0.5 day adoption per team = 14 days. Saving <span class="math-display">\[40 - 14 = 26\text{ engineer-days}\]</span> per pattern cycle, plus accessibility fixes propagate to all 8 surfaces at once. The case collapses if adoption is low — hence adoption rate is the system's North Star.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> component adoption/coverage across surfaces, design-to-build cycle time, UI defect and accessibility violation rates, fork count. Decision: fund the system as a product with adoption goals; require justification for bespoke components.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

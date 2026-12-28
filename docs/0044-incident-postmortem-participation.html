@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>incident/postmortem participation</span></nav><article><h1 id="incident-postmortem-participation">incident/postmortem participation</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>incident/postmortem participation</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 2,422 words · ~12 min read</div><article><h1 id="incident-postmortem-participation">incident/postmortem participation</h1>
 <h2 id="definition">Definition</h2>
 <p>An incident is an unplanned disruption or degradation of a service, graded by severity from Sev-1 (critical outage) to Sev-4 (minor). Response assigns roles — incident commander, technical lead, communications lead, scribe — and runs a fixed update cadence until mitigation. A postmortem is the blameless written analysis afterwards: timeline, customer impact, root and contributing causes, detection and response quality, and corrective actions with owners and dates.</p>
 <h2 id="intuition-why-this-decides-outcomes">Intuition — why this decides outcomes</h2>
@@ -663,7 +663,7 @@ Error budget: 99.9% monthly SLO allows ~43 minutes downtime;
 </ul>
 <ul>
 <li>PM owns impact, communication, and follow-through.</li>
-<li>Formula to remember: \(\text{MTTD} + \text{MTTR} = \text{customer-impact window}, \qquad \text{Error budget burn} = \frac{\text{observed error rate}}{\text{budgeted error rate}}\\)</li>
+<li>Formula to remember: \(\text{MTTD} + \text{MTTR} = \text{customer-impact window}, \qquad \text{Error budget burn} = \frac{\text{observed error rate}}{\text{budgeted error rate}}\)</li>
 <li>Decision rule: Mitigate harm first, communicate on cadence, and fix systems — not people.</li>
 </ul>
 <h2 id="sources">Sources</h2>

@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>release management, feature flags, phased rollout, rollback</span></nav><article><h1 id="release-management-feature-flags-phased-rollout-rollback">release management, feature flags, phased rollout, rollback</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>release management, feature flags, phased rollout, rollback</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 2,536 words · ~13 min read</div><article><h1 id="release-management-feature-flags-phased-rollout-rollback">release management, feature flags, phased rollout, rollback</h1>
 <h2 id="definition">Definition</h2>
 <p>Release management is the controlled movement of software from build to production: versioning, environments, approvals, deployment, verification, and rollback. A feature flag (toggle) is a runtime configuration switch that enables or disables behaviour without redeploying, allowing deploy and release to be separated. Phased rollout exposes a change to increasing slices of users — internal, 1%, 5%, 25%, 50%, 100% — with metric gates between steps. Rollback returns to the previous known-good version or flag state when gates fail.</p>
 <h2 id="intuition-why-this-decides-outcomes">Intuition — why this decides outcomes</h2>
@@ -659,7 +659,7 @@ Halt/rollback if any guardrail breaches for 2 consecutive windows</code></pre>
 </ul>
 <ul>
 <li>Every flag: owner, type, expiry; delete release toggles promptly.</li>
-<li>Formula to remember: \(\text{Blast radius} = \text{exposure \%} \times \text{traffic} \times \text{severity}, \qquad \text{MTTR} = t_{\text{detect}} + t_{\text{decide}} + t_{\text{revert}}\\)</li>
+<li>Formula to remember: \(\text{Blast radius} = \text{exposure \%} \times \text{traffic} \times \text{severity}, \qquad \text{MTTR} = t_{\text{detect}} + t_{\text{decide}} + t_{\text{revert}}\)</li>
 <li>Decision rule: Never expose more users than your evidence justifies; make reverting cheaper than debating.</li>
 </ul>
 <h2 id="sources">Sources</h2>

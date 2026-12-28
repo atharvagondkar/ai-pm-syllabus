@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>dark patterns and ethical design</span></nav><article><h1 id="dark-patterns-and-ethical-design">dark patterns and ethical design</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>dark patterns and ethical design</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,657 words · ~8 min read</div><article><h1 id="dark-patterns-and-ethical-design">dark patterns and ethical design</h1>
 <blockquote>A2. Product sense, design and UX [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Dark patterns (Harry Brignull, 2010; now often "deceptive patterns") are interface designs that trick or manipulate users into actions they would not choose with clear information: subscribing, paying more, surrendering data, or failing to cancel. Ethical design is the opposite discipline: informed consent, honest pricing, symmetric choices, and respect for user autonomy, even when manipulation would lift short-term metrics. Regulators have moved from guidance to enforcement: the EU Digital Services Act bans dark patterns, the US FTC has fined companies over deceptive subscriptions, and India's consumer-protection and DPDP frameworks address misleading design and consent.</p>
@@ -569,7 +569,24 @@
 5. Would we defend this screen to a regulator and a journalist?</code></pre>
 <p>Consent quality under DPDP/GDPR-style rules: freely given, specific, informed, unambiguous — pre-ticked boxes and bundled consent fail. A/B tests that "win" via confusion show up later as refunds, complaints and churn; extend measurement windows before declaring victory.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        [Design nudges a choice]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Design nudges a choice]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Clear info + easy refusal?]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Consent specific + unticked?]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">&lt; Cancel as easy as join? &gt;</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Ethical design / dark pattern]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Design nudges a choice]
             |
             v
         [Clear info + easy refusal?]
@@ -581,7 +598,7 @@
         &lt; Cancel as easy as join? &gt;
             |
             v
-        [Ethical design / dark pattern]</code></pre>
+        [Ethical design / dark pattern]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a lending app pre-ticks a ₹499 "credit protection" add-on, shows EMI prominently but total repayment in grey small print, and requires a phone call to cancel the add-on. Conversion to disbursed loans rises 6% in a two-week test. Over 90 days, however: add-on refund requests reach 18% of borrowers, app ratings drop from 4.3 to 3.8, complaint volume triples, and a regulator's advertising review flags the total-cost presentation (hypothetical). Redesign: add-on unticked with plain-language explanation, total repayment beside EMI in equal size, one-tap cancellation. Conversion settles 2% below the dark version but 8% above the original honest baseline once trust copy is added, refunds fall below 2%, and ratings recover. The dark pattern bought six points for a fortnight and billed the company for a year.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -638,7 +655,7 @@
 <p>The positive standard is ethical design: symmetry of choice (accept and decline equally easy and equally prominent), honest disclosure before commitment, consent that is informed and revocable, exit as easy as entry, and defaults that serve the user's stated goal. Short-term conversion gains from dark patterns are borrowed against trust, complaints, chargebacks, app-store reviews and regulatory attention — in finance, where the product is trust, the loan comes due with interest.</p>
 <p>AI adds new patterns: sycophantic agents that steer purchases, fake human personas, manufactured urgency in chat, and consent buried in conversation. PMs should audit AI flows against the same taxonomy, plus disclosure that the user is talking to a machine where required.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Dark-pattern economics (hypothetical): a hard-to-cancel subscription lifts retained subscribers 8% short-term: 100,000 subscribers × 8% × ₹499 = ₹39.9 lakh/month extra. Against it: complaint rate triples, chargebacks rise 1.2 points (1,200 × ₹499 + fees ≈ ₹7 lakh), app rating drops cutting organic installs 10% (5,000 installs/month × ₹300 CAC value = ₹15 lakh), plus regulatory exposure. $\(\text{Net} = \text{retention gain} - \text{chargebacks} - \text{acquisition loss} - \text{risk}\\)$ turns negative quickly once all ledgers count — present the full ledger in the room.</p>
+<p>Dark-pattern economics (hypothetical): a hard-to-cancel subscription lifts retained subscribers 8% short-term: 100,000 subscribers × 8% × ₹499 = ₹39.9 lakh/month extra. Against it: complaint rate triples, chargebacks rise 1.2 points (1,200 × ₹499 + fees ≈ ₹7 lakh), app rating drops cutting organic installs 10% (5,000 installs/month × ₹300 CAC value = ₹15 lakh), plus regulatory exposure. <span class="math-display">\[\text{Net} = \text{retention gain} - \text{chargebacks} - \text{acquisition loss} - \text{risk}\]</span> turns negative quickly once all ledgers count — present the full ledger in the room.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> cancellation completion rate and time, complaint/chargeback rates, consent opt-out symmetry, dark-pattern audit against CCPA/EU lists. Decision: ban patterns by policy, audit flows quarterly, and require ethics review for pricing/cancellation/consent changes.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

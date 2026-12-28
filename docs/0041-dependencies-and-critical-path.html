@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>dependencies and critical path</span></nav><article><h1 id="dependencies-and-critical-path">dependencies and critical path</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>dependencies and critical path</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 2,725 words · ~14 min read</div><article><h1 id="dependencies-and-critical-path">dependencies and critical path</h1>
 <h2 id="definition">Definition</h2>
 <p>A dependency exists when one piece of work cannot start or finish until another delivers something: an API, a decision, data, an approval, a person. The critical path is the longest chain of dependent tasks through a project network; its length sets the earliest possible finish, and any delay on it delays the whole project. Tasks off the critical path have float (slack) — the amount they can slip before becoming critical. Critical Path Method (CPM) computes earliest/latest start and finish for every task from durations and precedence links.</p>
 <h2 id="intuition-why-this-decides-outcomes">Intuition — why this decides outcomes</h2>
@@ -660,7 +660,7 @@ Critical path = chain where float = 0; project duration = its length</code></pre
 </ul>
 <ul>
 <li>Speeding non-critical work does not move the date.</li>
-<li>Formula to remember: \(\text{Float}_i = LS_i - ES_i, \qquad T_{\text{project}} = \max_{\text{paths } p} \sum_{i \in p} d_i\\)</li>
+<li>Formula to remember: \(\text{Float}_i = LS_i - ES_i, \qquad T_{\text{project}} = \max_{\text{paths } p} \sum_{i \in p} d_i\)</li>
 <li>Decision rule: Manage the longest chain and its near-critical rivals; everything else is noise.</li>
 </ul>
 <h2 id="sources">Sources</h2>

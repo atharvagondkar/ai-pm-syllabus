@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>working with designers (critique, trade-offs, feasibility)</span></nav><article><h1 id="working-with-designers-critique-trade-offs-feasibility">working with designers (critique, trade-offs, feasibility)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>working with designers (critique, trade-offs, feasibility)</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,648 words · ~8 min read</div><article><h1 id="working-with-designers-critique-trade-offs-feasibility">working with designers (critique, trade-offs, feasibility)</h1>
 <blockquote>A2. Product sense, design and UX [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Working with designers is the PM–designer partnership inside the product triad: the PM brings customer evidence, business constraints and priorities; the designer brings interaction, visual and systems craft; together they discover solutions neither would reach alone. Critique is the structured practice of evaluating design work against goals and evidence — not taste. Trade-offs (usability vs conversion, consistency vs novelty, polish vs speed) and feasibility (what engineering can build, at what cost, with what performance) are negotiated in the open, early, with prototypes and data rather than opinions and deadlines.</p>
@@ -565,7 +565,27 @@ Trade-off frame: option, user impact, business impact, build cost,
                  reversibility, evidence strength -&gt; decide, record why</code></pre>
 <p>PM craft contributions: customer access (bring designers to interviews), data fluency, stakeholder shielding (protect design time from drive-by requests), and decision speed — designers blocked awaiting PM feedback is a silent velocity killer.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        [PM: problem + evidence]
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[PM: problem + evidence]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Designer: options + trade-offs]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Critique vs goal/principles]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Feasibility check with eng]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Decide, test, iterate]</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">repeat (with updated evidence/state)</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[PM: problem + evidence]
             |
             v
         [Designer: options + trade-offs]
@@ -579,7 +599,7 @@ Trade-off frame: option, user impact, business impact, build cost,
             v
         [Decide, test, iterate]
             ^
-            +---- repeat (with updated evidence/state)</code></pre>
+            +---- repeat (with updated evidence/state)</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: redesigning merchant onboarding, the PM's brief specifies the outcome (completion 52% → 65%), evidence (drop-off at document upload, anxiety about rejection), constraints (KYC regulation, design system, 6-week window) — and no screens. The designer returns three concepts: wizard, single-page with sections, and assisted/chat-style. Critique against criteria plus a 6-user prototype test shows the wizard wins on completion but the single-page wins on perceived speed for repeat users; the team ships the wizard with a progress indicator borrowed from concept two. Feasibility check with the tech lead kills an animated document-scanning effect that would cost 3 weeks, replaced by a system component. Completion reaches 63% in the first month (hypothetical), and the decision log prevents relitigating the chat concept next quarter.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -637,7 +657,7 @@ Trade-off frame: option, user impact, business impact, build cost,
 <p>Trade-off conversations are the job: design quality vs ship date, consistency vs local optimisation, delight vs accessibility, personalisation vs privacy. PMs add value by bringing evidence and constraints to those calls and recording decisions, not by out-voting the designer on craft. Equally, designers need business context — economics, risk, partner constraints — to design viably; withholding it and then rejecting designs as unviable is a PM failure.</p>
 <p>Feasibility partnership with engineering mirrors this: tech lead in discovery, spikes for risky interactions, and honest sequencing. In AI features, designers need model behaviour examples — failure outputs, latency, confidence ranges — to design around reality rather than demo-ware.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Late-feedback arithmetic (hypothetical): a flow designed for 3 weeks, then engineering finds a partner API cannot support real-time status, forcing redesign: 2 more weeks + morale cost. A 2-day feasibility spike in week 1 would have surfaced it. Expected cost of late discovery $\(= P(\text{infeasible element}) \times \text{redesign cost}\\)$; at 30% probability and 10 days redesign, expected 3 days — the 2-day spike pays for itself while also improving the design with real constraints.</p>
+<p>Late-feedback arithmetic (hypothetical): a flow designed for 3 weeks, then engineering finds a partner API cannot support real-time status, forcing redesign: 2 more weeks + morale cost. A 2-day feasibility spike in week 1 would have surfaced it. Expected cost of late discovery <span class="math-display">\[= P(\text{infeasible element}) \times \text{redesign cost}\]</span>; at 30% probability and 10 days redesign, expected 3 days — the 2-day spike pays for itself while also improving the design with real constraints.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> design cycle time, late-stage redesign rate, critique-to-decision clarity, shipped-vs-designed quality. Decision: trio reviews weekly in discovery; record trade-off decisions with rationale in the spec.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

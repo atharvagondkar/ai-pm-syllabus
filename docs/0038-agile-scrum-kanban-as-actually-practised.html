@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>Agile/Scrum/Kanban as actually practised</span></nav><article><h1 id="agile-scrum-kanban-as-actually-practised">Agile/Scrum/Kanban as actually practised</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>Agile/Scrum/Kanban as actually practised</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,711 words · ~9 min read</div><article><h1 id="agile-scrum-kanban-as-actually-practised">Agile/Scrum/Kanban as actually practised</h1>
 <h2 id="definition">Definition</h2>
 <p>Agile is a set of values from the 2001 Agile Manifesto — individuals and interactions, working software, customer collaboration, and responding to change, each valued more than its right-hand counterpart without discarding it. Scrum is one framework implementing it: fixed-length Sprints (usually 1–4 weeks), three accountabilities (Product Owner, Scrum Master, Developers), events (Planning, Daily Scrum, Review, Retrospective), and artefacts (Product Backlog, Sprint Backlog, Increment) each with a commitment (Product Goal, Sprint Goal, Definition of Done). Kanban is a flow method: visualise work, limit work in progress (WIP), manage flow, make policies explicit, and improve continuously. It prescribes no roles or timeboxes.</p>
 <h2 id="intuition">Intuition</h2>
@@ -555,7 +555,30 @@ e.g. 24 items in progress / 6 finished per week = 4 weeks average lead time</cod
 <p>Halving WIP at constant throughput halves lead time; adding people rarely raises throughput proportionally because of coordination and review bottlenecks. Scrum adds a Sprint Goal — one outcome the Sprint serves — so scope can flex while purpose stays fixed. Velocity (points or items per Sprint) is a forecasting input for that team only, never a productivity score across teams. Kanban teams track lead-time percentiles (say p50 and p85), throughput, and WIP age; a service-level expectation such as "85% of items finish within 9 days" replaces a date promise per item. Scrumban hybrids keep a cadence for planning and review but pull work continuously within WIP limits, common for platform and payments-operations teams mixing projects with incidents.</p>
 <p>The PM's actual jobs: keep the Product Goal and backlog ordering legible, bring customer evidence to Review, protect the Sprint Goal from mid-Sprint insertions (swap only with explicit trade), and insist the Definition of Done includes telemetry, support notes, and rollback — not merely merged code.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        [Backlog ordered by value]
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Backlog ordered by value]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Sprint plan / pull work]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Daily flow + WIP limits]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Review increment with users]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="374" text-anchor="middle">[Retro</text>
+<line class="dg-arrow" x1="406" y1="370" x2="454" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="374" text-anchor="middle">improve process]</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">repeat (with updated evidence/state)</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Backlog ordered by value]
             |
             v
         [Sprint plan / pull work]
@@ -569,7 +592,7 @@ e.g. 24 items in progress / 6 finished per week = 4 weeks average lead time</cod
             v
         [Retro -&gt; improve process]
             ^
-            +---- repeat (with updated evidence/state)</code></pre>
+            +---- repeat (with updated evidence/state)</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a checkout team starts 30 stories a month and finishes 18, so WIP grows by 12 monthly and lead time stretches past six weeks. They cap "in progress" at 8 and "in review" at 4. Throughput initially dips to 16 as blocked items surface, then rises to 22 because reviewers stop context-switching across nine pull requests. With WIP near 12 total, Little's Law gives roughly 12/22 of a month, about 1.6 weeks — the improvement came from finishing, not starting.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -625,7 +648,7 @@ e.g. 24 items in progress / 6 finished per week = 4 weeks average lead time</cod
 <p>Cargo-cult agile — ceremonies without empowered teams, velocity as a performance target, story points gamed, no customer contact — produces the costs of agile with none of the learning. The Agile Manifesto's values (individuals and interactions, working software, customer collaboration, responding to change) are the test: if a practice does not increase working software in users' hands or learning speed, it is theatre.</p>
 <p>Fintech constraints are real: release trains, change freezes, audit evidence, segregation of duties. Mature teams automate compliance evidence in CI/CD so agility and control coexist; immature ones use regulation as an excuse for waterfall with stand-ups.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>WIP-limit arithmetic via Little's Law: lead time $\(= \frac{\text{WIP}}{\text{throughput}}\\)$. A team completing 6 items/week with 30 items in progress has average lead time 5 weeks. Cutting WIP to 12 (limit per person/stage) gives lead time 2 weeks at the same throughput — faster feedback, less context switching, same headcount. This is why Kanban's central lever is limiting work started, not pushing people to work faster.</p>
+<p>WIP-limit arithmetic via Little's Law: lead time <span class="math-display">\[= \frac{\text{WIP}}{\text{throughput}}\]</span>. A team completing 6 items/week with 30 items in progress has average lead time 5 weeks. Cutting WIP to 12 (limit per person/stage) gives lead time 2 weeks at the same throughput — faster feedback, less context switching, same headcount. This is why Kanban's central lever is limiting work started, not pushing people to work faster.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> lead time and throughput (flow metrics), sprint goal hit rate, escaped defects, deployment frequency and change-failure rate (DORA). Decision: pick cadence vs flow by work type; measure outcomes and flow, never velocity as performance.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

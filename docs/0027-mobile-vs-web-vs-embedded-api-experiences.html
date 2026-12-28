@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>mobile vs web vs embedded/API experiences</span></nav><article><h1 id="mobile-vs-web-vs-embedded-api-experiences">mobile vs web vs embedded/API experiences</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>mobile vs web vs embedded/API experiences</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,641 words · ~8 min read</div><article><h1 id="mobile-vs-web-vs-embedded-api-experiences">mobile vs web vs embedded/API experiences</h1>
 <blockquote>A2. Product sense, design and UX [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Products reach users through different surfaces, each with distinct constraints and economics. <strong>Native mobile apps</strong> (iOS/Android) offer device capabilities, push notifications, offline storage and home-screen presence, at the cost of app-store gatekeeping, install friction and dual codebases. <strong>Web experiences</strong> (responsive sites, PWAs) offer instant access via link, one codebase and easy updates, with weaker device integration and discoverability. <strong>Embedded experiences</strong> live inside another product — an SDK, widget, iframe or white-label flow inside a partner's app — trading brand control for distribution. <strong>API experiences</strong> have no end-user UI at all; developers integrate the capability into their own surface.</p>
@@ -567,7 +567,24 @@ Cross-platform (React Native/Flutter): one codebase, native shell,
   some capability/performance trade-offs</code></pre>
 <p>Many products layer surfaces: web for acquisition and complex tasks, native for frequent core jobs, API/embedded for partners — with one account and data model beneath.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        [Job + context of use]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Job + context of use]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Mobile: frequent, on-the-go]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Web: complex, discoverable]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">&lt; Embedded/API: inside workflow &gt;</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Share core, adapt surface]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Job + context of use]
             |
             v
         [Mobile: frequent, on-the-go]
@@ -579,7 +596,7 @@ Cross-platform (React Native/Flutter): one codebase, native shell,
         &lt; Embedded/API: inside workflow &gt;
             |
             v
-        [Share core, adapt surface]</code></pre>
+        [Share core, adapt surface]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a tax-filing product used intensely for three weeks a year. A native app proposal would pay install friction for an annual job and app-store review risk near filing deadlines. The team chooses responsive web with document upload, save-and-resume, and email/WhatsApp reminders; completion rises because accountants can share links and work on desktop with spreadsheets open. Two years later, a monthly GST product for the same users justifies a native app with push reminders and receipt scanning — frequency changed the answer. Separately, an embedded widget inside accounting software reaches firms that never visit the website, at a revenue share. Three surfaces, three jobs, one account system (hypothetical).</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -637,7 +654,7 @@ Cross-platform (React Native/Flutter): one codebase, native shell,
 <p>Decide from user context: frequency and urgency of use (daily payments justify an app; annual tax filing does not), trust requirements (biometric login), connectivity (offline-first for low-connectivity markets), acquisition path (search/share favours web; partnerships favour embedded), and update criticality (regulated disclosures favour server-driven web content). Many fintechs run all three with a shared core: web for acquisition and complex tasks, app for habitual use, API for partners — the PM job is keeping the experience and rules consistent across them.</p>
 <p>AI features shift the calculus: on-device models favour native for privacy/latency; server-side agents work anywhere but need streaming UX and cost control per channel.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Install-friction arithmetic (hypothetical): web flow converts 100,000 visitors at 8% = 8,000 activations. App-first flow: 100,000 visitors → 35% tap install → 60% complete install → 70% open → 50% activate = $\(100{,}000 \times 0.35 \times 0.6 \times 0.7 \times 0.5 = 7{,}350\\)$ activations, but app users retain 2× better (month-3 retention 40% vs 20%): retained app users 2,940 vs web 1,600. The right answer depends on whether your economics reward activation volume or retained depth — compute both, do not argue from preference.</p>
+<p>Install-friction arithmetic (hypothetical): web flow converts 100,000 visitors at 8% = 8,000 activations. App-first flow: 100,000 visitors → 35% tap install → 60% complete install → 70% open → 50% activate = <span class="math-display">\[100{,}000 \times 0.35 \times 0.6 \times 0.7 \times 0.5 = 7{,}350\]</span> activations, but app users retain 2× better (month-3 retention 40% vs 20%): retained app users 2,940 vs web 1,600. The right answer depends on whether your economics reward activation volume or retained depth — compute both, do not argue from preference.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> activation and retention by channel, cost per retained user by channel, version adoption lag (native), partner-embedded volume and revenue share. Decision: match channel to use frequency, trust and distribution; keep rules/pricing consistent across channels.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

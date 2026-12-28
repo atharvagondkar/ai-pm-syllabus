@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>user stories, epics, backlog refinement</span></nav><article><h1 id="user-stories-epics-backlog-refinement">user stories, epics, backlog refinement</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>user stories, epics, backlog refinement</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,715 words · ~9 min read</div><article><h1 id="user-stories-epics-backlog-refinement">user stories, epics, backlog refinement</h1>
 <blockquote>A4. Execution and delivery [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A user story is a small, valuable slice of functionality expressed from the user's perspective — conventionally "As a [role], I want [capability], so that [benefit]" — plus acceptance criteria that define done. Stories originate in Extreme Programming (Kent Beck) and Mike Cohn's <em>User Stories Applied</em>; Ron Jeffries's 3 Cs summarise them: Card (the written placeholder), Conversation (the discussion it prompts), Confirmation (acceptance criteria/tests). An epic is a large body of work spanning multiple stories, too big for one sprint, decomposed as understanding grows. Backlog refinement (grooming) is the ongoing activity of clarifying, sizing and ordering upcoming items so sprints start with ready work.</p>
@@ -564,11 +564,28 @@ Acceptance criteria:
 <p>Refinement rhythm: one or two sessions per sprint, triad plus engineers who will build the work; look 2–3 sprints ahead; outcomes are clarified acceptance criteria, sizes (story points or T-shirt), dependencies flagged, and items split until sprint-sized. Definition of Ready (problem clear, criteria testable, design linked, dependencies known) and Definition of Done (tested, instrumented, documented, releasable) bookend the flow. Backlog health: top items small and clear, bottom items large and vague — a healthy cone, not uniform detail.</p>
 <p>Epics carry outcome, metric and scope boundaries; when an epic's stories are done, the outcome is reviewed, not merely the ticket count.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Epic: outcome-sized chunk]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Epic: outcome-sized chunk]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Stories: user value slices]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Acceptance criteria each]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Refined, estimable backlog]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Sprint-ready top items]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Epic: outcome-sized chunk]
   +-- [Stories: user value slices]
   +-- [Acceptance criteria each]
   +-- [Refined, estimable backlog]
-  +-- [Sprint-ready top items]</code></pre>
+  +-- [Sprint-ready top items]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: epic "Reduce payout failure recovery time" with target metric — median time from failure to successful retry under 1 hour. Stories sliced: (1) show plain-language failure reason on payout detail; (2) one-click retry for transient failures with confirmation; (3) disable retry with guidance for account-closed failures; (4) notify merchant on failure via WhatsApp/email with deep link; (5) bulk retry for up to 50 payouts. Refinement surfaces dependencies: reason codes from the banking partner are inconsistent (spike added), retry must be idempotent to prevent double payout (acceptance criteria and test cases), notifications need template approval (lead time flagged). Stories estimated 2–5 points each; the epic ships across three sprints, median recovery falls from 26 hours to 40 minutes, support tickets on failures drop 31% (hypothetical).</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -626,7 +643,7 @@ Acceptance criteria:
 <p>Slicing is the expert skill: vertical slices that deliver thin end-to-end value (one payment method fully working) beat horizontal layers (database, then API, then UI) that deliver nothing testable for weeks. Slicing techniques: by workflow step, by user segment, by happy path first then edge cases, by data subset, by platform. Each slice should be releasable or at least demoable to users for feedback.</p>
 <p>Refinement anti-patterns: refining the entire backlog in detail (waste — detail decays), PM writing stories alone as task tickets, estimates demanded before clarification, and stories with no outcome (refactor X) disguised as user value — technical work is legitimate, label it honestly with its own justification.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Slicing arithmetic (hypothetical): an epic estimated 13 weeks as one lump has feedback at week 13. Sliced into 5 vertical stories of ~2–3 weeks each, first user feedback arrives week 3, and if slice 1 invalidates the approach, avoided waste is ~10 weeks. Expected saving at 30% invalidation probability: $\(0.3 \times 10 = 3\text{ weeks}\\)$ per epic, plus earlier revenue/learning from shipped slices. Small batches are risk management, not process decoration.</p>
+<p>Slicing arithmetic (hypothetical): an epic estimated 13 weeks as one lump has feedback at week 13. Sliced into 5 vertical stories of ~2–3 weeks each, first user feedback arrives week 3, and if slice 1 invalidates the approach, avoided waste is ~10 weeks. Expected saving at 30% invalidation probability: <span class="math-display">\[0.3 \times 10 = 3\text{ weeks}\]</span> per epic, plus earlier revenue/learning from shipped slices. Small batches are risk management, not process decoration.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> story cycle time, ready-backlog depth, sprint spillover rate, acceptance-criteria defect rate. Decision: refine 1–2 sprints ahead in detail, epics beyond that stay coarse; slice vertically by default.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

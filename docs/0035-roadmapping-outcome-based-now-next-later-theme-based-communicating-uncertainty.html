@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>roadmapping (outcome-based, Now/Next/Later, theme-based, communicating uncertainty)</span></nav><article><h1 id="roadmapping-outcome-based-now-next-later-theme-based-communicating-uncertainty">roadmapping (outcome-based, Now/Next/Later, theme-based, communicating uncertainty)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>roadmapping (outcome-based, Now/Next/Later, theme-based, communicating uncertainty)</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,660 words · ~8 min read</div><article><h1 id="roadmapping-outcome-based-now-next-later-theme-based-communicating-uncertainty">roadmapping (outcome-based, Now/Next/Later, theme-based, communicating uncertainty)</h1>
 <blockquote>A4. Execution and delivery [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A roadmap is a communication artefact showing where a product is heading and why, over time, at a level of commitment appropriate to the certainty available. <strong>Outcome-based roadmaps</strong> organise around problems and metrics to move rather than features to ship. <strong>Now/Next/Later</strong> (popularised by ProdPad's Janna Bastow) replaces dates with horizons of decreasing certainty. <strong>Theme-based roadmaps</strong> group work under strategic themes ("merchant trust", "activation") that persist across quarters. Communicating uncertainty — confidence levels, ranges, explicit assumptions — is what separates a roadmap from a promise the team will be punished for breaking.</p>
@@ -560,7 +560,21 @@ Rule: commitment strength must match evidence strength.</code></pre>
 <p>Different audiences need different views of the same truth: executives (themes, outcomes, investment mix), sales (what can be promised, with guardrails — never sell Later), customers (direction and problems, not dates, unless contractual), engineering (dependencies, platform work, capacity). One source, multiple renderings; never multiple truths.</p>
 <p>Review cadence: monthly check on Now delivery and Next discovery evidence; quarterly re-plan of themes against strategy and metrics. Changes are communicated with reasons — evidence changed, market moved, dependency slipped — which is how roadmaps build rather than spend credibility.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 320" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Now: committed outcomes</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Next: shaped, less certain</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Later: themes / options</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Uncertainty stated openly</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-------------------------+
 | Now: committed outcomes |
   +----------------------------+
   | Next: shaped, less certain |
@@ -568,7 +582,7 @@ Rule: commitment strength must match evidence strength.</code></pre>
     | Later: themes / options |
       +---------------------------+
       | Uncertainty stated openly |
-      +---------------------------+</code></pre>
+      +---------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a merchant-payments roadmap. Theme "Activation": Now — guided KYC with document pre-checks (committed, ships in 5 weeks, target completion 52%→62%); Next — settlement-status transparency (problem validated, prototype testing, target support contacts −30%); Later — instant onboarding via account-aggregator data (bet, depends on partner and regulation). Theme "Trust and risk": Now — payee name verification; Next — dispute self-serve; Later — real-time fraud scoring upgrade. Sales view marks Later items "do not commit"; executive view shows investment split 50/30/20 across activation, trust, platform. When the aggregator partner slips a quarter, the Later item moves with a stated reason and no credibility is lost, because confidence was honest from the start (hypothetical).</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -625,7 +639,7 @@ Rule: commitment strength must match evidence strength.</code></pre>
 <p>Different audiences need different views of the same truth: executives need strategy, outcomes and risks; sales needs what can be promised and when to stop promising; engineering needs sequencing and dependencies; customers need direction without dates you will miss. Maintaining one roadmap with audience views beats four contradictory decks.</p>
 <p>AI roadmaps carry extra uncertainty — model capability jumps can obsolete or unlock plans quarterly. Roadmap in capability-independent outcomes, keep model-dependent items in Next/Later with eval gates, and state what evidence would pull them into Now.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Confidence-labelled planning (hypothetical): Now items carry 85% delivery confidence, Next 55%, Later 30%. A sales forecast that treats all three as committed overstates expected delivery: 10 items in each horizon have expected completion $\(10(0.85)+10(0.55)+10(0.30)=17\\)$ of 30. Publishing the confidence tiers lets sales promise Now, discuss Next with caveats, and sell Later as vision — protecting credibility, which is the roadmap's actual currency.</p>
+<p>Confidence-labelled planning (hypothetical): Now items carry 85% delivery confidence, Next 55%, Later 30%. A sales forecast that treats all three as committed overstates expected delivery: 10 items in each horizon have expected completion <span class="math-display">\[10(0.85)+10(0.55)+10(0.30)=17\]</span> of 30. Publishing the confidence tiers lets sales promise Now, discuss Next with caveats, and sell Later as vision — protecting credibility, which is the roadmap's actual currency.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> roadmap item outcome hit rate, forecast accuracy by horizon, stakeholder promise incidents, dependency ageing. Decision: review Now monthly, Next quarterly; move items between horizons on evidence, and say what left the roadmap and why.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

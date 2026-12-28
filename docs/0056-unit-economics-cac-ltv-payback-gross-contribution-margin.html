@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>unit economics (CAC, LTV, payback, gross/contribution margin)</span></nav><article><h1 id="unit-economics-cac-ltv-payback-gross-contribution-margin">unit economics (CAC, LTV, payback, gross/contribution margin)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>unit economics (CAC, LTV, payback, gross/contribution margin)</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 2,074 words · ~10 min read</div><article><h1 id="unit-economics-cac-ltv-payback-gross-contribution-margin">unit economics (CAC, LTV, payback, gross/contribution margin)</h1>
 <h2 id="definition">Definition</h2>
 <p>Unit economics measures profit or loss per customer, transaction, or order. CAC (customer acquisition cost) is fully loaded sales and marketing spend divided by new customers acquired. LTV (lifetime value) is the gross-margin contribution expected over a customer's life. Payback period is months until cumulative contribution repays CAC. Gross margin is revenue minus direct serving costs; contribution margin subtracts all variable costs attributable to the unit, including support, processing, and incentives.</p>
 <h2 id="intuition-why-this-decides-outcomes">Intuition — why this decides outcomes</h2>
@@ -563,8 +563,6 @@
 <p>Averages conceal vintage effects: newer cohorts may be worse (channel saturation) or better (product improvement). Cohort curves for retention and margin are the unit-economics truth serum.</p>
 <h2 id="formal-model-and-formulas">Formal model and formulas</h2>
 <p>Standard formulations, with churn-based LTV for subscriptions:</p>
-<div class="math-display">\[\text{LTV} = \sum_{t=1}^{T} \frac{\text{margin}_t \times S(t)}{(1+r)^t}, \qquad \text{Payback} = \min_t \sum_{i\le t} \text{margin}_i \ge \text{CAC}\]</div>
-<svg viewBox="0 0 640 175" width="100%" height="auto" role="img" aria-label="Unit economics from acquisition to lifetime margin" style="max-width:640px;display:block;margin:1rem auto;color:inherit"><rect x="20" y="55" width="129" height="66" rx="8" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="84" y="88" text-anchor="middle" fill="currentColor" font-size="12.5"><tspan x="84" dy="0">Measure CAC</tspan></text><line x1="152" y1="88" x2="172" y2="88" stroke="currentColor" stroke-width="1.6"/><path d="M172 88 l-7 -4 v8 z" fill="currentColor"/><rect x="177" y="55" width="129" height="66" rx="8" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="241" y="88" text-anchor="middle" fill="currentColor" font-size="12.5"><tspan x="241" dy="0">Margin per unit</tspan></text><line x1="309" y1="88" x2="329" y2="88" stroke="currentColor" stroke-width="1.6"/><path d="M329 88 l-7 -4 v8 z" fill="currentColor"/><rect x="334" y="55" width="129" height="66" rx="8" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="398" y="88" text-anchor="middle" fill="currentColor" font-size="12.5"><tspan x="398" dy="0">Retention curve</tspan></text><line x1="466" y1="88" x2="486" y2="88" stroke="currentColor" stroke-width="1.6"/><path d="M486 88 l-7 -4 v8 z" fill="currentColor"/><rect x="491" y="55" width="129" height="66" rx="8" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="555" y="88" text-anchor="middle" fill="currentColor" font-size="12.5"><tspan x="555" dy="0">LTV and payback</tspan></text><text x="320" y="155" text-anchor="middle" fill="currentColor" font-size="12" opacity="0.75">Unit economics from acquisition to lifetime margin</text></svg>
 <pre><code>CAC = (sales + marketing + onboarding cost) / new customers in period
 LTV = monthly gross margin per customer / monthly churn rate
       (e.g. USD 40 margin, 2% churn -&gt; USD 2,000 LTV)
@@ -583,11 +581,15 @@ LTV/CAC ratio: &gt;3 commonly considered healthy;
 
 The governing relationship, in KaTeX form, is:
 
+$$
+\text{LTV} = \sum_{t=1}^{T} \frac{\text{margin}_t \times S(t)}{(1+r)^t}, \qquad \text{Payback} = \min_t \sum_{i\le t} \text{margin}_i \ge \text{CAC}
+$$
 
 Survival S(t) from observed retention, margin after variable costs including inference. If LTV/CAC is below roughly 3 or payback beyond 12-18 months in SaaS-like models, growth consumes cash faster than it creates value.
 
 ## Diagram
 
+&lt;svg viewBox="0 0 640 175" width="100%" height="auto" role="img" aria-label="Unit economics from acquisition to lifetime margin" style="max-width:640px;display:block;margin:1rem auto;color:inherit"&gt;&lt;rect x="20" y="55" width="129" height="66" rx="8" fill="none" stroke="currentColor" stroke-width="1.6"/&gt;&lt;text x="84" y="88" text-anchor="middle" fill="currentColor" font-size="12.5"&gt;&lt;tspan x="84" dy="0"&gt;Measure CAC&lt;/tspan&gt;&lt;/text&gt;&lt;line x1="152" y1="88" x2="172" y2="88" stroke="currentColor" stroke-width="1.6"/&gt;&lt;path d="M172 88 l-7 -4 v8 z" fill="currentColor"/&gt;&lt;rect x="177" y="55" width="129" height="66" rx="8" fill="none" stroke="currentColor" stroke-width="1.6"/&gt;&lt;text x="241" y="88" text-anchor="middle" fill="currentColor" font-size="12.5"&gt;&lt;tspan x="241" dy="0"&gt;Margin per unit&lt;/tspan&gt;&lt;/text&gt;&lt;line x1="309" y1="88" x2="329" y2="88" stroke="currentColor" stroke-width="1.6"/&gt;&lt;path d="M329 88 l-7 -4 v8 z" fill="currentColor"/&gt;&lt;rect x="334" y="55" width="129" height="66" rx="8" fill="none" stroke="currentColor" stroke-width="1.6"/&gt;&lt;text x="398" y="88" text-anchor="middle" fill="currentColor" font-size="12.5"&gt;&lt;tspan x="398" dy="0"&gt;Retention curve&lt;/tspan&gt;&lt;/text&gt;&lt;line x1="466" y1="88" x2="486" y2="88" stroke="currentColor" stroke-width="1.6"/&gt;&lt;path d="M486 88 l-7 -4 v8 z" fill="currentColor"/&gt;&lt;rect x="491" y="55" width="129" height="66" rx="8" fill="none" stroke="currentColor" stroke-width="1.6"/&gt;&lt;text x="555" y="88" text-anchor="middle" fill="currentColor" font-size="12.5"&gt;&lt;tspan x="555" dy="0"&gt;LTV and payback&lt;/tspan&gt;&lt;/text&gt;&lt;text x="320" y="155" text-anchor="middle" fill="currentColor" font-size="12" opacity="0.75"&gt;Unit economics from acquisition to lifetime margin&lt;/text&gt;&lt;/svg&gt;
 
 *Figure: Unit economics from acquisition to lifetime margin. Read left to right; each box is a decision or state the PM can inspect, and each arrow is where evidence, delay, or risk enters.*
 

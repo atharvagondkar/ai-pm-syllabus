@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>Full syllabus</span></nav><article><h1 id="full-syllabus">Full syllabus</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>Full syllabus</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,736 words · ~9 min read</div><article><h1 id="full-syllabus">Full syllabus</h1>
 <blockquote>A3. Metrics, analytics, statistics, experimentation, SQL [P0/L2–L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>This page is the map of the metrics, analytics, statistics, experimentation and SQL track: the quantitative core of product management. It covers metric systems and North Star design; funnels, cohorts and segmentation; metric diagnosis; fintech and AI product metrics; descriptive and inferential statistics including Bayesian reasoning; A/B testing and its alternatives (shadow mode, champion–challenger, switchback, geo experiments, difference-in-differences); instrumentation and dashboards; a SQL pattern library for product questions; and estimation under uncertainty. Each area below names what mastery looks like, so the track can be studied and self-tested topic by topic.</p>
@@ -563,11 +563,28 @@ Precision = TP/(TP+FP);  Recall = TP/(TP+FN)</code></pre>
 <p><strong>Experimentation.</strong> A/B test design: hypothesis, primary metric, sample size and duration from minimum detectable effect, randomisation unit, guardrails, peeking discipline. Alternatives when A/B is impossible: shadow mode (AI models scoring silently), champion–challenger (credit/risk policies), switchback (marketplaces, time-based), geo experiments (regional rollouts), difference-in-differences (policy changes with a control group).</p>
 <p><strong>Instrumentation, dashboards, SQL.</strong> Event taxonomy, tracking plans, data-quality checks; dashboards that answer decisions, not decorate walls; SQL patterns — joins, aggregation, window functions, cohort queries, funnel queries, deduplication — sufficient to answer product questions without a data-team ticket for every slice. Estimation: Fermi decomposition, ranges with stated assumptions, sanity checks against known anchors.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Metrics: North Star + drivers]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Metrics: North Star + drivers]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Funnels / cohorts / segments]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Statistics + Bayes]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Experiments: A/B + alternatives]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Instrumentation + SQL]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Metrics: North Star + drivers]
   +-- [Funnels / cohorts / segments]
   +-- [Statistics + Bayes]
   +-- [Experiments: A/B + alternatives]
-  +-- [Instrumentation + SQL]</code></pre>
+  +-- [Instrumentation + SQL]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: checkout conversion falls from 61% to 57% in a week. Diagnosis playbook: instrumentation check finds no tracking change; segmentation shows mobile web down 9 points, app and desktop flat; mix analysis shows a new ad campaign doubled low-intent mobile traffic (mix shift) and, within existing traffic, a payment-method outage cut one bank's success rate. Cohort view confirms new users drive the drop. The PM reports two causes with sizes — mix shift ≈2.6 points, bank outage ≈1.4 points — instead of "conversion is down, redesign checkout." Follow-up experiment: a simplified mobile checkout tested with precomputed sample size (detect 2-point lift at 80% power needs roughly 9,500 users per arm at this baseline, hypothetical), guardrails on payment success and fraud bps.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -626,7 +643,7 @@ Precision = TP/(TP+FP);  Recall = TP/(TP+FN)</code></pre>
 <p>The expert habit is metric definition rigour: every metric needs numerator, denominator, population, window and exclusions stated, or two teams will argue from different numbers with the same name. Fraud rate is the canonical example — confirmed fraud value over processed value in basis points over a stated window, versus chargeback rate, versus fraud count rate; each answers a different question. AI metrics need the same rigour: task success defined by whom, on what sample, with what human-review standard.</p>
 <p>Study sequence that works: metric trees and diagnosis first (daily use), then statistics and experiment design, then SQL patterns against your own product questions, revisiting fintech/AI metric definitions throughout. The interview signal is not formula recall; it is defining, decomposing and doubting numbers fluently.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Core formulas to wield live: fraud bps $\(= \frac{\text{fraud value}}{\text{processed value}} \times 10{,}000\\)\( — ₹38 lakh fraud on ₹95 crore processed = 4.0 bps. Margin of error \\)\(\approx 1.96\sqrt{p(1-p)/n}\\)\(; precision \\)\(= TP/(TP+FP)\\)\(, recall \\)\(= TP/(TP+FN)\\)\(. Bayes: \\)\(P(H\mid data) \propto P(data\mid H)P(H)\\)\( — with a 0.1% fraud base rate, even a 99% sensitive, 99% specific test yields mostly false alarms: \\)\(P(\text{fraud}\mid +) = \frac{0.99 \times 0.001}{0.99\times0.001 + 0.01\times0.999} \approx 9\%\\)$. Base-rate fluency is non-negotiable in risk product work.</p>
+<p>Core formulas to wield live: fraud bps <span class="math-display">\[= \frac{\text{fraud value}}{\text{processed value}} \times 10{,}000\]</span> — ₹38 lakh fraud on ₹95 crore processed = 4.0 bps. Margin of error <span class="math-display">\[\approx 1.96\sqrt{p(1-p)/n}\]</span>; precision <span class="math-display">\[= TP/(TP+FP)\]</span>, recall <span class="math-display">\[= TP/(TP+FN)\]</span>. Bayes: <span class="math-display">\[P(H\mid data) \propto P(data\mid H)P(H)\]</span> — with a 0.1% fraud base rate, even a 99% sensitive, 99% specific test yields mostly false alarms: <span class="math-display">\[P(\text{fraud}\mid +) = \frac{0.99 \times 0.001}{0.99\times0.001 + 0.01\times0.999} \approx 9\%\]</span>. Base-rate fluency is non-negotiable in risk product work.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> treat this track as a checklist — can you define, decompose, diagnose, size an experiment, choose an alternative design, and pull the data yourself? Decision: practise on real product questions weekly; numbers you have personally interrogated are the ones you can defend in interviews.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>
