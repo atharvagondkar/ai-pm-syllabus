@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Eval metrics vs business metrics: proving AI quality moves revenue/retention/cost</span></nav><article><h1 id="eval-metrics-vs-business-metrics-proving-ai-quality-moves-revenue-retention-cost">Eval metrics vs business metrics: proving AI quality moves revenue/retention/cost</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Eval metrics vs business metrics: proving AI quality moves revenue/retention/cost</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,828 words · ~14 min read</div><article><h1 id="eval-metrics-vs-business-metrics-proving-ai-quality-moves-revenue-retention-cost">Eval metrics vs business metrics: proving AI quality moves revenue/retention/cost</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Eval metrics measure whether the AI does the task well — task success, groundedness, acceptance rate. Business metrics measure whether the company benefits — revenue, retention, cost-to-serve, conversion. The discipline connecting them is proving, with honest attribution, that a quality improvement causes business movement, and knowing what to do when quality rises but revenue does not. Without this link, eval scores are engineering vanity; with a sloppy link, every revenue wiggle gets claimed as AI impact.</p>
@@ -577,7 +577,7 @@ net = successes × value − spend − human-review cost</code></pre>
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\Delta \text{Value}=N\times \Delta P(\text{success})\times V_{success}- \Delta \text{Cost}_{serve}\]</div>
 <p>Value equals volume times success-probability change times value per success, minus serving-cost change. Estimate each term with ranges.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a support copilot's task success rises from 78% to 84% after a retrieval upgrade. Finance asks what it bought. An A/B test on 40,000 conversations shows escalation rate falls from 22% to 18.5% in treatment; at a hypothetical USD 6 fully loaded cost per human-handled escalation, that is 3.5 points × 20,000 treatment conversations × USD 6 ≈ USD 4,200 saved in the test window, against USD 1,900 extra inference and review cost. Retention of end customers does not move detectably — the honest claim is cost avoidance, not revenue. The team reports exactly that, and the next quality investment targets the failure cluster driving escalations rather than the rubric dimension easiest to raise.</p>

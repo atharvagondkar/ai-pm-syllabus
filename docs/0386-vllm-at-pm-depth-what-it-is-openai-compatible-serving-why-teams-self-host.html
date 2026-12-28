@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>vLLM at PM depth: what it is, OpenAI-compatible serving, why teams self-host</span></nav><article><h1 id="vllm-at-pm-depth-what-it-is-openai-compatible-serving-why-teams-self-host">vLLM at PM depth: what it is, OpenAI-compatible serving, why teams self-host</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>vLLM at PM depth: what it is, OpenAI-compatible serving, why teams self-host</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,843 words · ~14 min read</div><article><h1 id="vllm-at-pm-depth-what-it-is-openai-compatible-serving-why-teams-self-host">vLLM at PM depth: what it is, OpenAI-compatible serving, why teams self-host</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>vLLM is an open-source, high-throughput serving engine for large language models: it loads model weights onto GPUs and answers inference requests with techniques — PagedAttention, continuous batching, prefix caching — that pack far more concurrent requests onto each GPU than naive serving. It exposes an OpenAI-compatible API, so applications built against hosted model APIs can point at a self-hosted vLLM endpoint with minimal code change. For PMs, vLLM appears in build-versus-buy decisions: self-hosting open-weight models versus paying per token to a provider.</p>
@@ -576,7 +576,7 @@ break-even utilisation    = self-host fixed cost ÷ (API price − self-host var
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Break-even tokens/day}=\frac{\text{daily fleet cost}}{\text{API price/token}-\text{self-host marginal cost/token}}\]</div>
 <p>Above break-even volume self-hosting wins on cost alone; below it, control/privacy must justify the premium explicitly.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a classification-heavy feature makes 90M output tokens/month. API price is a hypothetical USD 0.60 per 1M output tokens → USD 54,000/month at full API. A self-hosted setup: 4 GPUs at USD 2.20/hour each ≈ USD 6,400/month, sustaining the required throughput at 55% average utilisation with p95 latency inside SLO, plus an estimated 0.3 engineer for operations. Even loading operations cost, self-hosting saves substantially — because volume is high and steady. Contrast a second feature with 3M tokens/month in spiky bursts: API costs USD 1,800/month; a dedicated GPU would idle 85% of the time and cost more while adding on-call burden. Same technology, opposite decisions; volume shape decides.</p>

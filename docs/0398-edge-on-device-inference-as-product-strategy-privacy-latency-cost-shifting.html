@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Edge &amp; on-device inference as product strategy: privacy, latency, cost shifting</span></nav><article><h1 id="edge-on-device-inference-as-product-strategy-privacy-latency-cost-shifting">Edge &amp; on-device inference as product strategy: privacy, latency, cost shifting</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Edge &amp; on-device inference as product strategy: privacy, latency, cost shifting</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,731 words · ~14 min read</div><article><h1 id="edge-on-device-inference-as-product-strategy-privacy-latency-cost-shifting">Edge &amp; on-device inference as product strategy: privacy, latency, cost shifting</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Edge and on-device inference runs small models locally — phone, laptop, browser, vehicle, factory gateway — instead of in the cloud, as a deliberate product strategy: privacy by architecture (data never leaves the device), low and predictable latency, offline capability, and zero marginal inference cost shifted to hardware the user already owns. The strategic design is usually hybrid: on-device models handle the frequent and sensitive, cloud models handle the hard, with routing between them.</p>
@@ -578,7 +578,7 @@ metrics: on-device resolution rate, cloud escalation rate, cost saved,
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Route local iff } \hat{q}_{local}\ge \tau\ \text{and sensitivity/latency favours local},\quad C_{cloud\ avoided}=N_{local}\times c_{query}\]</div>
 <p>Local routing threshold tau balances quality against avoided cloud cost and privacy value; measure escalation rate as the tuning signal.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a notes app adds AI cleanup and summarisation. On-device 3B model resolves 71% of requests (short notes, grammar, titles) at ~120ms with no cloud cost; longer documents and multi-note synthesis escalate to cloud. Cloud inference spend falls 64% versus cloud-only, median latency falls from 1.8s to 0.3s, and the privacy marketing claim — "short notes never leave your phone" — is verifiably true in the routing logs. Quality monitoring shows on-device summaries of technical notes lag cloud by 6 points on the eval rubric, so technical-note detection routes those to cloud by default. Battery testing caps sustained on-device generation and batches background work while charging.</p>

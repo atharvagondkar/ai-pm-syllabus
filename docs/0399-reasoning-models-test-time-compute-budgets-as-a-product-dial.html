@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Reasoning models &amp; test-time compute budgets as a product dial</span></nav><article><h1 id="reasoning-models-test-time-compute-budgets-as-a-product-dial">Reasoning models &amp; test-time compute budgets as a product dial</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Reasoning models &amp; test-time compute budgets as a product dial</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,744 words · ~14 min read</div><article><h1 id="reasoning-models-test-time-compute-budgets-as-a-product-dial">Reasoning models &amp; test-time compute budgets as a product dial</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Reasoning models allocate extra computation at inference time — generating internal chains of thought, exploring alternatives, self-checking — before answering, trading latency and cost for accuracy on hard problems. Test-time compute budgets make that trade explicit and controllable: a token or effort budget per request that product design sets by task value, user tier, or user-visible controls. The PM skill is spending thinking where it buys correctness and withholding it where it buys only delay.</p>
@@ -578,7 +578,7 @@ metrics: quality per reasoning token, latency by budget tier, cost per successfu
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[A(b)\approx A_{max}-(A_{max}-A_0)e^{-kb},\qquad C(b)=p_{tok}\times T_{reason}(b)\]</div>
 <p>Accuracy saturates exponentially in budget b while cost grows roughly linearly; optimal budget sits before the knee, per task class.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a research assistant evaluates answer quality by budget on 600 questions. Low budget (500 thinking tokens): 71% success, median latency 4s, cost/task USD 0.03. Medium (3,000): 82%, 11s, USD 0.09. High (12,000): 85%, 34s, USD 0.26. Slicing shows factual lookup saturates at low budget (89% at all levels), while multi-hop analysis gains throughout. Design: router sends lookup to low, analysis to medium by default, high only on user request or premium tier. Blended success 81%, blended cost USD 0.07/task versus USD 0.26 for always-high — most of the quality for a quarter of the cost, with latency users tolerate.</p>

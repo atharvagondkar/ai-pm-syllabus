@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>OpenTelemetry GenAI conventions &amp; observability build-vs-buy (Langfuse/LangSmith/Phoenix class)</span></nav><article><h1 id="opentelemetry-genai-conventions-observability-build-vs-buy-langfuse-langsmith-phoenix-class">OpenTelemetry GenAI conventions &amp; observability build-vs-buy (Langfuse/LangSmith/Phoenix class)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>OpenTelemetry GenAI conventions &amp; observability build-vs-buy (Langfuse/LangSmith/Phoenix class)</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,743 words · ~14 min read</div><article><h1 id="opentelemetry-genai-conventions-observability-build-vs-buy-langfuse-langsmith-phoenix-class">OpenTelemetry GenAI conventions &amp; observability build-vs-buy (Langfuse/LangSmith/Phoenix class)</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>OpenTelemetry GenAI semantic conventions standardise how AI operations are traced: span names and attributes for model calls, embeddings, tool use, and agent steps — model identifier, token usage, request parameters, finish reasons — emitted in a vendor-neutral format. Observability platforms in the Langfuse/LangSmith/Phoenix class consume these traces and add evals, datasets, prompt management, and dashboards. For PMs, the decision is build versus buy for the analytics layer, while emitting standard telemetry either way to avoid lock-in.</p>
@@ -577,7 +577,7 @@ break-even shifts with span volume, residency constraints, and eval workflow dep
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{TCO}_{obs}= \text{ingestion}+\text{storage}\times\text{retention}+\text{seats}+\text{engineering time}+\text{exit cost}\]</div>
 <p>Include exit cost explicitly; observability lock-in compounds because historical traces and eval sets accumulate.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: an agent product emits 2M tasks/month averaging 14 spans each — 28M spans. A platform pricing per span at a hypothetical USD 0.0005/span costs USD 14,000/month, rivaling model spend for the cheap-model tier. Alternatives: sample success traces at 10% for the platform while keeping 100% of errors and a full raw archive in object storage; platform cost falls to roughly USD 2,000/month with debugging coverage retained where it matters. The team verifies the platform ingests standard GenAI attributes (token usage populates cost dashboards without custom mapping) and exports datasets cleanly, then signs a one-year term with residency in their required region.</p>

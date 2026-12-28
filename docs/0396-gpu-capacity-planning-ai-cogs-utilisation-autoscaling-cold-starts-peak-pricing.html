@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>GPU capacity planning &amp; AI COGS: utilisation, autoscaling, cold starts, peak pricing</span></nav><article><h1 id="gpu-capacity-planning-ai-cogs-utilisation-autoscaling-cold-starts-peak-pricing">GPU capacity planning &amp; AI COGS: utilisation, autoscaling, cold starts, peak pricing</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>GPU capacity planning &amp; AI COGS: utilisation, autoscaling, cold starts, peak pricing</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,835 words · ~14 min read</div><article><h1 id="gpu-capacity-planning-ai-cogs-utilisation-autoscaling-cold-starts-peak-pricing">GPU capacity planning &amp; AI COGS: utilisation, autoscaling, cold starts, peak pricing</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>GPU capacity planning matches inference fleet size to forecast demand at target utilisation, latency SLOs, and margin — deciding reserved versus on-demand/spot capacity, autoscaling behaviour, cold-start mitigation, and product-level demand shaping such as rate limits, queues, tiered latency, and peak pricing. AI COGS is dominated by this fleet, so capacity decisions are pricing and product decisions, not back-office plumbing.</p>
@@ -577,7 +577,7 @@ queue delay grows ~ 1/(1 − utilisation)          # 90% util ≈ 10× delay fac
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{GPUs needed}=\frac{\text{peak tokens/sec}}{\text{tokens/sec per GPU at SLO}\times \text{target utilisation}}\]</div>
 <p>Size for peak demand at SLO-compliant throughput and a utilisation target that leaves queueing headroom; then price the idle trough.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a feature peaks at 180,000 output tokens/sec for 3 hours/day, averaging 55,000. Each GPU sustains 3,000 tokens/sec at the latency SLO. At 70% target utilisation, peak needs 180,000/(3,000×0.7) ≈ 86 GPUs; average load needs ~26. Provisioning 86 reserved GPUs around the clock gives mean utilisation near 21% — COGS per token roughly 3.3× the 70%-utilisation figure. Design instead: 40 reserved GPUs for base load, autoscaling on-demand to 70 for predictable peaks, API overflow beyond that, batch jobs scheduled into troughs, and a premium tier with protected capacity. Blended utilisation rises to ~58%, cost per successful task falls ~40% versus all-reserved, and peak p95 latency holds because overflow absorbs forecast error.</p>

@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Post-training levers for PMs: RLHF, DPO, GRPO, distillation &amp; synthetic data</span></nav><article><h1 id="post-training-levers-for-pms-rlhf-dpo-grpo-distillation-synthetic-data">Post-training levers for PMs: RLHF, DPO, GRPO, distillation &amp; synthetic data</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Post-training levers for PMs: RLHF, DPO, GRPO, distillation &amp; synthetic data</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,776 words · ~14 min read</div><article><h1 id="post-training-levers-for-pms-rlhf-dpo-grpo-distillation-synthetic-data">Post-training levers for PMs: RLHF, DPO, GRPO, distillation &amp; synthetic data</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Post-training is everything done to a pretrained base model to shape behaviour: instruction tuning, preference optimisation (RLHF, DPO and variants), reinforcement learning with verifiable rewards (GRPO-class methods), distillation into smaller models, and training on synthetic data. For PMs, these are levers with different data requirements, costs, and risks, to be weighed against prompting and RAG before commissioning any training run.</p>
@@ -575,7 +575,7 @@ distillation saving example: frontier USD 0.09/task → distilled USD 0.012/task
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\mathcal{L}_{DPO}=-\log\sigma\left(\beta\log\frac{\pi_\theta(y_w|x)}{\pi_{ref}(y_w|x)}-\beta\log\frac{\pi_\theta(y_l|x)}{\pi_{ref}(y_l|x)}\right)\]</div>
 <p>DPO increases the margin between preferred y_w and dispreferred y_l relative to a reference policy; beta controls deviation strength.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a ticket-classification feature runs 2M requests/month on a frontier model at USD 0.02/request (USD 40,000/month) with long classification prompts. Prompting already achieves 91% accuracy. The team distils: frontier model labels 60,000 representative tickets, humans audit a sample (label agreement 94%), a small model fine-tunes on the cleaned set and reaches 90.2% accuracy at USD 0.0015/request. Monthly saving ≈ USD 37,000 against a one-off data/training/eval cost of USD 18,000 — payback under a month. Regression evals check rare categories and a new-language slice; two weak categories route back to the frontier model. When taxonomy changes quarterly, retraining is scheduled as routine maintenance, not a crisis.</p>

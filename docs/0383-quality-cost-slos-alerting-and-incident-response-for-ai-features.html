@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Quality &amp; cost SLOs, alerting and incident response for AI features</span></nav><article><h1 id="quality-cost-slos-alerting-and-incident-response-for-ai-features">Quality &amp; cost SLOs, alerting and incident response for AI features</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Quality &amp; cost SLOs, alerting and incident response for AI features</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,793 words · ~14 min read</div><article><h1 id="quality-cost-slos-alerting-and-incident-response-for-ai-features">Quality &amp; cost SLOs, alerting and incident response for AI features</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Quality and cost SLOs are explicit service-level objectives for AI features beyond uptime: task success rate, groundedness or safety failure ceilings, latency percentiles, and cost per task bounds, each with a measurement window, an error budget, and alerting tied to budget burn. Incident response for AI features adds playbooks for quality collapses and cost spikes — kill switches, model or prompt rollback, traffic shedding, and customer communication — rehearsed before they are needed.</p>
@@ -577,7 +577,7 @@ alert: page on fast burn (e.g. 14× over 1h), ticket on slow burn (2× over 3d)<
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Burn rate}=\frac{\text{observed error rate}}{\text{budgeted error rate}},\quad \text{alert if burn}&gt;2\text{ over }1h\text{ and }6h\]</div>
 <p>Multi-window burn-rate alerting, borrowed from SRE, balances fast detection against alert fatigue.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a support agent runs at 91% task success against a 90% SLO, cost per successful task USD 0.42 against a USD 0.50 ceiling. A provider model update (detected via version attribution) drops success to 84% within two hours — burn rate roughly (16% failures)/(10% budget) = 1.6× sustained, with the 1-hour window burning far faster, paging the on-call. Playbook: pin back to the previous model version, success recovers to 90.5%, and the new model version enters offline evaluation before any re-adoption. Separately, a cost alert fires when one tenant's looping integration burns USD 900 in a day; per-tenant caps and a step limit contain it, and the tenant gets a usage report rather than a surprise bill. Both events consume error budget visibly, informing the next release's risk appetite.</p>

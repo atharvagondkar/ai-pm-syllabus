@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>TTFT, TPOT &amp; cost-per-task maths every AI PM should do live</span></nav><article><h1 id="ttft-tpot-cost-per-task-maths-every-ai-pm-should-do-live">TTFT, TPOT &amp; cost-per-task maths every AI PM should do live</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>TTFT, TPOT &amp; cost-per-task maths every AI PM should do live</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,812 words · ~14 min read</div><article><h1 id="ttft-tpot-cost-per-task-maths-every-ai-pm-should-do-live">TTFT, TPOT &amp; cost-per-task maths every AI PM should do live</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>TTFT (time to first token) and TPOT (time per output token) decompose LLM latency into the wait before generation starts and the speed of generation thereafter. Together with throughput, concurrency, and GPU price, they let a PM convert any serving setup into cost per task, cost per successful task, and gross margin — live, on a whiteboard, under questioning. This arithmetic is the core quantitative skill of AI product management.</p>
@@ -584,7 +584,7 @@ gross margin = (price − fully loaded cost per task) / price</code></pre>
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[T_{total}\approx TTFT+TPOT\times N_{out},\qquad C_{success}=\frac{C_{attempts}}{P(success)}\]</div>
 <p>Latency and unit cost in two lines. A cheaper model with lower success rate can cost more per success once retries count.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: price an AI support-resolution feature. Per task: 4,000 input tokens, 600 output tokens, success rate 85%. API prices (hypothetical): USD 1.50/1M input, USD 6/1M output. Cost per task = 4,000×1.5e-6 + 600×6e-6 = USD 0.006 + USD 0.0036 ≈ USD 0.0096. Cost per successful task ≈ USD 0.0113. At a price of USD 0.10 per resolution, gross margin on inference alone is ~89% — healthy. Stress it: reasoning mode triples output tokens to 1,800 and success rises to 90%: cost per success becomes (0.006 + 0.0108)/0.90 ≈ USD 0.0187, still fine. The dangerous sensitivity is elsewhere: if average input balloons to 40K tokens via full-document context, input cost alone is USD 0.06/task and margin collapses — hence retrieval and prefix caching are margin features, and the PM who did this maths live catches it in design review.</p>

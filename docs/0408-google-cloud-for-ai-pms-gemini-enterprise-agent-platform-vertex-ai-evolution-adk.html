@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Google Cloud for AI PMs: Gemini Enterprise Agent Platform (Vertex AI evolution), ADK, Agent Runtime</span></nav><article><h1 id="google-cloud-for-ai-pms-gemini-enterprise-agent-platform-vertex-ai-evolution-adk-agent-runtime">Google Cloud for AI PMs: Gemini Enterprise Agent Platform (Vertex AI evolution), ADK, Agent Runtime</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Google Cloud for AI PMs: Gemini Enterprise Agent Platform (Vertex AI evolution), ADK, Agent Runtime</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,924 words · ~15 min read</div><article><h1 id="google-cloud-for-ai-pms-gemini-enterprise-agent-platform-vertex-ai-evolution-adk-agent-runtime">Google Cloud for AI PMs: Gemini Enterprise Agent Platform (Vertex AI evolution), ADK, Agent Runtime</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Google Cloud's Gemini Enterprise Agent Platform is the managed stack, evolved from Vertex AI, for building, deploying, governing and optimising enterprise agents on Google Cloud. For a PM it bundles four decisions that are often bought separately: which models are available (Gemini family plus third-party and open models in Model Garden), how agents are authored (Agent Development Kit, ADK, in code; Agent Studio / low-code builders for faster assembly), where they run (managed Agent Runtime with sessions, memory and scaling), and how they are controlled (agent gateway, identity, VPC Service Controls, customer-managed encryption keys, data-residency and audit logging). The product question is not whether the parts exist, but whether using the managed path shortens time-to-production without surrendering model choice or portability.</p>
@@ -580,7 +580,7 @@
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Migration cost}= \text{renamed surfaces}+\text{API changes}+\text{re-validation of evals/security}\]</div>
 <p>Rebrands are cheap; re-validating security controls and evals on renamed services is the real migration budget.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a logistics firm on GCP wants an agent that answers shipment-exception questions from BigQuery, Drive documents and a tracking API. You prototype in ADK with Gemini for reasoning and a smaller model for classification, deploy on Agent Runtime inside a VPC-SC perimeter, and route the tracking API through the gateway with per-user identity. The golden set has 300 historical exceptions labelled by operations staff. Suppose the agent resolves 78% without escalation at USD 0.11 per successful task, versus USD 2.40 fully loaded for a human handling each case in 6 minutes. Even at half the resolution rate, unit economics hold; the binding constraint becomes the 22% escalations, so you invest in retrieval quality for the top failure cluster rather than a larger model. Rollout goes to one region first because data-residency terms differ by customer contract.</p>

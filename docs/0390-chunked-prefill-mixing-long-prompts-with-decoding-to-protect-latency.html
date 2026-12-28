@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Chunked prefill: mixing long prompts with decoding to protect latency</span></nav><article><h1 id="chunked-prefill-mixing-long-prompts-with-decoding-to-protect-latency">Chunked prefill: mixing long prompts with decoding to protect latency</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Chunked prefill: mixing long prompts with decoding to protect latency</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,693 words · ~13 min read</div><article><h1 id="chunked-prefill-mixing-long-prompts-with-decoding-to-protect-latency">Chunked prefill: mixing long prompts with decoding to protect latency</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Chunked prefill splits the processing of a long prompt into smaller chunks interleaved with decode steps for other requests, instead of running the entire prefill as one blocking operation. In mixed workloads — interactive chat sharing GPUs with document Q&amp;A or agent steps carrying huge contexts — it prevents one large prompt from freezing token generation for everyone else, protecting tail latency at a small cost to peak throughput.</p>
@@ -577,7 +577,7 @@ trade-off: slightly lower peak throughput, much better tail latency (p95/p99 TPO
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Decode stall}\approx\frac{\text{chunk tokens}}{\text{prefill throughput}},\quad TTFT_{long}\approx\frac{\text{prompt tokens}}{\text{chunk rate share}}\]</div>
 <p>Smaller chunks bound stall tighter but stretch long-prompt TTFT; the chunk budget is the dial between the two user groups.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a fleet serves chat (median prompt 600 tokens) plus document analysis (median 28K tokens). Without chunking, document prefills stall decode: chat p99 inter-token latency hits 1.4s, users see frozen streams, and complaints spike despite fine averages. Enabling chunked prefill with a step budget that reserves decode capacity brings chat p99 inter-token latency to 220ms; document TTFT rises from 2.1s to 2.6s median, acceptable for an analysis feature with progress UI. Overall throughput falls ~4%. The PM trade is explicit: 4% capacity for a streaming experience that does not freeze — and separate pools remain the fallback if document volume grows to dominate.</p>

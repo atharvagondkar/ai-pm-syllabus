@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Hyperscaler AI platforms compared: Bedrock/AgentCore vs Gemini Enterprise Agent Platform vs Microsoft Foundry</span></nav><article><h1 id="hyperscaler-ai-platforms-compared-bedrock-agentcore-vs-gemini-enterprise-agent-platform-vs-microsoft-foundry">Hyperscaler AI platforms compared: Bedrock/AgentCore vs Gemini Enterprise Agent Platform vs Microsoft Foundry</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Hyperscaler AI platforms compared: Bedrock/AgentCore vs Gemini Enterprise Agent Platform vs Microsoft Foundry</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,793 words · ~14 min read</div><article><h1 id="hyperscaler-ai-platforms-compared-bedrock-agentcore-vs-gemini-enterprise-agent-platform-vs-microsoft-foundry">Hyperscaler AI platforms compared: Bedrock/AgentCore vs Gemini Enterprise Agent Platform vs Microsoft Foundry</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>The three hyperscaler AI platforms — AWS Amazon Bedrock with Bedrock AgentCore, Google Cloud's Gemini Enterprise Agent Platform (the evolution of Vertex AI), and Microsoft Foundry (formerly Azure AI Foundry) with Azure OpenAI — are the shortlist enterprise customers force on AI vendors and internal platform teams. Comparison dimensions: model catalogue, agent runtime, identity and governance, data gravity, pricing shape, and lock-in. Names and packaging change frequently; the durable PM skill is evaluating the dimensions, not memorising this quarter's labels.</p>
@@ -573,7 +573,7 @@
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Platform fit}=\sum_i w_i s_i,\ i\in\{\text{estate, identity, models, runtime, price, exit}\}\]</div>
 <p>Weight by customer estate first: the best platform in abstract loses to the one inside the customer's security boundary.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a bank standardised on AWS with data in S3 and strict VPC requirements evaluates agent platforms for a document-processing agent. Bedrock/AgentCore wins on data gravity, IAM integration, and private networking, despite a rival's model scoring 2 points higher on the eval set — the quality gap is closable by model choice within Bedrock's catalogue, while data movement is not closable at acceptable risk. A second customer, a Microsoft 365-heavy insurer, reaches the mirror-image conclusion for Foundry because document access and identity live there. The platform decision followed data and identity in both cases; model quality was a tiebreaker, not the driver.</p>

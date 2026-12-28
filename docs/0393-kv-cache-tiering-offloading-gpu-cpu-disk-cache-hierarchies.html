@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>KV-cache tiering &amp; offloading: GPU/CPU/disk cache hierarchies</span></nav><article><h1 id="kv-cache-tiering-offloading-gpu-cpu-disk-cache-hierarchies">KV-cache tiering &amp; offloading: GPU/CPU/disk cache hierarchies</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>KV-cache tiering &amp; offloading: GPU/CPU/disk cache hierarchies</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,789 words · ~14 min read</div><article><h1 id="kv-cache-tiering-offloading-gpu-cpu-disk-cache-hierarchies">KV-cache tiering &amp; offloading: GPU/CPU/disk cache hierarchies</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>KV-cache tiering stores attention cache across a memory hierarchy — hot blocks in GPU HBM, warm blocks in CPU RAM, cold blocks on local disk or network storage — so prefixes and long contexts can be retained far beyond GPU memory and reloaded instead of recomputed. Offloading moves blocks down tiers under memory pressure and promotes them on reuse. For PMs, tiering shapes the economics of long-context and cache-augmented products: hit rates by tier determine latency and cost.</p>
@@ -577,7 +577,7 @@ keep in tier if P(reuse) × (recompute cost − reload cost) &gt; storage + evic
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Reuse wins iff } T_{reload} &lt; T_{recompute}=\frac{\text{prefix tokens}}{\text{prefill throughput}}\]</div>
 <p>Compare reload time against re-prefill time for the same prefix; tiering only helps on the right side of this inequality.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a legal document-QA product loads 40K-token contracts repeatedly. Recomputing prefill per question costs ~3.5s TTFT and substantial compute. With tiering, contract KV blocks persist on NVMe after first load; reload takes ~0.6s, and hot contracts promote to GPU memory during active matters. Measured: 78% of questions hit disk-or-better tiers, median TTFT falls from 3.5s to 0.8s, prefill compute falls 65%. The p99 tail is first-ever contract loads at 3.8s, handled with progress UI and pre-warming on upload. Storage cost for retained KV is tracked per customer and folded into tier pricing, since heavy archivists consume disk that light users subsidise otherwise.</p>

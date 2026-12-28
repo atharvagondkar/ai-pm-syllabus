@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Online evals, drift &amp; quality dashboards: from launch gate to continuous quality</span></nav><article><h1 id="online-evals-drift-quality-dashboards-from-launch-gate-to-continuous-quality">Online evals, drift &amp; quality dashboards: from launch gate to continuous quality</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Online evals, drift &amp; quality dashboards: from launch gate to continuous quality</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,835 words · ~14 min read</div><article><h1 id="online-evals-drift-quality-dashboards-from-launch-gate-to-continuous-quality">Online evals, drift &amp; quality dashboards: from launch gate to continuous quality</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Online evals are the continuous measurement of AI quality on live production traffic: sampled human and judge review of real interactions, drift detection on inputs and outputs, failure clustering, and quality dashboards sliced by task, language, customer tier, and model version. Where launch gates answer "may this ship?", online evals answer "is it still good, for whom, and what broke first?" — because user behaviour, data, and provider models all change after launch.</p>
@@ -573,7 +573,7 @@
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{PSI}=\sum_i (a_i-e_i)\ln\frac{a_i}{e_i}\]</div>
 <p>Population Stability Index compares actual vs expected distribution across buckets; values above roughly 0.2 conventionally signal major shift worth investigating.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a summarisation feature holds 88% judge-scored quality for six weeks, then slides to 82% over ten days with no deploys on the team's side. Slice view: quality for PDFs over 50 pages fell from 85% to 63%; input drift shows long-document share rose from 8% to 19% after a customer onboarding. PSI on document length is 0.31. Clustering shows truncation: summaries omit final sections. Fix: chunked summarisation with section coverage checks for long documents. Quality on the slice recovers to 84% within a week; the long-document cases join the golden set, and a slice alert (long-doc quality, 3-day rolling) is added so the next mix shift pages earlier.</p>

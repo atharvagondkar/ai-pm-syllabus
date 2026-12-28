@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Multimodal/omni &amp; realtime voice models: product implications</span></nav><article><h1 id="multimodal-omni-realtime-voice-models-product-implications">Multimodal/omni &amp; realtime voice models: product implications</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Multimodal/omni &amp; realtime voice models: product implications</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,692 words · ~13 min read</div><article><h1 id="multimodal-omni-realtime-voice-models-product-implications">Multimodal/omni &amp; realtime voice models: product implications</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Multimodal and omni models natively process combinations of text, image, audio, and video in one model, and realtime voice models conduct spoken conversation with low-latency turn-taking. Product implications span voice agents, document and screen understanding, and accessibility — alongside new design obligations: interruption handling, latency budgets per modality, fallbacks when a modality fails, and evals that measure each modality and their combination.</p>
@@ -573,7 +573,7 @@
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[T_{response}=T_{endpoint}+T_{reason}+T_{first\ audio},\quad \text{target }T_{response}\lesssim 800\text{ms for natural turn-taking}\]</div>
 <p>Sum of endpointing delay, reasoning to first token, and audio synthesis start; each segment has different owners and trade-offs.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a voice agent for appointment booking. Cascade version: endpointing 400ms + transcription 300ms + LLM 700ms + speech synthesis 400ms ≈ 1.8s response gap; containment 54%, abandonment high. Native speech-to-speech version: ~650ms gap, containment 68%, but audit shows occasional invented appointment times because tool-calling discipline is weaker; adding structured confirmation read-backs ("Tuesday 3pm — shall I book?") and tool-result grounding checks lifts correct-booking rate to 96% of contained calls. Cost per resolved call is a hypothetical USD 0.35 versus USD 4.20 human-handled, but repeat-contact rate is tracked to ensure containment is resolution, not deflection. Accent-slice evals find one regional accent at 12% word-error versus 4% overall, driving a data-collection priority before expanding to that market.</p>

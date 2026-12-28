@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Trace trees for agents: spans for model calls, tools, retrieval, subagents</span></nav><article><h1 id="trace-trees-for-agents-spans-for-model-calls-tools-retrieval-subagents">Trace trees for agents: spans for model calls, tools, retrieval, subagents</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Trace trees for agents: spans for model calls, tools, retrieval, subagents</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,760 words · ~14 min read</div><article><h1 id="trace-trees-for-agents-spans-for-model-calls-tools-retrieval-subagents">Trace trees for agents: spans for model calls, tools, retrieval, subagents</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>A trace tree is the structured record of one user task executed by an agent: a root span for the task, child spans for each model call, tool invocation, retrieval query, and subagent delegation, each with start/end times, inputs and outputs (subject to privacy policy), token counts, cost, model and prompt versions, and status. Parent–child links preserve causality, so the tree shows not just what happened but what triggered what. For PMs, trace trees are the primary debugging and accountability artefact: where quality, cost, or latency went, and proof of what the agent actually did.</p>
@@ -573,7 +573,7 @@
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Trace cost}=\sum_{spans} \text{cost}_{span},\qquad \text{critical path}=\max_{\text{paths}}\sum \text{duration}_{span}\]</div>
 <p>Cost sums over all spans; latency follows the critical path through parallel branches — optimising off-path spans does not move p95.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: users report a travel agent "takes forever and books wrong dates". A sampled trace tree shows: root task 48s; planner model call 3s; flight search tool 2s; hotel search 2s (parallel); then eleven sequential model calls of ~3.5s each re-checking the same itinerary — a reflection loop with no step budget; final booking tool call with a checkout date one day off, because the retrieval span returned a policy document with dates in DD/MM format that the model read as MM/DD. Two fixes with owners: cap reflection steps at 3 (latency), and normalise dates to ISO format in tool outputs (correctness). Median task latency falls from 41s to 14s; date errors in the sampled audit fall to zero. Neither fix was findable from aggregate metrics alone.</p>

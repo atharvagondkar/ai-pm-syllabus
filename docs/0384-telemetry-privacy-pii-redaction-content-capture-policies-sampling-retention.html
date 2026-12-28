@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Telemetry privacy: PII redaction, content capture policies, sampling, retention</span></nav><article><h1 id="telemetry-privacy-pii-redaction-content-capture-policies-sampling-retention">Telemetry privacy: PII redaction, content capture policies, sampling, retention</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Telemetry privacy: PII redaction, content capture policies, sampling, retention</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,767 words · ~14 min read</div><article><h1 id="telemetry-privacy-pii-redaction-content-capture-policies-sampling-retention">Telemetry privacy: PII redaction, content capture policies, sampling, retention</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Telemetry privacy governs what AI observability systems may capture, retain, and share: prompts, outputs, retrieved documents, and tool arguments routinely contain personal, financial, health, or commercially sensitive data. The discipline sets content-capture policies by data class, PII detection and redaction, sampling and retention rules, access controls, regional residency, and customer-facing controls — so debugging power does not become a data-leak surface, including through the observability vendor itself.</p>
@@ -577,7 +577,7 @@ residual risk ≈ traces stored × PII density × (1 − recall)</code></pre>
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Exposure}=\text{records}\times P(\text{sensitive}\mid\text{record})\times \text{retention days}\times \text{access breadth}\]</div>
 <p>Risk scales multiplicatively; cutting retention or access breadth is often cheaper than perfect redaction.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a finance assistant's traces contain account numbers and transaction details. Policy: metadata always; content captured with ingestion-time redaction; raw content retained 14 days, redacted traces 13 months for audit; errors kept at 100%, successes sampled at 5% for content. Redaction evaluation on a labelled set: recall 97.5% for account numbers, 92% for free-text names — the name gap drives a second detection pass and a rule that high-risk tenants get metadata-only capture. An enterprise customer's security review passes because residency, deletion tooling, and a no-training clause with the observability vendor are documented. Debugging slows slightly for name-related cases; the team accepts that as the price of the contract.</p>

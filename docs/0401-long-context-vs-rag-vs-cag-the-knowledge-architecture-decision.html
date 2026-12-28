@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Long context vs RAG vs CAG: the knowledge-architecture decision</span></nav><article><h1 id="long-context-vs-rag-vs-cag-the-knowledge-architecture-decision">Long context vs RAG vs CAG: the knowledge-architecture decision</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Long context vs RAG vs CAG: the knowledge-architecture decision</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,787 words · ~14 min read</div><article><h1 id="long-context-vs-rag-vs-cag-the-knowledge-architecture-decision">Long context vs RAG vs CAG: the knowledge-architecture decision</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Long context, RAG (retrieval-augmented generation), and CAG (cache-augmented generation) are three architectures for giving a model knowledge beyond its weights. Long context stuffs documents directly into the prompt. RAG retrieves relevant chunks from an indexed corpus per query. CAG preloads a fixed corpus into the KV cache once and reuses it across queries. The PM decision turns on corpus size, update rate, permissioning, query volume, and cost per query — bigger windows do not repeal any of those.</p>
@@ -578,7 +578,7 @@ CAG cost/query ≈ cache storage amortised + small marginal; update cost ∝ C p
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[C_{LC}=Q\times T_{corpus}\times p_{in},\quad C_{RAG}=Q\times T_{retrieved}\times p_{in}+C_{index},\quad C_{CAG}=C_{preload}+Q\times T_{query}\times p_{in}\]</div>
 <p>Compare per-period costs: long context scales with corpus x queries; RAG with retrieved slice; CAG amortises preload over queries.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: a customer wants support answers over 8M tokens of product documentation, updated weekly, 30,000 queries/day, no per-user ACLs. Long context is impossible per query (corpus exceeds windows and cost). RAG: retrieve ~3K tokens/query; at a hypothetical USD 1.50/1M input tokens, input cost ≈ USD 0.0045/query plus retrieval infra; eval answer quality 84%, limited by retrieval recall on multi-document questions. CAG over a distilled 400K-token core corpus (top manuals) plus RAG for the rest: core questions (68% of volume) answer at 88% quality with lower latency; blended cost falls 30%. A second customer with per-employee file permissions gets pure RAG with ACL-filtered retrieval — architecture follows constraints, not preference.</p>

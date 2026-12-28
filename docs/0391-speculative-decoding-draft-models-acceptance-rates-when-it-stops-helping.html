@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Speculative decoding: draft models, acceptance rates, when it stops helping</span></nav><article><h1 id="speculative-decoding-draft-models-acceptance-rates-when-it-stops-helping">Speculative decoding: draft models, acceptance rates, when it stops helping</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Speculative decoding: draft models, acceptance rates, when it stops helping</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,808 words · ~14 min read</div><article><h1 id="speculative-decoding-draft-models-acceptance-rates-when-it-stops-helping">Speculative decoding: draft models, acceptance rates, when it stops helping</h1>
 <blockquote>Expert rewrite (Dec 2026). Bundled sub-concepts are split and treated separately below. Hypothetical numbers are labelled as such; verify fast-moving product facts against the primary sources at the end before making commitments.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>Speculative decoding accelerates token generation by having a small, fast draft model propose several tokens ahead, which the large target model then verifies in a single parallel pass. Accepted tokens are kept; the first rejected position is resampled from the target model's distribution. Done correctly, the output distribution is mathematically identical to running the target model alone — it is a latency optimisation, not a quality trade-off — with speedups governed by how often the draft guesses right.</p>
@@ -577,7 +577,7 @@ net speedup also subtracts draft-model compute and scheduling overhead</code></p
 <h2 id="7-formal-model-katex">7. Formal model (KaTeX)</h2>
 <div class="math-display">\[\text{Expected tokens/step}=\frac{1-\alpha^{k+1}}{1-\alpha},\quad \alpha=\text{acceptance rate},\ k=\text{draft length}\]</div>
 <p>With alpha 0.8 and k=4, expected accepted tokens per target pass is about 3.36; draft overhead then decides net speedup.</p>
-<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\\) — always divide by success, never quote attempt cost alone.</p>
+<p>Use the model live: state assumptions, plug in segment numbers, and show sensitivity. A formula recited without numbers is decoration; a formula with your traffic, quality and cost inputs is a decision tool. Inline, the same discipline applies to \(\text{cost per success} = \text{attempt cost} / P(\text{success})\) — always divide by success, never quote attempt cost alone.</p>
 <h2 id="8-worked-examples">8. Worked examples</h2>
 <h3 id="8-1-worked-example">8.1 Worked example</h3>
 <p>Hypothetical: an interactive coding assistant runs a 70B-class target model at modest concurrency. A 1B draft model achieves α = 0.75 on code completion with k = 5, yielding roughly 3.4 tokens per verification step; after draft overhead, user-visible generation speed rises from 38 to 92 tokens/sec. The same setup on the batch documentation-generation fleet at batch 96 shows throughput falling 12%, because draft computation displaces saturated decode work. Decision: enable speculation on the interactive pool, disable on the batch pool, and market the interactive tier partly on responsiveness. Acceptance is monitored by language; a new language with α = 0.45 gets a shorter draft length to limit wasted verification.</p>
