@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK D — Fintech Domain and Regional Depth &rsaquo; <span>Value chain (issuer, acquirer, scheme, processor, gateway, PSP)</span></nav><article><h1 id="value-chain-issuer-acquirer-scheme-processor-gateway-psp">Value chain (issuer, acquirer, scheme, processor, gateway, PSP)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK D — Fintech Domain and Regional Depth &rsaquo; <span>Value chain (issuer, acquirer, scheme, processor, gateway, PSP)</span></nav><div class='page-meta'>TRACK D — Fintech Domain and Regional Depth · 2,463 words · ~12 min read</div><article><h1 id="value-chain-issuer-acquirer-scheme-processor-gateway-psp">Value chain (issuer, acquirer, scheme, processor, gateway, PSP)</h1>
 <h2 id="definition">Definition</h2>
 <p>The card payments value chain is the set of parties that together move money and information from a cardholder to a merchant: the issuer (the cardholder's bank, which extends credit or holds the deposit account), the acquirer (the merchant's bank or licensed acquirer, which contracts with the merchant and settles funds to it), the scheme (Visa, Mastercard, and domestic schemes, which set rules, brands, and network infrastructure), processors (which perform technical functions such as authorisation switching, clearing file handling, and fraud screening for issuers or acquirers), the payment gateway (the merchant-facing software that captures payment details and routes them securely), and the PSP — payment service provider — which bundles gateway, acquiring, risk, and reporting into one contract for the merchant.</p>
 <h2 id="intuition">Intuition</h2>
@@ -562,7 +562,7 @@
 <p><strong>3.</strong> Where you sit in the chain decides your data and your levers: gateways see checkout behaviour, acquirers see merchant risk, issuers see cardholder behaviour, schemes see everyone but operate through members.</p>
 <p>A useful discipline is to state, for any proposal in this area, four things explicitly: who bears the risk if it goes wrong, what evidence would prove it is working, what the failure mode looks like for the worst-affected segment (not the average user), and what the exit or rollback path is. Proposals that cannot answer those four questions are not ready, however elegant the mechanism. In regulated financial contexts a fifth question applies: which rule, licence condition or supervisory expectation constrains the design, and who owns compliance with it. Naming the constraint early is faster than discovering it in review, and it signals the judgement senior stakeholders are actually assessing.</p>
 <h2 id="worked-example">Worked example</h2>
-<p>Hypothetical: a merchant sells \(100 of goods online. Interchange at an assumed 1.80% sends \\)1.80 to the issuer; scheme fees at an assumed 0.15% plus a fixed per-transaction fee take about \(0.20; the PSP markup of 0.60% takes \\)0.60. The merchant is settled roughly \(97.40, typically two days later, while the cardholder sees a \\)100 charge and pays the issuer weeks later under credit terms. If the cardholder disputes and wins a chargeback, the $100 is pulled back from the merchant (via the acquirer) plus a chargeback fee — which is why acquirers underwrite merchants and may hold rolling reserves on risky categories.</p>
+<p>Hypothetical: a merchant sells $100 of goods online. Interchange at an assumed 1.80% sends $1.80 to the issuer; scheme fees at an assumed 0.15% plus a fixed per-transaction fee take about $0.20; the PSP markup of 0.60% takes $0.60. The merchant is settled roughly $97.40, typically two days later, while the cardholder sees a $100 charge and pays the issuer weeks later under credit terms. If the cardholder disputes and wins a chargeback, the $100 is pulled back from the merchant (via the acquirer) plus a chargeback fee — which is why acquirers underwrite merchants and may hold rolling reserves on risky categories.</p>
 <h2 id="worked-numerical-decision-arithmetic">Worked numerical: decision arithmetic</h2>
 <p>A PSP processes ₹10 crore/month for a merchant cohort at a blended 2.0% rate. Blended interchange averages 1.55%, scheme fees 0.18%, processing and gateway cost 0.07%, chargeback losses 0.05% of volume.</p>
 <div class='table-wrap'><table><thead><tr><th>Item</th><th>Calculation</th></tr></thead><tbody>

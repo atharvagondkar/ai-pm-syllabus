@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track: your technical stand-out) &rsaquo; <span>eval set + cost/latency log. [C1, C4, B7] 2. Production RAG assistant</span></nav><article><h1 id="eval-set-cost-latency-log-c1-c4-b7-2-production-rag-assistant">eval set + cost/latency log. [C1, C4, B7] 2. Production RAG assistant</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track: your technical stand-out) &rsaquo; <span>eval set + cost/latency log. [C1, C4, B7] 2. Production RAG assistant</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track: your technical stand-out) · 2,541 words · ~13 min read</div><article><h1 id="eval-set-cost-latency-log-c1-c4-b7-2-production-rag-assistant">eval set + cost/latency log. [C1, C4, B7] 2. Production RAG assistant</h1>
 <h2 id="definition">Definition</h2>
 <p>This page covers two linked builder projects: first, building an eval set with a cost/latency log for an AI feature; second, a production retrieval-augmented generation (RAG) assistant over bank policy and product documents with hybrid search, reranking, citations, permission-aware retrieval, and an eval dashboard. An eval set is a fixed, labelled collection of representative inputs with expected outputs or scoring rubrics, used to measure quality before and after every change. A cost/latency log records, per request, tokens in and out, model used, time to first token, total latency, and computed cost, so quality can be traded against money and speed with evidence.</p>
 <h2 id="intuition">Intuition</h2>
@@ -568,13 +568,13 @@ p95 latency     = 95th percentile end-to-end time (report p50/p95/p99)</code></p
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: 300 eval questions over 12,000 policy chunks. Pure vector search gives recall@8 of 0.81; adding BM25 hybrid lifts it to 0.89, and reranking lifts faithfulness from 0.88 to 0.94 because the best clause rises into the context. Cost per query is an assumed $0.011, dominated by generation tokens; trimming context from 8 chunks to 5 after reranking cuts cost 28% with faithfulness unchanged within noise. p95 latency is 3.4 seconds, of which reranking is 0.4 — acceptable for an internal assistant, too slow for a customer chat surface, which would force a smaller reranker or fewer candidates. The log makes each of these trades a measured decision instead of an opinion.</p>
 <h2 id="worked-numerical-decision-arithmetic">Worked numerical: decision arithmetic</h2>
-<p>A policy assistant serves 120,000 queries/month. Each query averages 3,200 input tokens (retrieved context dominates) and 450 output tokens. Illustrative prices: \(2.50 per million input tokens, \\)10 per million output tokens. Caching cuts input cost 30% on 40% of queries.</p>
+<p>A policy assistant serves 120,000 queries/month. Each query averages 3,200 input tokens (retrieved context dominates) and 450 output tokens. Illustrative prices: $2.50 per million input tokens, $10 per million output tokens. Caching cuts input cost 30% on 40% of queries.</p>
 <div class='table-wrap'><table><thead><tr><th>Item</th><th>Calculation</th></tr></thead><tbody>
 <tr><td>Input tokens</td><td>120,000 × 3,200 = 384M</td></tr>
-<tr><td>Input cost pre-cache</td><td>384 × \(2.50 = \\)960</td></tr>
-<tr><td>Cache saving</td><td>\(960 × 40% × 30% = \\)115.20</td></tr>
-<tr><td>Output cost</td><td>54M × \(10 = \\)540</td></tr>
-<tr><td>Monthly total</td><td>\(960 − \\)115.20 + \(540 = \\)1,384.80</td></tr>
+<tr><td>Input cost pre-cache</td><td>384 × \(2.50 =\)960</td></tr>
+<tr><td>Cache saving</td><td>\(960 × 40% × 30% =\)115.20</td></tr>
+<tr><td>Output cost</td><td>54M × \(10 =\)540</td></tr>
+<tr><td>Monthly total</td><td>\(960 −\)115.20 + \(540 =\)1,384.80</td></tr>
 </tbody></table></div>
 <p><strong>Formula:</strong> Cost/query = (input tokens × input price + output tokens × output price) with cache adjustment. <strong>Result:</strong> ≈$0.0115 per query all-in for model spend.</p>
 <p>Context size is the lever: trimming retrieved context from 3,200 to 2,200 tokens via reranking saves about $300/month here and usually improves groundedness too. Output length matters less than teams expect at these ratios.</p>

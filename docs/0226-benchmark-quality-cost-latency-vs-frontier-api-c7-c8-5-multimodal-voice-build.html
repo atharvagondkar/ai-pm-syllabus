@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track: your technical stand-out) &rsaquo; <span>benchmark quality/cost/latency vs frontier API. [C7, C8] 5. Multimodal/voice build</span></nav><article><h1 id="benchmark-quality-cost-latency-vs-frontier-api-c7-c8-5-multimodal-voice-build">benchmark quality/cost/latency vs frontier API. [C7, C8] 5. Multimodal/voice build</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track: your technical stand-out) &rsaquo; <span>benchmark quality/cost/latency vs frontier API. [C7, C8] 5. Multimodal/voice build</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track: your technical stand-out) · 2,520 words · ~13 min read</div><article><h1 id="benchmark-quality-cost-latency-vs-frontier-api-c7-c8-5-multimodal-voice-build">benchmark quality/cost/latency vs frontier API. [C7, C8] 5. Multimodal/voice build</h1>
 <h2 id="definition">Definition</h2>
 <p>This page covers the later builder projects: benchmarking a fine-tuned or smaller model against a frontier API on quality, cost, and latency; a multimodal/voice build such as a KYC document assistant or voice support agent with a human-review queue and quality sampling; and a capstone — a deployed fintech AI product with eval-gated CI, observability, a cost dashboard, guardrails and a red-team report, plus a written case study. Benchmarking here means measuring candidate models on the same representative eval set under the same conditions, so the choice between a frontier API, a fine-tuned open model, and a routed mix is an evidence-based decision rather than a preference.</p>
 <h2 id="intuition">Intuition</h2>
@@ -565,18 +565,18 @@ Break-even vol  = fine-tune + serving fixed costs / (API unit cost - own unit co
 <p><strong>3.</strong> Compare total cost of ownership, not token price: evaluation labour, guardrails, data-residency, vendor-exit cost and the engineering time to maintain a self-hosted stack all belong in the frontier-API comparison.</p>
 <p>A useful discipline is to state, for any proposal in this area, four things explicitly: who bears the risk if it goes wrong, what evidence would prove it is working, what the failure mode looks like for the worst-affected segment (not the average user), and what the exit or rollback path is. Proposals that cannot answer those four questions are not ready, however elegant the mechanism. In regulated financial contexts a fifth question applies: which rule, licence condition or supervisory expectation constrains the design, and who owns compliance with it. Naming the constraint early is faster than discovering it in review, and it signals the judgement senior stakeholders are actually assessing.</p>
 <h2 id="worked-example">Worked example</h2>
-<p>Hypothetical: a dispute-classification task runs 400,000 cases monthly. The frontier API scores 94.1% on a 1,000-case eval at an assumed \(0.020 per case and 1.8s p95 latency. A LoRA fine-tune of a small open model scores 93.4% (difference inside the confidence interval), at \\)0.002 per case self-hosted and 0.35s p95. Monthly saving is roughly \(7,200 against an assumed \\)1,500 of serving and maintenance, so break-even is immediate at this volume; at 5,000 cases monthly the same project would never pay back. Routing the 6% of cases where the small model is unconfident to the frontier API recovers most of the quality gap for about $480 monthly. The benchmark, not enthusiasm, decides.</p>
+<p>Hypothetical: a dispute-classification task runs 400,000 cases monthly. The frontier API scores 94.1% on a 1,000-case eval at an assumed $0.020 per case and 1.8s p95 latency. A LoRA fine-tune of a small open model scores 93.4% (difference inside the confidence interval), at $0.002 per case self-hosted and 0.35s p95. Monthly saving is roughly $7,200 against an assumed $1,500 of serving and maintenance, so break-even is immediate at this volume; at 5,000 cases monthly the same project would never pay back. Routing the 6% of cases where the small model is unconfident to the frontier API recovers most of the quality gap for about $480 monthly. The benchmark, not enthusiasm, decides.</p>
 <h2 id="worked-numerical-decision-arithmetic">Worked numerical: decision arithmetic</h2>
-<p>A voice build handles 50,000 calls/month, averaging 4 minutes. Frontier API all-in cost is \(0.11/minute; a self-hosted stack costs \\)2,800/month fixed plus \(0.02/minute variable, but needs 0.3 FTE maintenance at \\)4,500/month loaded.</p>
+<p>A voice build handles 50,000 calls/month, averaging 4 minutes. Frontier API all-in cost is $0.11/minute; a self-hosted stack costs $2,800/month fixed plus $0.02/minute variable, but needs 0.3 FTE maintenance at $4,500/month loaded.</p>
 <div class='table-wrap'><table><thead><tr><th>Item</th><th>Calculation</th></tr></thead><tbody>
-<tr><td>API cost</td><td>50,000 × 4 × \(0.11 = \\)22,000</td></tr>
-<tr><td>Self-host variable</td><td>200,000 × \(0.02 = \\)4,000</td></tr>
-<tr><td>Self-host fixed + labour</td><td>\(2,800 + \\)4,500 = $7,300</td></tr>
+<tr><td>API cost</td><td>50,000 × 4 × \(0.11 =\)22,000</td></tr>
+<tr><td>Self-host variable</td><td>200,000 × \(0.02 =\)4,000</td></tr>
+<tr><td>Self-host fixed + labour</td><td>\(2,800 +\)4,500 = $7,300</td></tr>
 <tr><td>Self-host total</td><td>$11,300/month</td></tr>
 <tr><td>Saving</td><td>$10,700/month if quality holds</td></tr>
 </tbody></table></div>
 <p><strong>Formula:</strong> Break-even minutes = fixed cost ÷ (API rate − variable rate) = 7,300 ÷ 0.09. <strong>Result:</strong> ≈81,111 minutes/month (≈20,278 calls) to break even.</p>
-<p>At 200,000 minutes self-hosting wins on cost, but only if task success and latency match; a 2-point completion drop on 50,000 calls (1,000 extra human handovers at, say, \(6) erases \\)6,000 of the saving.</p>
+<p>At 200,000 minutes self-hosting wins on cost, but only if task success and latency match; a 2-point completion drop on 50,000 calls (1,000 extra human handovers at, say, \(6) erases\)6,000 of the saving.</p>
 <p>Sensitivity: if maintenance is really 0.6 FTE, fixed cost rises to $11,800 and break-even moves to ≈131,111 minutes — labour assumptions, not GPU prices, decide most build/buy calls.</p>
 <p>Note the method, because it transfers: state assumptions before arithmetic, keep units explicit, compute the decision-relevant quantity (net contribution, risk-adjusted return, conversion impact) rather than the vanity quantity, then stress the one assumption most likely to be wrong. In interviews, narrating that sequence earns more credit than the final number; in production, it is how pricing, threshold and roadmap decisions survive scrutiny from finance, risk and engineering partners who each distrust a different assumption.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>

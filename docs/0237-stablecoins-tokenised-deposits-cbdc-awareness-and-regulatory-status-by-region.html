@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK D — Fintech Domain and Regional Depth &rsaquo; <span>stablecoins/tokenised deposits/CBDC awareness and regulatory status by region</span></nav><article><h1 id="stablecoins-tokenised-deposits-cbdc-awareness-and-regulatory-status-by-region">stablecoins/tokenised deposits/CBDC awareness and regulatory status by region</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK D — Fintech Domain and Regional Depth &rsaquo; <span>stablecoins/tokenised deposits/CBDC awareness and regulatory status by region</span></nav><div class='page-meta'>TRACK D — Fintech Domain and Regional Depth · 2,454 words · ~12 min read</div><article><h1 id="stablecoins-tokenised-deposits-cbdc-awareness-and-regulatory-status-by-region">stablecoins/tokenised deposits/CBDC awareness and regulatory status by region</h1>
 <h2 id="definition">Definition</h2>
 <p>Stablecoins are crypto tokens designed to hold a stable value, usually pegged 1:1 to a fiat currency and backed by reserves of cash and short-term government securities held by the issuer. Tokenised deposits are commercial-bank deposits represented on a blockchain or distributed ledger, remaining liabilities of the issuing bank. Central bank digital currencies (CBDCs) are digital liabilities of the central bank itself, in retail form for the public or wholesale form for interbank settlement. The three look similar on a screen — a digital unit worth one dollar — but differ in whose promise stands behind it, which is the entire regulatory and risk question.</p>
 <h2 id="intuition">Intuition</h2>
@@ -566,17 +566,17 @@ Run risk rises as reserve liquidity/quality and redemption rights weaken.</code>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a cross-border payroll firm pays contractors in a corridor where bank transfers take 3 days and cost 4%. Paying in a regulated dollar stablecoin settles in minutes at low network cost, and contractors convert locally. The saving is real, but the firm now holds issuer risk between purchase and payout, contractors bear conversion spreads and local regulatory uncertainty, and finance must account for tokens, screen wallets for sanctions exposure, and prove redemption at par under stress. A tokenised-deposit or CBDC rail would keep claims inside regulated banking/central-bank money — preferable for treasury — but coverage is limited to participating banks and pilot corridors, so the firm chooses per corridor with eyes open.</p>
 <h2 id="worked-numerical-decision-arithmetic">Worked numerical: decision arithmetic</h2>
-<p>A firm holds \(5 million in a dollar stablecoin for cross-border payouts, saving 0.9% vs correspondent fees on \\)20 million monthly flow, but must hold the float 6 days average. Treasury yield available elsewhere is 4.5%/year; the stablecoin pays no yield.</p>
+<p>A firm holds $5 million in a dollar stablecoin for cross-border payouts, saving 0.9% vs correspondent fees on $20 million monthly flow, but must hold the float 6 days average. Treasury yield available elsewhere is 4.5%/year; the stablecoin pays no yield.</p>
 <div class='table-wrap'><table><thead><tr><th>Item</th><th>Calculation</th></tr></thead><tbody>
-<tr><td>Fee saving</td><td>\(20,000,000 × 0.9% = \\)180,000/month</td></tr>
+<tr><td>Fee saving</td><td>\(20,000,000 × 0.9% =\)180,000/month</td></tr>
 <tr><td>Average float</td><td>$5,000,000</td></tr>
-<tr><td>Yield foregone</td><td>\(5,000,000 × 4.5% ÷ 12 = \\)18,750/month</td></tr>
+<tr><td>Yield foregone</td><td>\(5,000,000 × 4.5% ÷ 12 =\)18,750/month</td></tr>
 <tr><td>Net benefit</td><td>≈$161,250/month before risk costs</td></tr>
 <tr><td>Depeg stress: 2% on float</td><td>$100,000 one-off loss</td></tr>
 </tbody></table></div>
 <p><strong>Formula:</strong> Net = fee saving − yield foregone − expected risk cost. <strong>Result:</strong> Strongly positive if redemption at par is credible.</p>
 <p>A single 2% depeg wipes out over half a month's saving; a redemption freeze is worse. Counterparty limits, reserve transparency and exit ramps are product requirements, not treasury trivia.</p>
-<p>Sensitivity: if flow falls to \(4 million/month, fee saving drops to \\)36,000 while float cost persists — float must scale with flow or the model inverts.</p>
+<p>Sensitivity: if flow falls to $4 million/month, fee saving drops to $36,000 while float cost persists — float must scale with flow or the model inverts.</p>
 <p>Note the method, because it transfers: state assumptions before arithmetic, keep units explicit, compute the decision-relevant quantity (net contribution, risk-adjusted return, conversion impact) rather than the vanity quantity, then stress the one assumption most likely to be wrong. In interviews, narrating that sequence earns more credit than the final number; in production, it is how pricing, threshold and roadmap decisions survive scrutiny from finance, risk and engineering partners who each distrust a different assumption.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
 <div class='table-wrap'><table><thead><tr><th>Instrument</th><th>Issuer/claim</th><th>Regulation</th><th>Settlement</th><th>Main risk</th></tr></thead><tbody>

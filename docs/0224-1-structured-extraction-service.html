@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track: your technical stand-out) &rsaquo; <span>1. Structured extraction service</span></nav><article><h1 id="1-structured-extraction-service">1. Structured extraction service</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track: your technical stand-out) &rsaquo; <span>1. Structured extraction service</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track: your technical stand-out) · 2,564 words · ~13 min read</div><article><h1 id="1-structured-extraction-service">1. Structured extraction service</h1>
 <h2 id="definition">Definition</h2>
 <p>A structured extraction service takes unstructured input — dispute narratives, invoices, emails, KYC documents — and returns validated, machine-readable fields conforming to a declared schema, typically JSON with typed fields, enums, and required/optional rules. In this builder project the service classifies and summarises payment disputes: given a cardholder's free-text complaint and transaction metadata, it outputs fields such as dispute reason category, amount in dispute, merchant name, whether goods were received, sentiment/urgency, and a short neutral summary. The defining property is that downstream systems can act on the output without a human re-reading the original text, because every field has been checked against the schema and, where possible, against source evidence.</p>
 <h2 id="intuition">Intuition</h2>

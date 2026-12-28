@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK D — Fintech Domain and Regional Depth &rsaquo; <span>treasury/liquidity basics</span></nav><article><h1 id="treasury-liquidity-basics">treasury/liquidity basics</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK D — Fintech Domain and Regional Depth &rsaquo; <span>treasury/liquidity basics</span></nav><div class='page-meta'>TRACK D — Fintech Domain and Regional Depth · 2,420 words · ~12 min read</div><article><h1 id="treasury-liquidity-basics">treasury/liquidity basics</h1>
 <h2 id="definition">Definition</h2>
 <p>Treasury and liquidity basics concern how a financial institution or payments company ensures it always has cash, in the right currency and account, at the right time, to meet settlement obligations, customer withdrawals, and operating needs — without holding so much idle cash that returns suffer. Liquidity is the ability to convert assets to cash quickly without large loss; treasury is the function managing funding, cash positions, FX, and interest-rate risk. For payments businesses the core problem is timing mismatch: money is promised to merchants and customers before it arrives from schemes, banks, or counterparties.</p>
 <h2 id="intuition">Intuition</h2>
@@ -564,7 +564,7 @@ Net settlement position = inflows due - outflows due, per currency per day</code
 <p><strong>3.</strong> Stress thinking is concrete: largest merchant refund spike, a banking partner outage, a corridor holiday cluster, a fraud-driven reserve call. Each needs a pre-agreed playbook, not improvisation.</p>
 <p>A useful discipline is to state, for any proposal in this area, four things explicitly: who bears the risk if it goes wrong, what evidence would prove it is working, what the failure mode looks like for the worst-affected segment (not the average user), and what the exit or rollback path is. Proposals that cannot answer those four questions are not ready, however elegant the mechanism. In regulated financial contexts a fifth question applies: which rule, licence condition or supervisory expectation constrains the design, and who owns compliance with it. Naming the constraint early is faster than discovering it in review, and it signals the judgement senior stakeholders are actually assessing.</p>
 <h2 id="worked-example">Worked example</h2>
-<p>Hypothetical: a PSP settles \(10 million daily to merchants on T+1 while scheme funds arrive T+2, so it permanently pre-funds roughly one day of volume. At an assumed 5% annual funding cost, carrying \\)10 million costs \(500,000 a year — about 1.4 basis points of the \\)3.65 billion annual volume, which must be recovered in pricing. Offering instant payouts to 20% of merchants adds weekend and intraday buffers, raising average pre-funding to \(13 million and cost to \\)650,000. If instant payout is priced at an assumed 0.5% fee on that volume, it earns far more than its treasury cost — but only because someone modelled the float before launching the feature.</p>
+<p>Hypothetical: a PSP settles $10 million daily to merchants on T+1 while scheme funds arrive T+2, so it permanently pre-funds roughly one day of volume. At an assumed 5% annual funding cost, carrying $10 million costs $500,000 a year — about 1.4 basis points of the $3.65 billion annual volume, which must be recovered in pricing. Offering instant payouts to 20% of merchants adds weekend and intraday buffers, raising average pre-funding to $13 million and cost to $650,000. If instant payout is priced at an assumed 0.5% fee on that volume, it earns far more than its treasury cost — but only because someone modelled the float before launching the feature.</p>
 <h2 id="worked-numerical-decision-arithmetic">Worked numerical: decision arithmetic</h2>
 <p>A PSP settles ₹40 crore/day to merchants, funded from collections arriving T+1. It holds a 1.5-day buffer in non-yielding accounts; opportunity cost of funds is 6%/year. A weekend plus holiday creates a 4-day funding gap twice a year.</p>
 <div class='table-wrap'><table><thead><tr><th>Item</th><th>Calculation</th></tr></thead><tbody>

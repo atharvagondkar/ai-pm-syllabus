@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK D — Fintech Domain and Regional Depth &rsaquo; <span>authentication vs fraud prevention</span></nav><article><h1 id="authentication-vs-fraud-prevention">authentication vs fraud prevention</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK D — Fintech Domain and Regional Depth &rsaquo; <span>authentication vs fraud prevention</span></nav><div class='page-meta'>TRACK D — Fintech Domain and Regional Depth · 2,446 words · ~12 min read</div><article><h1 id="authentication-vs-fraud-prevention">authentication vs fraud prevention</h1>
 <h2 id="definition">Definition</h2>
 <p>Authentication verifies that a user is who they claim to be — through something they know (password, PIN), have (device, token, card), or are (biometrics). Fraud prevention is the broader discipline of stopping illegitimate transactions and account abuse, including cases where authentication succeeds. The distinction matters because much modern fraud passes authentication legitimately: victims manipulated into approving payments, attackers using stolen credentials correctly, or genuine customers misusing dispute rights. Authentication answers "is this the account holder?"; fraud prevention asks "should this action happen at all?"</p>
 <h2 id="intuition">Intuition</h2>
@@ -553,9 +553,31 @@
 <p><em>Figure: Identity proofing → Authentication → Risk signals → Authorisation decision. Read the diagram as a control system, not a poster: each stage produces evidence the next stage depends on, and the feedback path — measurement, exception handling, correction — is where product quality is actually decided. When something breaks in production or in an interview case, locate the failing stage first; most root causes are stage-local (bad inputs, weak validation, missing feedback) rather than mysterious system-wide failures.</em></p>
 <h2 id="how-it-works">How it works</h2>
 <p>Authentication strength is graded by factors and phishing resistance. Passwords alone are weak against credential stuffing; SMS OTP is vulnerable to SIM-swap and real-time relay phishing; authenticator-app TOTP resists SIM-swap but not relay; passkeys/WebAuthn bind credentials to the genuine site/device and are phishing-resistant. Regulatory frameworks such as PSD2 strong customer authentication (SCA) in Europe require two independent factors for many electronic payments, with risk-based exemptions. Fraud prevention layers around authentication: device and behavioural signals, transaction risk scoring, payee-name confirmation, velocity limits, cooling-off periods for new payees or limit increases, and analyst review. Step-up authentication — challenging only when risk signals fire — balances security against friction better than blanket challenges.</p>
-<pre><code>Risk decision = f(authentication strength, device trust, behaviour,
+<figure class="diagram"><svg viewBox="0 0 860 246" role="img" aria-label="How it works" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Risk decision = f(authentication strength, device trust, behaviour,</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">transaction context, payee risk, amount vs history)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="187" width="166" height="40" rx="10"/>
+<text class="dg-text" x="97" y="212" text-anchor="middle">Low risk</text>
+<line class="dg-arrow" x1="184" y1="207" x2="232" y2="207" marker-end="url(#ah)"/>
+<rect class="dg-node" x="236" y="182" width="166" height="50" rx="10"/>
+<text class="dg-text" x="319" y="203" text-anchor="middle">approve silently |</text>
+<text class="dg-text" x="319" y="220" text-anchor="middle">Medium</text>
+<line class="dg-arrow" x1="406" y1="207" x2="454" y2="207" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="166" height="50" rx="10"/>
+<text class="dg-text" x="541" y="203" text-anchor="middle">step-up challenge |</text>
+<text class="dg-text" x="541" y="220" text-anchor="middle">High</text>
+<line class="dg-arrow" x1="628" y1="207" x2="676" y2="207" marker-end="url(#ah)"/>
+<rect class="dg-node" x="680" y="187" width="166" height="40" rx="10"/>
+<text class="dg-text" x="763" y="212" text-anchor="middle">review/decline</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Risk decision = f(authentication strength, device trust, behaviour,
                   transaction context, payee risk, amount vs history)
-Low risk -&gt; approve silently | Medium -&gt; step-up challenge | High -&gt; review/decline</code></pre>
+Low risk -&gt; approve silently | Medium -&gt; step-up challenge | High -&gt; review/decline</code></pre></details></figure>
 <p>Liability rules connect the two: successful strong authentication often shifts fraud liability (for example 3-D Secure liability shift to issuers), which creates commercial incentives to authenticate even where fraud prevention would prefer other controls.</p>
 <h2 id="deep-dive-operating-anatomy">Deep dive: operating anatomy</h2>
 <p>Three structural points separate expert handling of this topic from surface familiarity. Each one changes what you would build, measure or say in a review.</p>
