@@ -9,6 +9,10 @@ AI Product Manager syllabus: product sense, ML/LLM fluency, evals, agents, strat
 
 **510 lesson pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
+## Featured: How Transformers Work
+
+Start here for the architecture behind every LLM — Q/K/V derivation, scaled dot-product attention, multi-head/GQA, RoPE, SwiGLU, KV cache, worked matrices and PyTorch code: **[How Transformers Work — Complete Deep Dive](0100a-how-transformers-work.html)**
+
 ## Sections
 
 - **TRACK A — Product Management Core (fundamentals, no gaps)** — 80 pages
