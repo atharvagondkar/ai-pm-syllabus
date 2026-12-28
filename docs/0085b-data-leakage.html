@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Data Leakage — Complete Deep Dive</span></nav><article><h1 id="data-leakage-complete-deep-dive">Data Leakage — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Data Leakage — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 1,904 words · ~10 min read</div><article><h1 id="data-leakage-complete-deep-dive">Data Leakage — Complete Deep Dive</h1>
 <p>Data leakage is information from the future, the target, or the test set contaminating training — producing validation scores that evaporate in production. It is the single most common cause of 'model was great offline, useless live', and it wears many disguises: post-outcome features, preprocessing fit on full data, duplicate entities across splits, target encoding without folds, label-window overlap, and human iteration against the test set. Leakage is a product-governance failure as much as a technical one: incentives reward spectacular offline numbers. This lesson taxonomises leakage, derives why it inflates estimates, gives detection heuristics (too-good scores, dominant features, split sensitivity), and builds the audit checklist PMs can run in any model review.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -561,7 +561,7 @@
 <p><em>Figure 1: The working flow for data leakage — Future information → Inflated validation → Production collapse → Audit &amp; prevent. Keep this chain in mind: most production failures are a break in one link, not a mysterious property of the model.</em></p>
 <h2 id="2-formal-core-and-derivations">2. Formal core and derivations</h2>
 <div class="math-display">\[x_{\text{leak}} = h(y) \ \text{or}\ x_{\text{leak}} = g(\text{events}_{t \ge t_{\text{decision}}})\]</div>
-<p>Target leakage (feature derived from label) and temporal leakage (future events). Both violate point-in-time correctness \(x=g(\\text{events}_{t&lt;t_d})\\).</p>
+<p>Target leakage (feature derived from label) and temporal leakage (future events). Both violate point-in-time correctness \(x=g(\text{events}_{t&lt;t_d})\).</p>
 <div class="math-display">\[\hat{R}_{\text{val}}^{\text{leaked}} \ll R_{\text{production}}\]</div>
 <p>Leaked validation risk dramatically underestimates production risk because shortcut correlation absent/reversed live. Gap size estimates leakage value, not model quality.</p>
 <div class="math-display">\[\text{Preprocessing leak: } \phi=\phi(\mathcal{D}_{\text{train}}\cup\mathcal{D}_{\text{test}}) \text{ used for both}\]</div>
@@ -569,10 +569,10 @@
 <div class="math-display">\[\text{Duplicate leak: } \exists\, i\in\text{train}, j\in\text{test}: x_i\approx x_j,\ y_i=y_j\]</div>
 <p>Near-duplicates across splits (same user, reposted listing, augmented image) let memorisation masquerade as generalisation. Group/dedup splits required.</p>
 <div class="math-display">\[\text{Selection leak: } \hat{f}=\arg\min_{f\in\{f_1..f_m\}}\hat{R}_{\text{test}}(f)\]</div>
-<p>Choosing model/threshold by test performance leaks through human decisions. \(m\\) comparisons inflate optimism ~\(\\sqrt{2\\ln m}\\) standard errors.</p>
+<p>Choosing model/threshold by test performance leaks through human decisions. \(m\) comparisons inflate optimism ~\(\sqrt{2\ln m}\) standard errors.</p>
 <h3 id="derivation-step-by-step-reasoning">Derivation / step-by-step reasoning</h3>
 <ol>
-<li>Identify decision time \(t_d\\) and label window; every feature must be computable from data available at \(t_d\\) in production, with production latency/freshness.</li>
+<li>Identify decision time \(t_d\) and label window; every feature must be computable from data available at \(t_d\) in production, with production latency/freshness.</li>
 <li>Trace each feature's lineage to raw events; check max event timestamp, joins that pull future rows, aggregates including current row's outcome.</li>
 <li>Check split integrity: entity overlap, duplicate similarity, label-window overlap, preprocessing scope, resampling scope.</li>
 <li>Quantify suspicion: ablate dominant feature, compare random vs time/group split, train simple model — leaked signal often makes simple models spectacular.</li>

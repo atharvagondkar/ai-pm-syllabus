@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Threshold Tuning &amp; Cost Curves — Complete Deep Dive</span></nav><article><h1 id="threshold-tuning-cost-curves-complete-deep-dive">Threshold Tuning &amp; Cost Curves — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Threshold Tuning &amp; Cost Curves — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,618 words · ~13 min read</div><article><h1 id="threshold-tuning-cost-curves-complete-deep-dive">Threshold Tuning &amp; Cost Curves — Complete Deep Dive</h1>
 <p>Threshold tuning converts scores into decisions: flag or pass, approve or decline, escalate or automate. It is where model quality meets economics and operations capacity, and where default 0.5 quietly destroys value in imbalanced, asymmetric-cost problems — which is most business problems. This lesson derives cost-optimal thresholds, capacity-constrained thresholds, multi-threshold policies (auto-approve / review / auto-decline bands), decision-curve analysis, threshold stability under prevalence and cost uncertainty, and governance: who owns the threshold, how often it moves, and how changes are tested. Scores rank and estimate; thresholds commit resources and impose consequences on people.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -561,21 +561,21 @@
 <p><em>Figure 1: The working flow for threshold tuning and cost curves — Calibrated scores → Cost / capacity inputs → Sweep threshold → Operating policy. Keep this chain in mind: most production failures are a break in one link, not a mysterious property of the model.</em></p>
 <h2 id="2-formal-core-and-derivations">2. Formal core and derivations</h2>
 <div class="math-display">\[t^*=\frac{C_{FP}}{C_{FP}+C_{FN}} \quad\text{(act if } \hat{p}\ge t^*\text{, calibrated } \hat{p}\text{)}\]</div>
-<p>Cost-optimal threshold derivation: expected cost of acting \((1-p)C_{FP}\\) vs not acting \(pC_{FN}\\); indifference at \(t^*\\). Requires calibrated probabilities and honest costs including friction, churn, fairness constraints.</p>
+<p>Cost-optimal threshold derivation: expected cost of acting \((1-p)C_{FP}\) vs not acting \(pC_{FN}\); indifference at \(t^*\). Requires calibrated probabilities and honest costs including friction, churn, fairness constraints.</p>
 <div class="math-display">\[\text{Net benefit}(t)=\frac{TP}{n}-\frac{FP}{n}\cdot\frac{t}{1-t}\]</div>
-<p>Decision-curve analysis net benefit at threshold probability \(t\\), encoding harm/benefit exchange rate \(t/(1-t)\\). Compare model vs treat-all/treat-none across plausible \(t\\) range.</p>
+<p>Decision-curve analysis net benefit at threshold probability \(t\), encoding harm/benefit exchange rate \(t/(1-t)\). Compare model vs treat-all/treat-none across plausible \(t\) range.</p>
 <div class="math-display">\[\text{Capacity: flag top } B \text{ by expected value } \hat{p}_i B_i-(1-\hat{p}_i)C_i\]</div>
-<p>With review budget \(B\\), rank by expected value (probability × stakes), not probability alone when stakes vary (transaction amount, customer value). Threshold becomes B-th value, floating with volume.</p>
+<p>With review budget \(B\), rank by expected value (probability × stakes), not probability alone when stakes vary (transaction amount, customer value). Threshold becomes B-th value, floating with volume.</p>
 <div class="math-display">\[\text{Bands: } \hat{p}&lt;t_1 \text{ auto-pass};\ t_1\le\hat{p}&lt;t_2 \text{ review};\ \hat{p}\ge t_2 \text{ auto-act}\]</div>
 <p>Three-zone policy: human review where uncertainty/value-of-information highest. Band widths set by review cost, error costs, automation risk tolerance.</p>
 <div class="math-display">\[\frac{\partial \text{Cost}}{\partial t}\Big|_{t^*}=0 \Rightarrow \text{flat optimum = robust threshold}\]</div>
 <p>Cost-curve curvature at optimum measures sensitivity. Flat optimum: threshold choice forgiving. Sharp: monitor prevalence/costs closely, smaller changes matter.</p>
 <h3 id="derivation-step-by-step-reasoning">Derivation / step-by-step reasoning</h3>
 <ol>
-<li>Derive t* from expected costs; extend with TP benefit/TN value terms: general form uses cost differences \((C_{FP}-C_{TN})/[(C_{FP}-C_{TN})+(C_{FN}-C_{TP})]\\).</li>
+<li>Derive t* from expected costs; extend with TP benefit/TN value terms: general form uses cost differences \((C_{FP}-C_{TN})/[(C_{FP}-C_{TN})+(C_{FN}-C_{TP})]\).</li>
 <li>Sweep threshold on validation, compute cost curve with bootstrap CI; choose optimum, check flatness and segment-level optima divergence.</li>
 <li>Capacity variant: sort by expected value descending, cumulative net value curve; optimal B where marginal value crosses review cost.</li>
-<li>Band policy: review zone where expected error cost exceeds review cost: \(\\min(pC_{FN},(1-p)C_{FP})&gt;C_{review}\\) defines band boundaries.</li>
+<li>Band policy: review zone where expected error cost exceeds review cost: \(\min(pC_{FN},(1-p)C_{FP})&gt;C_{review}\) defines band boundaries.</li>
 <li>Sensitivity: vary prevalence, costs ±50%, recompute t*; report range and decision stability; choose robust threshold under uncertainty (minimax regret if stakes high).</li>
 </ol>
 <p>Notice what the derivation buys you as a PM. It tells you which quantities are estimated from data, which are chosen by you (thresholds, costs, hyperparameters, label definitions), and which are assumptions you are silently making about the world. In model reviews, separate those three buckets explicitly: arguments about data are settled with diagnostics, arguments about choices are settled with costs and strategy, and arguments about assumptions are settled with experiments or monitoring. Conflating them is how teams talk past each other for weeks.</p>
@@ -607,9 +607,9 @@
 <h2 id="4-worked-numerical-example">4. Worked numerical example</h2>
 <p>Fraud review: FN cost USD 500 (fraud loss), FP cost USD 15 (review+friction), calibrated scores. Review capacity 1,000/day; volume 200,000/day, prevalence 0.3% (600 fraud/day).</p>
 <ol>
-<li>Cost-optimal \(t^*=15/(15+500)=2.9\\%\\). Flagging cases with ≥2.9% fraud probability is expected-value positive — far below naive 50%.</li>
+<li>Cost-optimal \(t^*=15/(15+500)=2.9\%\). Flagging cases with ≥2.9% fraud probability is expected-value positive — far below naive 50%.</li>
 <li>At t=2.9% suppose TPR 92%, FPR 1.2%: TP=552, FP=0.012×199,400≈2,393, flags≈2,945/day &gt; capacity 1,000. Capacity binds before cost optimum.</li>
-<li>Capacity policy: rank by expected value \(p\\times\\text{amount}\\) (stakes vary), review top 1,000. Effective threshold floats ~ where 1,000th case sits; precision@1000 and value captured reported daily.</li>
+<li>Capacity policy: rank by expected value \(p\times\text{amount}\) (stakes vary), review top 1,000. Effective threshold floats ~ where 1,000th case sits; precision@1000 and value captured reported daily.</li>
 <li>Band variant: auto-block p≥80% (precision high, review wasteful), review 2.9–80% by expected value within capacity, pass below. Automation rate and overturn rate monitored.</li>
 <li>Sensitivity: FN cost USD 250–1,000 → t* range 5.7%–1.5%. Capacity binds across range, so decision robust: invest in ranking quality/capacity, not threshold decimal.</li>
 </ol>
@@ -666,7 +666,7 @@ print("precision@1000:", y_val[topB].mean(), "fraud captured:", y_val[topB].sum(
 <p>Roll out in stages that generate evidence: shadow mode (score without acting, compare against current policy), canary (small traffic share, guardrails watched), then gradual ramp with pre-committed rollback triggers. At each stage, compare realised outcomes against the offline estimate and explain the gap before proceeding — the gap is where leakage, shift, workflow friction and user adaptation reveal themselves. Budget for the unglamorous assets that make this possible: decision logging with model version and inputs, label pipelines with maturity tracking, dashboards sliced by segment, and an owner for weekly quality review. Products fail less from weak algorithms than from missing feedback infrastructure, and that infrastructure is a PM deliverable as much as an engineering one.</p>
 <h2 id="9-interview-questions-with-model-answers">9. Interview questions with model answers</h2>
 <p><strong>Q1. Derive optimal threshold.</strong></p>
-<p>Indifference: \((1-p)C_{FP}=pC_{FN}\\) → \(t^*=C_{FP}/(C_{FP}+C_{FN})\\), calibrated p assumed.</p>
+<p>Indifference: \((1-p)C_{FP}=pC_{FN}\) → \(t^*=C_{FP}/(C_{FP}+C_{FN})\), calibrated p assumed.</p>
 <p><strong>Q2. Capacity binds below cost optimum. Policy?</strong></p>
 <p>Rank by expected value, review top B; effective threshold floats. Report precision@B and marginal value of extra capacity.</p>
 <p><strong>Q3. Why three bands?</strong></p>
@@ -688,7 +688,7 @@ print("precision@1000:", y_val[topB].mean(), "fraud captured:", y_val[topB].sum(
 <p><strong>Solution.</strong> 0.008−0.02×(0.1/0.9)=0.008−0.00222=0.00578.</p>
 <h2 id="11-cheat-sheet">11. Cheat sheet</h2>
 <div class='table-wrap'><table><thead><tr><th>Concept</th><th>Rule / formula</th></tr></thead><tbody>
-<tr><td>t*</td><td>\(C_{FP}/(C_{FP}+C_{FN})\\), calibrated scores</td></tr>
+<tr><td>t*</td><td>\(C_{FP}/(C_{FP}+C_{FN})\), calibrated scores</td></tr>
 <tr><td>Capacity</td><td>Top-B by expected value</td></tr>
 <tr><td>Bands</td><td>Auto / review / auto-act</td></tr>
 <tr><td>Net benefit</td><td>TP/n − FP/n·t/(1−t)</td></tr>

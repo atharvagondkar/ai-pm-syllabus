@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>ROC / PR Curves &amp; AUC — Complete Deep Dive</span></nav><article><h1 id="roc-pr-curves-auc-complete-deep-dive">ROC / PR Curves &amp; AUC — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>ROC / PR Curves &amp; AUC — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,617 words · ~13 min read</div><article><h1 id="roc-pr-curves-auc-complete-deep-dive">ROC / PR Curves &amp; AUC — Complete Deep Dive</h1>
 <p>ROC and precision–recall curves summarise a scorer across all thresholds; AUC compresses each curve to one number. ROC-AUC has a beautiful probabilistic meaning — probability a random positive outranks a random negative — and a dangerous blind spot: under rare positives it flatters models whose precision is unusable. PR-AUC (average precision) focuses on the positive class and exposes that weakness, at the cost of prevalence dependence. Expert practice reports both, inspects curves in the operating region that matters (low FPR for fraud, high recall for screening), and never lets a threshold-free metric substitute for threshold-and-cost decisions. This lesson derives AUC via Mann–Whitney, partial AUC, curve interpolation traps, and model comparison with confidence intervals.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -572,8 +572,8 @@
 <p>Partial AUC restricts to operationally relevant FPR range (e.g. ≤1% fraud). Models crossing curves: global AUC winner may lose in operating region.</p>
 <h3 id="derivation-step-by-step-reasoning">Derivation / step-by-step reasoning</h3>
 <ol>
-<li>AUC as integral \(\\int \\text{TPR}\\,d\\text{FPR}\\); empirical estimator counts concordant positive-negative pairs — Mann–Whitney U normalised.</li>
-<li>Gini coefficient in credit scoring: \(\\text{Gini}=2\\text{AUC}-1\\), rescaling random=0, perfect=1. Same information, industry dialect.</li>
+<li>AUC as integral \(\int \text{TPR}\\,d\text{FPR}\); empirical estimator counts concordant positive-negative pairs — Mann–Whitney U normalised.</li>
+<li>Gini coefficient in credit scoring: \(\text{Gini}=2\text{AUC}-1\), rescaling random=0, perfect=1. Same information, industry dialect.</li>
 <li>PR curve derivation from threshold sweep; precision non-monotone finite-sample; AP step interpolation avoids Davis–Goadrich trapezoidal optimism.</li>
 <li>Uncertainty: DeLong test / bootstrap for AUC differences on same test set (paired); unpaired CIs overstate difference uncertainty.</li>
 <li>Curve crossing: if ROC curves cross, neither dominates; choice depends operating region — partial AUC / cost curve decides.</li>
@@ -605,11 +605,11 @@
 <p><strong>Product implication.</strong> Translate AUC delta to money via cost curve at operating threshold before prioritising.</p>
 <p><strong>Watch out.</strong> Roadmap ordered by AUC points instead of expected value.</p>
 <h2 id="4-worked-numerical-example">4. Worked numerical example</h2>
-<p>Scores: positives \([0.9,0.7,0.4]\\), negatives \([0.8,0.3,0.2,0.1]\\). Prevalence in production 0.1%, model TPR 80% at FPR 1%.</p>
+<p>Scores: positives \([0.9,0.7,0.4]\), negatives \([0.8,0.3,0.2,0.1]\). Prevalence in production 0.1%, model TPR 80% at FPR 1%.</p>
 <ol>
-<li>Pairwise AUC: pairs \(3\\times4=12\\). Pos 0.9 beats 4 negatives; 0.7 beats 3 (loses 0.8); 0.4 beats 3. Concordant \(10/12=0.833\\) AUC. Gini \(=2(0.833)-1=0.667\\).</li>
-<li>Production precision at TPR/FPR point: \(\\frac{0.8\\times0.001}{0.8\\times0.001+0.01\\times0.999}=\\frac{0.0008}{0.01079}=7.4\\%\\). Respectable ranking, 13 alerts per true case.</li>
-<li>Halving FPR to 0.5% at same TPR: precision \(=0.0008/(0.0008+0.004995)=13.8\\%\\) — near double. Operating-region improvement worth more than global AUC point.</li>
+<li>Pairwise AUC: pairs \(3\times4=12\). Pos 0.9 beats 4 negatives; 0.7 beats 3 (loses 0.8); 0.4 beats 3. Concordant \(10/12=0.833\) AUC. Gini \(=2(0.833)-1=0.667\).</li>
+<li>Production precision at TPR/FPR point: \(\frac{0.8\times0.001}{0.8\times0.001+0.01\times0.999}=\frac{0.0008}{0.01079}=7.4\%\). Respectable ranking, 13 alerts per true case.</li>
+<li>Halving FPR to 0.5% at same TPR: precision \(=0.0008/(0.0008+0.004995)=13.8\%\) — near double. Operating-region improvement worth more than global AUC point.</li>
 <li>AP baseline at prevalence 0.001 is 0.001; model AP 0.15 would be 150x baseline yet look 'low' to ROC-trained intuition. Contextualise always.</li>
 </ol>
 <p><strong>Interpretation.</strong> AUC measures ranking; operations live at thresholds with prevalence. Report curve, operating region, precision@capacity and AP with prevalence — four numbers, no illusions.</p>

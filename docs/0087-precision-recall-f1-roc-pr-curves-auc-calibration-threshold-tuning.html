@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,8 +543,11 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Classification Metrics — Overview &amp; Map</span></nav><article><h1 id="classification-metrics-overview-map">Classification Metrics — Overview &amp; Map</h1>
-<p>Precision/recall/F1, ROC/PR curves and AUC, calibration, and threshold tuning are split into four dedicated deep dives, because each answers a different question: flag quality/coverage, ranking quality, probability honesty, and decision economics.</p>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Classification Metrics — Overview &amp; Map</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 1,924 words · ~10 min read</div><article><h1 id="classification-metrics-overview-map">Classification Metrics — Overview &amp; Map</h1>
+<p>Precision/recall/F1, ROC/PR curves and AUC, calibration, and threshold tuning are split into four dedicated deep dives, because each answers a different question: flag quality/coverage, ranking quality, probability honesty, and decision economics. This hub synthesises them into one evaluation discipline: a classifier has a family of trade-offs, and the PM chooses which one the business lives with, at what threshold and cost.</p>
+<h2 id="definition-and-intuition">Definition and intuition</h2>
+<p>A binary classifier assigns each example a score \(s(x) \in [0, 1]\), interpreted — sometimes correctly, sometimes not — as the probability of the positive class. A threshold \(\tau\) converts scores into decisions: predict positive when \(s(x) \geq \tau\). Everything in this topic flows from separating those two objects. The score expresses ranking and belief; the threshold expresses policy. Confusing them is the root of most metric arguments in product reviews: a data scientist reports AUC, a risk manager asks how many good customers will be declined, and both are right about different things.</p>
+<p>The intuition is a net cast for rare fish. Precision asks: of the fish in the net, how many are the ones we wanted? Recall asks: of all the wanted fish in the lake, how many did we catch? Widening the net (lowering \(\tau\)) catches more wanted fish and more junk; narrowing it does the reverse. Curves trace that trade-off over every possible net size. Calibration asks a different question: when the model says "30% chance of fraud", does fraud actually happen about 30% of the time? Threshold tuning then converts the trade-off into money, capacity and user experience: how many alerts can analysts review, what does a missed fraud cost versus a false decline, and where should the operating point sit?</p>
 <h2 id="the-map">The map</h2>
 <div class='table-wrap'><table><thead><tr><th>Sub-topic</th><th>Dedicated page</th><th>One-line essence</th></tr></thead><tbody>
 <tr><td>Precision, Recall &amp; F1</td><td><a href="0087a-precision-recall-f1.html">Precision, Recall &amp; F1</a></td><td>Counts, prevalence, F-beta vs costs</td></tr>
@@ -552,15 +555,64 @@
 <tr><td>Calibration</td><td><a href="0087c-calibration.html">Calibration</a></td><td>Reliability, ECE, Platt/isotonic/temperature</td></tr>
 <tr><td>Threshold Tuning &amp; Cost Curves</td><td><a href="0087d-threshold-tuning-and-cost-curves.html">Threshold Tuning &amp; Cost Curves</a></td><td>Cost/capacity/band policies</td></tr>
 </tbody></table></div>
+<h2 id="formal-theory-counts-curves-and-calibration">Formal theory: counts, curves and calibration</h2>
+<p><strong>The confusion matrix.</strong> At a fixed threshold, predictions split into true positives (TP), false positives (FP), true negatives (TN) and false negatives (FN). From these counts:</p>
+<div class="math-display">\[\text{Precision} = \frac{TP}{TP + FP}, \qquad \text{Recall} = \text{TPR} = \frac{TP}{TP + FN}, \qquad \text{FPR} = \frac{FP}{FP + TN}\]</div>
+<p>Precision is the trustworthiness of a flag; recall (true positive rate) is coverage of the positive class; the false positive rate is the share of negatives wrongly flagged. The F1 score is their harmonic mean, \(F_1 = \frac{2 \cdot P \cdot R}{P + R}\), and \(F_\beta\) generalises it to weight recall \(\beta\) times precision.</p>
+<p><strong>Prevalence dependence.</strong> Precision depends on prevalence \(\pi\) even when the model's TPR and FPR are fixed. By Bayes' rule,</p>
+<div class="math-display">\[\text{Precision} = \frac{\pi \cdot \text{TPR}}{\pi \cdot \text{TPR} + (1 - \pi) \cdot \text{FPR}}\]</div>
+<p>This single equation explains why a fraud model validated on an enriched sample with 10% fraud disappoints in production at 0.1% prevalence, and why precision numbers cannot be compared across products with different base rates.</p>
+<p><strong>ROC and PR curves.</strong> Sweeping \(\tau\) from 1 to 0 traces the ROC curve (TPR against FPR) and the precision–recall curve. ROC AUC has a clean probabilistic meaning: \(\text{AUC} = P(s(x^+) &gt; s(x^-))\), the probability that a random positive outranks a random negative. It is threshold-free and prevalence-independent, which makes it good for comparing ranking quality and dangerous as a launch criterion. The PR curve's area, summarised as Average Precision (AP), focuses on the positive class and its baseline is the prevalence \(\pi\) itself — an AP of 0.3 is excellent when \(\pi = 0.01\) and poor when \(\pi = 0.5\). For rare-event problems, PR behaviour in the operating region usually matters more than global ROC AUC, because two models with identical AUC can differ sharply at the low FPR where the product must live.</p>
+<p><strong>Calibration.</strong> A model is calibrated when \(P(y = 1 \mid s(x) = p) = p\) for all \(p\). Reliability diagrams plot predicted probability against observed frequency in bins; Expected Calibration Error summarises the gap, \(\text{ECE} = \sum_b \frac{|B_b|}{n} \, |\text{acc}(B_b) - \text{conf}(B_b)|\). Recalibration methods — Platt scaling (a logistic map on scores), isotonic regression (a monotone step function) and temperature scaling (dividing logits by a learned \(T\)) — fix probability honesty without changing ranking, hence without changing AUC. Calibration is what licenses using scores as probabilities in expected-value decisions: pricing, provisioning, and threshold-by-cost arithmetic all silently assume it.</p>
+<p><strong>Threshold as economics.</strong> Given cost \(C_{FP}\) for a false positive and \(C_{FN}\) for a false negative, expected cost at threshold \(\tau\) is \(C(\tau) = C_{FP} \cdot FP(\tau) + C_{FN} \cdot FN(\tau)\), minimised where the marginal trade-off matches the cost ratio. With calibrated probabilities, the optimal rule for an individual case is to flag when \(p \cdot C_{FN} &gt; (1 - p) \cdot C_{FP}\), i.e. when \(p &gt; \frac{C_{FP}}{C_{FP} + C_{FN}}\).</p>
+<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
+<p>Consider a hypothetical card-fraud model scoring 1,000,000 transactions per day with fraud prevalence \(\pi = 0.1\%\), so there are 1,000 frauds and 999,000 genuine transactions daily. At a chosen threshold the model achieves recall 80% and FPR 0.1%. Then \(TP = 0.8 \times 1{,}000 = 800\), \(FN = 200\), \(FP = 0.001 \times 999{,}000 = 999\), and precision is \(\frac{800}{800 + 999} \approx 44.5\%\). F1 is \(\frac{2 \times 0.445 \times 0.8}{0.445 + 0.8} \approx 0.572\). Note how a "0.1% false positive rate" still produces more false alarms than true catches, purely because genuine transactions outnumber fraud a thousand to one — the prevalence equation in action.</p>
+<p>Now attach hypothetical costs: a missed fraud costs $120 on average, a false decline costs $3 in lost margin and support. Daily expected cost is $200 \times $120 + 999 \times $3 = $24{,}000 + $2{,}997 = $26{,}997$. Lower the threshold so recall rises to 90% but FPR rises to 0.3%: $TP = 900\(,\)FN = 100\(,\)FP = 2{,}997$, precision falls to $\frac{900}{900 + 2{,}997} \approx 23.1\%$, and cost becomes $100 \times $120 + 2{,}997 \times $3 = $12{,}000 + $8{,}991 = $20{,}991$. The lower-precision operating point is cheaper by about $6,000 per day, because missed fraud is forty times costlier than a false decline. The calibrated-probability rule agrees: flag when \(p &gt; \frac{3}{3 + 120} \approx 2.4\%\), a far lower bar than the intuitive 50%. If instead false declines cost $30 — say, premium customers who churn — the optimal bar rises to \(\frac{30}{150} = 20\%\) and the tighter threshold wins. Same model, same AUC, opposite policy: that is why threshold tuning belongs to product and risk, not to the modelling notebook.</p>
+<h2 id="comparison-which-metric-answers-which-question">Comparison: which metric answers which question</h2>
+<div class='table-wrap'><table><thead><tr><th>Metric</th><th>Question it answers</th><th>Threshold needed?</th><th>Prevalence-sensitive?</th><th>Watch out for</th></tr></thead><tbody>
+<tr><td>Accuracy</td><td>Overall correctness</td><td>Yes</td><td>Heavily</td><td>Useless under class imbalance</td></tr>
+<tr><td>Precision</td><td>Can we trust a flag?</td><td>Yes</td><td>Yes</td><td>Collapses as prevalence falls</td></tr>
+<tr><td>Recall / TPR</td><td>How much do we catch?</td><td>Yes</td><td>No</td><td>Trivially 100% by flagging everything</td></tr>
+<tr><td>F1 / F-beta</td><td>Single-number P–R balance</td><td>Yes</td><td>Yes</td><td>Hides the cost assumption</td></tr>
+<tr><td>ROC AUC</td><td>Ranking quality overall</td><td>No</td><td>No</td><td>Ignores operating region and calibration</td></tr>
+<tr><td>AP / PR AUC</td><td>Ranking quality for positives</td><td>No</td><td>Baseline = prevalence</td><td>Compare only at same prevalence</td></tr>
+<tr><td>ECE / Brier</td><td>Are probabilities honest?</td><td>No</td><td>Partly</td><td>Good calibration with poor ranking is useless</td></tr>
+<tr><td>Expected cost</td><td>What will policy cost us?</td><td>Yes</td><td>Yes</td><td>Needs credible \(C_{FP}\) and \(C_{FN}\)</td></tr>
+</tbody></table></div>
 <h2 id="how-to-choose-and-sequence">How to choose and sequence</h2>
-<p>Report curves plus operating point: precision/recall at threshold, AP with prevalence, calibration by segment, cost curve and capacity. No single metric certifies a classifier.</p>
+<p>Report curves plus operating point: precision/recall at threshold, AP with prevalence, calibration by segment, cost curve and capacity. No single metric certifies a classifier. A sound evaluation sequence runs as follows. First, establish ranking quality with PR curves and AP against the prevalence baseline, plus ROC AUC for comparability. Second, check calibration overall and by segment — channel, geography, customer tier — because a model calibrated on average can be badly wrong for the segment where money concentrates. Third, choose the threshold from the cost curve and capacity constraint, not from F1 maximisation, and sanity-check the implied alert volume against operations staffing. Fourth, validate on a time-based holdout, since random splits leak future behaviour into training and flatter every metric above.</p>
+<h2 id="failure-modes">Failure modes</h2>
+<ul>
+<li><strong>Accuracy theatre:</strong> reporting 99.9% accuracy on a 0.1%-prevalence problem. Defence: always state prevalence and the trivial-baseline performance beside any metric.</li>
+<li><strong>AUC as launch gate:</strong> high AUC with terrible precision at the feasible FPR, or with miscalibrated scores feeding expected-value logic. Defence: partial AUC, precision at operating point, calibration plots.</li>
+<li><strong>Threshold copied from defaults:</strong> shipping \(\tau = 0.5\) because the library did. Defence: derive \(\tau\) from \(C_{FP}\), \(C_{FN}\) and review capacity; revisit as costs move.</li>
+<li><strong>Enriched-sample validation:</strong> evaluating on oversampled positives, then discovering production precision via customer complaints. Defence: evaluate at natural prevalence or reweight with the Bayes formula.</li>
+<li><strong>Segment blindness:</strong> aggregate metrics hide a failing channel, region or demographic, creating both losses and fairness exposure. Defence: slice every headline metric; set per-slice floors.</li>
+<li><strong>Label delay and leakage:</strong> fraud labels arrive via chargebacks weeks later, and features may encode the outcome. Defence: time-based splits, matured-label evaluation windows, leakage review.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>1. Why can precision collapse in production while AUC stays high?</strong> Precision depends on prevalence; AUC does not. If production prevalence is far lower than in validation, the same TPR and FPR produce far more false positives per true positive, per the Bayes expression for precision.</p>
+<p><strong>2. ROC or PR curve for fraud detection?</strong> PR, primarily: with rare positives, ROC's FPR denominator is huge, so large absolute numbers of false alarms look like tiny FPR movements. PR exposes the alert-quality trade-off directly, and AP should be reported against the prevalence baseline.</p>
+<p><strong>3. Does recalibration change AUC?</strong> No — Platt, isotonic and temperature scaling are monotone transforms, so ranking and AUC are unchanged. They change whether scores can be trusted as probabilities, which matters for cost-based thresholds and provisioning.</p>
+<p><strong>4. How do you pick a threshold with an analyst capacity of 500 reviews a day?</strong> Rank by score, flag the top 500, and optimise precision@500 and recall@500; then check whether the marginal alert at rank 500 still has positive expected value. Capacity, not F1, sets the operating point.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Score = ranking and belief; threshold = policy. Evaluate both, separately.</li>
+<li>Precision \(= TP/(TP+FP)\); recall \(= TP/(TP+FN)\); F1 is their harmonic mean with an implicit cost assumption.</li>
+<li>Precision depends on prevalence: \(\frac{\pi \cdot \text{TPR}}{\pi \cdot \text{TPR} + (1-\pi)\cdot\text{FPR}}\); always report \(\pi\).</li>
+<li>ROC AUC \(= P(s^+ &gt; s^-)\): threshold-free ranking quality, silent on calibration and operating region.</li>
+<li>AP baseline equals prevalence; prefer PR analysis for rare positives.</li>
+<li>Calibration: \(P(y=1 \mid s=p) = p\); check reliability/ECE by segment; fix with Platt, isotonic or temperature scaling.</li>
+<li>Optimal flag rule with calibrated \(p\): flag when \(p &gt; C_{FP}/(C_{FP} + C_{FN})\); respect review capacity with precision@k.</li>
+<li>No single metric certifies a classifier: report curve, operating point, calibration, cost and capacity together.</li>
+</ul>
 <h2 id="sources">Sources</h2>
 <ul>
 <li>Hastie et al., Elements of Statistical Learning: <a href="https://hastie.su.domains/ElemStatLearn/">https://hastie.su.domains/ElemStatLearn/</a></li>
 <li>scikit-learn model evaluation: <a href="https://scikit-learn.org/stable/modules/model_evaluation.html">https://scikit-learn.org/stable/modules/model_evaluation.html</a></li>
 </ul></article><nav class='pager'><a href='0086-labels-and-label-delay-quality.html'>&larr; Labels, Label Delay &amp; Label Quality — Complete Deep Dive</a><a class='next' href='0087a-precision-recall-f1.html'>Precision, Recall &amp; F1 — Complete Deep Dive &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#the-map'>The map</a><a class='toc-2' href='#how-to-choose-and-sequence'>How to choose and sequence</a><a class='toc-2' href='#sources'>Sources</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition-and-intuition'>Definition and intuition</a><a class='toc-2' href='#the-map'>The map</a><a class='toc-2' href='#formal-theory-counts-curves-and-calibration'>Formal theory: counts, curves and calibration</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparison-which-metric-answers-which-question'>Comparison: which metric answers which question</a><a class='toc-2' href='#how-to-choose-and-sequence'>How to choose and sequence</a><a class='toc-2' href='#failure-modes'>Failure modes</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#sources'>Sources</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

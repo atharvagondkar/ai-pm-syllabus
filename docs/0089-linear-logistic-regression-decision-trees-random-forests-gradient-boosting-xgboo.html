@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,8 +543,9 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Classical ML Algorithms — Overview &amp; Map</span></nav><article><h1 id="classical-ml-algorithms-overview-map">Classical ML Algorithms — Overview &amp; Map</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Classical ML Algorithms — Overview &amp; Map</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 1,914 words · ~10 min read</div><article><h1 id="classical-ml-algorithms-overview-map">Classical ML Algorithms — Overview &amp; Map</h1>
 <blockquote>B1. AI/ML foundations [P0/L2] — each algorithm now has its own dedicated deep-dive page. Start here for the map, then study each page to mastery.</blockquote>
+<p>Classical ML still runs much of production fintech: credit scoring, fraud detection, churn, pricing and risk models are overwhelmingly built from linear/logistic regression and tree ensembles on tabular data. This hub synthesises the family — what each algorithm assumes, how it is trained, where it wins, and how an AI PM should choose among them under accuracy, interpretability, latency and governance constraints.</p>
 <h2 id="the-map">The map</h2>
 <div class='table-wrap'><table><thead><tr><th>Algorithm</th><th>Dedicated page</th><th>One-line essence</th></tr></thead><tbody>
 <tr><td>Linear regression</td><td><a href="0089a-linear-regression.html">Linear Regression</a></td><td>Weighted sum fit by least squares</td></tr>
@@ -555,16 +556,89 @@
 <tr><td>XGBoost</td><td><a href="0089f-xgboost.html">XGBoost</a></td><td>Second-order regularised boosting</td></tr>
 <tr><td>LightGBM</td><td><a href="0089g-lightgbm.html">LightGBM</a></td><td>Leaf-wise, GOSS + EFB efficiency</td></tr>
 </tbody></table></div>
+<h2 id="definitions-two-families">Definitions: two families</h2>
+<p><strong>Linear models</strong> compute a weighted sum of features. Linear regression predicts a continuous outcome directly; logistic regression passes the sum through a sigmoid to produce a probability. Each coefficient has a direct interpretation: the change in prediction, or in log-odds, per unit change in that feature, holding others fixed. That interpretability is why regulators and risk teams still favour them for credit decisions.</p>
+<p><strong>Tree-based models</strong> recursively split the feature space with if–then rules, predicting a constant in each leaf. A single decision tree is readable but unstable. Random forests average many trees trained on bootstrap samples with randomised feature subsets, trading readability for robustness. Gradient boosting builds trees sequentially, each correcting the current ensemble's errors; XGBoost and LightGBM are highly optimised, regularised implementations that dominate tabular competitions and many production systems.</p>
+<h2 id="intuition-planes-versus-partitions">Intuition: planes versus partitions</h2>
+<p>A linear model draws one global plane (or boundary) through the data: every feature contributes additively and monotonically, everywhere. If the true pattern is "risk rises with utilisation, more so for thin-file customers", a plain linear model cannot express that interaction unless you engineer the product term yourself.</p>
+<p>A tree partitions space into rectangles: "utilisation above 80% AND income below ₹40,000 AND two recent enquiries" is a leaf with its own risk estimate. Interactions and thresholds come free, and feature scaling is irrelevant, but smooth trends are approximated by steps, extrapolation beyond observed ranges is impossible, and small data changes can reshape the tree.</p>
+<p>Ensembles fix single-tree variance in two opposite ways. Random forests reduce variance by averaging many roughly independent, deep trees. Boosting reduces bias by adding many shallow trees that each fix residual errors, at the risk of overfitting if iterations, depth and learning rate are not controlled.</p>
+<h2 id="formal-theory">Formal theory</h2>
+<h3 id="linear-and-logistic-regression">Linear and logistic regression</h3>
+<p>Linear regression predicts \(\hat{y} = \beta_0 + \sum_{j=1}^{p} \beta_j x_j\) and is fit by least squares:</p>
+<div class="math-display">\[\hat{\beta} = \arg\min_{\beta} \sum_{i=1}^{n} (y_i - x_i^\top \beta)^2 + \lambda \|\beta\|^2\]</div>
+<p>where the ridge term \(\lambda \|\beta\|^2\) shrinks coefficients to control variance; LASSO replaces it with \(\lambda \|\beta\|_1\) to force some coefficients to exactly zero, performing feature selection. Logistic regression models log-odds as linear,</p>
+<div class="math-display">\[p(y=1 \mid x) = \sigma(\beta_0 + \beta^\top x), \qquad \sigma(z) = \frac{1}{1 + e^{-z}}\]</div>
+<p>and is fit by minimising cross-entropy. A coefficient \(\beta_j = 0.4\) means a one-unit increase in \(x_j\) multiplies the odds by \(e^{0.4} \approx 1.49\), other features held fixed — the basis of scorecards and adverse-action reason codes.</p>
+<h3 id="trees-forests-and-boosting">Trees, forests and boosting</h3>
+<p>A regression tree chooses splits minimising weighted within-node variance; a classification tree minimises impurity such as Gini, \(G = 1 - \sum_k \hat{p}_k^2\), or entropy. Depth, minimum leaf size and pruning control complexity.</p>
+<p>Random forest prediction averages \(B\) trees, \(\hat{f}(x) = \frac{1}{B}\sum_{b=1}^{B} T_b(x)\). If individual trees have variance \(\sigma^2\) and pairwise correlation \(\rho\), the average has variance \(\rho\sigma^2 + \frac{1-\rho}{B}\sigma^2\): averaging removes the uncorrelated part, and random feature subsets exist precisely to lower \(\rho\).</p>
+<p>Gradient boosting builds an additive model \(F_M(x) = F_0(x) + \sum_{m=1}^{M} \nu \, h_m(x)\), where each tree \(h_m\) fits the negative gradient of the loss (residuals, for squared error) and \(\nu\) is a shrinkage learning rate. XGBoost uses a second-order approximation with explicit regularisation on leaf count and weights:</p>
+<div class="math-display">\[\mathcal{L}^{(t)} \approx \sum_i \left[g_i f_t(x_i) + \tfrac{1}{2} h_i f_t(x_i)^2\right] + \gamma T + \tfrac{1}{2}\lambda \sum_{j=1}^{T} w_j^2\]</div>
+<p>where \(g_i, h_i\) are gradient and Hessian, \(T\) is the number of leaves and \(w_j\) leaf weights. LightGBM grows trees leaf-wise (splitting the leaf with largest gain), and speeds training with gradient-based one-side sampling (GOSS) and exclusive feature bundling (EFB), suiting large datasets.</p>
+<h2 id="worked-example-hypothetical-credit-default-model-choice">Worked example (hypothetical): credit default model choice</h2>
+<p><em>All numbers in this section are hypothetical and illustrative.</em></p>
+<p>A lender scores 200,000 applicants monthly; 4% default, average loss per default ₹60,000, margin per good loan ₹4,000. Approving everyone loses \(200{,}000 \times 0.04 \times 60{,}000 = ₹480\) million to defaults while earning \(192{,}000 \times 4{,}000 = ₹768\) million margin.</p>
+<p>Three candidate models, evaluated on a time-based holdout at a threshold rejecting the riskiest 10% (20,000 applicants):</p>
+<ul>
+<li><strong>Logistic regression</strong> catches 38% of defaults in the rejected decile: rejected defaults \(= 0.38 \times 8{,}000 = 3{,}040\), avoiding \(3{,}040 \times 60{,}000 = ₹182.4\) million loss. Rejected good applicants \(= 20{,}000 - 3{,}040 = 16{,}960\), forfeiting \(16{,}960 \times 4{,}000 = ₹67.84\) million margin. Net gain versus approve-all: \(182.4 - 67.84 = ₹114.56\) million.</li>
+<li><strong>Random forest</strong> catches 42%: avoided loss \(= 3{,}360 \times 60{,}000 = ₹201.6\) million; forfeited margin \(= 16{,}640 \times 4{,}000 = ₹66.56\) million; net ₹135.04 million.</li>
+<li><strong>LightGBM</strong> catches 46%: avoided loss \(= 3{,}680 \times 60{,}000 = ₹220.8\) million; forfeited margin \(= 16{,}320 \times 4{,}000 = ₹65.28\) million; net ₹155.52 million.</li>
+</ul>
+<p>LightGBM earns about ₹41 million monthly more than logistic regression in this illustration — but the PM decision is not automatic. If regulation or partner banks require reason codes and monotonic, auditable scorecards, logistic regression (or a constrained, explainable boosting setup with SHAP-based reasons validated for fidelity) may be mandatory. Calibration also matters: if predicted probabilities set pricing or provisions, check calibration curves, not just ranking lift. And the threshold itself is a policy choice — rejecting 10% was assumed; the profit-maximising cutoff depends on the margin-to-loss ratio, here \(4{,}000 : 60{,}000\), implying approval is worthwhile while \(p(\text{default}) &lt; \frac{4{,}000}{4{,}000 + 60{,}000} \approx 6.25\%\), if probabilities are calibrated.</p>
+<h2 id="comparison">Comparison</h2>
+<div class='table-wrap'><table><thead><tr><th>Algorithm</th><th>Strengths</th><th>Weaknesses</th><th>Best fit</th></tr></thead><tbody>
+<tr><td>Linear regression</td><td>Interpretable, fast, extrapolates</td><td>Additive only, outlier-sensitive</td><td>Continuous outcomes, baselines</td></tr>
+<tr><td>Logistic regression</td><td>Calibrated-ish probabilities, scorecards, reason codes</td><td>Linear boundary, needs feature engineering</td><td>Credit, churn, regulated classification</td></tr>
+<tr><td>Decision tree</td><td>Readable rules, handles interactions</td><td>High variance, step predictions</td><td>Rules extraction, small problems</td></tr>
+<tr><td>Random forest</td><td>Robust, little tuning, handles noise</td><td>Large, slower, weaker extrapolation, less interpretable</td><td>Tabular default when tuning time is scarce</td></tr>
+<tr><td>Gradient boosting</td><td>High tabular accuracy</td><td>Tuning-sensitive, overfits without care</td><td>Accuracy-critical tabular tasks</td></tr>
+<tr><td>XGBoost</td><td>Regularised, second-order, mature</td><td>Slower on very large data</td><td>Tabular accuracy with governance controls</td></tr>
+<tr><td>LightGBM</td><td>Fast, leaf-wise, large data</td><td>Can overfit small data, depth control needed</td><td>Large-scale tabular, frequent retraining</td></tr>
+</tbody></table></div>
 <h2 id="how-to-choose">How to choose</h2>
 <p>Start with logistic regression as the interpretable baseline for classification and linear regression for continuous outcomes. Move to gradient boosting (XGBoost/LightGBM) for tabular data when accuracy matters and you can afford tuning plus monitoring. Use random forests when you want strong out-of-box performance with less tuning sensitivity. Every choice is a trade-off among accuracy, interpretability, latency, calibration, and maintenance cost — each dedicated page derives the maths, works a numerical example, and gives interview answers.</p>
+<p>Add three PM checks to that sequence. First, data shape: classical methods shine on tabular, structured features; raw text, image or sequence data usually needs learned representations first, after which a classical head may still win. Second, constraints: latency budgets, model size on device, retraining frequency, and explainability duties to regulators, partners and customers. Third, lifecycle: who monitors drift, recalibrates, and owns rollback when the champion model degrades? A simpler model the team can govern beats a marginally better model nobody can explain or maintain.</p>
+<p>Always benchmark on a time-based split with business-metric evaluation at the operating threshold, and keep the simple baseline in production shadow so degradation of the complex model is detectable.</p>
+<h2 id="failure-modes">Failure modes</h2>
+<ul>
+<li><strong>Leakage.</strong> Features unavailable at decision time (future repayment behaviour, post-approval data) inflate every algorithm's offline score equally and fail identically live.</li>
+<li><strong>Uncalibrated scores used as probabilities.</strong> Boosted trees rank well but their raw outputs often need Platt or isotonic calibration before pricing, provisioning or threshold economics.</li>
+<li><strong>Overfitting by tuning.</strong> Searching hundreds of hyperparameter combinations against one validation set quietly overfits it; use nested or time-based validation and a final untouched test.</li>
+<li><strong>Extrapolation blindness.</strong> Trees cannot predict beyond observed target ranges — dangerous for growth, pricing and risk under regime change, where linear trends may be safer.</li>
+<li><strong>Instability and fairness.</strong> Small data changes flip tree structures; proxy features can encode protected attributes in any family. Audit outcomes by segment, not just overall AUC.</li>
+<li><strong>Class imbalance mishandling.</strong> Resampling or class weights change effective priors and break calibration; correct thresholds and probabilities afterwards.</li>
+<li><strong>Drift without monitoring.</strong> Fraud adversaries and macro shifts move feature distributions; monitor input drift, score drift and realised outcomes by cohort.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>1. Why does logistic regression persist in credit when boosting is more accurate?</strong></p>
+<p>Interpretability, monotonic scorecards, reason codes, stability and regulatory acceptance. The accuracy gap must be weighed against governance, audit and customer-explanation requirements — and quantified in money, as in the worked example.</p>
+<p><strong>2. Random forest versus gradient boosting — bias or variance?</strong></p>
+<p>Forests mainly cut variance by averaging decorrelated deep trees. Boosting mainly cuts bias by sequentially fitting residuals with shallow trees, controlled by learning rate, depth and early stopping.</p>
+<p><strong>3. When do trees beat linear models, and vice versa?</strong></p>
+<p>Trees win with interactions, thresholds, mixed feature types and unscaled tabular data. Linear models win with smooth additive effects, small data, extrapolation needs, and strict interpretability.</p>
+<p><strong>4. XGBoost versus LightGBM in production?</strong></p>
+<p>LightGBM is typically faster and strong on large data via leaf-wise growth, GOSS and EFB; XGBoost is mature and regularised, sometimes steadier on smaller data. Benchmark both on your data, latency and retraining cadence rather than choosing by reputation.</p>
+<p><strong>5. Your boosting model's AUC rose but profit fell. What happened?</strong></p>
+<p>Possibly calibration worsened, the threshold was not re-optimised, the gain concentrated outside the operating region, or segment mix shifted. Evaluate business value at the deployed threshold, by cohort, on time-based data.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Linear/logistic: weighted sums; coefficients interpretable; engineer interactions yourself.</li>
+<li>Trees: recursive partitions; interactions free; no extrapolation; unstable alone.</li>
+<li>Forest = average decorrelated trees (variance down). Boosting = sequential residual correction (bias down).</li>
+<li>XGBoost: second-order, regularised. LightGBM: leaf-wise, GOSS + EFB, fast at scale.</li>
+<li>Choose by data shape, interpretability duties, calibration needs, latency and governance — benchmarked in business units at the operating threshold.</li>
+</ul>
 <h2 id="sources">Sources</h2>
 <ul>
 <li><a href="https://hastie.su.domains/ElemStatLearn/">The Elements of Statistical Learning</a></li>
 <li><a href="https://www.statlearning.com/">An Introduction to Statistical Learning</a></li>
 <li><a href="https://scikit-learn.org/stable/">scikit-learn documentation</a></li>
+<li>Chen &amp; Guestrin, XGBoost: <a href="https://arxiv.org/abs/1603.02754">https://arxiv.org/abs/1603.02754</a></li>
+<li>LightGBM documentation: <a href="https://lightgbm.readthedocs.io/en/stable/">https://lightgbm.readthedocs.io/en/stable/</a></li>
 </ul></article><nav class='pager'><a href='0088-confusion-matrices-in-fraud-credit-terms.html'>&larr; Confusion Matrices in Fraud &amp; Credit Terms — Complete Deep Dive</a><a class='next' href='0089a-linear-regression.html'>Linear Regression — Complete Deep Dive &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#the-map'>The map</a><a class='toc-2' href='#how-to-choose'>How to choose</a><a class='toc-2' href='#sources'>Sources</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#the-map'>The map</a><a class='toc-2' href='#definitions-two-families'>Definitions: two families</a><a class='toc-2' href='#intuition-planes-versus-partitions'>Intuition: planes versus partitions</a><a class='toc-2' href='#formal-theory'>Formal theory</a><a class='toc-3' href='#linear-and-logistic-regression'>Linear and logistic regression</a><a class='toc-3' href='#trees-forests-and-boosting'>Trees, forests and boosting</a><a class='toc-2' href='#worked-example-hypothetical-credit-default-model-choice'>Worked example (hypothetical): credit default model choice</a><a class='toc-2' href='#comparison'>Comparison</a><a class='toc-2' href='#how-to-choose'>How to choose</a><a class='toc-2' href='#failure-modes'>Failure modes</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#sources'>Sources</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

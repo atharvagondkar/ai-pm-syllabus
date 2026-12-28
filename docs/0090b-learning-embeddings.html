@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Learning Embeddings — Complete Deep Dive</span></nav><article><h1 id="learning-embeddings-complete-deep-dive">Learning Embeddings — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Learning Embeddings — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,623 words · ~13 min read</div><article><h1 id="learning-embeddings-complete-deep-dive">Learning Embeddings — Complete Deep Dive</h1>
 <p>Embeddings are learned by optimising an objective that pulls related things together and pushes unrelated apart: word2vec predicts context, matrix factorisation reconstructs interactions, contrastive learning matches views, sentence encoders align paraphrases, LLM embeddings distill contextual representations. Understanding the objective predicts the geometry's strengths, biases and failure modes — and the data needed to train or fine-tune embeddings for your domain. This lesson derives skip-gram/negative sampling, matrix factorisation, InfoNCE contrastive loss, hard-negative mining, fine-tuning vs off-the-shelf selection, and embedding lifecycle governance. Companion lesson 0090a covered geometry; lesson 0098 traces word-to-contextual evolution.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -565,14 +565,14 @@
 <div class="math-display">\[\min_{U,V}\sum_{(i,j)\in\Omega}(r_{ij}-u_i^\top v_j)^2+\lambda(\|U\|^2+\|V\|^2)\]</div>
 <p>Matrix factorisation for recommenders: user/item embeddings reconstruct observed ratings/interactions; implicit-feedback variants weight confidence. Cold items/users have no vector — content hybrid needed.</p>
 <div class="math-display">\[\mathcal{L}_{\text{InfoNCE}}=-\log\frac{\exp(\mathrm{sim}(z,z^+)/\tau)}{\sum_j\exp(\mathrm{sim}(z,z_j)/\tau)}\]</div>
-<p>Contrastive loss with temperature \(\\tau\\): positive pair vs in-batch negatives. Small \(\\tau\\) sharpens focus on hard negatives; batch size/negative quality drive representation quality.</p>
+<p>Contrastive loss with temperature \(\tau\): positive pair vs in-batch negatives. Small \(\tau\) sharpens focus on hard negatives; batch size/negative quality drive representation quality.</p>
 <div class="math-display">\[P(\text{relevant}\mid q,d)=\sigma(u_q^\top v_d + b)\]</div>
 <p>Dual-encoder retrieval training: query/document towers, dot-product scoring, binary/cross-entropy or contrastive loss with mined hard negatives from BM25/previous model.</p>
 <div class="math-display">\[\text{Triplet: } \max(0,\ d(a,p)-d(a,n)+m)\]</div>
-<p>Triplet loss with margin \(m\\): anchor closer to positive than negative by margin. Face recognition, metric learning; mining strategy (semi-hard) determines success.</p>
+<p>Triplet loss with margin \(m\): anchor closer to positive than negative by margin. Face recognition, metric learning; mining strategy (semi-hard) determines success.</p>
 <h3 id="derivation-step-by-step-reasoning">Derivation / step-by-step reasoning</h3>
 <ol>
-<li>SGNS derivation: logistic classification of real vs noise pairs; optimum \(u_w^\\top v_c=\\text{PMI}(w,c)-\\log K\\) — embeddings factorise pointwise mutual information.</li>
+<li>SGNS derivation: logistic classification of real vs noise pairs; optimum \(u_w^\top v_c=\text{PMI}(w,c)-\log K\) — embeddings factorise pointwise mutual information.</li>
 <li>MF alternating least squares: fix items solve users (ridge regression), fix users solve items; SGD variant for implicit feedback (ALS-WR).</li>
 <li>InfoNCE as mutual-information lower bound / N-way classification; gradient weights negatives by softmax probability — hard negatives dominate automatically.</li>
 <li>Hard-negative mining loop: retrieve with current model/BM25, label non-relevant top results as negatives, retrain — iterative sharpening, watch false negatives.</li>
@@ -607,7 +607,7 @@
 <h2 id="4-worked-numerical-example">4. Worked numerical example</h2>
 <p>Dual-encoder fine-tune: 50,000 query–document positive pairs, in-batch negatives batch 128, temperature 0.05. Similarities: positive cosine 0.80, hardest negative 0.75, typical negative 0.20.</p>
 <ol>
-<li>Logits sim/τ: positive 16, hard negative 15, typical 4. Softmax denominator dominated by positive+hard negative: \(e^{16}\\) vs \(e^{15}\\) ratio e≈2.72; loss \(\\approx-\\log(2.72/3.72)=0.313\\). Gradient focuses on separating hard negative — desired.</li>
+<li>Logits sim/τ: positive 16, hard negative 15, typical 4. Softmax denominator dominated by positive+hard negative: \(e^{16}\) vs \(e^{15}\) ratio e≈2.72; loss \(\approx-\log(2.72/3.72)=0.313\). Gradient focuses on separating hard negative — desired.</li>
 <li>Temperature 0.5 instead: logits 1.6, 1.5, 0.4; softmax softer, loss higher, gradient spread across easy negatives — less fine discrimination.</li>
 <li>Batch 128 gives 127 in-batch negatives per query free; hard-negative mining adds retrieved-but-irrelevant documents batch may miss.</li>
 <li>Evaluation: judged 500 queries recall@10 pretrained 0.62 → fine-tuned 0.74; check segment/language slices and general-query regression before shipping; re-embed corpus cost priced.</li>

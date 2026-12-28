@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Precision, Recall &amp; F1 — Complete Deep Dive</span></nav><article><h1 id="precision-recall-f1-complete-deep-dive">Precision, Recall &amp; F1 — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Precision, Recall &amp; F1 — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 1,907 words · ~10 min read</div><article><h1 id="precision-recall-f1-complete-deep-dive">Precision, Recall &amp; F1 — Complete Deep Dive</h1>
 <p>Precision asks: of the cases we flagged, how many were real? Recall asks: of the real cases, how many did we catch? F1 balances them harmonically. These three numbers, derived from the confusion matrix, govern every alert queue, screening programme and retrieval system — yet they are routinely misread because both depend on threshold and prevalence, and F1's equal weighting rarely matches business costs. This lesson derives the metrics, the precision–recall trade-off curve, F-beta generalisation, micro/macro averaging for multi-class, and the base-rate arithmetic that explains why excellent models produce mostly false alarms in rare-event domains. Companion lessons cover ROC/PR curves and calibration; here: counts, costs and threshold choice.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -561,11 +561,11 @@
 <p><em>Figure 1: The working flow for precision, recall and F1 — Confusion counts → Precision &amp; recall → Threshold trade-off → Cost-optimal point. Keep this chain in mind: most production failures are a break in one link, not a mysterious property of the model.</em></p>
 <h2 id="2-formal-core-and-derivations">2. Formal core and derivations</h2>
 <div class="math-display">\[\text{Precision}=\frac{TP}{TP+FP}, \qquad \text{Recall}=\frac{TP}{TP+FN}=\text{TPR}\]</div>
-<p>Precision conditions on predicted positive; recall on actual positive. Specificity \(=TN/(TN+FP)\\), FPR \(=1-\\)specificity condition on actual negative.</p>
+<p>Precision conditions on predicted positive; recall on actual positive. Specificity \(=TN/(TN+FP)\), FPR \(=1-\)specificity condition on actual negative.</p>
 <div class="math-display">\[F_1=\frac{2PR}{P+R}=\frac{2TP}{2TP+FP+FN}, \qquad F_\beta=\frac{(1+\beta^2)PR}{\beta^2 P+R}\]</div>
-<p>F1 harmonic mean punishes imbalance; count form shows FP and FN weighted equally. \(F_\\beta\\) with \(\\beta&gt;1\\) weights recall more (screening), \(\\beta&lt;1\\) precision more (auto-action).</p>
+<p>F1 harmonic mean punishes imbalance; count form shows FP and FN weighted equally. \(F_\beta\) with \(\beta&gt;1\) weights recall more (screening), \(\beta&lt;1\) precision more (auto-action).</p>
 <div class="math-display">\[\text{Precision}=\frac{\text{TPR}\cdot\pi}{\text{TPR}\cdot\pi+\text{FPR}\cdot(1-\pi)}\]</div>
-<p>Bayes form with prevalence \(\\pi\\): precision collapses as prevalence falls even at fixed TPR/FPR. Base-rate arithmetic every stakeholder must see.</p>
+<p>Bayes form with prevalence \(\pi\): precision collapses as prevalence falls even at fixed TPR/FPR. Base-rate arithmetic every stakeholder must see.</p>
 <div class="math-display">\[\text{Expected cost}=C_{FN}\cdot FN+C_{FP}\cdot FP+C_{TP}\cdot TP+\dots\]</div>
 <p>Cost matrix generalises F1: choose threshold minimising expected cost (or maximising net value) on validation, subject to capacity. F1 optimal threshold rarely equals cost optimal.</p>
 <div class="math-display">\[\text{Micro: pool counts first; Macro: average per-class metrics}\]</div>
@@ -574,7 +574,7 @@
 <ol>
 <li>From confusion counts at a threshold, precision/recall are conditional probabilities estimated by ratios; CIs via binomial/Wilson intervals, especially small counts.</li>
 <li>Varying threshold traces PR curve: recall non-decreasing as threshold falls; precision generally falls (not strictly monotone in finite samples).</li>
-<li>F1 maximisation implicit cost ratio depends on operating point — derive by differentiating; generally not equal to business \(C_{FN}/C_{FP}\\), hence prefer explicit cost optimisation.</li>
+<li>F1 maximisation implicit cost ratio depends on operating point — derive by differentiating; generally not equal to business \(C_{FN}/C_{FP}\), hence prefer explicit cost optimisation.</li>
 <li>Prevalence shift: TPR/FPR (class-conditional) transport across populations if class-conditional distributions stable; precision does not — recompute via Bayes form for new prevalence.</li>
 <li>Capacity-constrained optimum: rank by score, flag top B (budget); precision@B/recall@B are then the operative metrics.</li>
 </ol>
@@ -607,9 +607,9 @@
 <h2 id="4-worked-numerical-example">4. Worked numerical example</h2>
 <p>Screening: 100,000 cases, prevalence 0.5% (500 positives). Threshold A: TP=450, FP=1,950. Threshold B (stricter): TP=350, FP=350. FN cost USD 1,000, FP cost USD 20.</p>
 <ol>
-<li>A: precision \(=450/2400=18.75\\%\\), recall \(=450/500=90\\%\\), F1 \(=2(0.1875)(0.9)/(1.0875)=0.310\\). Cost \(=50\\times1000+1950\\times20=50{,}000+39{,}000=89{,}000\\).</li>
-<li>B: precision \(=350/700=50\\%\\), recall \(=70\\%\\), F1 \(=2(0.5)(0.7)/1.2=0.583\\). Cost \(=150\\times1000+350\\times20=150{,}000+7{,}000=157{,}000\\).</li>
-<li>F1 prefers B; cost prefers A by USD 68,000 — because FN costs 50x FP, recall matters far more than F1 assumes. \(F_2\\) check: A \(=5PR/(4P+R)=5(0.16875)/(0.75+0.9)=0.511\\); B \(=5(0.35)/(2+0.7)=0.648\\) — even F2 prefers B; explicit cost wins as decision criterion.</li>
+<li>A: precision \(=450/2400=18.75\%\), recall \(=450/500=90\%\), F1 \(=2(0.1875)(0.9)/(1.0875)=0.310\). Cost \(=50\times1000+1950\times20=50{,}000+39{,}000=89{,}000\).</li>
+<li>B: precision \(=350/700=50\%\), recall \(=70\%\), F1 \(=2(0.5)(0.7)/1.2=0.583\). Cost \(=150\times1000+350\times20=150{,}000+7{,}000=157{,}000\).</li>
+<li>F1 prefers B; cost prefers A by USD 68,000 — because FN costs 50x FP, recall matters far more than F1 assumes. \(F_2\) check: A \(=5PR/(4P+R)=5(0.16875)/(0.75+0.9)=0.511\); B \(=5(0.35)/(2+0.7)=0.648\) — even F2 prefers B; explicit cost wins as decision criterion.</li>
 <li>Prevalence halved to 0.25% at threshold A rates (TPR .9, FPR 1950/99500≈1.96%): TP≈225, FP≈1,955, precision≈10.3%. Same model, precision nearly halved.</li>
 </ol>
 <p><strong>Interpretation.</strong> Precision/recall describe; costs decide. Report curve + cost-optimal threshold + capacity, with prevalence explicit.</p>

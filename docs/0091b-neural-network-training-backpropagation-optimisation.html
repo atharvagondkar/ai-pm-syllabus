@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Neural Network Training: Loss, Backpropagation &amp; Optimisation — Complete Deep Dive</span></nav><article><h1 id="neural-network-training-loss-backpropagation-optimisation-complete-deep-dive">Neural Network Training: Loss, Backpropagation &amp; Optimisation — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Neural Network Training: Loss, Backpropagation &amp; Optimisation — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,583 words · ~13 min read</div><article><h1 id="neural-network-training-loss-backpropagation-optimisation-complete-deep-dive">Neural Network Training: Loss, Backpropagation &amp; Optimisation — Complete Deep Dive</h1>
 <p>Training a neural network means adjusting millions of weights by gradient descent on a loss function, using backpropagation to compute gradients efficiently via chain rule. This lesson derives backprop, gradient descent variants (SGD, momentum, Adam/AdamW), learning-rate schedules, initialisation, normalisation, regularisation (weight decay, dropout, augmentation, early stopping), batch size effects, and training diagnostics — loss curves, gradient norms, overfitting signatures. For PMs, training literacy translates to timeline/cost estimation, diagnosing failed runs, understanding why data quality and recipe dominate architecture tweaks, and interrogating vendor training claims.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -561,9 +561,9 @@
 <p><em>Figure 1: The working flow for neural network training — Forward + loss → Backprop gradients → Optimiser step → Validate &amp; regularise. Keep this chain in mind: most production failures are a break in one link, not a mysterious property of the model.</em></p>
 <h2 id="2-formal-core-and-derivations">2. Formal core and derivations</h2>
 <div class="math-display">\[\theta_{t+1}=\theta_t-\eta\nabla_\theta\mathcal{L}_{\text{batch}}(\theta_t)\]</div>
-<p>SGD update: learning rate \(\\eta\\) critical — too large diverges/oscillates, too small crawls. Schedules: warmup, cosine decay, step decay; LR range test finds scale.</p>
+<p>SGD update: learning rate \(\eta\) critical — too large diverges/oscillates, too small crawls. Schedules: warmup, cosine decay, step decay; LR range test finds scale.</p>
 <div class="math-display">\[\frac{\partial\mathcal{L}}{\partial W^{(l)}}=\delta^{(l)}(h^{(l-1)})^\top, \qquad \delta^{(l)}=\left(W^{(l+1)\top}\delta^{(l+1)}\right)\odot\phi'(z^{(l)})\]</div>
-<p>Backprop recursion: error signal \(\\delta\\) propagates backward through transposed weights and activation derivatives. Vanishing/exploding gradients when products of derivatives shrink/grow across layers.</p>
+<p>Backprop recursion: error signal \(\delta\) propagates backward through transposed weights and activation derivatives. Vanishing/exploding gradients when products of derivatives shrink/grow across layers.</p>
 <div class="math-display">\[m_t=\beta_1m_{t-1}+(1-\beta_1)g_t,\quad v_t=\beta_2v_{t-1}+(1-\beta_2)g_t^2,\quad \theta\leftarrow\theta-\eta\frac{\hat{m}_t}{\sqrt{\hat{v}_t}+\epsilon}\]</div>
 <p>Adam: momentum (first moment) + per-parameter adaptive scaling (second moment), bias-corrected. AdamW decouples weight decay — modern default for Transformers.</p>
 <div class="math-display">\[\mathcal{L}_{\text{total}}=\mathcal{L}_{\text{data}}+\lambda\sum\theta^2 \quad\text{(weight decay / L2)}\]</div>
@@ -607,9 +607,9 @@
 <h2 id="4-worked-numerical-example">4. Worked numerical example</h2>
 <p>Single neuron: x=2, w=0.5, b=0, target y=1, prediction sigmoid(wx+b), cross-entropy loss. Learning rate 0.1. Then scale: model 100M params, train 10B tokens.</p>
 <ol>
-<li>z=1.0, p=σ(1)=0.731. Loss \(=-\\log0.731=0.313\\). Gradient \(\\partial\\mathcal{L}/\\partial z=p-y=-0.269\\); \(\\partial\\mathcal{L}/\\partial w=(p-y)x=-0.538\\).</li>
-<li>Update \(w\\leftarrow0.5-0.1(-0.538)=0.554\\). New z=1.108, p=0.752, loss 0.285. One step, loss down — gradient descent in miniature; backprop generalises to millions of weights.</li>
-<li>Compute estimate: training FLOPs ≈\(6\\times\\text{params}\\times\\text{tokens}=6\\times10^8\\times10^{10}=6\\times10^{18}\\) FLOPs. At \(10^{14}\\) effective FLOP/s per GPU → 60,000 s ≈16.7 GPU-hours single run, before tuning/failures multiplier.</li>
+<li>z=1.0, p=σ(1)=0.731. Loss \(=-\log0.731=0.313\). Gradient \(\partial\mathcal{L}/\partial z=p-y=-0.269\); \(\partial\mathcal{L}/\partial w=(p-y)x=-0.538\).</li>
+<li>Update \(w\leftarrow0.5-0.1(-0.538)=0.554\). New z=1.108, p=0.752, loss 0.285. One step, loss down — gradient descent in miniature; backprop generalises to millions of weights.</li>
+<li>Compute estimate: training FLOPs ≈\(6\times\text{params}\times\text{tokens}=6\times10^8\times10^{10}=6\times10^{18}\) FLOPs. At \(10^{14}\) effective FLOP/s per GPU → 60,000 s ≈16.7 GPU-hours single run, before tuning/failures multiplier.</li>
 <li>Batch/LR: batch 32→256 (8x) typically LR scale ~sqrt/linear with warmup; steps per epoch fall 8x; wall-clock vs generalisation trade-off measured, not assumed.</li>
 </ol>
 <p><strong>Interpretation.</strong> Training is arithmetic plus diagnostics: gradient steps, compute budget, curves. PMs who can estimate these run credible ML timelines.</p>

@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Data &amp; Concept Drift — Complete Deep Dive</span></nav><article><h1 id="data-concept-drift-complete-deep-dive">Data &amp; Concept Drift — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Data &amp; Concept Drift — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,579 words · ~13 min read</div><article><h1 id="data-concept-drift-complete-deep-dive">Data &amp; Concept Drift — Complete Deep Dive</h1>
 <p>Drift is distribution change between training and production, or over time in production: input features shift (covariate/data drift), label prevalence shifts (prior probability shift), or the relationship between inputs and outcome changes (concept drift). Causes range benign (seasonality, growth, new market) to adversarial (fraud adaptation) to self-inflicted (pipeline bug, policy change, product launch). Undetected drift silently converts good models into bad decisions; over-reactive drift alarms waste retraining and destabilise systems. This lesson formalises drift types with P(X), P(Y), P(Y|X) notation, detection statistics (PSI, KS, Jensen–Shannon, performance monitoring), diagnosis discipline — bug vs seasonality vs true concept change — and adaptation strategies from recalibration to full retraining.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -561,7 +561,7 @@
 <p><em>Figure 1: The working flow for data and concept drift — Production distribution shifts → Detect: PSI / KS / performance → Diagnose cause → Adapt / retrain. Keep this chain in mind: most production failures are a break in one link, not a mysterious property of the model.</em></p>
 <h2 id="2-formal-core-and-derivations">2. Formal core and derivations</h2>
 <div class="math-display">\[\text{Covariate: } P_{\text{train}}(X)\neq P_{\text{prod}}(X),\ P(Y\mid X)\ \text{same}\]</div>
-<p>Input distribution shifts, conditional outcome stable. Model may still perform if support overlaps; extrapolation regions risky. Importance weighting \(w(x)=P_{prod}(x)/P_{train}(x)\\) adaptation.</p>
+<p>Input distribution shifts, conditional outcome stable. Model may still perform if support overlaps; extrapolation regions risky. Importance weighting \(w(x)=P_{prod}(x)/P_{train}(x)\) adaptation.</p>
 <div class="math-display">\[\text{Concept: } P_{\text{train}}(Y\mid X)\neq P_{\text{prod}}(Y\mid X)\]</div>
 <p>Relationship changes: same features, different outcome meaning. Only recent labelled data reveals/fixes; input monitoring alone cannot detect pure concept drift.</p>
 <div class="math-display">\[\text{Prior shift: } P(Y)\ \text{changes},\ P(X\mid Y)\ \text{stable}\]</div>
@@ -572,7 +572,7 @@
 <p>Kolmogorov–Smirnov statistic: max CDF gap. With huge samples tiny gaps significant — effect size and business impact matter, not p-value alone.</p>
 <h3 id="derivation-step-by-step-reasoning">Derivation / step-by-step reasoning</h3>
 <ol>
-<li>Decompose joint \(P(X,Y)=P(X)P(Y|X)=P(Y)P(X|Y)\\); drift taxonomy by which factor changes; real drift mixes all three plus measurement/pipeline change.</li>
+<li>Decompose joint \(P(X,Y)=P(X)P(Y|X)=P(Y)P(X|Y)\); drift taxonomy by which factor changes; real drift mixes all three plus measurement/pipeline change.</li>
 <li>Detection layers: input/feature drift (fast, label-free), score drift, prediction/decision drift, performance drift (delayed labels), business outcome drift. Earliest layers warn, latest confirm.</li>
 <li>Statistical tests with effect sizes: PSI/JS divergence for distributions, KS for numeric, chi-square for categorical; control false alarms across many features (multiple testing, baseline windows).</li>
 <li>Diagnosis: segment decomposition (which population drove shift), timeline vs launches/policy/pipeline changes, seasonality comparison (year-ago), data-quality checks first.</li>
@@ -607,9 +607,9 @@
 <h2 id="4-worked-numerical-example">4. Worked numerical example</h2>
 <p>Score PSI bins expected [50%,30%,20%], actual [35%,35%,30%]. Fraud prevalence rises 0.2%→0.6% attack wave; TPR/FPR stable 80%/1%.</p>
 <ol>
-<li>PSI \(=(0.35-0.50)\\ln(0.35/0.50)+(0.35-0.30)\\ln(0.35/0.30)+(0.30-0.20)\\ln(0.30/0.20)\\)</li>
-<li>\(=(-0.15)(-0.357)+(0.05)(0.154)+(0.10)(0.405)=0.0535+0.0077+0.0405=0.102\\) — moderate drift threshold; investigate segment/cause, not automatic retrain.</li>
-<li>Precision before: \(\\frac{0.8\\times0.002}{0.8\\times0.002+0.01\\times0.998}=13.8\\%\\). During attack prevalence 0.6%: \(\\frac{0.0048}{0.0048+0.00994}=32.6\\%\\). Precision improves, flag volume surges — capacity crisis, not model failure.</li>
+<li>PSI \(=(0.35-0.50)\ln(0.35/0.50)+(0.35-0.30)\ln(0.35/0.30)+(0.30-0.20)\ln(0.30/0.20)\)</li>
+<li>\(=(-0.15)(-0.357)+(0.05)(0.154)+(0.10)(0.405)=0.0535+0.0077+0.0405=0.102\) — moderate drift threshold; investigate segment/cause, not automatic retrain.</li>
+<li>Precision before: \(\frac{0.8\times0.002}{0.8\times0.002+0.01\times0.998}=13.8\%\). During attack prevalence 0.6%: \(\frac{0.0048}{0.0048+0.00994}=32.6\%\). Precision improves, flag volume surges — capacity crisis, not model failure.</li>
 <li>Diagnosis sequence: check pipeline deploys/schema, segment mix (new channel?), seasonality, attack indicators, then label-confirmed performance on matured cohort.</li>
 </ol>
 <p><strong>Interpretation.</strong> Drift statistics trigger diagnosis, not automatic retraining. Cause determines cure; wrong cure wastes money or entrenches bugs.</p>

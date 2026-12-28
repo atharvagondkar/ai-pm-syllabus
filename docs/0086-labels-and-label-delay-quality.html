@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Labels, Label Delay &amp; Label Quality — Complete Deep Dive</span></nav><article><h1 id="labels-label-delay-label-quality-complete-deep-dive">Labels, Label Delay &amp; Label Quality — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Labels, Label Delay &amp; Label Quality — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,824 words · ~14 min read</div><article><h1 id="labels-label-delay-label-quality-complete-deep-dive">Labels, Label Delay &amp; Label Quality — Complete Deep Dive</h1>
 <p>Labels are the ground truth supervised learning worships — and they are manufactured by processes with delays, biases, disagreements and politics. Chargeback labels arrive 30–90 days after fraud; default labels need 12 months; churn labels need the churn window to elapse; human annotations disagree on borderline cases. Training on immature labels teaches 'recent = negative'; training on biased labels automates the bias; evaluating before labels mature manufactures false alarms about model decay. This lesson covers label definition as product spec, delay/maturity mathematics, label noise and annotator agreement, weak/proxy labels, reject inference and selective labels, and the operational design of labelling pipelines that PMs must own.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -561,11 +561,11 @@
 <p><em>Figure 1: The working flow for labels, label delay and label quality — Define outcome → Collect &amp; adjudicate → Wait for maturity → Train &amp; evaluate. Keep this chain in mind: most production failures are a break in one link, not a mysterious property of the model.</em></p>
 <h2 id="2-formal-core-and-derivations">2. Formal core and derivations</h2>
 <div class="math-display">\[y_i = \mathbf{1}[\text{event in } (t_i, t_i+W]], \qquad \text{known only at } t_i+W\]</div>
-<p>Windowed label: outcome within horizon \(W\\) after decision. Training rows younger than \(W\\) have censored labels — treating unknown as negative biases prevalence down and recency patterns in.</p>
+<p>Windowed label: outcome within horizon \(W\) after decision. Training rows younger than \(W\) have censored labels — treating unknown as negative biases prevalence down and recency patterns in.</p>
 <div class="math-display">\[P(\tilde{y}=1\mid y=0)=\alpha, \qquad P(\tilde{y}=0\mid y=1)=\beta\]</div>
-<p>Label noise rates: false-positive label rate \(\alpha\\), false-negative \(\beta\\). Even 2–5% noise caps achievable accuracy and distorts calibration; asymmetric noise shifts thresholds.</p>
+<p>Label noise rates: false-positive label rate \(\alpha\), false-negative \(\beta\). Even 2–5% noise caps achievable accuracy and distorts calibration; asymmetric noise shifts thresholds.</p>
 <div class="math-display">\[\kappa=\frac{p_o-p_e}{1-p_e}\]</div>
-<p>Cohen's kappa: annotator agreement corrected for chance. \(p_o\\) observed agreement, \(p_e\\) chance agreement. Kappa &lt;0.6 signals taxonomy/guideline problems, not annotator laziness.</p>
+<p>Cohen's kappa: annotator agreement corrected for chance. \(p_o\) observed agreement, \(p_e\) chance agreement. Kappa &lt;0.6 signals taxonomy/guideline problems, not annotator laziness.</p>
 <div class="math-display">\[P(y=1\mid x, \text{approved}) \neq P(y=1\mid x)\]</div>
 <p>Selective labels: outcomes observed only for acted-upon cases (approved loans, shown content, investigated alerts). Naive training learns conditional-on-policy distribution; reject inference / exploration needed for counterfactual.</p>
 <div class="math-display">\[\hat{\pi}_{\text{mature}}=\frac{\#\text{positives observed}}{\#\text{rows with full window elapsed}}\]</div>
@@ -573,7 +573,7 @@
 <h3 id="derivation-step-by-step-reasoning">Derivation / step-by-step reasoning</h3>
 <ol>
 <li>Define label spec: event, window, source, exclusions, handling of ambiguous/censored cases; version it like API.</li>
-<li>Model delay distribution: fraction of positives observed by age \(a\\), \(F(a)\\); recent cohorts' observed prevalence \(\\approx\\pi F(a)\\) — correct or wait.</li>
+<li>Model delay distribution: fraction of positives observed by age \(a\), \(F(a)\); recent cohorts' observed prevalence \(\approx\pi F(a)\) — correct or wait.</li>
 <li>Estimate noise via double-labelling/adjudication sample; kappa and per-class agreement locate taxonomy ambiguity.</li>
 <li>Handle selective labels: exploration samples, propensity weighting, reject-inference models, bureau/external outcomes — each with assumptions stated.</li>
 <li>Evaluate on matured cohorts only, or maturity-weighted; report label maturity alongside every performance number.</li>
@@ -607,10 +607,10 @@
 <h2 id="4-worked-numerical-example">4. Worked numerical example</h2>
 <p>Fraud labels: chargebacks confirm 50% of fraud by day 30, 80% by day 60, 95% by day 90. True fraud rate 0.20%. Team trains on transactions up to yesterday, labels as observed today; evaluates last week's model today.</p>
 <ol>
-<li>Recent cohort observed prevalence: transactions 7 days old have maybe 15% of fraud confirmed → observed rate \(0.20\\%\\times0.15=0.03\\%\\), 6–7x understatement. Model learns recency artefacts and underestimates risk.</li>
+<li>Recent cohort observed prevalence: transactions 7 days old have maybe 15% of fraud confirmed → observed rate \(0.20\%\times0.15=0.03\%\), 6–7x understatement. Model learns recency artefacts and underestimates risk.</li>
 <li>Evaluation today of last week's flags: most true fraud among flags unconfirmed yet → measured precision drastically understated; team may kill working model.</li>
 <li>Fix options: train only on rows ≥90 days old (stale patterns), maturity-weighting/censoring methods, delay-aware losses, or faster proxy labels calibrated on matured gold data.</li>
-<li>Agreement check: two analysts label 500 cases, agree 88%, chance agreement 70% (prevalence-skewed). Kappa \(=(0.88-0.70)/(1-0.70)=0.60\\) — borderline; guideline/taxonomy work needed before scaling labels.</li>
+<li>Agreement check: two analysts label 500 cases, agree 88%, chance agreement 70% (prevalence-skewed). Kappa \(=(0.88-0.70)/(1-0.70)=0.60\) — borderline; guideline/taxonomy work needed before scaling labels.</li>
 </ol>
 <p><strong>Interpretation.</strong> Label delay converts calendar into bias. Every training set and evaluation must state maturity; numbers without maturity are uninterpretable in delayed-label domains.</p>
 <p>Redo this calculation with the numbers changed by roughly twenty percent in each direction. If your decision flips under small perturbations, the honest output is not a point answer but a sensitivity statement: here is the range over which the decision holds, and here is the measurement that would narrow it. That habit — reporting the stability of a conclusion, not just the conclusion — is what separates expert product judgment from dashboard reading.</p>

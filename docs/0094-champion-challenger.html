@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Champion–Challenger — Complete Deep Dive</span></nav><article><h1 id="champion-challenger-complete-deep-dive">Champion–Challenger — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Champion–Challenger — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 1,326 words · ~7 min read</div><article><h1 id="champion-challenger-complete-deep-dive">Champion–Challenger — Complete Deep Dive</h1>
 <p>Champion–challenger is the disciplined way to replace a production model: incumbent champion serves most traffic, challenger is evaluated in shadow mode, then canary traffic, then promoted only if it beats champion on primary metric without breaching guardrails. Borrowed from credit risk and direct marketing, it generalises to any model/policy change — thresholds, prompts, ranking weights, LLM versions. This lesson covers experimental design (randomisation unit, traffic allocation, duration/power), shadow vs canary vs interleaving, guardrail metrics, sequential monitoring pitfalls, selective-label complications in credit/fraud, and governance: promotion criteria pre-committed, rollback rehearsed, results documented whether challenger wins or loses.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -561,9 +561,9 @@
 <p><em>Figure 1: The working flow for champion–challenger testing — Champion live → Challenger shadow / canary → Compare outcomes &amp; guardrails → Promote or rollback. Keep this chain in mind: most production failures are a break in one link, not a mysterious property of the model.</em></p>
 <h2 id="2-formal-core-and-derivations">2. Formal core and derivations</h2>
 <div class="math-display">\[\Delta=\text{Metric}_{\text{challenger}}-\text{Metric}_{\text{champion}}, \qquad \text{promote if } \Delta&gt;\delta_{\min}\ \text{and guardrails pass}\]</div>
-<p>Promotion rule pre-committed: minimum worthwhile improvement \(\\delta_{\\min}\\) plus guardrail constraints (segment, latency, cost, fairness). Post-hoc criteria invite rationalisation.</p>
+<p>Promotion rule pre-committed: minimum worthwhile improvement \(\delta_{\min}\) plus guardrail constraints (segment, latency, cost, fairness). Post-hoc criteria invite rationalisation.</p>
 <div class="math-display">\[n\approx\frac{2(z_{1-\alpha/2}+z_{1-\beta})^2\sigma^2}{\delta^2}\quad\text{per arm (continuous metric)}\]</div>
-<p>Sample size/power: smaller detectable effect \(\\delta\\) needs quadratically more traffic/time. Underpowered canaries produce noise decisions; compute duration before starting.</p>
+<p>Sample size/power: smaller detectable effect \(\delta\) needs quadratically more traffic/time. Underpowered canaries produce noise decisions; compute duration before starting.</p>
 <div class="math-display">\[\text{Shadow: challenger scores logged, champion acts; compare score/decision distributions}\]</div>
 <p>Shadow mode estimates agreement, flag volume, latency without outcome causality (labels follow champion actions — selective label caveat).</p>
 <div class="math-display">\[\text{Sequential peeking inflates false positives; use alpha-spending / sequential tests}\]</div>
@@ -607,7 +607,7 @@
 <h2 id="4-worked-numerical-example">4. Worked numerical example</h2>
 <p>Fraud challenger: primary metric net saving/day, guardrails precision@capacity, approval friction, latency p99. Shadow 1 week, canary 5% 2 weeks. Champion precision 16%, recall (matured) 80%. Challenger shadow flag volume +6%, agreement 92%.</p>
 <ol>
-<li>Power: detect recall +3 points (80→83%) among fraud cases: per arm fraud n approx \(2(1.96+0.84)^2(0.8\\times0.2)/0.03^2\\) rough ≈2,800 fraud/arm. At 2,000 fraud/month total, 5% canary yields 100 fraud/month — far underpowered for recall; use larger allocation, longer duration, or proxy/precision metrics with maturity plan.</li>
+<li>Power: detect recall +3 points (80→83%) among fraud cases: per arm fraud n approx \(2(1.96+0.84)^2(0.8\times0.2)/0.03^2\) rough ≈2,800 fraud/arm. At 2,000 fraud/month total, 5% canary yields 100 fraud/month — far underpowered for recall; use larger allocation, longer duration, or proxy/precision metrics with maturity plan.</li>
 <li>Shadow interpretation: +6% flags within review capacity headroom 10%; disagreement concentrated new-merchant segment — inspect before canary.</li>
 <li>Canary guardrails: precision@capacity not below 14%, friction complaints +&lt;5% relative, p99 latency &lt;200ms, segment false-flag rates within bounds; sequential monitoring with alpha spending.</li>
 <li>Promotion requires net saving delta CI excluding zero/minimum worthwhile, guardrails pass, label-matured confirmation cohort scheduled post-ramp.</li>

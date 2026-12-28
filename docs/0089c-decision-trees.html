@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Decision Trees — Complete Deep Dive</span></nav><article><h1 id="decision-trees-complete-deep-dive">Decision Trees — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Decision Trees — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 3,625 words · ~18 min read</div><article><h1 id="decision-trees-complete-deep-dive">Decision Trees — Complete Deep Dive</h1>
 <blockquote>B1. AI/ML foundations [P0/L2] — the model underneath random forests, XGBoost and LightGBM. Master the single tree and the ensembles stop being magic.</blockquote>
 <h2 id="1-definition">1. Definition</h2>
 <p>A <strong>decision tree</strong> is a supervised model that predicts by asking a sequence of yes/no questions about features — <em>"Is amount &gt; ₹50,000?"</em>, <em>"Is the device new?"</em> — and following the answers down to a <strong>leaf</strong>, which stores the prediction. Internal nodes are tests, branches are outcomes, leaves are predictions. For classification a leaf predicts a class (and, usefully, a class proportion you can treat as a crude probability); for regression a leaf predicts a number, usually the mean of the training targets that landed there.</p>
@@ -555,39 +555,39 @@
 <h2 id="3-the-cart-algorithm-step-by-step">3. The CART algorithm, step by step</h2>
 <ol>
 <li><strong>Start</strong> with all training rows at the root. If a stopping rule fires (pure node, too few rows, max depth reached), make it a leaf.</li>
-<li><strong>Enumerate candidate splits.</strong> For a numeric feature with sorted unique values \(v_1 &lt; v_2 &lt; \dots &lt; v_m\\), candidate thresholds are midpoints \((v_i + v_{i+1})/2\\). For a categorical feature, CART considers subsets of categories (in practice often handled by encoding; see §9).</li>
+<li><strong>Enumerate candidate splits.</strong> For a numeric feature with sorted unique values \(v_1 &lt; v_2 &lt; \dots &lt; v_m\), candidate thresholds are midpoints \((v_i + v_{i+1})/2\). For a categorical feature, CART considers subsets of categories (in practice often handled by encoding; see §9).</li>
 <li><strong>Score each split</strong> by weighted child impurity (§4) and keep the split with the largest impurity decrease, subject to constraints such as minimum leaf size.</li>
 <li><strong>Recurse</strong> on each child independently.</li>
 <li><strong>Prune</strong> the grown tree back with cost-complexity pruning, choosing the size by cross-validation (§7).</li>
 <li><strong>Predict</strong> by walking a new row from root to leaf and returning the leaf's class proportion or mean.</li>
 </ol>
-<p>Training cost is roughly \(O(d \cdot n \log n)\\) per level for \(d\\) features and \(n\\) rows if features are pre-sorted; prediction is \(O(\text{depth})\\), which is why trees serve in microseconds and fit in a few kilobytes when shallow.</p>
+<p>Training cost is roughly \(O(d \cdot n \log n)\) per level for \(d\) features and \(n\) rows if features are pre-sorted; prediction is \(O(\text{depth})\), which is why trees serve in microseconds and fit in a few kilobytes when shallow.</p>
 <h2 id="4-impurity-gini-entropy-information-gain">4. Impurity: Gini, entropy, information gain</h2>
-<p>A node is <strong>pure</strong> if all its rows share one class. Impurity measures how mixed it is. Let \(p_k\\) be the proportion of class \(k\\) in a node with \(K\\) classes.</p>
+<p>A node is <strong>pure</strong> if all its rows share one class. Impurity measures how mixed it is. Let \(p_k\) be the proportion of class \(k\) in a node with \(K\) classes.</p>
 <p><strong>Gini impurity</strong> — the probability that two rows drawn at random from the node (with replacement) have different labels:</p>
 <div class="math-display">\[G = 1 - \sum_{k=1}^{K} p_k^2\]</div>
-<p>For binary problems with positive rate \(p\\): \(G = 2p(1-p)\\), which is 0 at \(p \in \{0,1\}\\) and maximal at 0.5 when \(p = 0.5\\).</p>
-<p><strong>Entropy</strong> — from information theory, measured in bits when using \(\log_2\\):</p>
+<p>For binary problems with positive rate \(p\): \(G = 2p(1-p)\), which is 0 at \(p \in \{0,1\}\) and maximal at 0.5 when \(p = 0.5\).</p>
+<p><strong>Entropy</strong> — from information theory, measured in bits when using \(\log_2\):</p>
 <div class="math-display">\[H = -\sum_{k=1}^{K} p_k \log_2 p_k\]</div>
-<p>Entropy is 0 for a pure node and 1 bit for a 50/50 binary node. (Convention: \(0 \log 0 = 0\\).)</p>
-<p>A split \(s\\) sends fraction \(w_L = n_L/n\\) of rows left and \(w_R = n_R/n\\) right. Its quality is the <strong>weighted child impurity</strong>; the improvement over the parent is the <strong>impurity decrease</strong>, called <strong>information gain</strong> when the impurity is entropy:</p>
+<p>Entropy is 0 for a pure node and 1 bit for a 50/50 binary node. (Convention: \(0 \log 0 = 0\).)</p>
+<p>A split \(s\) sends fraction \(w_L = n_L/n\) of rows left and \(w_R = n_R/n\) right. Its quality is the <strong>weighted child impurity</strong>; the improvement over the parent is the <strong>impurity decrease</strong>, called <strong>information gain</strong> when the impurity is entropy:</p>
 <div class="math-display">\[\Delta I(s) = I(\text{parent}) - \left( w_L \, I(\text{left}) + w_R \, I(\text{right}) \right)\]</div>
-<p>CART picks the split maximising \(\Delta I\\). Gini and entropy almost always agree on the chosen split; Gini is slightly cheaper (no logarithms) and is scikit-learn's default. Entropy penalises impure children a little more strongly. In interviews, saying "they rarely differ in practice; I default to Gini and tune depth and leaf size, which matter far more" is the senior answer. Two refinements worth naming: <strong>gain ratio</strong> (C4.5) divides information gain by the entropy of the split itself to penalise splits that fragment data into many tiny pieces — relevant for high-cardinality categoricals — and scikit-learn's <code>class_weight</code> / sample weights, which reweight \(p_k\\) so a rare fraud class counts more in every impurity calculation.</p>
+<p>CART picks the split maximising \(\Delta I\). Gini and entropy almost always agree on the chosen split; Gini is slightly cheaper (no logarithms) and is scikit-learn's default. Entropy penalises impure children a little more strongly. In interviews, saying "they rarely differ in practice; I default to Gini and tune depth and leaf size, which matter far more" is the senior answer. Two refinements worth naming: <strong>gain ratio</strong> (C4.5) divides information gain by the entropy of the split itself to penalise splits that fragment data into many tiny pieces — relevant for high-cardinality categoricals — and scikit-learn's <code>class_weight</code> / sample weights, which reweight \(p_k\) so a rare fraud class counts more in every impurity calculation.</p>
 <h2 id="5-worked-split-calculation-real-numbers">5. Worked split calculation (real numbers)</h2>
-<p>A payments team has 100 labelled transactions: 30 fraud, 70 legitimate. Root positive rate \(p = 0.30\\).</p>
+<p>A payments team has 100 labelled transactions: 30 fraud, 70 legitimate. Root positive rate \(p = 0.30\).</p>
 <ul>
-<li>Gini: \(G = 1 - 0.30^2 - 0.70^2 = 1 - 0.09 - 0.49 = 0.42\\).</li>
-<li>Entropy: \(H = -0.30\log_2 0.30 - 0.70\log_2 0.70 = 0.521 + 0.360 = 0.881\\) bits.</li>
+<li>Gini: \(G = 1 - 0.30^2 - 0.70^2 = 1 - 0.09 - 0.49 = 0.42\).</li>
+<li>Entropy: \(H = -0.30\log_2 0.30 - 0.70\log_2 0.70 = 0.521 + 0.360 = 0.881\) bits.</li>
 </ul>
-<p><strong>Candidate split A: amount &gt; ₹50,000.</strong> Left (high amount): 40 rows, 24 fraud, 16 legitimate, so \(p_L = 0.60\\). Right: 60 rows, 6 fraud, 54 legitimate, \(p_R = 0.10\\).</p>
+<p><strong>Candidate split A: amount &gt; ₹50,000.</strong> Left (high amount): 40 rows, 24 fraud, 16 legitimate, so \(p_L = 0.60\). Right: 60 rows, 6 fraud, 54 legitimate, \(p_R = 0.10\).</p>
 <ul>
-<li>\(G_L = 1 - 0.36 - 0.16 = 0.48\\); \(\quad G_R = 1 - 0.01 - 0.81 = 0.18\\).</li>
-<li>Weighted Gini \(= 0.4 \times 0.48 + 0.6 \times 0.18 = 0.192 + 0.108 = 0.300\\).</li>
-<li><strong>Gini gain</strong> \(= 0.42 - 0.30 = 0.120\\).</li>
-<li>Entropy check: \(H_L = 0.971\\), \(H_R = 0.469\\); weighted \(= 0.4(0.971) + 0.6(0.469) = 0.670\\); <strong>information gain</strong> \(= 0.881 - 0.670 = 0.212\\) bits.</li>
+<li>\(G_L = 1 - 0.36 - 0.16 = 0.48\); \(\quad G_R = 1 - 0.01 - 0.81 = 0.18\).</li>
+<li>Weighted Gini \(= 0.4 \times 0.48 + 0.6 \times 0.18 = 0.192 + 0.108 = 0.300\).</li>
+<li><strong>Gini gain</strong> \(= 0.42 - 0.30 = 0.120\).</li>
+<li>Entropy check: \(H_L = 0.971\), \(H_R = 0.469\); weighted \(= 0.4(0.971) + 0.6(0.469) = 0.670\); <strong>information gain</strong> \(= 0.881 - 0.670 = 0.212\) bits.</li>
 </ul>
-<p><strong>Candidate split B: device is new.</strong> Left: 50 rows, 20 fraud (\(p_L = 0.40\\), \(G_L = 0.48\\)). Right: 50 rows, 10 fraud (\(p_R = 0.20\\), \(G_R = 0.32\\)). Weighted Gini \(= 0.5(0.48) + 0.5(0.32) = 0.400\\); Gini gain \(= 0.020\\).</p>
-<p>Split A wins by a factor of six on gain, so CART splits the root on amount. Note what the numbers teach: the left child (\(p = 0.60\\), Gini 0.48) is <em>more</em> impure than the parent (0.42) — that is fine, because the right child became much purer and carries more weight. Impurity decrease is about the weighted average, not each child. Recursion continues: the high-amount node might next split on new-device, isolating a small leaf that is 90% fraud — exactly the segment a fraud-ops team wants to block or step up with extra authentication.</p>
+<p><strong>Candidate split B: device is new.</strong> Left: 50 rows, 20 fraud (\(p_L = 0.40\), \(G_L = 0.48\)). Right: 50 rows, 10 fraud (\(p_R = 0.20\), \(G_R = 0.32\)). Weighted Gini \(= 0.5(0.48) + 0.5(0.32) = 0.400\); Gini gain \(= 0.020\).</p>
+<p>Split A wins by a factor of six on gain, so CART splits the root on amount. Note what the numbers teach: the left child (\(p = 0.60\), Gini 0.48) is <em>more</em> impure than the parent (0.42) — that is fine, because the right child became much purer and carries more weight. Impurity decrease is about the weighted average, not each child. Recursion continues: the high-amount node might next split on new-device, isolating a small leaf that is 90% fraud — exactly the segment a fraud-ops team wants to block or step up with extra authentication.</p>
 <figure style="margin:1.5rem 0;text-align:center">
 <svg viewBox="0 0 720 340" width="100%" style="max-width:720px;height:auto;display:block;margin:0 auto" role="img" aria-label="Decision tree diagram: root splits on amount over 50000 rupees, then on new device, ending in fraud-risk leaves">
   <defs>
@@ -630,17 +630,17 @@
 <p>&lt;figcaption style="font-size:0.9em;opacity:0.8"&gt;Figure 1 — A depth-2 CART tree for the worked example. Each internal node is one feature test; each leaf stores the fraud rate of training rows reaching it, which doubles as a (crude) risk score and maps directly to a product action.&lt;/figcaption&gt;</p>
 <p>&lt;/figure&gt;</p>
 <h2 id="6-regression-trees-variance-reduction">6. Regression trees: variance reduction</h2>
-<p>For a numeric target, impurity is <strong>variance</strong> (equivalently, mean squared error around the node mean). With node mean \(\bar{y}\\), impurity is \(\frac{1}{n}\sum_i (y_i - \bar{y})^2\\), and CART chooses the split maximising <strong>variance reduction</strong>:</p>
+<p>For a numeric target, impurity is <strong>variance</strong> (equivalently, mean squared error around the node mean). With node mean \(\bar{y}\), impurity is \(\frac{1}{n}\sum_i (y_i - \bar{y})^2\), and CART chooses the split maximising <strong>variance reduction</strong>:</p>
 <div class="math-display">\[\Delta = \text{Var}(\text{parent}) - \left( w_L \text{Var}(\text{left}) + w_R \text{Var}(\text{right}) \right)\]</div>
 <p>The leaf predicts the mean of its training targets — the value minimising squared error. (Use the median and absolute-error criterion if outliers dominate, at higher compute cost.)</p>
-<p><strong>Worked example.</strong> Predict delivery time (minutes) for 10 orders: \(y = [12, 14, 13, 15,\ 32, 36, 34, 38, 30, 40]\\). Parent mean \(\bar{y} = 26.4\\), parent variance \(= 118.44\\) (SSE \(= 1184.4\\)). Split on "distance &gt; 8 km": left (near) \([12,14,13,15]\\), mean \(13.5\\), variance \(1.25\\); right (far) \([32,36,34,38,30,40]\\), mean \(35.0\\), variance \(11.67\\). Weighted child variance \(= 0.4(1.25) + 0.6(11.67) = 0.50 + 7.00 = 7.50\\). Variance reduction \(= 118.44 - 7.50 = 110.94\\), a 94% drop; SSE falls from 1184.4 to 75.0. One split explains almost everything — the signature of a feature that truly drives the target.</p>
+<p><strong>Worked example.</strong> Predict delivery time (minutes) for 10 orders: \(y = [12, 14, 13, 15,\ 32, 36, 34, 38, 30, 40]\). Parent mean \(\bar{y} = 26.4\), parent variance \(= 118.44\) (SSE \(= 1184.4\)). Split on "distance &gt; 8 km": left (near) \([12,14,13,15]\), mean \(13.5\), variance \(1.25\); right (far) \([32,36,34,38,30,40]\), mean \(35.0\), variance \(11.67\). Weighted child variance \(= 0.4(1.25) + 0.6(11.67) = 0.50 + 7.00 = 7.50\). Variance reduction \(= 118.44 - 7.50 = 110.94\), a 94% drop; SSE falls from 1184.4 to 75.0. One split explains almost everything — the signature of a feature that truly drives the target.</p>
 <p>Two structural limits follow. A regression tree <strong>cannot extrapolate</strong>: a leaf mean is bounded by training targets, so if amounts or prices drift beyond the training range, predictions saturate at the edge leaf instead of extending a trend — a classic silent failure in forecasting and pricing. And predictions are <strong>step functions</strong>: two nearly identical rows on opposite sides of a threshold get discontinuously different outputs, which users experience as arbitrary jumps ("why did my limit drop ₹20,000 overnight?").</p>
 <h2 id="7-stopping-rules-and-pruning">7. Stopping rules and pruning</h2>
 <p>An unconstrained tree grows until every leaf is pure — memorising noise, including mislabelled rows. There are two philosophies for controlling size.</p>
 <p><strong>Pre-pruning (stopping rules)</strong> halts growth early: <code>max_depth</code>, <code>min_samples_split</code> (don't split a node with fewer rows), <code>min_samples_leaf</code> (each child must hold at least this many rows), <code>min_impurity_decrease</code> (split only if gain exceeds a threshold), and <code>max_leaf_nodes</code>. Simple and fast, but myopic: a split with tiny immediate gain may enable a huge gain one level down, and pre-pruning kills it.</p>
-<p><strong>Post-pruning</strong> grows a full tree, then cuts it back. CART's method is <strong>cost-complexity pruning</strong> (weakest-link pruning). For a tree \(T\\) with \(|T|\\) leaves and training error \(R(T)\\) (impurity-weighted, or misclassification cost), define</p>
+<p><strong>Post-pruning</strong> grows a full tree, then cuts it back. CART's method is <strong>cost-complexity pruning</strong> (weakest-link pruning). For a tree \(T\) with \(|T|\) leaves and training error \(R(T)\) (impurity-weighted, or misclassification cost), define</p>
 <div class="math-display">\[R_\alpha(T) = R(T) + \alpha \, |T|\]</div>
-<p>where \(\alpha \ge 0\\) is a price per leaf. As \(\alpha\\) increases from 0, the optimal subtree shrinks in a nested sequence — each step collapses the branch whose removal increases error least per leaf saved. You then pick \(\alpha\\) (equivalently, tree size) by cross-validation, often with the <strong>1-SE rule</strong>: choose the smallest tree whose CV error is within one standard error of the minimum, favouring simplicity. Scikit-learn exposes this as <code>ccp_alpha</code>, with <code>cost_complexity_pruning_path</code> returning the candidate alphas. This is the principled answer to "how deep should the tree be?": let held-out data decide, and prefer the simplest tree that is statistically indistinguishable from the best.</p>
+<p>where \(\alpha \ge 0\) is a price per leaf. As \(\alpha\) increases from 0, the optimal subtree shrinks in a nested sequence — each step collapses the branch whose removal increases error least per leaf saved. You then pick \(\alpha\) (equivalently, tree size) by cross-validation, often with the <strong>1-SE rule</strong>: choose the smallest tree whose CV error is within one standard error of the minimum, favouring simplicity. Scikit-learn exposes this as <code>ccp_alpha</code>, with <code>cost_complexity_pruning_path</code> returning the candidate alphas. This is the principled answer to "how deep should the tree be?": let held-out data decide, and prefer the simplest tree that is statistically indistinguishable from the best.</p>
 <h2 id="8-key-hyperparameters-and-how-to-set-them">8. Key hyperparameters and how to set them</h2>
 <div class='table-wrap'><table><thead><tr><th>Hyperparameter</th><th>Effect</th><th>Practical guidance</th></tr></thead><tbody>
 <tr><td><code>max_depth</code></td><td>Caps path length / interaction order</td><td>3–5 for an explainable policy tree; 6–10 inside ensembles; <code>None</code> only with pruning</td></tr>
@@ -654,7 +654,7 @@
 </tbody></table></div>
 <p>Tune with cross-validation on a metric that matches the product decision (PR-AUC or cost-weighted loss for fraud, not raw accuracy), and respect time: for fraud and credit, validate on a later time window than training, because random splits leak future behaviour into the past.</p>
 <h2 id="9-categorical-features-and-missing-values">9. Categorical features and missing values</h2>
-<p><strong>Categoricals.</strong> CART conceptually considers all subsets of categories — \(2^{k-1}-1\\) splits for \(k\\) categories, feasible only for small \(k\\) (for binary targets, sorting categories by positive rate and trying \(k-1\\) splits is provably optimal). In practice: low cardinality → one-hot encoding (each split isolates one category; trees handle this fine, though isolating a <em>group</em> of categories takes several splits); high cardinality (merchant ID, device fingerprint) → target/mean encoding computed out-of-fold to avoid leakage, or use CatBoost/LightGBM native categorical handling. Never feed arbitrary integer codes (Mumbai=1, Delhi=2, Pune=3) as numeric — the tree will split on meaningless orderings like "city ≤ 2".</p>
+<p><strong>Categoricals.</strong> CART conceptually considers all subsets of categories — \(2^{k-1}-1\) splits for \(k\) categories, feasible only for small \(k\) (for binary targets, sorting categories by positive rate and trying \(k-1\) splits is provably optimal). In practice: low cardinality → one-hot encoding (each split isolates one category; trees handle this fine, though isolating a <em>group</em> of categories takes several splits); high cardinality (merchant ID, device fingerprint) → target/mean encoding computed out-of-fold to avoid leakage, or use CatBoost/LightGBM native categorical handling. Never feed arbitrary integer codes (Mumbai=1, Delhi=2, Pune=3) as numeric — the tree will split on meaningless orderings like "city ≤ 2".</p>
 <p><strong>Missing values.</strong> Classic CART uses <strong>surrogate splits</strong>: at each node, learn backup features that mimic the primary split, and route a row with a missing value using the best available surrogate. Scikit-learn historically required imputation (median/mode, plus a missingness indicator — missingness is often itself predictive, e.g. no bureau record). Modern boosters (XGBoost, LightGBM) learn a default direction per split: rows missing the feature go whichever way reduces loss more, which effectively treats "missing" as informative. As a PM, ask which regime you are in, because a pipeline that silently imputes at serving time differently from training is a top source of train/serve skew.</p>
 <h2 id="10-bias-variance-behaviour">10. Bias–variance behaviour</h2>
 <p>A depth-1 tree (a <strong>stump</strong>) has high bias, low variance: one question cannot capture interactions. A fully grown tree has near-zero training bias and very high variance: change a few rows and thresholds, structure and leaf values all shift — bootstrap the data and you get visibly different trees. Depth and <code>min_samples_leaf</code> slide along this trade-off; pruning picks the sweet spot on held-out data.</p>
@@ -719,8 +719,8 @@ for alpha in path.ccp_alphas[::max(1, len(path.ccp_alphas)//5)]:
 </ul>
 <p>The PM questions to ask your data scientist: What depth and leaf size, chosen how (CV curve shown)? Time-based validation? Calibrated, and on what window? What happens just below the top threshold, and how will we detect gaming? Which segments does each leaf hit, and is any leaf a protected-attribute proxy? What is the rollback if the tree's rules interact badly with a launch?</p>
 <h2 id="15-interview-questions-with-model-answers">15. Interview questions with model answers</h2>
-<p><strong>Q1. Gini vs entropy — which and why?</strong> Both measure node impurity; Gini \(1-\sum p_k^2\\), entropy \(-\sum p_k \log_2 p_k\\). They select the same split in the overwhelming majority of cases. Gini is cheaper and the scikit-learn default; entropy (information gain) has an information-theoretic reading and underlies gain ratio in C4.5. Depth, leaf size and validation design matter far more than this choice.</p>
-<p><strong>Q2. How do you stop a tree overfitting?</strong> Pre-pruning (max depth, min samples per leaf, min impurity decrease) and/or post-pruning via cost-complexity \(R_\alpha(T)=R(T)+\alpha|T|\\) with \(\alpha\\) chosen by cross-validation, applying the 1-SE rule for the simplest adequate tree. Validate on time-split data for fraud/credit, and monitor the train/validation gap.</p>
+<p><strong>Q1. Gini vs entropy — which and why?</strong> Both measure node impurity; Gini \(1-\sum p_k^2\), entropy \(-\sum p_k \log_2 p_k\). They select the same split in the overwhelming majority of cases. Gini is cheaper and the scikit-learn default; entropy (information gain) has an information-theoretic reading and underlies gain ratio in C4.5. Depth, leaf size and validation design matter far more than this choice.</p>
+<p><strong>Q2. How do you stop a tree overfitting?</strong> Pre-pruning (max depth, min samples per leaf, min impurity decrease) and/or post-pruning via cost-complexity \(R_\alpha(T)=R(T)+\alpha|T|\) with \(\alpha\) chosen by cross-validation, applying the 1-SE rule for the simplest adequate tree. Validate on time-split data for fraud/credit, and monitor the train/validation gap.</p>
 <p><strong>Q3. Why is a single tree high-variance, and how do forests/boosting fix it differently?</strong> Greedy split choices are sensitive to small data changes, so structure and leaf values swing. Random forests average many deep trees trained on bootstrap samples with random feature subsets — variance cancellation. Boosting sums many shallow trees fitted sequentially to residuals with shrinkage — bias reduction with variance controlled by depth, learning rate and early stopping.</p>
 <p><strong>Q4. Your tree's leaf says 90% fraud. Can product price on that?</strong> Not directly. Leaf proportions are noisy (especially small leaves) and typically uncalibrated. Require a minimum leaf size, then calibrate on held-out data (Platt/isotonic) and check a reliability curve before the number feeds expected-loss maths.</p>
 <p><strong>Q5. When would you ship a single tree over XGBoost?</strong> When the rules are the product: regulator/partner-approved policy, adverse-action reason codes, triage routing, or a distilled approximation with measured fidelity. Also as baseline/challenger and fallback. Otherwise boosting usually wins on tabular accuracy — but compare on the operating metric (precision at review capacity, cost-weighted loss), not AUC alone.</p>
@@ -728,21 +728,21 @@ for alpha in path.ccp_alphas[::max(1, len(path.ccp_alphas)//5)]:
 <p><strong>Q7. A regression tree predicts house prices; prices rise 20% next year. What happens?</strong> Predictions saturate at the highest training leaf means — trees cannot extrapolate beyond observed targets. Mitigate with target transforms (predict ratio to an index), periodic retraining, or a linear component; monitor prediction distribution vs actuals for drift.</p>
 <h2 id="16-practice-problems-with-solutions">16. Practice problems (with solutions)</h2>
 <p><strong>P1.</strong> A node has 50 positives and 50 negatives. A split gives left 40 pos / 10 neg, right 10 pos / 40 neg. Compute Gini gain.</p>
-<p><em>Solution.</em> Parent \(G = 0.5\\). Each child: \(p = 0.8\\) or \(0.2\\), \(G = 1 - 0.64 - 0.04 = 0.32\\). Weighted \(= 0.32\\). Gain \(= 0.5 - 0.32 = 0.18\\).</p>
+<p><em>Solution.</em> Parent \(G = 0.5\). Each child: \(p = 0.8\) or \(0.2\), \(G = 1 - 0.64 - 0.04 = 0.32\). Weighted \(= 0.32\). Gain \(= 0.5 - 0.32 = 0.18\).</p>
 <p><strong>P2.</strong> Same node, entropy gain?</p>
-<p><em>Solution.</em> Parent \(H = 1\\) bit. Child \(H = -0.8\log_2 0.8 - 0.2\log_2 0.2 = 0.258 + 0.464 = 0.722\\) bits. Information gain \(= 1 - 0.722 = 0.278\\) bits.</p>
-<p><strong>P3.</strong> A tree has training error \(R(T) = 0.10\\) with 20 leaves; a pruned version has \(R = 0.12\\) with 8 leaves. For which \(\alpha\\) is the pruned tree preferred under cost-complexity?</p>
-<p><em>Solution.</em> Prefer pruned when \(0.12 + 8\alpha &lt; 0.10 + 20\alpha\\), i.e. \(0.02 &lt; 12\alpha\\), i.e. \(\alpha &gt; 0.00167\\). Each leaf must "pay" at least ~0.17pp of error to justify existing.</p>
-<p><strong>P4.</strong> Regression: \(y = [2,4,6,8]\\), split into \([2,4]\\) and \([6,8]\\). Variance reduction?</p>
-<p><em>Solution.</em> Parent mean 5, variance \((9+1+1+9)/4 = 5\\). Children means 3 and 7, each variance \(1\\). Weighted \(= 1\\). Reduction \(= 4\\) (80% of variance explained by one split).</p>
+<p><em>Solution.</em> Parent \(H = 1\) bit. Child \(H = -0.8\log_2 0.8 - 0.2\log_2 0.2 = 0.258 + 0.464 = 0.722\) bits. Information gain \(= 1 - 0.722 = 0.278\) bits.</p>
+<p><strong>P3.</strong> A tree has training error \(R(T) = 0.10\) with 20 leaves; a pruned version has \(R = 0.12\) with 8 leaves. For which \(\alpha\) is the pruned tree preferred under cost-complexity?</p>
+<p><em>Solution.</em> Prefer pruned when \(0.12 + 8\alpha &lt; 0.10 + 20\alpha\), i.e. \(0.02 &lt; 12\alpha\), i.e. \(\alpha &gt; 0.00167\). Each leaf must "pay" at least ~0.17pp of error to justify existing.</p>
+<p><strong>P4.</strong> Regression: \(y = [2,4,6,8]\), split into \([2,4]\) and \([6,8]\). Variance reduction?</p>
+<p><em>Solution.</em> Parent mean 5, variance \((9+1+1+9)/4 = 5\). Children means 3 and 7, each variance \(1\). Weighted \(= 1\). Reduction \(= 4\) (80% of variance explained by one split).</p>
 <p><strong>P5.</strong> Your fraud tree (depth 12, <code>min_samples_leaf=1</code>) has train PR-AUC 0.99, validation 0.41. Diagnosis and fix?</p>
 <p><em>Solution.</em> Classic high-variance memorisation. Constrain depth (3–6) and raise <code>min_samples_leaf</code> (tens to hundreds at fraud scale), apply cost-complexity pruning chosen by CV, verify time-based validation and check for leakage features, then consider a forest/boosting ensemble with the tree kept as explainable challenger.</p>
 <h2 id="17-cheat-sheet">17. Cheat sheet</h2>
 <ul>
 <li>CART: binary splits, greedy impurity decrease, grow then cost-complexity prune.</li>
-<li>Gini \(= 1-\sum p_k^2\\) (binary max 0.5); entropy \(= -\sum p_k\log_2 p_k\\) (binary max 1 bit); gain = parent − weighted children.</li>
+<li>Gini \(= 1-\sum p_k^2\) (binary max 0.5); entropy \(= -\sum p_k\log_2 p_k\) (binary max 1 bit); gain = parent − weighted children.</li>
 <li>Regression impurity = variance; leaf = mean; no extrapolation, step-function outputs.</li>
-<li>Pruning: minimise \(R(T) + \alpha|T|\\); choose \(\alpha\\) by CV; 1-SE rule for simplicity.</li>
+<li>Pruning: minimise \(R(T) + \alpha|T|\); choose \(\alpha\) by CV; 1-SE rule for simplicity.</li>
 <li>Biggest knobs: <code>max_depth</code>, <code>min_samples_leaf</code>; criterion choice barely matters.</li>
 <li>No scaling needed; monotone transforms irrelevant; interactions automatic.</li>
 <li>Leaf proportions ≠ calibrated probabilities — calibrate before pricing on them.</li>

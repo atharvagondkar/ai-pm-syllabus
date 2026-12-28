@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Features &amp; Feature Engineering — Complete Deep Dive</span></nav><article><h1 id="features-feature-engineering-complete-deep-dive">Features &amp; Feature Engineering — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Features &amp; Feature Engineering — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 710 words · ~4 min read</div><article><h1 id="features-feature-engineering-complete-deep-dive">Features &amp; Feature Engineering — Complete Deep Dive</h1>
 <p>Features are the model's view of the world: variables computed from raw data, available at decision time, encoding domain knowledge in numeric form. In tabular business ML, feature quality routinely beats algorithm choice — velocity counts, ratios, recency, aggregates over windows, categorical encodings and embeddings carry the signal trees and linear models merely combine. Feature engineering is also where leakage, training-serving skew and fairness problems enter. This lesson covers feature types and encodings, aggregation windows, target encoding done safely, embeddings for categoricals, feature selection/importance pitfalls, and point-in-time correctness — the discipline that separates offline prototypes from production systems.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -561,11 +561,11 @@
 <p><em>Figure 1: The working flow for features and feature engineering — Raw events → Point-in-time features → Model-ready matrix → Serve identically. Keep this chain in mind: most production failures are a break in one link, not a mysterious property of the model.</em></p>
 <h2 id="2-formal-core-and-derivations">2. Formal core and derivations</h2>
 <div class="math-display">\[x_j = g_j(\text{events with } t &lt; t_{\text{decision}})\]</div>
-<p>Point-in-time correctness: feature \(g_j\\) may use only events strictly before decision time. Violations are leakage, however innocent the SQL looks.</p>
+<p>Point-in-time correctness: feature \(g_j\) may use only events strictly before decision time. Violations are leakage, however innocent the SQL looks.</p>
 <div class="math-display">\[\text{velocity ratio}=\frac{\text{count}_{1h}}{\text{mean hourly count}_{30d}+\epsilon}\]</div>
 <p>Ratio features normalise by entity baseline, turning absolute counts into anomaly-relative signal. Epsilon guards division by zero; smoothing guards small denominators.</p>
 <div class="math-display">\[\text{target encoding: } \hat{x}_c=\frac{\sum_{i\in c} y_i + m\bar{y}}{n_c+m}\]</div>
-<p>Smoothed target encoding for high-cardinality categoricals: category mean shrunk toward global mean with strength \(m\\). Must be computed out-of-fold or it leaks labels.</p>
+<p>Smoothed target encoding for high-cardinality categoricals: category mean shrunk toward global mean with strength \(m\). Must be computed out-of-fold or it leaks labels.</p>
 <div class="math-display">\[\text{WoE}_b=\ln\frac{P(\text{bin }b\mid y=1)}{P(\text{bin }b\mid y=0)}, \qquad \text{IV}=\sum_b (P_b^1-P_b^0)\text{WoE}_b\]</div>
 <p>Weight of Evidence / Information Value from credit scoring: binned log-odds features, interpretable and monotone-friendly for scorecards.</p>
 <div class="math-display">\[x_{\text{cat}} \rightarrow E[x_{\text{cat}}] \in \mathbb{R}^d\]</div>
@@ -607,9 +607,9 @@
 <h2 id="4-worked-numerical-example">4. Worked numerical example</h2>
 <p>Fraud feature: user made 6 transactions in last hour; 30-day baseline mean 0.2/hour. Amount USD 900 vs user median USD 40. Merchant category target encoding: category fraud rate from 200 txns with 10 fraud, global rate 0.5%, smoothing m=100.</p>
 <ol>
-<li>Velocity ratio \(=6/(0.2+\\epsilon)\\approx30\\)x baseline — strong burst signal. Raw count 6 alone weaker: power users normally do 6/hour.</li>
-<li>Amount ratio \(=900/40=22.5\\)x median; log-ratio \(\\ln22.5=3.11\\) — skewed ratios log-transformed for linear models, trees indifferent.</li>
-<li>Target encoding: \((10+100\\times0.005)/(200+100)=(10+0.5)/300=3.5\\%\\) vs raw category rate 5% — shrinkage toward global 0.5% given modest count.</li>
+<li>Velocity ratio \(=6/(0.2+\epsilon)\approx30\)x baseline — strong burst signal. Raw count 6 alone weaker: power users normally do 6/hour.</li>
+<li>Amount ratio \(=900/40=22.5\)x median; log-ratio \(\ln22.5=3.11\) — skewed ratios log-transformed for linear models, trees indifferent.</li>
+<li>Target encoding: \((10+100\times0.005)/(200+100)=(10+0.5)/300=3.5\%\) vs raw category rate 5% — shrinkage toward global 0.5% given modest count.</li>
 <li>If encoding computed on full data including each row's own label, fraud rows inflate own feature — out-of-fold computation mandatory; difference can be several AUC points of phantom performance.</li>
 </ol>
 <p><strong>Interpretation.</strong> Features encode hypotheses (burst vs baseline, amount vs habit, category risk shrunk by evidence). Review the hypothesis, timestamp and shrinkage — not just importance rank.</p>
@@ -692,7 +692,7 @@ def oof_target_encode(X_cat, y, m=100):
 <p><strong>Solution.</strong> &lt;0.02 useless, 0.1–0.3 medium, &gt;0.5 suspicious — audit for leakage.</p>
 <h2 id="11-cheat-sheet">11. Cheat sheet</h2>
 <div class='table-wrap'><table><thead><tr><th>Concept</th><th>Rule / formula</th></tr></thead><tbody>
-<tr><td>Point-in-time</td><td>Features use only \(t&lt;t_{decision}\\)</td></tr>
+<tr><td>Point-in-time</td><td>Features use only \(t&lt;t_{decision}\)</td></tr>
 <tr><td>Ratios</td><td>Normalise by entity baseline</td></tr>
 <tr><td>Target encoding</td><td>Smoothed, out-of-fold</td></tr>
 <tr><td>WoE/IV</td><td>Credit-style binned log-odds</td></tr>

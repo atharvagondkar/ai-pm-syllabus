@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Neural Networks: Forward Pass &amp; Architectures — Complete Deep Dive</span></nav><article><h1 id="neural-networks-forward-pass-architectures-complete-deep-dive">Neural Networks: Forward Pass &amp; Architectures — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Neural Networks: Forward Pass &amp; Architectures — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,582 words · ~13 min read</div><article><h1 id="neural-networks-forward-pass-architectures-complete-deep-dive">Neural Networks: Forward Pass &amp; Architectures — Complete Deep Dive</h1>
 <p>A neural network composes simple units — weighted sums plus nonlinear activations — into layers that learn hierarchical representations. This lesson covers the forward pass: neurons, layers, activations (ReLU, GELU, sigmoid, softmax), depth/width, parameter counting, architecture families (MLP, CNN, RNN, Transformer pointers), normalisation, residual connections, and output heads matched to tasks. Training mechanics (loss, backpropagation, optimisers) follow in lesson 0091b. For PMs, architecture literacy means estimating capacity, latency and data needs, recognising inductive biases (convolution = locality, attention = content-based routing), and asking vendors precise questions instead of accepting 'deep learning' as explanation.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -561,7 +561,7 @@
 <p><em>Figure 1: The working flow for neural network forward pass and architectures — Inputs x → Layers: affine + nonlinearity → Representations → Output head. Keep this chain in mind: most production failures are a break in one link, not a mysterious property of the model.</em></p>
 <h2 id="2-formal-core-and-derivations">2. Formal core and derivations</h2>
 <div class="math-display">\[h^{(l)}=\phi\left(W^{(l)}h^{(l-1)}+b^{(l)}\right), \qquad h^{(0)}=x\]</div>
-<p>Layer recursion: affine transform \(W h+b\\) then elementwise nonlinearity \(\\phi\\). \(W\\) shape (out×in); parameter count \(\\sum_l (d_{l-1}d_l+d_l)\\).</p>
+<p>Layer recursion: affine transform \(W h+b\) then elementwise nonlinearity \(\phi\). \(W\) shape (out×in); parameter count \(\sum_l (d_{l-1}d_l+d_l)\).</p>
 <div class="math-display">\[\text{ReLU}(z)=\max(0,z), \quad \sigma(z)=\frac{1}{1+e^{-z}}, \quad \text{GELU}(z)\approx z\Phi(z)\]</div>
 <p>Activations: ReLU cheap, sparse, dead-neuron risk; sigmoid saturates (hidden layers avoid); GELU smooth, Transformer standard. Output activations: sigmoid binary, softmax multi-class, linear regression.</p>
 <div class="math-display">\[\hat{y}=W^{(L)}h^{(L-1)}+b^{(L)} \quad\text{(logits)}, \qquad p=\text{softmax}(\hat{y})\]</div>
@@ -574,7 +574,7 @@
 <ol>
 <li>Universal approximation: one hidden layer wide enough approximates any continuous function on compact set — existence, not learnability/efficiency. Depth gives parameter efficiency for compositional functions.</li>
 <li>Linear collapse: composition of affine maps is affine; nonlinearity essential. Proof by substitution.</li>
-<li>Parameter counting worked per layer; embedding tables often dominate (vocab×dim); attention projections \(4d^2\\) per layer approx.</li>
+<li>Parameter counting worked per layer; embedding tables often dominate (vocab×dim); attention projections \(4d^2\) per layer approx.</li>
 <li>Inductive bias analysis: CNN weight sharing → translation equivariance; RNN recurrence → sequential state; attention → pairwise content interaction, permutation equivariant without positional encoding.</li>
 <li>Normalisation: BatchNorm (batch statistics, train/serve discrepancy) vs LayerNorm (per-example, Transformer standard) vs RMSNorm.</li>
 </ol>
@@ -607,9 +607,9 @@
 <h2 id="4-worked-numerical-example">4. Worked numerical example</h2>
 <p>MLP: input 20 features → hidden 64 → hidden 32 → output 1. Transformer layer d=512, sequence 1024.</p>
 <ol>
-<li>MLP params: layer1 \(20\\times64+64=1{,}344\\); layer2 \(64\\times32+32=2{,}080\\); output \(32\\times1+1=33\\); total 3,457 parameters — tiny; tabular GBM likely competitive, NN needs justification.</li>
-<li>Transformer layer approx: attention projections \(4d^2=4\\times262{,}144=1{,}048{,}576\\); MLP block \(8d^2\\) (4x expansion, two matrices) \(=2{,}097{,}152\\); total ≈3.1M params/layer before embeddings/norms. 12 layers ≈38M.</li>
-<li>Forward FLOPs/token ≈\(2\\times38M=76M\\); sequence 1024 → 78 GFLOPs per forward pass approx (attention score term additional). Latency/cost budgeting from arithmetic, not vibes.</li>
+<li>MLP params: layer1 \(20\times64+64=1{,}344\); layer2 \(64\times32+32=2{,}080\); output \(32\times1+1=33\); total 3,457 parameters — tiny; tabular GBM likely competitive, NN needs justification.</li>
+<li>Transformer layer approx: attention projections \(4d^2=4\times262{,}144=1{,}048{,}576\); MLP block \(8d^2\) (4x expansion, two matrices) \(=2{,}097{,}152\); total ≈3.1M params/layer before embeddings/norms. 12 layers ≈38M.</li>
+<li>Forward FLOPs/token ≈\(2\times38M=76M\); sequence 1024 → 78 GFLOPs per forward pass approx (attention score term additional). Latency/cost budgeting from arithmetic, not vibes.</li>
 <li>Activation check: hidden ReLU, output logit + sigmoid for binary; probabilities calibrated separately before money decisions.</li>
 </ol>
 <p><strong>Interpretation.</strong> Parameter/FLOP arithmetic demystifies architecture proposals and exposes cost drivers before procurement.</p>
@@ -690,9 +690,9 @@ print(m(torch.randn(4,20)).shape)           # torch.Size([4])</code></pre>
 <p><strong>Solution.</strong> Per-example normalisation independent of batch size/sequence, stable train/serve.</p>
 <h2 id="11-cheat-sheet">11. Cheat sheet</h2>
 <div class='table-wrap'><table><thead><tr><th>Concept</th><th>Rule / formula</th></tr></thead><tbody>
-<tr><td>Layer</td><td>\(h=\phi(Wh+b)\\)</td></tr>
+<tr><td>Layer</td><td>\(h=\phi(Wh+b)\)</td></tr>
 <tr><td>Activations</td><td>ReLU/GELU hidden; sigmoid/softmax/linear heads</td></tr>
-<tr><td>Residual</td><td>\(h+F(h)\\) gradient highway</td></tr>
+<tr><td>Residual</td><td>\(h+F(h)\) gradient highway</td></tr>
 <tr><td>Params</td><td>Σ(d_in·d_out+d_out); embeddings vocab×d</td></tr>
 <tr><td>FLOPs</td><td>≈2·params·tokens forward</td></tr>
 <tr><td>Bias</td><td>Architecture = structural prior</td></tr>

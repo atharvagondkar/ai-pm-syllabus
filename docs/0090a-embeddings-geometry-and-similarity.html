@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Embeddings: Geometry &amp; Similarity — Complete Deep Dive</span></nav><article><h1 id="embeddings-geometry-similarity-complete-deep-dive">Embeddings: Geometry &amp; Similarity — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Embeddings: Geometry &amp; Similarity — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,651 words · ~13 min read</div><article><h1 id="embeddings-geometry-similarity-complete-deep-dive">Embeddings: Geometry &amp; Similarity — Complete Deep Dive</h1>
 <p>An embedding maps discrete things — words, documents, users, products, transactions — to vectors in continuous space where geometric closeness encodes semantic or behavioural similarity. Embeddings power semantic search, recommendation, deduplication, clustering, classification features and RAG retrieval. This first embeddings lesson covers geometry: dimensions, cosine vs Euclidean vs dot product, normalisation, anisotropy and hubness, dimensionality trade-offs, and evaluation of neighbour quality. The companion lesson covers how embeddings are learned. Deep-dive retrieval engineering returns in lesson 0131; here build the mental model that prevents category errors — treating cosine similarity as probability, comparing vectors across models, or assuming nearest neighbours are relevant without evaluation.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -563,9 +563,9 @@
 <div class="math-display">\[\cos(u,v)=\frac{u^\top v}{\|u\|\|v\|}\in[-1,1]\]</div>
 <p>Cosine similarity: angle between vectors, magnitude-invariant. Standard for text embeddings where length should not dominate. Normalised vectors: cosine = dot product.</p>
 <div class="math-display">\[\|u-v\|^2=\|u\|^2+\|v\|^2-2u^\top v\]</div>
-<p>Euclidean vs dot relationship: for unit-normalised vectors, squared Euclidean \(=2-2\\cos\\), so rankings identical. Unnormalised, magnitude (popularity, frequency) influences dot/Euclidean differently — choose deliberately.</p>
+<p>Euclidean vs dot relationship: for unit-normalised vectors, squared Euclidean \(=2-2\cos\), so rankings identical. Unnormalised, magnitude (popularity, frequency) influences dot/Euclidean differently — choose deliberately.</p>
 <div class="math-display">\[u = E[x]\in\mathbb{R}^d, \qquad d \in \{64,\dots,4096\}\]</div>
-<p>Dimensionality: more dimensions, more capacity and storage/compute cost. Matryoshka embeddings train nested prefixes usable at lower \(d\\) for cost/quality trade-off (lesson 0131).</p>
+<p>Dimensionality: more dimensions, more capacity and storage/compute cost. Matryoshka embeddings train nested prefixes usable at lower \(d\) for cost/quality trade-off (lesson 0131).</p>
 <div class="math-display">\[\text{Recall@}k=\frac{|\text{retrieved}_k\cap\text{relevant}|}{|\text{relevant}|}\]</div>
 <p>Neighbour evaluation against judged relevant sets; also precision@k, NDCG, MTEB-style benchmark suites. Intrinsic geometry checks never substitute downstream evaluation.</p>
 <div class="math-display">\[\bar{u}=\frac{1}{n}\sum_i u_i, \qquad \text{anisotropy: embeddings occupy narrow cone}\]</div>
@@ -574,7 +574,7 @@
 <ol>
 <li>Choose similarity from semantics: direction-only (cosine) vs magnitude-aware (dot: popularity/confidence encoded in norm, as in recommender factorisation).</li>
 <li>Normalise for ANN index efficiency and cosine equivalence; verify model card's intended metric — wrong metric silently degrades retrieval.</li>
-<li>Dimension/cost arithmetic: storage \(=N\\times d\\times\\)bytes; ANN latency/recall trade-off via HNSW/IVF parameters; quantisation (int8/binary) compresses with recall cost.</li>
+<li>Dimension/cost arithmetic: storage \(=N\times d\times\)bytes; ANN latency/recall trade-off via HNSW/IVF parameters; quantisation (int8/binary) compresses with recall cost.</li>
 <li>Evaluate: judged query set, recall@k/NDCG by segment/language; neighbour inspection qualitative; downstream task lift decisive.</li>
 <li>Version embeddings like models: re-embedding corpus on model change, dual-index migration, similarity threshold recalibration — vectors across versions incomparable.</li>
 </ol>
@@ -607,8 +607,8 @@
 <h2 id="4-worked-numerical-example">4. Worked numerical example</h2>
 <p>Vectors u=(1,2,2), v=(2,1,2). Corpus 10M documents, d=768, float32. Random-pair mean cosine 0.72, relevant-pair mean 0.85.</p>
 <ol>
-<li>Dot \(u^\\top v=2+2+4=8\\); norms \(\\|u\\|=3\\), \(\\|v\\|=3\\); cosine \(=8/9=0.889\\). Euclidean distance \(\\sqrt{(1)^2+(1)^2+0}=1.414\\). Check: \(2-2\\cos\\) for normalised \(=0.222\\), sqrt \(=0.471\\); unnormalised distance differs — metric choice matters.</li>
-<li>Storage: \(10^7\\times768\\times4\\) bytes \(=30.7\\) GB raw vectors; int8 quantisation → 7.7 GB, binary → 0.96 GB with recall trade-off. ANN index overhead additional.</li>
+<li>Dot \(u^\top v=2+2+4=8\); norms \(\\|u\\|=3\), \(\\|v\\|=3\); cosine \(=8/9=0.889\). Euclidean distance \(\sqrt{(1)^2+(1)^2+0}=1.414\). Check: \(2-2\cos\) for normalised \(=0.222\), sqrt \(=0.471\); unnormalised distance differs — metric choice matters.</li>
+<li>Storage: \(10^7\times768\times4\) bytes \(=30.7\) GB raw vectors; int8 quantisation → 7.7 GB, binary → 0.96 GB with recall trade-off. ANN index overhead additional.</li>
 <li>Anisotropy: random cosine 0.72 vs relevant 0.85 — threshold 0.8 separates means but distributions overlap; absolute threshold fragile across domains. Rank-based retrieval + re-ranking safer than fixed cutoff.</li>
 <li>Dimension cut 768→256 (Matryoshka prefix): storage 10.2 GB; measure recall@10 drop on judged set; often small loss, large cost saving.</li>
 </ol>
