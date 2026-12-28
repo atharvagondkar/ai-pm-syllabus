@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Exact match and programmatic evals</span></nav><article><h1 id="exact-match-and-programmatic-evals">Exact match and programmatic evals</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Exact match and programmatic evals</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,411 words · ~12 min read</div><article><h1 id="exact-match-and-programmatic-evals">Exact match and programmatic evals</h1>
 <h2 id="definition">Definition</h2>
 <p>Exact match and programmatic evaluation score outputs with deterministic checks: extracted fields equal expected values, tool arguments match schema and intent, citations exist and resolve, formats validate, calculations recompute. These checks are the cheapest, fastest, most reproducible layer of any eval programme, and they should run on every change. Their limitation is equally clear: they measure only what can be mechanically specified, and surface equality is neither necessary nor sufficient for semantic correctness in open-ended generation. The craft is knowing which quality claims are mechanical — and therefore must be checked mechanically — and refusing to let convenient checks substitute for judgement where judgement is required.</p>
 <h2 id="deep-dive-the-mechanisms-that-decide-quality">Deep dive: the mechanisms that decide quality</h2>

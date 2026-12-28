@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Offline evals (exact match, rubric scoring, pairwise comparison)</span></nav><article><h1 id="offline-evals-exact-match-rubric-scoring-pairwise-comparison">Offline evals (exact match, rubric scoring, pairwise comparison)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Offline evals (exact match, rubric scoring, pairwise comparison)</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,961 words · ~15 min read</div><article><h1 id="offline-evals-exact-match-rubric-scoring-pairwise-comparison">Offline evals (exact match, rubric scoring, pairwise comparison)</h1>
 <h2 id="definition">Definition</h2>
 <p>Offline evals measure system quality on fixed datasets before or outside production traffic. Three core scoring methods: exact match (output equals a reference, possibly after normalisation), rubric scoring (a human or model grades against defined criteria and levels), and pairwise comparison (a judge picks the better of two outputs, aggregated into win rates or ratings). Each answers a different question, and choosing wrongly manufactures misleading precision.</p>
 <h2 id="intuition">Intuition</h2>

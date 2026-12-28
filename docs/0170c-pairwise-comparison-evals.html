@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Pairwise comparison evals</span></nav><article><h1 id="pairwise-comparison-evals">Pairwise comparison evals</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Pairwise comparison evals</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,394 words · ~12 min read</div><article><h1 id="pairwise-comparison-evals">Pairwise comparison evals</h1>
 <h2 id="definition">Definition</h2>
 <p>Pairwise comparison asks which of two outputs is better, rather than scoring each absolutely. Humans and LLM judges are markedly more consistent at relative judgement than absolute scoring, and the method maps directly onto the most common product decision: ship variant B or keep variant A. Pairwise results aggregate into win rates and, with enough comparisons, Elo-style ratings across many variants. The method's weaknesses are equally specific: it gives no absolute quality level, it is vulnerable to position and verbosity biases in judges, and win rates on unrepresentative case sets mislead. Used for variant selection with bias controls, it is the most sensitive instrument in the offline eval toolkit.</p>
 <h2 id="deep-dive-the-mechanisms-that-decide-quality">Deep dive: the mechanisms that decide quality</h2>
