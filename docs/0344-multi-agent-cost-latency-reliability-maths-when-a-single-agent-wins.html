@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Multi-agent cost, latency &amp; reliability maths: when a single agent wins</span></nav><article><h1 id="multi-agent-cost-latency-reliability-maths-when-a-single-agent-wins">Multi-agent cost, latency &amp; reliability maths: when a single agent wins</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Multi-agent cost, latency &amp; reliability maths: when a single agent wins</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,537 words · ~13 min read</div><article><h1 id="multi-agent-cost-latency-reliability-maths-when-a-single-agent-wins">Multi-agent cost, latency &amp; reliability maths: when a single agent wins</h1>
 <p>Multi-agent cost, latency and reliability maths is the quantitative discipline of deciding whether splitting work across agents beats one strong agent. Each added agent multiplies token spend (its context, reasoning and output, plus coordination overhead), adds latency (serially if sequential, partially hidden if parallel), and compounds failure probability unless it brings genuinely independent capability or verification. The PM skill is modelling expected success and cost per successful task for each architecture, then killing designs that cannot beat the single-agent baseline in evals.</p>
 <p>The centre of gravity in AI products has moved from the model call to the system around it: the loop, tools, state, verification, permissions and recovery that turn a stochastic model into a dependable colleague. Anthropic's engineering guidance makes the same point from production experience — start with the simplest composable pattern, curate the smallest set of high-signal tokens, and grade outcomes in the environment rather than the final message. A PM who specs only the prompt is speccing perhaps a fifth of the product; the rest is where reliability, cost and trust are won or lost.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -583,7 +583,7 @@ break-even: multi-agent wins iff
 <h3 id="4-1-scenario-walkthrough">4.1 Scenario walkthrough</h3>
 <p>Hypothetical: a contract-review feature. Single strong agent: 84% of reviews pass lawyer spot-check, USD 0.90/review, 70s latency. Cost per accepted review: USD 1.07. Five-agent design (extract, clause-check, risk, summarise, verify): each stage 93–97% accurate, chain success 88%, USD 2.60/review, 150s sequential. Cost per accepted: USD 2.95. Quality lift is 4 points for 2.8× cost — justified only if a missed clause is very expensive. Redesign: keep single agent, add only a verifier on high-risk clauses (30% of contracts): success 90%, average cost USD 1.25, cost per accepted USD 1.39. The maths kills the impressive architecture and funds the boring one, which is frequently the correct PM outcome.</p>
 <h3 id="4-2-quantitative-drill-hypothetical-teaching-numbers">4.2 Quantitative drill (hypothetical teaching numbers)</h3>
-<p>Hypothetical: single agent 80% success, 0.50 dollars, 60s. Five-agent system 86%, 2.90 dollars, 95s. At task value 30 dollars: gain \(0.06\times30=1.80\\) versus extra cost 2.40 plus latency penalty — single agent wins. At value 80 dollars, gain 4.80 clears costs. Route by value tier instead of choosing one architecture for all tasks.</p>
+<p>Hypothetical: single agent 80% success, 0.50 dollars, 60s. Five-agent system 86%, 2.90 dollars, 95s. At task value 30 dollars: gain \(0.06\times30=1.80\) versus extra cost 2.40 plus latency penalty — single agent wins. At value 80 dollars, gain 4.80 clears costs. Route by value tier instead of choosing one architecture for all tasks.</p>
 <h2 id="5-code-and-artefacts">5. Code and artefacts</h2>
 <pre><code>def keep_multi_agent(delta_q, task_value, delta_cost, latency_penalty):
     return delta_q * task_value &gt; delta_cost + latency_penalty
@@ -646,9 +646,9 @@ for value in (10, 30, 80):
 <p><strong>Q: How do retries affect the model?</strong> A: They raise success toward 1-(1-p)^k for independent transient failures but multiply cost and latency; cap them and count them in cost per success.</p>
 <h2 id="10-practice-problems-with-solutions">10. Practice problems with solutions</h2>
 <p><strong>Problem 1.</strong> Delta Q 5 points, value 40, extra cost 1.60, latency penalty 0.20. Keep?</p>
-<p>Solution: Gain \(0.05\times40=2.00\\) versus 1.80: keep for this tier.</p>
+<p>Solution: Gain \(0.05\times40=2.00\) versus 1.80: keep for this tier.</p>
 <p><strong>Problem 2.</strong> Serial chain of 4 agents each 95% reliable. Joint?</p>
-<p>Solution: \(0.95^4\approx81.5\%\\) before synthesis; add verification or shorten chain.</p>
+<p>Solution: \(0.95^4\approx81.5\%\) before synthesis; add verification or shorten chain.</p>
 <p><strong>Problem 3.</strong> Parallel workers cut latency but triple cost. Decision frame?</p>
 <p>Solution: Value of time per task class versus cost delta; route accordingly.</p>
 <h2 id="11-cheat-sheet">11. Cheat sheet</h2>

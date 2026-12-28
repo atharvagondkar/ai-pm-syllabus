@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>MCP inside A2A: an A2A agent using MCP tools internally (composition pattern)</span></nav><article><h1 id="mcp-inside-a2a-an-a2a-agent-using-mcp-tools-internally-composition-pattern">MCP inside A2A: an A2A agent using MCP tools internally (composition pattern)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>MCP inside A2A: an A2A agent using MCP tools internally (composition pattern)</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,639 words · ~13 min read</div><article><h1 id="mcp-inside-a2a-an-a2a-agent-using-mcp-tools-internally-composition-pattern">MCP inside A2A: an A2A agent using MCP tools internally (composition pattern)</h1>
 <p>This composition pattern places A2A at the agent-to-agent boundary and MCP inside each agent: a client delegates a task via A2A to a specialist agent, which internally uses MCP servers for its tools, data and prompts to do the work, returning artifacts through the A2A task lifecycle. The protocols are complements, not competitors — A2A governs delegation between opaque peers, MCP governs integration between an agent and its capabilities. PM decisions centre on where accountability sits, what context crosses the boundary, and how traces correlate across both protocols.</p>
 <p><strong>Version check (December 2026).</strong> Composes A2A 1.0 externally with MCP 2026-07-28 internally; the two protocols govern different boundaries and version independently — pin both.</p>
 <p>Agent interoperability stopped being a slideware topic when MCP moved to a stateless core in the 2026-07-28 specification, A2A reached a stable 1.0 in March 2026, AG-UI froze a 1.0 event specification in September 2026, and Agent Skills became an open format. The product question is no longer whether to speak a protocol, but which boundary each protocol owns, what version you pin, how identity and consent travel across it, and what you do when the other side upgrades, deprecates or misbehaves. Version discipline is now a PM deliverable, not an engineering footnote.</p>

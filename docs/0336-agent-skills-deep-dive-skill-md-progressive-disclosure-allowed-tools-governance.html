@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Agent Skills deep dive: SKILL.md, progressive disclosure, allowed-tools, governance</span></nav><article><h1 id="agent-skills-deep-dive-skill-md-progressive-disclosure-allowed-tools-governance">Agent Skills deep dive: SKILL.md, progressive disclosure, allowed-tools, governance</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Agent Skills deep dive: SKILL.md, progressive disclosure, allowed-tools, governance</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,647 words · ~13 min read</div><article><h1 id="agent-skills-deep-dive-skill-md-progressive-disclosure-allowed-tools-governance">Agent Skills deep dive: SKILL.md, progressive disclosure, allowed-tools, governance</h1>
 <p>Agent Skills are packaged units of procedural knowledge — a folder containing a <code>SKILL.md</code> file with YAML frontmatter (name, description, optionally allowed tools) plus optional scripts, references and assets — that an agent loads on demand. The defining mechanic is <strong>progressive disclosure</strong>: at startup the agent sees only each skill's name and description; when a task matches, it loads the full instructions; referenced files and scripts are read or executed only when needed. A skill teaches <em>how</em> to do a class of task (expense-report formatting, database migration runbook, brand-voice writing) in a portable, versionable artefact.</p>
 <p><strong>Version check (December 2026).</strong> Open Agent Skills format at agentskills.io: name and description required, optional license, compatibility, metadata and experimental allowed-tools; body recommended under 5,000 tokens and 500 lines; metadata loads at about 100 tokens per skill.</p>
 <p>Agent interoperability stopped being a slideware topic when MCP moved to a stateless core in the 2026-07-28 specification, A2A reached a stable 1.0 in March 2026, AG-UI froze a 1.0 event specification in September 2026, and Agent Skills became an open format. The product question is no longer whether to speak a protocol, but which boundary each protocol owns, what version you pin, how identity and consent travel across it, and what you do when the other side upgrades, deprecates or misbehaves. Version discipline is now a PM deliverable, not an engineering footnote.</p>

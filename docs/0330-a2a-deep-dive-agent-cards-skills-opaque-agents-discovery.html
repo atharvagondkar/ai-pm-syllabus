@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>A2A deep dive: Agent Cards, skills, opaque agents, discovery</span></nav><article><h1 id="a2a-deep-dive-agent-cards-skills-opaque-agents-discovery">A2A deep dive: Agent Cards, skills, opaque agents, discovery</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>A2A deep dive: Agent Cards, skills, opaque agents, discovery</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,604 words · ~13 min read</div><article><h1 id="a2a-deep-dive-agent-cards-skills-opaque-agents-discovery">A2A deep dive: Agent Cards, skills, opaque agents, discovery</h1>
 <p>Agent2Agent (A2A) is a protocol for independent agents — potentially from different vendors, frameworks and organisations — to discover each other and collaborate on tasks without sharing internal implementation. Its discovery artefact is the Agent Card: a machine-readable description of an agent's identity, endpoint, capabilities, skills, input/output modes, authentication requirements and provider. Skills declare what the agent can do; opacity means collaborators interact through tasks and messages, not by inspecting prompts, memory or tools. Source: A2A Protocol Specification, latest released 1.0.0 (accessed Dec 2026), https://a2a-protocol.org/dev/specification/</p>
 <p><strong>Version check (December 2026).</strong> A2A 1.0: Agent Card at /.well-known/agent-card.json; required name, description, version and supportedInterfaces (url, protocolBinding, protocolVersion); capabilities include streaming, pushNotifications and extendedAgentCard; skills require id, name, description and tags; cards may be JWS-signed; clients send A2A-Version: 1.0.</p>
 <p>Agent interoperability stopped being a slideware topic when MCP moved to a stateless core in the 2026-07-28 specification, A2A reached a stable 1.0 in March 2026, AG-UI froze a 1.0 event specification in September 2026, and Agent Skills became an open format. The product question is no longer whether to speak a protocol, but which boundary each protocol owns, what version you pin, how identity and consent travel across it, and what you do when the other side upgrades, deprecates or misbehaves. Version discipline is now a PM deliverable, not an engineering footnote.</p>

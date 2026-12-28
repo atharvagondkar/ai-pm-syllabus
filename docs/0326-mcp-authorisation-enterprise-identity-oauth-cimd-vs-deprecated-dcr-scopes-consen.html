@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>MCP authorisation &amp; enterprise identity: OAuth, CIMD vs deprecated DCR, scopes, consent UX</span></nav><article><h1 id="mcp-authorisation-enterprise-identity-oauth-cimd-vs-deprecated-dcr-scopes-consent-ux">MCP authorisation &amp; enterprise identity: OAuth, CIMD vs deprecated DCR, scopes, consent UX</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>MCP authorisation &amp; enterprise identity: OAuth, CIMD vs deprecated DCR, scopes, consent UX</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,674 words · ~13 min read</div><article><h1 id="mcp-authorisation-enterprise-identity-oauth-cimd-vs-deprecated-dcr-scopes-consent-ux">MCP authorisation &amp; enterprise identity: OAuth, CIMD vs deprecated DCR, scopes, consent UX</h1>
 <p>MCP authorisation governs how hosts, clients and servers prove identity and obtain permission to act: OAuth-based flows for remote servers, client identification via Client ID Metadata Documents (CIMD) replacing deprecated Dynamic Client Registration (DCR), scope design, consent UX, issuer validation, and enterprise-managed authorisation through identity providers. This is where enterprise MCP deals stall: security teams must be convinced that an agent acting through tools cannot exceed the user's authority or leak tokens across issuers.</p>
 <p><strong>Version check (December 2026).</strong> Against MCP 2026-07-28: servers are OAuth 2.1 resource servers with Protected Resource Metadata (RFC 9728); registration priority is pre-registration, then Client ID Metadata Documents, then deprecated Dynamic Client Registration (RFC 7591, removable no earlier than the first revision on or after 2027-07-28), then manual entry; RFC 9207 iss validation required; token passthrough forbidden; enterprise-managed authorisation stabilised.</p>
 <p>Agent interoperability stopped being a slideware topic when MCP moved to a stateless core in the 2026-07-28 specification, A2A reached a stable 1.0 in March 2026, AG-UI froze a 1.0 event specification in September 2026, and Agent Skills became an open format. The product question is no longer whether to speak a protocol, but which boundary each protocol owns, what version you pin, how identity and consent travel across it, and what you do when the other side upgrades, deprecates or misbehaves. Version discipline is now a PM deliverable, not an engineering footnote.</p>

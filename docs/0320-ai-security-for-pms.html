@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>AI security for PMs</span></nav><article><h1 id="ai-security-for-pms">AI security for PMs</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>AI security for PMs</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,524 words · ~13 min read</div><article><h1 id="ai-security-for-pms">AI security for PMs</h1>
 <p>AI security for PMs covers threats specific to model-powered products — prompt injection (direct and indirect via tools, documents and web content), data exfiltration through model outputs, excessive agency, insecure tool use, model/data poisoning, and sensitive-information disclosure — and the product controls that bound them: least-privilege tools, policy layers, sandboxing, output handling, and red-teaming. The PM owns the threat model at product level: what can the agent reach, what can it do, and what happens when — not if — hostile content enters its context.</p>
 <p>Governance and security are product surfaces, not review-stage paperwork: enterprise buyers, regulators and users now evaluate an AI feature by its permission model, audit trail, data handling and failure behaviour as much as by its accuracy. Frameworks such as the NIST AI Risk Management Framework, ISO/IEC 42001 and the OWASP LLM Top 10 give PMs a shared vocabulary, but the work is translating them into concrete controls, evidence and UX at the exact points where the system can act, leak or mislead.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>

@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>MCP architecture deep dive: hosts, clients, servers, tools/resources/prompts</span></nav><article><h1 id="mcp-architecture-deep-dive-hosts-clients-servers-tools-resources-prompts">MCP architecture deep dive: hosts, clients, servers, tools/resources/prompts</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>MCP architecture deep dive: hosts, clients, servers, tools/resources/prompts</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,652 words · ~13 min read</div><article><h1 id="mcp-architecture-deep-dive-hosts-clients-servers-tools-resources-prompts">MCP architecture deep dive: hosts, clients, servers, tools/resources/prompts</h1>
 <p>The Model Context Protocol (MCP) standardises how AI applications connect to external tools, data and workflows. Its architecture has three roles: the host (the AI application the user interacts with, e.g. an assistant or IDE), clients (connectors inside the host, one per server connection), and servers (programs exposing capabilities). Servers offer three primitives: tools (model-invoked actions), resources (application/user-selected data), and prompts (reusable, user-invoked templates). For PMs, MCP is becoming the integration surface customers ask for; primitive choices shape UX, permissions and pricing.</p>
 <p><strong>Version check (December 2026).</strong> Architecture described against MCP 2026-07-28: stateless core, per-request _meta version/capabilities, server/discover, MRTR, cache hints; Tasks in an extension; Roots, Sampling and Logging deprecated.</p>
 <p>Agent interoperability stopped being a slideware topic when MCP moved to a stateless core in the 2026-07-28 specification, A2A reached a stable 1.0 in March 2026, AG-UI froze a 1.0 event specification in September 2026, and Agent Skills became an open format. The product question is no longer whether to speak a protocol, but which boundary each protocol owns, what version you pin, how identity and consent travel across it, and what you do when the other side upgrades, deprecates or misbehaves. Version discipline is now a PM deliverable, not an engineering footnote.</p>

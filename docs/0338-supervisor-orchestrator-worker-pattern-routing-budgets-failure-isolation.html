@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Supervisor / orchestrator–worker pattern: routing, budgets, failure isolation</span></nav><article><h1 id="supervisor-orchestrator-worker-pattern-routing-budgets-failure-isolation">Supervisor / orchestrator–worker pattern: routing, budgets, failure isolation</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Supervisor / orchestrator–worker pattern: routing, budgets, failure isolation</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,492 words · ~12 min read</div><article><h1 id="supervisor-orchestrator-worker-pattern-routing-budgets-failure-isolation">Supervisor / orchestrator–worker pattern: routing, budgets, failure isolation</h1>
 <p>The supervisor (orchestrator–worker) pattern places one coordinating agent in charge of decomposing a task, routing subtasks to specialist worker agents, tracking their progress and budgets, and synthesising results. Workers may be distinct models, prompts, tool sets or even vendor agents; the supervisor owns the plan, the user relationship and final accountability. It is a hierarchy, not a peer swarm: workers report up, they do not hand control sideways.</p>
 <p>The centre of gravity in AI products has moved from the model call to the system around it: the loop, tools, state, verification, permissions and recovery that turn a stochastic model into a dependable colleague. Anthropic's engineering guidance makes the same point from production experience — start with the simplest composable pattern, curate the smallest set of high-signal tokens, and grade outcomes in the environment rather than the final message. A PM who specs only the prompt is speccing perhaps a fifth of the product; the rest is where reliability, cost and trust are won or lost.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -647,7 +647,7 @@ latency(sequential) approx supervisor + sum(worker latencies) + synthesis</code>
 <p><strong>Q: How do you debug a bad final answer?</strong> A: Trace the task graph: was decomposition, routing, a worker, or synthesis at fault? Each stage needs its own logged inputs, outputs and eval slice.</p>
 <h2 id="10-practice-problems-with-solutions">10. Practice problems with solutions</h2>
 <p><strong>Problem 1.</strong> Route 0.9, workers 0.9, synthesis 0.95. End-to-end?</p>
-<p>Solution: \(0.9\times0.9\times0.95\approx77\%\\).</p>
+<p>Solution: \(0.9\times0.9\times0.95\approx77\%\).</p>
 <p><strong>Problem 2.</strong> One of five workers times out. Behaviour?</p>
 <p>Solution: Partial synthesis with disclosure if task allows; retry or substitute if critical.</p>
 <p><strong>Problem 3.</strong> Synthesis context overflows. Fixes?</p>

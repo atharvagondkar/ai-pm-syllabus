@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Inference economics</span></nav><article><h1 id="inference-economics">Inference economics</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Inference economics</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,592 words · ~13 min read</div><article><h1 id="inference-economics">Inference economics</h1>
 <p>Inference economics is the unit-cost discipline of running models in production: cost per successful task (not per token), shaped by token pricing, prompt and semantic caching, model routing and cascades, batch versus realtime processing, context size, retries, and utilisation of provisioned capacity. For PMs it connects product design to gross margin: every feature choice — longer context, bigger model, more agent steps — is a cost decision multiplied by volume.</p>
 <p>Model commoditisation moved value from owning intelligence to owning distribution, workflow, proprietary feedback, trust and unit economics. Inference is now a cost of goods sold that moves with token prices, cache hit rates, reasoning budgets and utilisation, so pricing, packaging and build-buy-partner choices must be made with arithmetic, not adjectives. The PM who can do cost-per-successful-task maths live, state the sensitivity that would flip the decision, and tie it to willingness to pay will beat the PM with a longer feature list.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -580,7 +580,7 @@
 <h3 id="4-1-scenario-walkthrough">4.1 Scenario walkthrough</h3>
 <p>Hypothetical: a support agent handles 1M tasks/month on a frontier model at USD 0.24/task, 78% success: cost per success ≈ USD 0.31, monthly spend USD 240k. Redesign: router sends 65% routine tasks to a small model (USD 0.03/task, 76% success on that slice), 35% stay frontier; prefix caching cuts input cost 30% on frontier calls; context trimmed from 18k to 7k tokens. New blended cost ≈ 0.65×0.03 + 0.35×0.24×0.7 ≈ USD 0.078/task; success 77.5%; cost per success ≈ USD 0.10 (hypothetical). Monthly saving ≈ USD 162k at near-equal quality. The PM protects the win with slice gates: refund and complaint tasks bypass the small model regardless of router confidence.</p>
 <h3 id="4-2-quantitative-drill-hypothetical-teaching-numbers">4.2 Quantitative drill (hypothetical teaching numbers)</h3>
-<p>Hypothetical: frontier-only serving costs 0.90 dollars per attempt at 88% success: cost per success about 1.02 dollars. Routing 70% of easy tasks to a small model at 0.08 dollars and 86% success on that slice, frontier for the rest: blended attempt cost \(0.7\times0.08+0.3\times0.90=0.326\\) dollars, blended success \(0.7\times0.86+0.3\times0.88=86.6\%\\), cost per success about 0.38 dollars. Quality fell 1.4 points; margin transformed. Whether that trade ships is a pricing and positioning decision made with these numbers visible.</p>
+<p>Hypothetical: frontier-only serving costs 0.90 dollars per attempt at 88% success: cost per success about 1.02 dollars. Routing 70% of easy tasks to a small model at 0.08 dollars and 86% success on that slice, frontier for the rest: blended attempt cost \(0.7\times0.08+0.3\times0.90=0.326\) dollars, blended success \(0.7\times0.86+0.3\times0.88=86.6\%\), cost per success about 0.38 dollars. Quality fell 1.4 points; margin transformed. Whether that trade ships is a pricing and positioning decision made with these numbers visible.</p>
 <h2 id="5-code-and-artefacts">5. Code and artefacts</h2>
 <pre><code>def cost_per_success(attempts):
     total = sum(a.input_tokens * a.in_price
@@ -648,7 +648,7 @@
 <p><strong>Q5. Metric on the exec dashboard?</strong> A: Cost per successful task by slice, with quality and latency guardrails beside it.</p>
 <h2 id="10-practice-problems-with-solutions">10. Practice problems with solutions</h2>
 <p><strong>Problem 1.</strong> Attempt cost 0.50, success 80%. Cost per success?</p>
-<p>Solution: \(0.50/0.80=0.625\\) before tools and rescue.</p>
+<p>Solution: \(0.50/0.80=0.625\) before tools and rescue.</p>
 <p><strong>Problem 2.</strong> Cache hit rate falls 70% to 40% after prompt change. Action?</p>
 <p>Solution: Restore cache-friendly prefix structure; quantify margin impact per task.</p>
 <p><strong>Problem 3.</strong> Reasoning budget doubles, success up 1 point. Ship?</p>

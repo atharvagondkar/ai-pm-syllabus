@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>A2A agent as an MCP tool: wrapping a remote agent for a host application</span></nav><article><h1 id="a2a-agent-as-an-mcp-tool-wrapping-a-remote-agent-for-a-host-application">A2A agent as an MCP tool: wrapping a remote agent for a host application</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>A2A agent as an MCP tool: wrapping a remote agent for a host application</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,627 words · ~13 min read</div><article><h1 id="a2a-agent-as-an-mcp-tool-wrapping-a-remote-agent-for-a-host-application">A2A agent as an MCP tool: wrapping a remote agent for a host application</h1>
 <p>This reverse composition wraps a remote A2A agent as a single MCP tool, so existing MCP hosts can invoke a specialist agent through the tool interface they already support. A wrapper server exposes, for example, <code>research_supplier(name, depth)</code> as a tool; internally it creates an A2A task with the specialist, waits or polls, and returns artifacts as the tool result. The trade-off is adoption simplicity versus losing A2A's richer task lifecycle — streaming, input-required, cancellation, artifact versioning — inside a tool-call-shaped box.</p>
 <p><strong>Version check (December 2026).</strong> Composes MCP 2026-07-28 on the host side with A2A 1.0 to the remote agent; long tasks need MRTR or async handling because tool calls expect bounded responses.</p>
 <p>Agent interoperability stopped being a slideware topic when MCP moved to a stateless core in the 2026-07-28 specification, A2A reached a stable 1.0 in March 2026, AG-UI froze a 1.0 event specification in September 2026, and Agent Skills became an open format. The product question is no longer whether to speak a protocol, but which boundary each protocol owns, what version you pin, how identity and consent travel across it, and what you do when the other side upgrades, deprecates or misbehaves. Version discipline is now a PM deliverable, not an engineering footnote.</p>

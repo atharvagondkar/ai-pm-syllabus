@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Model selection and bake-offs</span></nav><article><h1 id="model-selection-and-bake-offs">Model selection and bake-offs</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Model selection and bake-offs</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,557 words · ~13 min read</div><article><h1 id="model-selection-and-bake-offs">Model selection and bake-offs</h1>
 <p>Model selection is choosing among frontier proprietary models, open-weight models, and small or specialised models for a given product task; a bake-off is the structured evaluation that justifies the choice. The decision sits on a latency–cost–quality–reliability frontier, with additional axes PMs ignore at their peril: data residency and privacy terms, rate limits and capacity, licence constraints, tool-use competence, multilingual performance, and vendor viability. There is rarely one best model — there is a portfolio routed by task.</p>
 <p>Model commoditisation moved value from owning intelligence to owning distribution, workflow, proprietary feedback, trust and unit economics. Inference is now a cost of goods sold that moves with token prices, cache hit rates, reasoning budgets and utilisation, so pricing, packaging and build-buy-partner choices must be made with arithmetic, not adjectives. The PM who can do cost-per-successful-task maths live, state the sensitivity that would flip the decision, and tie it to willingness to pay will beat the PM with a longer feature list.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -646,7 +646,7 @@
 <p><strong>Q5. Vendor deprecates your model version?</strong> A: Version pinning and notice in contract, portable prompts/evals, tested fallback model, migration runbook.</p>
 <h2 id="10-practice-problems-with-solutions">10. Practice problems with solutions</h2>
 <p><strong>Problem 1.</strong> A: 90% quality, cost/success 2. B: 88%, cost 0.7. Task value 10. Choose?</p>
-<p>Solution: Expected net A: \(9-2=7\\); B: \(8.8-0.7=8.1\\) per task. B, unless risk slices dictate A.</p>
+<p>Solution: Expected net A: \(9-2=7\); B: \(8.8-0.7=8.1\) per task. B, unless risk slices dictate A.</p>
 <p><strong>Problem 2.</strong> Model fails residency gate but wins quality. Options?</p>
 <p>Solution: Eliminate, negotiate deployment variant, or scope to non-regulated workloads with clear boundaries.</p>
 <p><strong>Problem 3.</strong> Bake-off prompts tuned for incumbent only. Fairness fix?</p>

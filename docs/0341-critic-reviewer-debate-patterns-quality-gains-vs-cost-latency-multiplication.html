@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Critic, reviewer &amp; debate patterns: quality gains vs cost/latency multiplication</span></nav><article><h1 id="critic-reviewer-debate-patterns-quality-gains-vs-cost-latency-multiplication">Critic, reviewer &amp; debate patterns: quality gains vs cost/latency multiplication</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Critic, reviewer &amp; debate patterns: quality gains vs cost/latency multiplication</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,514 words · ~13 min read</div><article><h1 id="critic-reviewer-debate-patterns-quality-gains-vs-cost-latency-multiplication">Critic, reviewer &amp; debate patterns: quality gains vs cost/latency multiplication</h1>
 <p>Critic, reviewer and debate patterns add one or more agents whose job is to challenge another agent's output: a critic scores or annotates a draft, a reviewer checks it against criteria and can block release, and debate pits agents arguing opposing positions before a judge decides. The promise is quality through adversarial scrutiny; the price is multiplied tokens, latency and complexity. The PM question is never "does a critic help?" in the abstract, but "what quality lift per extra dollar and second, on which slice of tasks?"</p>
 <p>The centre of gravity in AI products has moved from the model call to the system around it: the loop, tools, state, verification, permissions and recovery that turn a stochastic model into a dependable colleague. Anthropic's engineering guidance makes the same point from production experience — start with the simplest composable pattern, curate the smallest set of high-signal tokens, and grade outcomes in the environment rather than the final message. A PM who specs only the prompt is speccing perhaps a fifth of the product; the rest is where reliability, cost and trust are won or lost.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -583,7 +583,7 @@ latency multiplier     = p95 latency with critic / without</code></pre>
 <h3 id="4-1-scenario-walkthrough">4.1 Scenario walkthrough</h3>
 <p>Hypothetical: a research-brief product. Single-agent briefs contain a material factual error in 14% of outputs. Adding a grounded critic that checks each claim against retrieved sources: material errors fall to 6%, false rejections 5% (sent for one revision round), latency p95 rises from 45s to 95s, cost per brief from USD 0.80 to USD 1.55. For enterprise customers paying per brief, error reduction justifies it; for a free tier with 10-second expectations, it does not — so the critic runs only on paid and high-risk topics. A debate variant tested on the same set reached 7% errors at USD 2.90/brief: more theatre, worse economics, rejected.</p>
 <h3 id="4-2-quantitative-drill-hypothetical-teaching-numbers">4.2 Quantitative drill (hypothetical teaching numbers)</h3>
-<p>Hypothetical: single pass quality 82% at 0.30 dollars. Two critic rounds reach 88% at 1.05 dollars. Best-of-4 sampling with verifier reaches 87% at 0.85 dollars. For task value 20 dollars, critic loop net gain over single: \(0.06\times20-0.75=0.45\\) dollars; sampling: \(0.05\times20-0.55=0.45\\) dollars. Equal — choose by latency and fault-class coverage, and re-measure per task type.</p>
+<p>Hypothetical: single pass quality 82% at 0.30 dollars. Two critic rounds reach 88% at 1.05 dollars. Best-of-4 sampling with verifier reaches 87% at 0.85 dollars. For task value 20 dollars, critic loop net gain over single: \(0.06\times20-0.75=0.45\) dollars; sampling: \(0.05\times20-0.55=0.45\) dollars. Equal — choose by latency and fault-class coverage, and re-measure per task type.</p>
 <h2 id="5-code-and-artefacts">5. Code and artefacts</h2>
 <pre><code>draft = generator.produce(task)
 for round in range(max_rounds):
@@ -647,7 +647,7 @@ return verifier.final_check(draft)              # independent gate</code></pre>
 <p><strong>Q: What if generator and critic disagree repeatedly?</strong> A: Cap rounds, escalate to human or a stronger judge with both positions and evidence summarised.</p>
 <h2 id="10-practice-problems-with-solutions">10. Practice problems with solutions</h2>
 <p><strong>Problem 1.</strong> Quality +4 points, cost +0.80, task value 15. Net?</p>
-<p>Solution: \(0.04\times15-0.80=-0.20\\): reject or restrict to higher-value tasks.</p>
+<p>Solution: \(0.04\times15-0.80=-0.20\): reject or restrict to higher-value tasks.</p>
 <p><strong>Problem 2.</strong> Critic catch rate 90%, false alarms 40%. Effect?</p>
 <p>Solution: Revision churn and regressions; calibrate severity and thresholds.</p>
 <p><strong>Problem 3.</strong> Rounds capped at 2 vs unlimited. Rationale?</p>

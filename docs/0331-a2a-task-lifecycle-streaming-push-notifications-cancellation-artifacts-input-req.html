@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>A2A task lifecycle: streaming, push notifications, cancellation, artifacts, input-required</span></nav><article><h1 id="a2a-task-lifecycle-streaming-push-notifications-cancellation-artifacts-input-required">A2A task lifecycle: streaming, push notifications, cancellation, artifacts, input-required</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>A2A task lifecycle: streaming, push notifications, cancellation, artifacts, input-required</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,599 words · ~13 min read</div><article><h1 id="a2a-task-lifecycle-streaming-push-notifications-cancellation-artifacts-input-required">A2A task lifecycle: streaming, push notifications, cancellation, artifacts, input-required</h1>
 <p>The A2A task lifecycle governs delegated work between agents: a client sends a message creating a task; the remote agent processes it asynchronously through states such as submitted, working, input-required, auth-required, completed, failed, canceled or rejected; status and artifact updates stream to the client or arrive via push notifications; artifacts are the tangible outputs; cancellation and human-in-the-loop input are first-class. PM concerns are supervision UX, SLA and timeout design, partial results, and billing on completed versus attempted tasks. Source: A2A Protocol Specification, latest released 1.0.0 (accessed Dec 2026), https://a2a-protocol.org/dev/specification/</p>
 <p><strong>Version check (December 2026).</strong> A2A 1.0 operations include SendMessage, SendStreamingMessage, GetTask, ListTasks, CancelTask, SubscribeToTask and GetExtendedAgentCard, plus push-notification configuration operations; task states use upper-case enum names such as TASK_STATE_COMPLETED; bindings are JSON-RPC, gRPC and HTTP+JSON.</p>
 <p>Agent interoperability stopped being a slideware topic when MCP moved to a stateless core in the 2026-07-28 specification, A2A reached a stable 1.0 in March 2026, AG-UI froze a 1.0 event specification in September 2026, and Agent Skills became an open format. The product question is no longer whether to speak a protocol, but which boundary each protocol owns, what version you pin, how identity and consent travel across it, and what you do when the other side upgrades, deprecates or misbehaves. Version discipline is now a PM deliverable, not an engineering footnote.</p>

@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Planner–executor–verifier pattern and plan quality as a product metric</span></nav><article><h1 id="planner-executor-verifier-pattern-and-plan-quality-as-a-product-metric">Planner–executor–verifier pattern and plan quality as a product metric</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Planner–executor–verifier pattern and plan quality as a product metric</span></nav><div class='page-meta'>Latest — Dec 2026 update · 2,523 words · ~13 min read</div><article><h1 id="planner-executor-verifier-pattern-and-plan-quality-as-a-product-metric">Planner–executor–verifier pattern and plan quality as a product metric</h1>
 <p>The planner–executor–verifier pattern separates three roles that a single agent usually blurs: a <strong>planner</strong> that produces an explicit, inspectable plan before acting; an <strong>executor</strong> that carries out plan steps with tools; and a <strong>verifier</strong> that independently checks whether the outcome satisfies the goal and constraints. The separation makes plans approvable, priceable and auditable before irreversible actions occur, and makes plan quality itself a measurable product metric rather than an invisible internal monologue.</p>
 <p>The centre of gravity in AI products has moved from the model call to the system around it: the loop, tools, state, verification, permissions and recovery that turn a stochastic model into a dependable colleague. Anthropic's engineering guidance makes the same point from production experience — start with the simplest composable pattern, curate the smallest set of high-signal tokens, and grade outcomes in the environment rather than the final message. A PM who specs only the prompt is speccing perhaps a fifth of the product; the rest is where reliability, cost and trust are won or lost.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -583,7 +583,7 @@ cost(task) = planner + executor steps + verifier + replans x (planner+executor)<
 <h3 id="4-1-scenario-walkthrough">4.1 Scenario walkthrough</h3>
 <p>Hypothetical: an accounts-payable agent. Planner proposes: extract invoice, match purchase order, check duplicate payment, verify bank details unchanged, schedule payment — flagging bank-detail change as an approval point. Executor runs steps; verifier independently reconciles amount, PO and ledger entry. Over a hypothetical 5,000 invoices/month: plan acceptance without edit 86%, replan rate 9% (mostly missing POs), verified completion 97.5%, and duplicate payments caught 23 versus 4 under a single-agent baseline. Added latency is 20 seconds per invoice, irrelevant in batch processing; added cost is USD 0.06/invoice against a hypothetical average duplicate loss of USD 1,900. The verifier's independence shows in the data: when it shared the executor's reasoning trace in an experiment, catch rate fell by a third.</p>
 <h3 id="4-2-quantitative-drill-hypothetical-teaching-numbers">4.2 Quantitative drill (hypothetical teaching numbers)</h3>
-<p>Hypothetical: adequate plans 88%, execution fidelity 93%, verifier catches 80% of residual errors. Raw success \(0.88\times0.93\approx81.8\%\\); with verification and repair of caught errors at 70% fix rate, effective success rises to roughly 90% (teaching arithmetic). Measuring plan adequacy separately revealed most failures were missing verification steps in plans, fixable in planner prompts and templates.</p>
+<p>Hypothetical: adequate plans 88%, execution fidelity 93%, verifier catches 80% of residual errors. Raw success \(0.88\times0.93\approx81.8\%\); with verification and repair of caught errors at 70% fix rate, effective success rises to roughly 90% (teaching arithmetic). Measuring plan adequacy separately revealed most failures were missing verification steps in plans, fixable in planner prompts and templates.</p>
 <h2 id="5-code-and-artefacts">5. Code and artefacts</h2>
 <pre><code>plan = planner.create(task)                 # steps, deps, checks
 score = plan_grader.grade(plan, task)       # coverage, feasibility
@@ -645,7 +645,7 @@ verdict = verifier.check(task, plan, result)  # independent context</code></pre>
 <p><strong>Q: How do you present plans to users?</strong> A: Outcome-level steps, highlighted irreversible actions and costs, editable in place, with detail expandable on demand.</p>
 <h2 id="10-practice-problems-with-solutions">10. Practice problems with solutions</h2>
 <p><strong>Problem 1.</strong> Plans adequate 80%, execution 95%. Success ceiling before verification?</p>
-<p>Solution: \(0.8\times0.95=76\%\\). Planning is the lever.</p>
+<p>Solution: \(0.8\times0.95=76\%\). Planning is the lever.</p>
 <p><strong>Problem 2.</strong> Verifier false alarms 30%. Consequence?</p>
 <p>Solution: Repair thrash and ignored warnings; calibrate thresholds and grader quality.</p>
 <p><strong>Problem 3.</strong> Executor improvises around failing step silently. Rule?</p>
