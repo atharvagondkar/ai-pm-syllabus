@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,22 +543,85 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Tokenisation &amp; Contextual Embeddings — Overview &amp; Map</span></nav><article><h1 id="tokenisation-contextual-embeddings-overview-map">Tokenisation &amp; Contextual Embeddings — Overview &amp; Map</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Tokenisation &amp; Contextual Embeddings — Overview &amp; Map</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 1,863 words · ~9 min read</div><article><h1 id="tokenisation-contextual-embeddings-overview-map">Tokenisation &amp; Contextual Embeddings — Overview &amp; Map</h1>
 <p>How text becomes model input and meaning: BPE tokenisation economics/equity, then static word embeddings to contextual Transformer representations.</p>
 <h2 id="the-map">The map</h2>
 <div class='table-wrap'><table><thead><tr><th>Sub-topic</th><th>Dedicated page</th><th>One-line essence</th></tr></thead><tbody>
 <tr><td>Tokenisation &amp; BPE</td><td><a href="0098a-tokenisation-and-bpe.html">Tokenisation &amp; BPE</a></td><td>Merges, fertility, token economics, special tokens</td></tr>
 <tr><td>Word to Contextual Embeddings</td><td><a href="0098b-word-to-contextual-embeddings.html">Word to Contextual Embeddings</a></td><td>Static→ELMo→BERT→sentence embeddings, pooling</td></tr>
 </tbody></table></div>
+<h2 id="definition-and-intuition">Definition and intuition</h2>
+<p>Models do not read characters or words directly; they read <strong>tokens</strong>, discrete units drawn from a fixed vocabulary, each mapped to an integer id and then to a learned vector called an <strong>embedding</strong>. Tokenisation is the step that splits raw text into those units. Embedding is the step that gives each unit a position in a high-dimensional space where geometric closeness can encode similarity of meaning or usage.</p>
+<p>The intuition is a compression-versus-coverage trade-off. A character vocabulary is tiny and can represent anything, but sequences become very long and the model must assemble spelling into meaning from scratch. A whole-word vocabulary gives short sequences for common words, but every unseen name, typo, or inflected form becomes an unknown token, and vocabularies explode for morphologically rich languages. Subword tokenisation, most commonly byte-pair encoding (BPE), sits between: frequent words stay whole, rare words split into familiar pieces, and nothing is truly unknown if the base alphabet covers the bytes.</p>
+<p>Embeddings then evolved through three eras. <strong>Static embeddings</strong> such as word2vec and GloVe assign one vector per word type, so "bank" has the same representation in "river bank" and "bank account". <strong>Contextual embeddings</strong> from ELMo, BERT, and later Transformers compute a different vector for each occurrence, shaped by surrounding words through self-attention. <strong>Sentence embeddings</strong> pool or specially train representations of whole passages so that semantic search, clustering, and retrieval can compare texts by cosine similarity.</p>
+<p>For an AI PM, tokenisation is not plumbing trivia. It determines API cost (you pay per token), effective context length, latency, and quality equity across languages: text in languages under-represented in tokeniser training splits into more tokens, costing more and fitting less into the same context window. Embedding choice determines whether search, deduplication, classification, and retrieval-augmented generation actually find the right material.</p>
+<h2 id="formal-theory">Formal theory</h2>
+<p>BPE training starts with a base vocabulary, typically bytes or characters, and repeatedly merges the most frequent adjacent pair of symbols in a training corpus. After \(M\) merges, the vocabulary contains the base symbols plus \(M\) merged units, and encoding new text applies merges in learned order. Frequent strings such as "ing", "tion", or a common merchant name become single tokens; rare strings decompose into smaller pieces. Variants include WordPiece, which chooses merges by likelihood gain, and unigram tokenisation, which prunes a large candidate vocabulary to maximise corpus likelihood; SentencePiece implementations handle raw text without pre-splitting on spaces, important for languages and scripts where word boundaries differ.</p>
+<p>A key measurement is <strong>fertility</strong>: the average number of tokens per word (or per character) for a language or domain. If English text averages \(1.3\) tokens per word and another language averages \(2.6\) under the same tokeniser, equivalent content costs roughly twice as many tokens, consumes twice the context, and often performs worse because meaning is fragmented across more pieces.</p>
+<p>Static embeddings learn from co-occurrence. Skip-gram word2vec maximises the probability of context words given a centre word:</p>
+<div class="math-display">\[\max_{\theta}\sum_{t=1}^{T}\sum_{-c\le j\le c,\,j\ne0}\log P(w_{t+j}\mid w_t)\]</div>
+<p>with \(P(w_O\mid w_I)\) computed by softmax over the vocabulary, usually approximated by negative sampling. GloVe instead factorises a global co-occurrence matrix. Either way, distributional similarity emerges: words used in similar contexts land near each other, enabling analogies and nearest-neighbour inspection, but polysemy is collapsed into one vector.</p>
+<p>Contextual models replace the lookup table with computation. In a Transformer layer, each token representation attends to others:</p>
+<div class="math-display">\[\text{Attention}(Q,K,V)=\text{softmax}\left(\frac{QK^{\top}}{\sqrt{d_k}}\right)V\]</div>
+<p>where \(Q\), \(K\), and \(V\) are learned projections of the token representations and \(d_k\) is the key dimension. Stacked layers let a token's vector absorb syntax, sense, and discourse role: "charged" near "card" and "₹499" differs from "charged" near "battery". The tokeniser and model are a matched pair: embeddings are trained for specific token ids, so swapping tokenisers without retraining destroys meaning.</p>
+<p>Sentence embeddings derive one vector per passage, by mean-pooling token vectors, using a special classification token, or training with contrastive objectives that pull paraphrases together and push unrelated texts apart. Similarity is usually cosine:</p>
+<div class="math-display">\[\text{sim}(a,b)=\frac{a^{\top}b}{\|a\|\,\|b\|}\]</div>
+<p>Pooling and training objective must match the task: a model trained for paraphrase similarity may rank legally distinct but topically similar clauses as near-duplicates, which is wrong for compliance retrieval.</p>
+<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
+<p>Suppose a hypothetical fintech assistant answers questions over 50,000 help-centre and policy documents, and a customer conversation averages 800 English words of input plus retrieved context. At fertility \(1.3\) tokens per word, that is \(800\times1.3=1{,}040\) tokens. The same content in a regional language at fertility \(2.6\) is \(800\times2.6=2{,}080\) tokens. At a hypothetical price of ₹0.20 per 1,000 input tokens, cost per conversation is about ₹0.21 in English versus ₹0.42 in the regional language: a 2× cost for equivalent service, before counting output tokens.</p>
+<p>Context effects compound the inequity. With an 8,192-token window and 1,500 tokens reserved for system prompt and answer, 6,692 tokens remain for retrieved passages. If each policy passage is 400 words, English passages cost \(400\times1.3=520\) tokens, so about \(6{,}692/520\approx12\) passages fit. Regional-language passages cost \(400\times2.6=1{,}040\) tokens, so only about \(6\) fit. Fewer retrieved passages can mean lower answer coverage for exactly the users the product claims to serve equally. The PM response is measurable: report fertility, cost per resolved conversation, and answer quality sliced by language; consider tokenisers or models with better multilingual coverage; and set retrieval budgets in tokens, not passages, so the trade-off is explicit.</p>
+<p>Embedding arithmetic matters too. If a query vector \(a=(1,0)\) and a document vector \(b=(0.8,0.6)\) are compared, \(\|b\|=\sqrt{0.64+0.36}=1\), so cosine similarity is \(0.8\). A second document \(c=(0.6,0.8)\) scores \(0.6\). Retrieval ranks \(b\) first, but if the threshold for showing a citation is \(0.75\), only \(b\) qualifies; thresholds therefore control both relevance and how often the assistant must say it does not know.</p>
+<h2 id="comparisons">Comparisons</h2>
+<div class='table-wrap'><table><thead><tr><th>Representation</th><th>Unit</th><th>Context-sensitive?</th><th>Strength</th><th>Weakness</th><th>Typical use</th></tr></thead><tbody>
+<tr><td>Character / byte tokens</td><td>Character or byte</td><td>Depends on model</td><td>No unknowns, tiny vocabulary</td><td>Very long sequences, spelling burden</td><td>Noisy text, code, rare scripts</td></tr>
+<tr><td>BPE subwords</td><td>Frequent substrings</td><td>No, ids are fixed</td><td>Compact, open vocabulary, efficient</td><td>Fertility inequity, odd splits of numbers/names</td><td>LLM input/output, translation</td></tr>
+<tr><td>Static embeddings (word2vec/GloVe)</td><td>Word type</td><td>No</td><td>Cheap, interpretable neighbours</td><td>Polysemy collapsed, OOV words</td><td>Lightweight classification, features</td></tr>
+<tr><td>Contextual embeddings (BERT-style)</td><td>Token occurrence</td><td>Yes</td><td>Sense-aware, strong transfer</td><td>Heavier compute, pooling choices matter</td><td>Classification, NER, extraction</td></tr>
+<tr><td>Sentence embeddings</td><td>Whole passage</td><td>Yes</td><td>Fast semantic search and clustering</td><td>Objective mismatch, threshold sensitivity</td><td>Retrieval, dedup, RAG, routing</td></tr>
+</tbody></table></div>
 <h2 id="how-to-choose-and-sequence">How to choose and sequence</h2>
 <p>Measure fertility/cost by language/domain, pin tokeniser with model, match pooling to objective, evaluate judged domain tasks.</p>
+<p>Concretely: measure tokens per word and per resolved task for each language, script, and document type you serve, including numbers, account identifiers, and merchant names, which often split unpredictably. Pin tokeniser version to model version in configuration and tests, because silent tokeniser changes shift cost and behaviour. For embeddings, build a judged evaluation set from real queries, including hard negatives that are topically similar but legally or financially distinct, and tune similarity thresholds on that set rather than copying defaults. Sequence from measurement to model choice: if fertility is the problem, a better multilingual tokeniser may beat a larger model; if retrieval misses are the problem, embedding objective and chunking matter more than raw dimension count.</p>
+<h2 id="failure-modes">Failure modes</h2>
+<ul>
+<li><strong>Fertility inequity:</strong> under-represented languages and scripts cost more tokens, fit less context, and answer worse; averages hide this unless metrics are sliced by language.</li>
+<li><strong>Number and identifier fragmentation:</strong> amounts, dates, account numbers, and IFSC-style codes split into pieces that models miscount or transpose, a serious risk in financial text. Test arithmetic and copying on realistic formats.</li>
+<li><strong>Tokeniser–model mismatch:</strong> using one model's tokeniser with another's embeddings produces garbage that can look superficially fluent in downstream generation.</li>
+<li><strong>Polysemy collapse:</strong> static embeddings conflate senses ("charge", "interest", "settlement"), degrading classification and search in finance where these words are load-bearing.</li>
+<li><strong>Pooling mismatch:</strong> mean-pooling token vectors from a model never trained for sentence similarity yields embeddings where everything looks similar; use models trained for the retrieval objective.</li>
+<li><strong>Threshold brittleness:</strong> cosine cut-offs tuned on one corpus fail on another; small embedding-model upgrades shift score distributions and silently change what retrieval returns.</li>
+<li><strong>Chunking artefacts:</strong> splitting documents mid-clause separates conditions from obligations, so retrieved passages support wrong answers even with good embeddings.</li>
+<li><strong>Vocabulary leakage of sensitive strings:</strong> frequent names or identifiers becoming single tokens can memorise personal data in tokeniser training corpora; govern training data accordingly.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>1. Why not just use whole words or characters?</strong></p>
+<p>Whole words fail on unseen names, typos, and inflections, and vocabularies explode. Characters never fail but make sequences long and force the model to learn spelling-to-meaning. Subwords balance sequence length, vocabulary size, and open-vocabulary coverage.</p>
+<p><strong>2. Your Hindi-speaking users cost twice as much per conversation. What do you do?</strong></p>
+<p>Measure fertility by language to confirm tokenisation is the cause, then evaluate models/tokenisers with stronger multilingual training, set token-based retrieval budgets, and report cost and quality per language so the inequity is a tracked product metric, not an anecdote.</p>
+<p><strong>3. Static or contextual embeddings for transaction categorisation?</strong></p>
+<p>Contextual if narratives are ambiguous ("transfer to bank" vs "river bank" is trivial, but "charge reversal" vs "service charge" is not) and volume supports the compute; static or TF-IDF baselines are cheap and surprisingly strong when merchant strings are stable. Bake off on labelled transactions sliced by category rarity.</p>
+<p><strong>4. Retrieval returns plausible but wrong policy clauses. Tokenisation, embeddings, or chunking?</strong></p>
+<p>Check all three: hard-negative evaluation reveals embedding objective mismatch, chunk inspection reveals separated conditions, and fertility checks reveal truncated context. Fix the layer the evidence indicts; raising top-K alone adds noise and cost.</p>
+<p><strong>5. Can you upgrade the embedding model without re-indexing?</strong></p>
+<p>No. Vectors from different models live in different spaces, so stored document embeddings must be recomputed and thresholds recalibrated, with dual-index or shadow evaluation during migration.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Tokens are the model's real input; words and characters are human conveniences.</li>
+<li>BPE merges frequent pairs; frequent strings become single tokens, rare ones split.</li>
+<li>Fertility (tokens per word) drives cost, context fit, and language equity.</li>
+<li>Static embeddings: one vector per word type; contextual: one vector per occurrence via attention.</li>
+<li>Sentence embeddings need pooling and training matched to the retrieval objective.</li>
+<li>Cosine similarity thresholds are product decisions; tune them on judged domain data.</li>
+<li>Pin tokeniser to model; re-index and recalibrate when embeddings change.</li>
+</ul>
 <h2 id="sources">Sources</h2>
 <ul>
 <li>Sennrich et al., BPE (2016): <a href="https://arxiv.org/abs/1508.07909">https://arxiv.org/abs/1508.07909</a></li>
 <li>Devlin et al., BERT (2019): <a href="https://arxiv.org/abs/1810.04805">https://arxiv.org/abs/1810.04805</a></li>
+<li>Mikolov et al., word2vec (2013): <a href="https://arxiv.org/abs/1301.3781">https://arxiv.org/abs/1301.3781</a></li>
 </ul></article><nav class='pager'><a href='0097-ml-project-lifecycle-and-failure-modes.html'>&larr; ML Project Lifecycle &amp; Failure Modes — Complete Deep Dive</a><a class='next' href='0098a-tokenisation-and-bpe.html'>Tokenisation &amp; BPE — Complete Deep Dive &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#the-map'>The map</a><a class='toc-2' href='#how-to-choose-and-sequence'>How to choose and sequence</a><a class='toc-2' href='#sources'>Sources</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#the-map'>The map</a><a class='toc-2' href='#definition-and-intuition'>Definition and intuition</a><a class='toc-2' href='#formal-theory'>Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons'>Comparisons</a><a class='toc-2' href='#how-to-choose-and-sequence'>How to choose and sequence</a><a class='toc-2' href='#failure-modes'>Failure modes</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#sources'>Sources</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

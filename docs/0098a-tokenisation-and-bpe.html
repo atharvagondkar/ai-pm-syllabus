@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Tokenisation &amp; BPE — Complete Deep Dive</span></nav><article><h1 id="tokenisation-bpe-complete-deep-dive">Tokenisation &amp; BPE — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Tokenisation &amp; BPE — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,670 words · ~13 min read</div><article><h1 id="tokenisation-bpe-complete-deep-dive">Tokenisation &amp; BPE — Complete Deep Dive</h1>
 <p>Tokenisation converts text into discrete units models consume: characters, subwords, words or bytes. Byte-pair encoding (BPE) and variants (WordPiece, SentencePiece/Unigram, byte-level BPE) dominate modern LLMs because they balance vocabulary size, sequence length, open-vocabulary handling and multilingual coverage. Tokenisation is not preprocessing trivia: it determines context-window economics, pricing, latency, arithmetic/spelling weaknesses, language inequities (some languages cost 3-5x more tokens), and prompt-engineering behaviour. This lesson derives BPE merge training, vocabulary/sequence trade-offs, fertility and compression metrics, special tokens, tokeniser-model coupling, and product implications for cost, fairness and evaluation across languages and domains like code, numbers and finance text.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -565,7 +565,7 @@
 <div class="math-display">\[\text{Fertility}=\frac{\#\text{tokens}}{\#\text{words}}, \qquad \text{compression}=\frac{\#\text{bytes}}{\#\text{tokens}}\]</div>
 <p>Fertility &gt;1 means words split; compare across languages/domains. English LLM fertility ~1.3 tokens/word; morphologically rich/low-resource languages often 2-5+, cost/context inequity quantified.</p>
 <div class="math-display">\[\text{Cost}\approx (\text{input tokens}\times p_{in}+\text{output tokens}\times p_{out}), \quad \text{context fits } \sum \text{tokens}\le W\]</div>
-<p>Token economics: pricing, context window \(W\\), latency (prefill/decode) all token-denominated. Tokeniser efficiency is COGS and capability per dollar.</p>
+<p>Token economics: pricing, context window \(W\), latency (prefill/decode) all token-denominated. Tokeniser efficiency is COGS and capability per dollar.</p>
 <div class="math-display">\[V=256\ \text{bytes base} + M\ \text{merges} + S\ \text{special tokens}\]</div>
 <p>Byte-level BPE vocabulary construction: 256 byte symbols guarantee any text encodable (no UNK), merges add frequent subwords, specials mark BOS/EOS/pad/chat roles.</p>
 <div class="math-display">\[\text{Embedding params}=V\times d, \qquad \text{output head often tied } W_{out}=E^\top\]</div>
@@ -608,8 +608,8 @@
 <p>Toy corpus word frequencies: 'low'×5, 'lower'×2, 'newest'×6, 'widest'×3, characters split with end marker. BPE merges illustrate. Production: English doc 10,000 words fertility 1.3; Hindi doc same meaning fertility 3.2. Context 128k tokens.</p>
 <ol>
 <li>Initial pairs: e-s in newest/widest frequent (6+3=9), l-o in low/lower (7), etc. First merges capture common substrings 'es', then 'est', 'low', progressively forming frequent subwords. Rare 'widest' shares 'est' suffix token — morphological sharing.</li>
-<li>English tokens \(=10{,}000\\times1.3=13{,}000\\). Hindi tokens \(=32{,}000\\) for equivalent content: 2.46x cost, context fits 2.46x less content. Pricing/fairness implication quantified.</li>
-<li>Vocabulary: V=100k, d=2048 embedding params \(=204.8\\)M; tied output head saves duplicate matrix. Larger V shortens sequences but parameter/memory cost real.</li>
+<li>English tokens \(=10{,}000\times1.3=13{,}000\). Hindi tokens \(=32{,}000\) for equivalent content: 2.46x cost, context fits 2.46x less content. Pricing/fairness implication quantified.</li>
+<li>Vocabulary: V=100k, d=2048 embedding params \(=204.8\)M; tied output head saves duplicate matrix. Larger V shortens sequences but parameter/memory cost real.</li>
 <li>Number '1234567' tokenised [123,456,7] or [1234,567] depending tokeniser; arithmetic alignment inconsistent — digit-wise formatting/tool use for financial calculation.</li>
 </ol>
 <p><strong>Interpretation.</strong> Tokenisation decisions are cost, capability and equity decisions. Measure fertility on real multilingual/domain traffic before pricing or context promises.</p>

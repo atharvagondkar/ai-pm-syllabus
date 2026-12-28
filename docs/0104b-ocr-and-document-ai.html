@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>OCR &amp; Document AI — Complete Deep Dive</span></nav><article><h1 id="ocr-document-ai-complete-deep-dive">OCR &amp; Document AI — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>OCR &amp; Document AI — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,511 words · ~13 min read</div><article><h1 id="ocr-document-ai-complete-deep-dive">OCR &amp; Document AI — Complete Deep Dive</h1>
 <p>OCR converts document images to text; document AI understands layout, fields, tables, stamps/signatures and routes workflows: invoices, KYC documents, bank statements, contracts, forms, receipts. Pipeline stages — image preprocessing, layout detection, OCR, field extraction, table structure, validation/business rules, human review — each error compounds. Modern vision-language models blur stages end-to-end, trading auditability/control for flexibility. This lesson covers OCR metrics (CER/WER), layout/table extraction, field accuracy and straight-through processing economics, template vs ML vs VLM approaches, handwriting/low-quality scans, multilingual scripts, privacy/security, and human-in-loop design for finance operations.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -607,9 +607,9 @@
 <h2 id="4-worked-numerical-example">4. Worked numerical example</h2>
 <p>Invoice automation: 100k/month, fields vendor/date/amount/tax/account. Field accuracy 97% each approx independent. Review cost USD 1.20/doc, auto error correction cost USD 25/doc with error.</p>
 <ol>
-<li>All-fields-correct approx \(0.97^5=85.9\\%\\) if independent; STP ceiling ~86% before confidence routing stricter. Field accuracy headline overstates document automation.</li>
-<li>Confidence routing auto-accept 70% docs error rate 0.5%; review 30%. Cost/doc \(=0.3\\times1.2+0.7\\times0.005\\times25=0.36+0.0875=0.4475\\) plus platform. Vs review all USD1.20.</li>
-<li>Push STP 90% error auto 3%: cost \(=0.1\\times1.2+0.9\\times0.03\\times25=0.12+0.675=0.795\\) worse despite automation higher. Optimum coverage-accuracy economics.</li>
+<li>All-fields-correct approx \(0.97^5=85.9\%\) if independent; STP ceiling ~86% before confidence routing stricter. Field accuracy headline overstates document automation.</li>
+<li>Confidence routing auto-accept 70% docs error rate 0.5%; review 30%. Cost/doc \(=0.3\times1.2+0.7\times0.005\times25=0.36+0.0875=0.4475\) plus platform. Vs review all USD1.20.</li>
+<li>Push STP 90% error auto 3%: cost \(=0.1\times1.2+0.9\times0.03\times25=0.12+0.675=0.795\) worse despite automation higher. Optimum coverage-accuracy economics.</li>
 <li>CER 1% prose acceptable, amount digit CER 1% catastrophic field errors; digit/ID field metrics weighted, validation checksums/totals cross-field rules catch.</li>
 </ol>
 <p><strong>Interpretation.</strong> Document AI value STP at error tolerance total cost, field/document accuracy, validation/routing system — OCR CER alone not product metric.</p>

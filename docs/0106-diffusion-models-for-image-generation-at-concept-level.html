@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Diffusion Models for Image Generation — Complete Deep Dive</span></nav><article><h1 id="diffusion-models-for-image-generation-complete-deep-dive">Diffusion Models for Image Generation — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Diffusion Models for Image Generation — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,508 words · ~13 min read</div><article><h1 id="diffusion-models-for-image-generation-complete-deep-dive">Diffusion Models for Image Generation — Complete Deep Dive</h1>
 <p>Diffusion models generate images by learning to reverse gradual noising: forward process destroys image into Gaussian noise, neural network learns denoise step by step conditioned text prompt, sampling starts noise iteratively refined into coherent image. Latent diffusion compresses pixels autoencoder space, text encoder cross-attention guides generation, classifier-free guidance trades prompt adherence diversity/quality. This lesson derives forward/reverse diffusion, noise prediction objective, sampling steps/schedulers, guidance scale, latent architecture Stable Diffusion style, control methods (inpainting, ControlNet, img2img), evaluation FID/CLIPScore/human preference, safety/copyright/deepfake provenance, inference cost optimisation. Concept depth for PMs evaluating image generation products/vendors.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -611,7 +611,7 @@
 <h2 id="4-worked-numerical-example">4. Worked numerical example</h2>
 <p>Latent diffusion image512x512 latent64x64x4. Sampling50 steps vs8-step distilled. Guidance w=1,7.5,15 prompt adherence/artefacts. Cost GPU image 50-step USD0.04, 8-step USD0.008.</p>
 <ol>
-<li>Latent compression spatial elements \(512^2=262k\\) pixels channels vs \(64^2\times4=16k\\) latent values ~16x fewer spatial positions channels accounted — diffusion compute feasible.</li>
+<li>Latent compression spatial elements \(512^2=262k\) pixels channels vs \(64^2\times4=16k\) latent values ~16x fewer spatial positions channels accounted — diffusion compute feasible.</li>
 <li>Steps 50→8 cost approx proportional denoiser calls 6.25x saving observed0.04→0.008 5x overhead; quality preference test prompt suite artefacts/text detail regression gate.</li>
 <li>Guidance1 prompt loose diversity high;7.5 balanced adherence;15 oversaturated contrast, distorted anatomy, diversity low. Default preset segment/task measured.</li>
 <li>Evaluation golden prompts500 domain: preference win rate, prompt adherence rubric, artefact rate hands/text, safety bypass attempts; FID/CLIPScore screening only.</li>

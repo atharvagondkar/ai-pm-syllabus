@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Speech Recognition (ASR) — Complete Deep Dive</span></nav><article><h1 id="speech-recognition-asr-complete-deep-dive">Speech Recognition (ASR) — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Speech Recognition (ASR) — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 1,853 words · ~9 min read</div><article><h1 id="speech-recognition-asr-complete-deep-dive">Speech Recognition (ASR) — Complete Deep Dive</h1>
 <p>Automatic speech recognition converts audio to text: voice assistants, call transcription, dictation, meeting notes, voice agents, accessibility captions. Modern ASR encoder-decoder/CTC/RNN-T/Transformer models (Whisper family) handle accents, noise, code-switching with varying robustness; streaming latency vs accuracy trade-offs, diarisation who-spoke-when companion lesson. Evaluation word error rate hides critical errors numbers/names/negation, demographic/accent differentials, domain vocabulary. This lesson derives acoustic features, CTC/attention decoding, language model fusion, streaming architectures, WER and downstream task metrics, data/annotation, privacy of voice recordings, and product design confidence/correction workflows.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -607,7 +607,7 @@
 <h2 id="4-worked-numerical-example">4. Worked numerical example</h2>
 <p>Reference 20 words, ASR substitutions2 deletions1 insertions1. Streaming chunk320ms compute120ms network80ms endpoint silence600ms. Entity numbers 100, errors6.</p>
 <ol>
-<li>WER \(=(2+1+1)/20=20\\%\\) sentence; corpus WER aggregate counts. Entity error 6% task-critical despite overall WER maybe 8% — slice metrics gate.</li>
+<li>WER \(=(2+1+1)/20=20\%\) sentence; corpus WER aggregate counts. Entity error 6% task-critical despite overall WER maybe 8% — slice metrics gate.</li>
 <li>Turn latency approx endpoint600+chunk/compute/network pipeline overlapped; perceived response delay budget voice agent &lt;800ms target design, partial transcripts mask latency.</li>
 <li>Accent slice WER: native8%, regional accent16%, code-switch24% aggregate11% hides inclusion/quality gap; data/model/biasing investment targeted.</li>
 <li>Silence hallucination: 2% silent segments invented phrases; VAD/no-speech filtering + confidence gate before downstream summary/action.</li>

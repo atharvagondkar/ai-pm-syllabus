@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Face Recognition, Liveness &amp; KYC — Complete Deep Dive</span></nav><article><h1 id="face-recognition-liveness-kyc-complete-deep-dive">Face Recognition, Liveness &amp; KYC — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Face Recognition, Liveness &amp; KYC — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,570 words · ~13 min read</div><article><h1 id="face-recognition-liveness-kyc-complete-deep-dive">Face Recognition, Liveness &amp; KYC — Complete Deep Dive</h1>
 <p>Face systems in KYC verify identity: document portrait vs live selfie match (1:1 verification), duplicate/fraud search (1:N identification), liveness detection against presentation attacks (photos, videos, masks, deepfakes), document authenticity checks. Errors asymmetric: false accept enables fraud/regulatory breach, false reject excludes legitimate customers, demographic performance differentials create fairness/legal risk. Biometric data is sensitive, regulated, irrevocable — breach cannot rotate face like password. This lesson derives embedding match thresholds FAR/FRR/EER, liveness active/passive methods and attack taxonomy, demographic differentials, capture quality, template protection/privacy, evaluation protocols (ISO/IEC 30107 PAD, demographic testing), and PM/risk governance for onboarding funnels. Every design choice balances fraud loss, conversion, inclusion, compliance and privacy — no purely technical optimum exists.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -561,7 +561,7 @@
 <p><em>Figure 1: The working flow for face recognition, liveness and KYC — Capture face + document → Detect / align / embed → Match + liveness checks → Risk decision &amp; audit. Keep this chain in mind: most production failures are a break in one link, not a mysterious property of the model.</em></p>
 <h2 id="2-formal-core-and-derivations">2. Formal core and derivations</h2>
 <div class="math-display">\[s=\cos(e_{selfie},e_{document}), \qquad \text{accept if } s\ge\tau \text{ and liveness pass}\]</div>
-<p>1:1 verification similarity threshold \(\\tau\\) set FAR/FRR economics/regulation. 1:N identification search gallery nearest neighbours, false positive identification rate scales gallery size.</p>
+<p>1:1 verification similarity threshold \(\tau\) set FAR/FRR economics/regulation. 1:N identification search gallery nearest neighbours, false positive identification rate scales gallery size.</p>
 <div class="math-display">\[\text{FAR}=\frac{\text{impostor accepts}}{\text{impostor attempts}}, \quad \text{FRR}=\frac{\text{genuine rejects}}{\text{genuine attempts}}, \quad \text{EER: FAR=FRR}\]</div>
 <p>Error trade-off DET curve threshold sweep. EER summary only; operating point chosen cost/regulation, demographic slices FAR/FRR separately.</p>
 <div class="math-display">\[\text{APCER}=\frac{\text{attack presentations accepted}}{\text{attack attempts}}, \quad \text{BPCER}=\frac{\text{bona fide rejected}}{\text{bona fide attempts}}\]</div>
@@ -611,7 +611,7 @@
 <h2 id="4-worked-numerical-example">4. Worked numerical example</h2>
 <p>Onboarding 1M attempts: genuine 99%, fraud impostor 1%. Threshold A FAR0.1% FRR3%. Threshold B stricter FAR0.01% FRR8%. Fraud loss/accept USD 2,000, genuine reject friction/manual cost USD 20.</p>
 <ol>
-<li>A: impostor accepts \(10{,}000\\times0.001=10\\), loss USD20,000. Genuine rejects \(990{,}000\\times0.03=29{,}700\\), cost USD594,000. Total USD614,000.</li>
+<li>A: impostor accepts \(10{,}000\times0.001=10\), loss USD20,000. Genuine rejects \(990{,}000\times0.03=29{,}700\), cost USD594,000. Total USD614,000.</li>
 <li>B: impostor accepts1, loss2,000. Genuine rejects79,200 cost1,584,000. Total1,586,000 — stricter worse economics despite fraud reduction, exclusion/friction dominates. Regulatory/fairness constraints may still bound FAR.</li>
 <li>Review band: auto-accept high similarity+liveness, manual middle, reject low/attack. Review capacity targeted uncertainty, FRR cost reduced genuine borderline rescued.</li>
 <li>Demographic slice: FRR group X 9% vs overall3% at threshold A — inclusion/legal risk, capture/model/threshold mitigation and alternative path required before scale.</li>

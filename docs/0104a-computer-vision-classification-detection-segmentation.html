@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Computer Vision: Classification, Detection &amp; Segmentation — Complete Deep Dive</span></nav><article><h1 id="computer-vision-classification-detection-segmentation-complete-deep-dive">Computer Vision: Classification, Detection &amp; Segmentation — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Computer Vision: Classification, Detection &amp; Segmentation — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,507 words · ~13 min read</div><article><h1 id="computer-vision-classification-detection-segmentation-complete-deep-dive">Computer Vision: Classification, Detection &amp; Segmentation — Complete Deep Dive</h1>
 <p>Computer vision tasks form a granularity ladder: classification labels whole image, detection localises objects with bounding boxes, segmentation labels every pixel (semantic/instance/panoptic), pose/keypoints locate landmarks. CNNs brought locality/translation inductive bias; Vision Transformers brought attention scaling; modern detectors (YOLO, DETR family) balance accuracy/latency for real-time use. This lesson derives convolution, IoU/mAP evaluation, anchor-free detection, segmentation metrics, data augmentation/annotation economics, domain shift (camera, lighting, geography), edge deployment, and slice evaluation across conditions and demographics where relevant. OCR/document AI and face/liveness KYC follow as specialised lessons 0104b/c.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -561,7 +561,7 @@
 <p><em>Figure 1: The working flow for computer vision classification, detection and segmentation — Image / video frames → CNN / ViT backbone → Class / boxes / masks → Evaluate IoU &amp; slices. Keep this chain in mind: most production failures are a break in one link, not a mysterious property of the model.</em></p>
 <h2 id="2-formal-core-and-derivations">2. Formal core and derivations</h2>
 <div class="math-display">\[(I*K)_{ij}=\sum_{u,v} I_{i+u,j+v}K_{uv}\]</div>
-<p>Convolution cross-correlation: filter \(K\\) slides image \(I\\), feature maps detect patterns translation-equivariantly. Pooling/striding downsamples, receptive field grows depth.</p>
+<p>Convolution cross-correlation: filter \(K\) slides image \(I\), feature maps detect patterns translation-equivariantly. Pooling/striding downsamples, receptive field grows depth.</p>
 <div class="math-display">\[\text{IoU}=\frac{|A\cap B|}{|A\cup B|}\]</div>
 <p>Intersection over union box/mask overlap; detection TP at IoU threshold (0.5, COCO 0.5:0.95 averaged). Localisation quality strictness product-dependent.</p>
 <div class="math-display">\[\text{mAP}=\frac{1}{C}\sum_c \int_0^1 P_c(R)\,dR\]</div>
@@ -611,9 +611,9 @@
 <h2 id="4-worked-numerical-example">4. Worked numerical example</h2>
 <p>Detection: predicted box area100, ground truth100, intersection70, union130. Class APs car0.92 pedestrian0.78 cyclist0.55. Segmentation foreground Dice computation A=1000 B=900 intersection850.</p>
 <ol>
-<li>IoU \(=70/130=0.538\\): TP at IoU0.5 threshold, FN+FP at IoU0.75 strict localisation. Product tolerance decides threshold relevance.</li>
-<li>mAP mean \((0.92+0.78+0.55)/3=0.75\\) hides cyclist weakness safety-critical; per-class operating decisions/thresholds/data investment targeted cyclist.</li>
-<li>Dice \(=2\\times850/(1000+900)=1700/1900=0.895\\); IoU mask \(=850/(1000+900-850)=850/1050=0.810\\). Dice numerically higher, report metric definition.</li>
+<li>IoU \(=70/130=0.538\): TP at IoU0.5 threshold, FN+FP at IoU0.75 strict localisation. Product tolerance decides threshold relevance.</li>
+<li>mAP mean \((0.92+0.78+0.55)/3=0.75\) hides cyclist weakness safety-critical; per-class operating decisions/thresholds/data investment targeted cyclist.</li>
+<li>Dice \(=2\times850/(1000+900)=1700/1900=0.895\); IoU mask \(=850/(1000+900-850)=850/1050=0.810\). Dice numerically higher, report metric definition.</li>
 <li>Latency: preprocess5ms inference25ms NMS3ms =33ms/frame ≈30FPS edge target; resolution increase accuracy vs FPS/power measured device.</li>
 </ol>
 <p><strong>Interpretation.</strong> Vision quality granularity, IoU strictness, class/condition slices, latency/power target device — aggregate mAP alone insufficient product evidence.</p>

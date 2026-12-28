@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Recommender Ranking, Cold Start &amp; Evaluation — Complete Deep Dive</span></nav><article><h1 id="recommender-ranking-cold-start-evaluation-complete-deep-dive">Recommender Ranking, Cold Start &amp; Evaluation — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Recommender Ranking, Cold Start &amp; Evaluation — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,510 words · ~13 min read</div><article><h1 id="recommender-ranking-cold-start-evaluation-complete-deep-dive">Recommender Ranking, Cold Start &amp; Evaluation — Complete Deep Dive</h1>
 <p>Ranking stage orders retrieved candidates by predicted value; cold start handles new users/items with no history; evaluation determines whether recommendations create retained satisfied users or merely clicks. This lesson covers learning-to-rank features/objectives, multi-objective re-ranking diversity/freshness/fairness, exploration bandits, cold-start strategies onboarding/content/popularity/context, offline evaluation temporal splits and bias, online A/B/interleaving, long-term retention/satisfaction measurement, feedback loops and ecosystem health. Companion 0107a collaborative/content/hybrid foundations, 0083c ranking metrics. Product excellence recommender is objective governance plus experimentation discipline, not model architecture alone.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -615,7 +615,7 @@
 <h2 id="4-worked-numerical-example">4. Worked numerical example</h2>
 <p>Ranking candidates predicted click/complete/retention value: A click.20 complete.05, B click.12 complete.10. Weights click1 complete3. Cold user onboarding 5 preferences, exploration slots2/20. Offline NDCG hybrid.52 popularity.35, online CTR+8% retention flat complaints+12%.</p>
 <ol>
-<li>Score A \(=.20+3(.05)=.35\\); B \(=.12+3(.10)=.42\\) rank B first despite lower CTR — objective weights change allocation satisfaction.</li>
+<li>Score A \(=.20+3(.05)=.35\); B \(=.12+3(.10)=.42\) rank B first despite lower CTR — objective weights change allocation satisfaction.</li>
 <li>Exploration 10% slots cold items/users learning; short-term CTR cost measured, information value future retention/catalogue health.</li>
 <li>Offline NDCG gain large, online CTR gain but retention flat complaints up: objective/metric mismatch clickbait/diversity issue; re-rank diversity, complete/satisfaction heads, guardrail investigation before rollout.</li>
 <li>Cold cohort retention slice: onboarding+exploration cohort D30 retention +4 points vs popularity only, experiment user-randomised; scale onboarding friction monitored completion.</li>

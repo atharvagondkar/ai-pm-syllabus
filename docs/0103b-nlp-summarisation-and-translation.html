@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>NLP Tasks: Summarisation &amp; Translation — Complete Deep Dive</span></nav><article><h1 id="nlp-tasks-summarisation-translation-complete-deep-dive">NLP Tasks: Summarisation &amp; Translation — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>NLP Tasks: Summarisation &amp; Translation — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,511 words · ~13 min read</div><article><h1 id="nlp-tasks-summarisation-translation-complete-deep-dive">NLP Tasks: Summarisation &amp; Translation — Complete Deep Dive</h1>
 <p>Summarisation compresses text preserving key information; translation renders meaning across languages. Both are generation tasks judged by faithfulness, coverage, fluency and usefulness — not single ground truth. Extractive vs abstractive summarisation, encoder-decoder vs decoder LLM approaches, evaluation metrics (ROUGE, BLEU, COMET, human rubrics) with known blind spots, hallucination/omission risks, length/style control, multilingual quality inequities. This lesson covers task framing (audience, purpose, length), decoding controls, faithfulness evaluation, terminology consistency, post-editing workflows, and production guardrails for high-stakes domains finance/legal/medical where fluent errors carry liability.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -607,7 +607,7 @@
 <h2 id="4-worked-numerical-example">4. Worked numerical example</h2>
 <p>Meeting summary evaluation: output 12 claims, 10 supported, 2 unsupported (invented deadline, wrong owner). Source key points 15, retained 11. ROUGE-2 0.42. Translation BLEU 38, COMET high, terminology errors 3/100 terms.</p>
 <ol>
-<li>Faithfulness \(=10/12=83.3\\%\\); coverage \(=11/15=73.3\\%\\). ROUGE 0.42 alone hides invented deadline — claim metrics gate launch for operational summaries.</li>
+<li>Faithfulness \(=10/12=83.3\%\); coverage \(=11/15=73.3\%\). ROUGE 0.42 alone hides invented deadline — claim metrics gate launch for operational summaries.</li>
 <li>Omission analysis: retained points miss budget exception and risk caveat — key-point weighting by importance, not count alone; rubric severity scoring.</li>
 <li>Translation terminology 97% accuracy; finance terms glossary constraint + post-edit sampling; BLEU corpus screening, human adequacy/fluency rubric decisive.</li>
 <li>Workflow: reviewer verification time with citations/highlighting 4 min vs 9 min without; automation value includes tooling, not model alone.</li>

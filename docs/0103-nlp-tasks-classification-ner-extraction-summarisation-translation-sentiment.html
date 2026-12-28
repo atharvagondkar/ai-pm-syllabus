@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,22 +543,82 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>NLP Tasks — Overview &amp; Map</span></nav><article><h1 id="nlp-tasks-overview-map">NLP Tasks — Overview &amp; Map</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>NLP Tasks — Overview &amp; Map</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 1,862 words · ~9 min read</div><article><h1 id="nlp-tasks-overview-map">NLP Tasks — Overview &amp; Map</h1>
 <p>NLP understanding tasks (classification, NER, extraction, sentiment) split from generation tasks (summarisation, translation), because output contracts and evaluation strictness differ fundamentally.</p>
 <h2 id="the-map">The map</h2>
 <div class='table-wrap'><table><thead><tr><th>Sub-topic</th><th>Dedicated page</th><th>One-line essence</th></tr></thead><tbody>
 <tr><td>Classification, NER, Extraction &amp; Sentiment</td><td><a href="0103a-nlp-classification-ner-extraction-sentiment.html">Classification, NER, Extraction &amp; Sentiment</a></td><td>Taxonomy, spans, grounding, aspect sentiment</td></tr>
 <tr><td>Summarisation &amp; Translation</td><td><a href="0103b-nlp-summarisation-and-translation.html">Summarisation &amp; Translation</a></td><td>Faithfulness, coverage, ROUGE/BLEU limits</td></tr>
 </tbody></table></div>
+<h2 id="definition-and-intuition">Definition and intuition</h2>
+<p>Natural language processing tasks convert unstructured text into decisions, structured records, or new text. The useful product distinction is the <strong>output contract</strong>: what exactly must the system emit, and how will a downstream user or system know whether it is right?</p>
+<p><strong>Classification</strong> assigns one or more labels from a fixed taxonomy: is this support ticket about a failed payment, a card block, or a loan query; is this transaction narrative a salary credit or a refund? <strong>Named entity recognition (NER)</strong> finds spans of text and types them: person, organisation, account number, date, amount, merchant. <strong>Extraction</strong> goes further and assembles fields into a record, ideally grounded in source spans: from a KYC document or invoice, produce name, date of birth, and document number with evidence. <strong>Sentiment analysis</strong> estimates polarity, ideally by aspect: a review may praise a card's rewards while criticising its annual fee, and a single positive/negative label destroys that information. <strong>Summarisation</strong> compresses a document into a shorter text preserving what matters; <strong>translation</strong> renders meaning in another language.</p>
+<p>The intuition for an AI PM is that understanding tasks have checkable outputs, while generation tasks have many acceptable outputs. A classifier either routed the ticket correctly or it did not. A summary can be fluent, plausible, and still omit the one clause that mattered, or invent a number that was never in the source. That difference drives architecture, evaluation, human review design, and risk: structured tasks can be validated automatically and fed into workflows; generated text needs faithfulness checks, citations or grounding, and often a human approver when consequences are material.</p>
+<h2 id="formal-theory">Formal theory</h2>
+<p>Classification models estimate a probability distribution over labels. With input text \(x\) encoded as a vector \(h\), a linear head produces logits \(z=Wh+b\), converted by softmax into probabilities:</p>
+<div class="math-display">\[P(y=k\mid x)=\frac{\exp(z_k)}{\sum_{j=1}^{K}\exp(z_j)}\]</div>
+<p>Training minimises cross-entropy, \(-\log P(y^{*}\mid x)\) for the true label \(y^{*}\). For multi-label problems, independent sigmoids replace softmax. The decision threshold is a product choice: routing fraud alerts at probability \(0.3\) catches more fraud but floods analysts, so thresholds are set from the relative cost of false positives and false negatives, not from a default \(0.5\).</p>
+<p>NER is usually sequence labelling: each token receives a tag such as B-PER, I-PER, or O (begin, inside, outside an entity). A token classifier predicts tags independently, while a conditional random field (CRF) scores whole tag sequences, penalising impossible transitions such as I-PER following O. Evaluation is span-level: a predicted entity counts only if boundaries and type both match, summarised by precision, recall, and \(F_1=\frac{2PR}{P+R}\).</p>
+<p>Extraction adds schema and grounding constraints: output fields must follow a declared structure, values should be copied or normalised from identifiable spans, and missing fields should be returned as null rather than guessed. Sentiment is classification with an aspect dimension: estimate \(P(\text{polarity}\mid x, a)\) for aspect \(a\), because overall polarity hides actionable detail.</p>
+<p>Summarisation splits into <strong>extractive</strong> methods, which select source sentences, and <strong>abstractive</strong> methods, which generate new wording with a decoder that models:</p>
+<div class="math-display">\[P(y_1,\ldots,y_T\mid x)=\prod_{t=1}^{T} P(y_t\mid y_{&lt;t}, x)\]</div>
+<p>Translation uses the same conditional generation form with \(x\) in the source language. Both are trained to maximise likelihood of reference outputs, which rewards fluency but does not directly guarantee faithfulness. Automatic metrics reflect that weakness: ROUGE measures n-gram overlap with a reference summary, BLEU measures n-gram precision against reference translations, and both correlate imperfectly with human judgement, especially for factual correctness, numbers, negation, and named entities. Modern evaluation therefore layers human rubrics (coverage, faithfulness, fluency, usefulness), targeted checks (numbers and entities preserved, no unsupported claims), and task outcomes (did the agent resolve the ticket faster, did the customer understand the disclosure?).</p>
+<p>Architecture follows contract. Encoder models such as BERT read the whole input bidirectionally and suit classification, NER, and extraction. Decoder or encoder–decoder models suit summarisation and translation. Large language models can perform all of these via prompting, but the PM question remains: at your volume, latency, language mix, and error cost, does a prompted general model beat a fine-tuned smaller model with calibrated probabilities and predictable unit cost?</p>
+<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
+<p>Suppose a hypothetical payments company auto-routes 10,000 support tickets a day. A classifier for the "failed payment, money debited" category has precision \(0.92\) and recall \(0.85\) on a labelled test set where 20% of tickets truly belong to the category. True positives: \(10{,}000\times0.20=2{,}000\) genuine cases, of which recall catches \(2{,}000\times0.85=1{,}700\), missing \(300\). Predicted positives are \(1{,}700/0.92\approx1{,}848\), so false positives are about \(148\). The \(F_1\) score is \(\frac{2\times0.92\times0.85}{0.92+0.85}=\frac{1.564}{1.77}\approx0.88\).</p>
+<p>Now attach product economics. If correct auto-routing saves 4 minutes of agent triage per ticket at ₹6 per minute, true positives save \(1{,}700\times4\times6=₹40{,}800\) per day. If each false positive costs 10 minutes of re-routing and customer delay valued at ₹150, false positives cost \(148\times150=₹22{,}200\). If each missed case waits in a general queue and 2% escalate to a chargeback or complaint costing ₹2,000, expected escalation cost is \(300\times0.02\times2{,}000=₹12{,}000\). Net daily value is roughly \(40{,}800-22{,}200-12{,}000=₹6{,}600\) before model running costs. Lowering the threshold to raise recall to \(0.93\) while precision falls to \(0.84\) gives true positives \(1{,}860\), predicted positives \(1{,}860/0.84\approx2{,}214\), false positives \(\approx354\), and missed cases \(140\). Savings rise to \(1{,}860\times24=₹44{,}640\), but false-positive cost rises to \(354\times150=₹53{,}100\), already exceeding savings. The higher-recall operating point is worse for this cost structure, even though a dashboard showing only recall would celebrate it. Thresholds are business decisions expressed in probability units.</p>
+<h2 id="comparisons">Comparisons</h2>
+<div class='table-wrap'><table><thead><tr><th>Task</th><th>Output contract</th><th>Typical evaluation</th><th>Main risk</th><th>Fintech example</th></tr></thead><tbody>
+<tr><td>Classification</td><td>Label(s) from fixed taxonomy</td><td>Precision/recall per class, calibration</td><td>Taxonomy drift, threshold cost</td><td>Ticket routing, dispute reason codes</td></tr>
+<tr><td>NER</td><td>Typed spans in source text</td><td>Span-level precision/recall/\(F_1\)</td><td>Boundary errors, rare entity types</td><td>Extracting amounts, dates, merchants</td></tr>
+<tr><td>Extraction</td><td>Structured record, grounded fields</td><td>Field accuracy, null handling, grounding rate</td><td>Hallucinated or ungrounded values</td><td>KYC documents, invoices, statements</td></tr>
+<tr><td>Sentiment</td><td>Polarity, ideally per aspect</td><td>Per-aspect accuracy, human agreement</td><td>Sarcasm, mixed sentiment, domain slang</td><td>App reviews by feature, complaint themes</td></tr>
+<tr><td>Summarisation</td><td>Shorter text, many valid forms</td><td>Faithfulness/coverage rubrics, ROUGE as weak proxy</td><td>Omission, invented facts or numbers</td><td>Call summaries, policy document digests</td></tr>
+<tr><td>Translation</td><td>Equivalent text in target language</td><td>Human adequacy/fluency, BLEU as weak proxy</td><td>Numbers, negation, legal terms mistranslated</td><td>Disclosures and support replies in Indian languages</td></tr>
+</tbody></table></div>
 <h2 id="how-to-choose-and-sequence">How to choose and sequence</h2>
 <p>Encoder vs decoder/hybrid bake-off at volume; structured outputs grounded/validated; generation judged faithfulness/coverage human rubrics.</p>
+<p>Sequence by checkability and consequence. Start where labels or schemas make success measurable and errors recoverable: routing, tagging, extraction with validation and human review of low-confidence fields. Build the labelled evaluation set before scaling the model, including the messy cases: Hinglish text, abbreviations, scanned-document OCR errors, code-mixed complaints, and rare but expensive categories. Add generation where a human remains accountable for the output, such as agent-assist summaries with source links, before customer-facing autonomous text. For every task, define the fallback: below a confidence threshold, route to a human; if extraction cannot ground a field, return null; if a summary cannot be verified, show the source instead.</p>
+<h2 id="failure-modes">Failure modes</h2>
+<ul>
+<li><strong>Taxonomy rot:</strong> labels designed for last year's product no longer match tickets; the classifier forces new issues into old buckets and reporting becomes fiction. Review "other" volume and label definitions quarterly.</li>
+<li><strong>Class imbalance:</strong> a rare fraud or vulnerability category is swamped by common classes; overall accuracy looks excellent while the expensive class is missed. Report per-class metrics and cost-weighted errors.</li>
+<li><strong>Ungrounded extraction:</strong> a generative extractor invents a plausible account number or date. Require span grounding, format validation, checksum checks where available, and nulls for absent fields.</li>
+<li><strong>Sentiment flattening:</strong> overall polarity hides aspect-level problems, and sarcasm, negation, and domain phrases ("charge reversed", "limit enhanced") flip meaning that generic models miss.</li>
+<li><strong>Summary omission and invention:</strong> fluent summaries drop conditions, fees, or deadlines, or add unsupported claims. In financial text, a dropped "subject to" can change the meaning of an offer.</li>
+<li><strong>Translation of numbers and negation:</strong> small errors in amounts, dates, "not eligible", or interest terms create customer harm disproportionate to their frequency; evaluate these tokens explicitly.</li>
+<li><strong>Language and script inequity:</strong> models perform worse on regional languages, transliteration, and code-mixing, so automation quality varies by customer segment unless evaluation is sliced by language.</li>
+<li><strong>Privacy leakage:</strong> tickets and documents contain personal and financial data; prompts, logs, and training sets need redaction, retention limits, and access control by design.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>1. When would you fine-tune an encoder instead of prompting a large model for classification?</strong></p>
+<p>At high volume with a stable taxonomy, a fine-tuned encoder is cheaper per call, faster, and gives calibrated probabilities for thresholding. Prompting wins for prototyping, rapidly changing labels, or low volume. Decide with a bake-off on your labelled set measuring per-class precision/recall, latency, and unit cost.</p>
+<p><strong>2. How do you evaluate a summarisation feature for support agents?</strong></p>
+<p>Human rubrics for faithfulness, coverage of key facts (amounts, dates, commitments), and usefulness, sampled continuously, plus outcome metrics such as handle time and repeat contacts. ROUGE alone cannot detect an invented refund promise.</p>
+<p><strong>3. Extraction accuracy is 97%. Is that good enough for KYC?</strong></p>
+<p>Field-level accuracy hides which fields fail and whether errors are detectable. A wrong date of birth caught by validation is different from a silently wrong document number. Require grounding, validation rules, confidence-based human review, and error rates by field and document type.</p>
+<p><strong>4. How do you handle a new ticket category the taxonomy lacks?</strong></p>
+<p>Monitor low-confidence and "other" rates, cluster unclassified tickets, and add labels through a governed taxonomy change with relabelled evaluation data. Do not let the model silently absorb the new category into the nearest old one.</p>
+<p><strong>5. Sentiment scores improved after a release, but complaints rose. Why?</strong></p>
+<p>The model may be misreading the language of dissatisfied users, the sample may have shifted to happier channels, or aspect-level anger (fees, failures) is diluted by praise elsewhere. Slice by aspect, channel, and language, and validate against human-labelled samples.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Classify the output contract first: label, span, record, polarity, or generated text.</li>
+<li>Classification: softmax probabilities, cross-entropy training, thresholds set by error costs.</li>
+<li>NER/extraction: span-level \(F_1\), grounding, schema validation, null over guessing.</li>
+<li>Sentiment: aspect-level or it is decoration.</li>
+<li>Summarisation/translation: likelihood training rewards fluency; faithfulness needs separate checks.</li>
+<li>ROUGE/BLEU are weak proxies; human rubrics and task outcomes decide.</li>
+<li>Slice every metric by class, language, channel, and document type before believing it.</li>
+</ul>
 <h2 id="sources">Sources</h2>
 <ul>
 <li>Hugging Face Transformers documentation: <a href="https://huggingface.co/docs/transformers/">https://huggingface.co/docs/transformers/</a></li>
 <li>Devlin et al., BERT (2019): <a href="https://arxiv.org/abs/1810.04805">https://arxiv.org/abs/1810.04805</a></li>
+<li>Vaswani et al., Attention Is All You Need (2017): <a href="https://arxiv.org/abs/1706.03762">https://arxiv.org/abs/1706.03762</a></li>
 </ul></article><nav class='pager'><a href='0102-transfer-learning-and-pre-training-fine-tuning-paradigm.html'>&larr; Transfer Learning &amp; Pre-Training/Fine-Tuning Paradigm — Complete Deep Dive</a><a class='next' href='0103a-nlp-classification-ner-extraction-sentiment.html'>NLP Tasks: Classification, NER, Extraction &amp; Sentiment — Complete Deep Dive &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#the-map'>The map</a><a class='toc-2' href='#how-to-choose-and-sequence'>How to choose and sequence</a><a class='toc-2' href='#sources'>Sources</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#the-map'>The map</a><a class='toc-2' href='#definition-and-intuition'>Definition and intuition</a><a class='toc-2' href='#formal-theory'>Formal theory</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons'>Comparisons</a><a class='toc-2' href='#how-to-choose-and-sequence'>How to choose and sequence</a><a class='toc-2' href='#failure-modes'>Failure modes</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#sources'>Sources</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

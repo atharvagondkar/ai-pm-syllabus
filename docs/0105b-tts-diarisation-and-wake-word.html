@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Speech: TTS, Speaker Diarisation &amp; Wake Word — Complete Deep Dive</span></nav><article><h1 id="speech-tts-speaker-diarisation-wake-word-complete-deep-dive">Speech: TTS, Speaker Diarisation &amp; Wake Word — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Speech: TTS, Speaker Diarisation &amp; Wake Word — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,396 words · ~12 min read</div><article><h1 id="speech-tts-speaker-diarisation-wake-word-complete-deep-dive">Speech: TTS, Speaker Diarisation &amp; Wake Word — Complete Deep Dive</h1>
 <p>Text-to-speech synthesises natural voice from text; speaker diarisation answers who spoke when in multi-speaker audio; wake-word detection listens always-on for trigger phrase with tiny on-device models. Together with ASR they compose voice agents, meeting transcription, accessibility, IVR and smart devices. Each carries distinct metrics and risks: TTS naturalness/intelligibility/voice cloning consent and deepfake misuse; diarisation error rate speaker attribution; wake-word false accepts/rejects privacy/battery. This lesson derives acoustic modelling/vocoder pipeline, neural TTS architectures, diarisation clustering, wake-word detection trade-offs, streaming latency, evaluation protocols, and governance consent/watermarking/privacy for synthetic voice.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -611,8 +611,8 @@
 <h2 id="4-worked-numerical-example">4. Worked numerical example</h2>
 <p>Wake word test 1,000 hours background TV/conversation false accepts5; genuine attempts500 false rejects25. Diarisation reference speech3600s missed120 false90 confusion180. TTS MOS4.3 intelligibility WER3%. Voice agent latency endpoint500 ASR200 LLM600 TTS first audio300 network100 ms.</p>
 <ol>
-<li>Wake FAR \(=5/1000=0.005\\)/hour (1 per200h), FRR \(=25/500=5\\%\\). Threshold lowering FRR2% FAR maybe0.05/hour trade-off privacy/annoyance vs convenience DET decision.</li>
-<li>DER \(=(120+90+180)/3600=390/3600=10.8\\%\\); speaker confusion largest component clustering/embedding improvement priority, overlap segment analysis.</li>
+<li>Wake FAR \(=5/1000=0.005\)/hour (1 per200h), FRR \(=25/500=5\%\). Threshold lowering FRR2% FAR maybe0.05/hour trade-off privacy/annoyance vs convenience DET decision.</li>
+<li>DER \(=(120+90+180)/3600=390/3600=10.8\%\); speaker confusion largest component clustering/embedding improvement priority, overlap segment analysis.</li>
 <li>TTS MOS4.3 near human recording4.5 context dependent; intelligibility WER3% numbers/names slice separately pronunciation dictionary.</li>
 <li>Voice latency sum1700ms before playback buffer — sluggish turn-taking. Streaming sentence chunking, faster endpoint, LLM first-token, TTS first-chunk parallelisation target &lt;900ms perceived.</li>
 </ol>

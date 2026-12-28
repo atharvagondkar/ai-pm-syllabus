@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Word Embeddings to Contextual Embeddings — Complete Deep Dive</span></nav><article><h1 id="word-embeddings-to-contextual-embeddings-complete-deep-dive">Word Embeddings to Contextual Embeddings — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Word Embeddings to Contextual Embeddings — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,534 words · ~13 min read</div><article><h1 id="word-embeddings-to-contextual-embeddings-complete-deep-dive">Word Embeddings to Contextual Embeddings — Complete Deep Dive</h1>
 <p>Word embeddings gave each word type one vector: 'bank' same vector in river bank and money bank. Contextual embeddings give each occurrence a vector shaped by surrounding context via Transformer layers: polysemy resolved, syntax/semantics encoded, representations transferable across tasks. This evolution — word2vec/GloVe static vectors, ELMo contextualised LSTMs, BERT encoder representations, LLM decoder hidden states as embeddings — underpins modern NLP, semantic search and RAG. This lesson traces objectives and architectures, pooling strategies for sentence/document vectors, fine-tuning vs frozen features, embedding model selection, and pitfalls: anisotropy, domain shift, truncation, and confusing generative LLM hidden states with purpose-trained retrieval embeddings.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -608,7 +608,7 @@
 <p>Sentence pair similarity: 'bank approved loan' vs 'river bank erosion' static 'bank' identical vector contributes false similarity; contextual vectors differ. Retrieval: corpus 5M docs, bi-encoder d=768, cross-encoder re-rank top 100.</p>
 <ol>
 <li>Static averaging sentence vectors share 'bank' component exactly; contextual h_bank differs by neighbours approved/loan vs river/erosion, cosine separation improves.</li>
-<li>Bi-encoder storage \(5M\\times768\\times4=15.4\\)GB float32; ANN retrieval milliseconds. Cross-encoder 100 pairs/query at 5ms/pair batched GPU ≈ manageable; cross-encoding 5M pairs/query impossible.</li>
+<li>Bi-encoder storage \(5M\times768\times4=15.4\)GB float32; ANN retrieval milliseconds. Cross-encoder 100 pairs/query at 5ms/pair batched GPU ≈ manageable; cross-encoding 5M pairs/query impossible.</li>
 <li>Pooling check: mean-pooled sentence encoder recall@10 0.74 vs CLS pooling same backbone untrained for CLS similarity 0.58 on judged set — pooling-objective match worth 16 points.</li>
 <li>Truncation: doc 2,000 tokens, encoder limit 512: chunk 400-token windows overlap 50, embed chunks, retrieve chunk-level with doc aggregation; tail content searchable.</li>
 </ol>

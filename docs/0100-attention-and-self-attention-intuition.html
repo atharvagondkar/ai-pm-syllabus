@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Attention &amp; Self-Attention Intuition — Complete Deep Dive</span></nav><article><h1 id="attention-self-attention-intuition-complete-deep-dive">Attention &amp; Self-Attention Intuition — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Attention &amp; Self-Attention Intuition — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,529 words · ~13 min read</div><article><h1 id="attention-self-attention-intuition-complete-deep-dive">Attention &amp; Self-Attention Intuition — Complete Deep Dive</h1>
 <p>Attention is a differentiable lookup: each token emits a query (what am I looking for?), keys (what do I contain?), values (what information do I pass if selected?); compatibility scores become softmax weights mixing values. Self-attention applies this within a sequence, multi-head attention runs parallel relation types, cross-attention queries another sequence. This lesson builds intuition with worked numbers, derives scaled dot-product and masking, explains positional encoding/RoPE, KV cache inference economics, attention interpretability limits, and failure modes — lost-in-the-middle, attention sinks, quadratic cost. Full Transformer architecture deep dive is lesson 0100a; here master attention mechanism itself.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -561,22 +561,22 @@
 <p><em>Figure 1: The working flow for attention and self-attention — Tokens embed → Query-Key matching → Softmax weights → Value mixture output. Keep this chain in mind: most production failures are a break in one link, not a mysterious property of the model.</em></p>
 <h2 id="2-formal-core-and-derivations">2. Formal core and derivations</h2>
 <div class="math-display">\[\text{Attention}(Q,K,V)=\text{softmax}\left(\frac{QK^\top}{\sqrt{d_k}}+M\right)V\]</div>
-<p>Scaled dot-product with mask \(M\\) (causal/padding \(-\infty\\) entries). Scaling \(1/\\sqrt{d_k}\\) prevents dot products growing with dimension, softmax saturating, gradients vanishing.</p>
+<p>Scaled dot-product with mask \(M\) (causal/padding \(-\infty\) entries). Scaling \(1/\sqrt{d_k}\) prevents dot products growing with dimension, softmax saturating, gradients vanishing.</p>
 <div class="math-display">\[Q=XW_Q,\quad K=XW_K,\quad V=XW_V\]</div>
-<p>Self-attention projections from same input \(X\\); cross-attention Q from decoder, K/V from encoder/memory. Learned projections define relation space per head.</p>
+<p>Self-attention projections from same input \(X\); cross-attention Q from decoder, K/V from encoder/memory. Learned projections define relation space per head.</p>
 <div class="math-display">\[\text{MultiHead}(X)=\text{Concat}(\text{head}_1,\dots,\text{head}_h)W_O\]</div>
 <p>Parallel heads different subspaces/relations; output projection mixes. Head count vs head dimension trade-off at fixed model width.</p>
 <div class="math-display">\[\alpha_{ij}=\frac{\exp(q_i^\top k_j/\sqrt{d_k})}{\sum_{j'}\exp(q_i^\top k_{j'}/\sqrt{d_k})}, \qquad o_i=\sum_j\alpha_{ij}v_j\]</div>
-<p>Per-token attention weights sum 1 over allowed positions; output convex combination values. Causal mask restricts \(j\\le i\\) generation.</p>
+<p>Per-token attention weights sum 1 over allowed positions; output convex combination values. Causal mask restricts \(j\le i\) generation.</p>
 <div class="math-display">\[\text{KV cache size}\approx 2\times L\times T\times d_{kv}\times\text{bytes}\times\text{batch}\]</div>
 <p>Autoregressive inference caches keys/values per layer/token; memory grows context/batch. GQA/MQA share KV heads reducing cache; FlashAttention optimises training/prefill IO.</p>
 <h3 id="derivation-step-by-step-reasoning">Derivation / step-by-step reasoning</h3>
 <ol>
-<li>Dot product variance: q,k components unit variance independent → dot variance \(d_k\\), std \(\\sqrt{d_k}\\); scaling restores unit variance, softmax gradients healthy.</li>
+<li>Dot product variance: q,k components unit variance independent → dot variance \(d_k\), std \(\sqrt{d_k}\); scaling restores unit variance, softmax gradients healthy.</li>
 <li>Softmax weights differentiable selection; gradient flows queries/keys/values jointly learning routing + content.</li>
 <li>Causal mask derivation generation: position i cannot attend future or next-token prediction leaks answer; training parallel with mask, inference sequential with KV cache.</li>
 <li>Positional schemes: sinusoidal absolute, learned absolute, relative biases, RoPE rotates q/k by position encoding relative distance in dot product — length extrapolation properties differ.</li>
-<li>Complexity: scores \(O(T^2d)\\), memory naive \(O(T^2)\\); FlashAttention tiling IO-aware exact attention, sparse/linear approximations trade quality.</li>
+<li>Complexity: scores \(O(T^2d)\), memory naive \(O(T^2)\); FlashAttention tiling IO-aware exact attention, sparse/linear approximations trade quality.</li>
 </ol>
 <p>Notice what the derivation buys you as a PM. It tells you which quantities are estimated from data, which are chosen by you (thresholds, costs, hyperparameters, label definitions), and which are assumptions you are silently making about the world. In model reviews, separate those three buckets explicitly: arguments about data are settled with diagnostics, arguments about choices are settled with costs and strategy, and arguments about assumptions are settled with experiments or monitoring. Conflating them is how teams talk past each other for weeks.</p>
 <h2 id="3-mechanism-in-depth">3. Mechanism in depth</h2>
@@ -608,9 +608,9 @@
 <p>One query q=(1,0), keys k1=(1,0), k2=(0,1), k3=(1,1), d_k=2. Values v1=(10,0), v2=(0,10), v3=(10,10).</p>
 <ol>
 <li>Scores q·k/√2: [0.707, 0, 0.707]. Softmax: exp = [2.028,1,2.028], sum5.056, weights [0.401,0.198,0.401].</li>
-<li>Output \(=0.401(10,0)+0.198(0,10)+0.401(10,10)=(8.02,5.99)\\). Soft blend, strongest matching keys dominate but irrelevant k2 still 19.8% — softmax never exact zero without mask/sparsity.</li>
+<li>Output \(=0.401(10,0)+0.198(0,10)+0.401(10,10)=(8.02,5.99)\). Soft blend, strongest matching keys dominate but irrelevant k2 still 19.8% — softmax never exact zero without mask/sparsity.</li>
 <li>Causal mask if query position2, k3 future masked: weights renormalise [0.67,0.33,0], output (6.7,3.3). Mask changes distribution, not just zeros term.</li>
-<li>KV cache: L=32,T=8192,d_kv=1024,fp16 2bytes,batch8: \(2\\times32\\times8192\\times1024\\times2\\times8\\approx8.6\\)GB. Serving memory arithmetic explicit.</li>
+<li>KV cache: L=32,T=8192,d_kv=1024,fp16 2bytes,batch8: \(2\times32\times8192\times1024\times2\times8\approx8.6\)GB. Serving memory arithmetic explicit.</li>
 </ol>
 <p><strong>Interpretation.</strong> Attention arithmetic is simple; system consequences — masking, position, cache, cost, position bias — determine product behaviour.</p>
 <p>Redo this calculation with the numbers changed by roughly twenty percent in each direction. If your decision flips under small perturbations, the honest output is not a point answer but a sensitivity statement: here is the range over which the decision holds, and here is the measurement that would narrow it. That habit — reporting the stability of a conclusion, not just the conclusion — is what separates expert product judgment from dashboard reading.</p>

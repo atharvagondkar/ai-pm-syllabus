@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Transfer Learning &amp; Pre-Training/Fine-Tuning Paradigm — Complete Deep Dive</span></nav><article><h1 id="transfer-learning-pre-training-fine-tuning-paradigm-complete-deep-dive">Transfer Learning &amp; Pre-Training/Fine-Tuning Paradigm — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Transfer Learning &amp; Pre-Training/Fine-Tuning Paradigm — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,487 words · ~12 min read</div><article><h1 id="transfer-learning-pre-training-fine-tuning-paradigm-complete-deep-dive">Transfer Learning &amp; Pre-Training/Fine-Tuning Paradigm — Complete Deep Dive</h1>
 <p>Transfer learning reuses representations learned on broad data for downstream tasks with far less labelled data: pretrain once (language, vision, audio, multimodal), adapt via fine-tuning, adapters/LoRA, prompting or frozen features. This paradigm — pretrain/fine-tune, then pretrain/prompt/instruct — is economic foundation of modern AI: foundation model cost amortised across tasks, domain adaptation cheap, capability jumps from scale. Risks: negative transfer, catastrophic forgetting, bias import, licensing/data provenance, evaluation contamination. This lesson derives adaptation methods, data/compute trade-offs, parameter-efficient fine-tuning, domain-adaptive pretraining, catastrophic forgetting mitigation, and PM build/buy/adapt decisions.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
