@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>discovery vs delivery (dual track)</span></nav><article><h1 id="discovery-vs-delivery-dual-track">discovery vs delivery (dual track)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>discovery vs delivery (dual track)</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,723 words · ~9 min read</div><article><h1 id="discovery-vs-delivery-dual-track">discovery vs delivery (dual track)</h1>
 <blockquote>A1. Product fundamentals and discovery [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Discovery is the work of figuring out what to build: understanding customers, framing problems, generating solutions and testing assumptions about value, usability, feasibility and viability. Delivery is the work of building it reliably: engineering, QA, release, operations and support. Dual-track development (popularised by Jeff Patton and Marty Cagan) runs both tracks in parallel within the same team: while engineers deliver validated solutions, the triad discovers the next problems, so the delivery pipeline is fed by evidence rather than guesses. It is one team with two kinds of work, not two separate teams handing documents over a wall.</p>
@@ -552,14 +552,51 @@
 <p>A film studio shoots this season's episodes (delivery) while writers develop next season's scripts (discovery). If writing stops, cameras idle or shoot filler; if shooting stops for endless script polishing, nothing airs. The tracks feed each other: audience response to aired episodes rewrites future scripts, just as shipped product data reshapes discovery.</p>
 <h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
 <p>Operating rhythm: the triad (PM, designer, tech lead) spends a protected share of time on discovery — continuous interviews, prototype tests, data analysis — while the full team delivers the current validated slice. Discovery output is not a spec but a de-risked problem with evidence: target segment, opportunity, tested solution concept, success metric and known constraints. Items enter delivery when the four risks are reduced to an acceptable level, not eliminated.</p>
-<pre><code>Discovery backlog: opportunities + assumption tests (days, kill rate high)
+<figure class="diagram"><svg viewBox="0 0 860 320" role="img" aria-label="How it works / Formal theory" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Discovery backlog: opportunities + assumption tests (days, kill rate high)</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">validated enough (value/usability/feasibility/viability)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Delivery backlog: sliced stories, acceptance criteria (sprints, predictability)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">Feedback: shipped metrics + support signals</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">back into discovery</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Discovery backlog: opportunities + assumption tests (days, kill rate high)
         |  validated enough (value/usability/feasibility/viability)
 Delivery backlog:  sliced stories, acceptance criteria (sprints, predictability)
-Feedback: shipped metrics + support signals -&gt; back into discovery</code></pre>
+Feedback: shipped metrics + support signals -&gt; back into discovery</code></pre></details></figure>
 <p>Healthy ratios vary by product stage: early-stage products may run 50%+ discovery; mature products with clear demand may run 15–25%. Kill rate is a health signal: if nothing dies in discovery, you are not testing, you are decorating decisions already made. Lead time from idea to validated learning is the discovery metric; deployment frequency, change-failure rate and lead time for changes (DORA) measure delivery.</p>
 <p>Dual track is not "design phase then build phase" (waterfall in agile clothing), nor a separate research team throwing insights over the wall. Engineers participate in discovery for feasibility; PMs stay present in delivery for trade-offs.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        [Discovery track: problems]
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Discovery track: problems]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Validated opportunities]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Delivery track: build/ship]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Usage + outcome data]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[New discovery questions]</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">repeat (with updated evidence/state)</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Discovery track: problems]
             |
             v
         [Validated opportunities]
@@ -573,7 +610,7 @@ Feedback: shipped metrics + support signals -&gt; back into discovery</code></pr
             v
         [New discovery questions]
             ^
-            +---- repeat (with updated evidence/state)</code></pre>
+            +---- repeat (with updated evidence/state)</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a merchant-onboarding team delivers KYC document upload improvements in the current sprint (validated last month: prototype tests lifted completion in testing from 61% to 84%). Simultaneously the triad discovers the next problem: why activated merchants do not transact in week one. Interviews with 9 merchants reveal settlement-timing anxiety; a concierge test with proactive settlement messages lifts first-week transactions in the pilot cohort. That validated solution enters delivery two sprints later, while discovery moves to pricing comprehension. At no point did engineers wait for specs, nor did the team build the unvalidated "merchant education academy" an executive had proposed — discovery evidence showed timing anxiety, not knowledge, was the blocker. (Numbers hypothetical.)</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -630,7 +667,7 @@ Feedback: shipped metrics + support signals -&gt; back into discovery</code></pr
 <p>The pathology it fixes is the delivery treadmill: sprints always full, velocity tracked, but items enter the backlog as unexamined stakeholder requests, so the team efficiently builds the wrong things. The opposite pathology — discovery theatre, endless research, nothing shipped — is fixed by timeboxing discovery to the decision it informs and keeping a validated backlog buffer of a few weeks, not quarters.</p>
 <p>In regulated fintech, delivery includes compliance review, audit evidence and partner certification; discovery must therefore surface regulatory constraints early, or validated concepts die at the gate. For AI features, discovery includes offline evals and shadow testing; delivery includes monitoring, drift detection and human-review operations — the track boundary is where user exposure begins.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Capacity arithmetic (hypothetical): a team of 5 engineers + PM + designer. If discovery consumes ~20% of trio time and kills 40% of ideas before build, and each killed idea would have cost 3 engineer-weeks, then per quarter (13 weeks) with 6 ideas evaluated: killed 2.4 ideas save ~7.2 engineer-weeks against discovery cost of roughly $\(0.2 \times 3 \text{ people} \times 13 \approx 7.8 \text{ person-weeks}\\)$ — roughly break-even on time alone, strongly positive once opportunity cost of building wrong things (maintenance, support, roadmap delay) is counted. Discovery is insurance with a measurable premium.</p>
+<p>Capacity arithmetic (hypothetical): a team of 5 engineers + PM + designer. If discovery consumes ~20% of trio time and kills 40% of ideas before build, and each killed idea would have cost 3 engineer-weeks, then per quarter (13 weeks) with 6 ideas evaluated: killed 2.4 ideas save ~7.2 engineer-weeks against discovery cost of roughly <span class="math-display">\[0.2 \times 3 \text{ people} \times 13 \approx 7.8 \text{ person-weeks}\]</span> — roughly break-even on time alone, strongly positive once opportunity cost of building wrong things (maintenance, support, roadmap delay) is counted. Discovery is insurance with a measurable premium.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> discovery kill rate, validated backlog depth (weeks), lead time from idea to evidence, delivery predictability, post-launch outcome hit rate. Decision: if post-launch hit rate is low, invest in discovery; if validated backlog starves delivery, timebox discovery harder.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

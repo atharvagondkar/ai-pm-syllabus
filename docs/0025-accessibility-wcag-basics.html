@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>accessibility (WCAG basics)</span></nav><article><h1 id="accessibility-wcag-basics">accessibility (WCAG basics)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>accessibility (WCAG basics)</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,671 words · ~8 min read</div><article><h1 id="accessibility-wcag-basics">accessibility (WCAG basics)</h1>
 <blockquote>A2. Product sense, design and UX [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Accessibility is designing products usable by people with disabilities — visual, auditory, motor, cognitive — and, as a side effect, by everyone in difficult contexts (bright sunlight, one hand occupied, noisy street). The Web Content Accessibility Guidelines (WCAG), from the W3C, are the standard: version 2.1/2.2, organised under four principles — Perceivable, Operable, Understandable, Robust (POUR) — with conformance levels A (minimum), AA (the usual legal and procurement target) and AAA (enhanced, rarely required wholesale). Laws and policies referencing WCAG AA include the US ADA/Section 508, EU accessibility directives, and India's Rights of Persons with Disabilities framework and GIGW guidelines for government sites.</p>
@@ -564,7 +564,24 @@ Testing mix: automated tools catch ~30-40% of issues;
   keyboard pass + screen-reader pass + zoom pass catch the rest</code></pre>
 <p>Process: accessibility in design system components (built once, inherited everywhere), acceptance criteria per story, automated checks in CI, manual keyboard/screen-reader passes per release, and periodic audits with disabled users — the only test that fully counts.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Perceivable: contrast/captions</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Operable: keyboard/targets</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Understandable: labels/errors</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Robust: semantics/AT</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">WCAG AA in acceptance tests</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------+
 | Perceivable: contrast/captions |
   +----------------------------+
   | Operable: keyboard/targets |
@@ -574,7 +591,7 @@ Testing mix: automated tools catch ~30-40% of issues;
       | Robust: semantics/AT |
         +-----------------------------+
         | WCAG AA in acceptance tests |
-        +-----------------------------+</code></pre>
+        +-----------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a payments app audit finds checkout success text in light green on white (contrast 2.1:1), icon-only buttons with no screen-reader labels, a 4-minute session timeout that silently logs out mid-payment, and error states shown only by red borders. Fixes: design-token colour darkened to 4.6:1, labels added via components, timeout warning with extend option, errors gain icons plus text ("Account number must be 9–18 digits"). Because fixes land in the design system, 40+ screens inherit them. Screen-reader task testing with 4 blind users then reveals the OTP field announces as six separate boxes — fixed with a single labelled input. Completion among assistive-technology users, previously unmeasured, is now tracked; overall checkout completion also rises 2 points from clearer errors (hypothetical).</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -633,7 +650,7 @@ Testing mix: automated tools catch ~30-40% of issues;
 <p>Accessibility is market access, not charity: roughly one in six people globally lives with significant disability (WHO), plus situational impairments — bright sunlight, one-handed use, noisy environments, ageing vision. In finance, inaccessible flows exclude users from essential services and create regulatory and reputational risk. Retrofitting costs multiples of building accessibly via design-system components with correct semantics from the start.</p>
 <p>PM responsibilities: put AA in acceptance criteria, test with keyboard and screen reader (VoiceOver/TalkBack/NVDA), include disabled users in research, and never accept 'we will fix accessibility later' without a dated plan — later rarely comes.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Contrast arithmetic: contrast ratio $\(= \frac{L_1 + 0.05}{L_2 + 0.05}\\)$ where L is relative luminance. Mid-grey text (#777777) on white gives ~4.48:1 — just under AA's 4.5:1 for normal text; #767676 gives ~4.54:1 and passes. The lesson: near-miss greys beloved of visual design fail measurably, and automated checkers catch this class instantly — run them in CI rather than debating taste. Market sizing: if 15% of your addressable users face vision/motor/cognitive barriers and your flow excludes half of them, you have capped growth by ~7.5% before competitors do anything.</p>
+<p>Contrast arithmetic: contrast ratio <span class="math-display">\[= \frac{L_1 + 0.05}{L_2 + 0.05}\]</span> where L is relative luminance. Mid-grey text (#777777) on white gives ~4.48:1 — just under AA's 4.5:1 for normal text; #767676 gives ~4.54:1 and passes. The lesson: near-miss greys beloved of visual design fail measurably, and automated checkers catch this class instantly — run them in CI rather than debating taste. Market sizing: if 15% of your addressable users face vision/motor/cognitive barriers and your flow excludes half of them, you have capped growth by ~7.5% before competitors do anything.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> WCAG AA audit pass rate, automated checker violations in CI, keyboard/screen-reader task completion, accessibility support complaints. Decision: AA in definition-of-done; design-system components carry accessibility so product teams inherit it.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

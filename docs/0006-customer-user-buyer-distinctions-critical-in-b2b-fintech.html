@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>customer/user/buyer distinctions (critical in B2B fintech)</span></nav><article><h1 id="customer-user-buyer-distinctions-critical-in-b2b-fintech">customer/user/buyer distinctions (critical in B2B fintech)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>customer/user/buyer distinctions (critical in B2B fintech)</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,765 words · ~9 min read</div><article><h1 id="customer-user-buyer-distinctions-critical-in-b2b-fintech">customer/user/buyer distinctions (critical in B2B fintech)</h1>
 <blockquote>A1. Product fundamentals and discovery [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>In B2B products the person who <strong>uses</strong> the product daily, the person who <strong>buys</strong> it, and the organisation that is the <strong>customer</strong> are often three different parties. The user feels usability and workflow fit. The buyer (economic buyer) signs, owns budget and judges ROI, risk and vendor viability. Around them sit influencers and gatekeepers: champions who sell internally, IT/security reviewers, procurement, compliance and risk officers who can veto, and end beneficiaries who never log in. In B2B fintech this cast is larger still: a payments product may be used by a merchant's cashier, bought by its CFO, approved by its bank's risk team, regulated by a central bank, and experienced by the shopper who pays.</p>
@@ -559,11 +559,28 @@ Renewal ~ f(buyer ROI evidence, user retention, risk incidents)</code></pre>
 <p>Fintech adds regulated parties: the licensed entity carrying liability, the sponsor bank, KYC/AML reviewers, auditors. Their requirements (data residency, audit trails, approval workflows, segregation of duties) are product requirements, not paperwork. A maker-checker flow that slows a user by 20 seconds may be exactly what the risk buyer is paying for.</p>
 <p>Segment by party when measuring: user activation and task success; buyer metrics like cost per transaction, reconciliation hours saved, fraud basis points; gatekeeper metrics like audit findings and time-to-approve.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[B2B account]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[B2B account]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Buyer: budget + contract]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[User: daily workflow]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Customer: value + renewal]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Champion / blocker / admin]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[B2B account]
   +-- [Buyer: budget + contract]
   +-- [User: daily workflow]
   +-- [Customer: value + renewal]
-  +-- [Champion / blocker / admin]</code></pre>
+  +-- [Champion / blocker / admin]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a payout platform sells to mid-size marketplaces. Users are finance-operations executives running 4,000 payouts a day; they want bulk upload, failure reasons in plain language, and one-click retry. The buyer is the CFO, who cares about payout success rate (currently 91%), cost per successful payout (₹18, hypothetical) and working-capital timing. The gatekeepers are the marketplace's compliance head and its sponsor bank, requiring beneficiary penny-drop verification, sanctions screening and a full audit log. The champion is the Head of FinOps, whose team works weekends on failures. A roadmap that only adds user conveniences stalls in compliance review; one that only adds controls gets bought and then bypassed via spreadsheets. The winning release pairs retry-with-reason-codes (user), a success-rate and cost dashboard (buyer), and exportable audit trails (gatekeeper) — and the sales deck leads with CFO numbers while onboarding trains FinOps.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -620,7 +637,7 @@ Renewal ~ f(buyer ROI evidence, user retention, risk incidents)</code></pre>
 <p>Each role needs its own value proposition, evidence and metrics, and discovery must interview each separately — buyers describe the job they fund, users reveal workarounds, risk owners reveal non-negotiable controls. Pricing follows the buyer (per entity, per transaction, platform fee), onboarding follows the user, and compliance evidence follows the veto holder. Sales cycles stall when the PM arms the champion with user-delight material but no ROI or risk pack for the other roles.</p>
 <p>AI features sharpen this: an AI reconciliation copilot's buyer wants headcount leverage, users want trust and override control, risk wants auditability of every auto-match, and auditors want reproducibility. Designing only for the demo audience — usually the buyer — is the classic enterprise AI failure.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Hypothetical deal maths: platform fee ₹18 lakh/year. Buyer ROI: AP team of 6 processing 4,000 invoices/month at 9 minutes each = 600 hours/month; automation to 3 minutes saves 400 hours ≈ ₹2.4 lakh/month at ₹600/hour loaded, payback under 8 months. But if user adoption reaches only 40% because the UX fights their workflow, realised saving falls to ~₹96,000/month and payback stretches past 18 months — renewal risk. $\(\text{Realised ROI} = \text{theoretical ROI} \times \text{adoption}\\)$ is the equation that forces PMs to design for users while selling to buyers.</p>
+<p>Hypothetical deal maths: platform fee ₹18 lakh/year. Buyer ROI: AP team of 6 processing 4,000 invoices/month at 9 minutes each = 600 hours/month; automation to 3 minutes saves 400 hours ≈ ₹2.4 lakh/month at ₹600/hour loaded, payback under 8 months. But if user adoption reaches only 40% because the UX fights their workflow, realised saving falls to ~₹96,000/month and payback stretches past 18 months — renewal risk. <span class="math-display">\[\text{Realised ROI} = \text{theoretical ROI} \times \text{adoption}\]</span> is the equation that forces PMs to design for users while selling to buyers.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> per-role metrics — buyer: ROI, cost per transaction; user: task time, error rate, weekly active operators; risk: control exceptions, audit findings; beneficiary: on-time payment rate. Decision: map all five roles before pricing or roadmap commitments; a missing veto holder discovered late is a schedule risk, not a surprise.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

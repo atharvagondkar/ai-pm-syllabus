@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>pivots and persevere decisions</span></nav><article><h1 id="pivots-and-persevere-decisions">pivots and persevere decisions</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>pivots and persevere decisions</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,525 words · ~8 min read</div><article><h1 id="pivots-and-persevere-decisions">pivots and persevere decisions</h1>
 <blockquote>A1. Product fundamentals and discovery [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A pivot is a structured course correction that keeps one foot rooted in validated learning while changing a fundamental element of strategy: target segment, problem, solution, channel, revenue model, or technology. Eric Ries catalogues pivot types in <em>The Lean Startup</em> — zoom-in (one feature becomes the product), zoom-out (product becomes a feature), customer-segment, customer-need, platform, business-architecture, value-capture, engine-of-growth, channel and technology pivots. To persevere is the deliberate decision that evidence supports continuing the current strategy, with optimisation rather than redirection.</p>
@@ -558,7 +558,24 @@ If observed improvement per cycle &lt;&lt; required, persevering is slow failure
 <p>Decision inputs: cohort retention shape (flattening or decaying to zero), Ellis-style disappointment score by segment, unit economics trend (payback, LTV/CAC), qualitative pull (customers dragging the product to new uses — often the pivot direction), and market movement. Famous pivots followed pull: Slack from a game company's internal chat tool, Instagram from Burbn's photo feature (zoom-in), YouTube from a video-dating concept. In each case a behaviour users already exhibited pointed the way.</p>
 <p>Run pivot reviews as a formal meeting: evidence pack, options (persevere with changes, pivot variants, stop), decision owner, and what would need to be true. Pre-mortem the persevere option: "it is 12 months later and we failed — why?"</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        [Driver metric vs target]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Driver metric vs target]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Gap / cycles of runway]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Evidence trend improving?]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">&lt; Persevere + optimise &gt;</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Pivot segment/problem/model]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Driver metric vs target]
             |
             v
         [Gap / cycles of runway]
@@ -570,7 +587,7 @@ If observed improvement per cycle &lt;&lt; required, persevering is slow failure
         &lt; Persevere + optimise &gt;
             |
             v
-        [Pivot segment/problem/model]</code></pre>
+        [Pivot segment/problem/model]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a B2B tool helps clinics send payment reminders. After 5 cycles, activation is 38%, month-3 retention 21% and falling, Ellis score 17% among clinics. But segmenting reveals dental chains retain at 47% with Ellis 44%, and interviews show their pain is not reminders but reconciling insurer payments. Driver maths: blended retention must reach ~40% at month 3 for payback inside 9 months; observed improvement is +1 point per cycle with 6 cycles of runway — insufficient (hypothetical). Decision: customer-segment plus customer-need pivot to dental chains and insurer reconciliation, keeping the payments infrastructure and reminder feature as a component. Clinics are served by the existing product with no new investment. The pivot is announced with the evidence pack, not as a failure confession.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -627,7 +644,7 @@ If observed improvement per cycle &lt;&lt; required, persevering is slow failure
 <p>Useful pivot types from Ries: zoom-in (one feature becomes the product), zoom-out, customer segment, customer need, channel, revenue model, technology. In fintech, common pivots are segment (consumer to SME), channel (direct to embedded/API distribution), and revenue (interchange to SaaS fees as regulation compresses interchange). Each pivot should state what learning is retained — a pivot that discards all evidence is a restart wearing a pivot's clothes.</p>
 <p>Governance: schedule pivot/persevere reviews at evidence milestones, bring cohort and economics data rather than anecdotes, assign a devil's advocate, and record the decision with revisit triggers. Teams that kill cleanly earn the right to bigger bets; organisations that punish kills get zombie products consuming maintenance and morale.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Hypothetical persevere test: cohort retention flattens at 18% (real core), CAC ₹900, contribution ₹140/month, churn of retained core 4%/month. LTV of a retained user $\(\approx 140/0.04 = ₹3{,}500\\)$; blended expected LTV per acquired user ≈ 0.18 × 3,500 + early-life contribution ≈ ₹700 — below CAC ₹900. Verdict: do not scale acquisition; pivot segment or pricing, or improve activation so more users reach the retained core. The retention flattening says persevere on product, the economics say pivot on go-to-market — both can be true.</p>
+<p>Hypothetical persevere test: cohort retention flattens at 18% (real core), CAC ₹900, contribution ₹140/month, churn of retained core 4%/month. LTV of a retained user <span class="math-display">\[\approx 140/0.04 = ₹3{,}500\]</span>; blended expected LTV per acquired user ≈ 0.18 × 3,500 + early-life contribution ≈ ₹700 — below CAC ₹900. Verdict: do not scale acquisition; pivot segment or pricing, or improve activation so more users reach the retained core. The retention flattening says persevere on product, the economics say pivot on go-to-market — both can be true.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> retention flattening level, LTV/CAC by segment, evidence against pre-set thresholds, burn multiple per bet. Decision: review at milestones with thresholds written in advance; separate the people who built it from the kill decision where possible.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>localisation/internationalisation (language, currency, date, RTL awareness)</span></nav><article><h1 id="localisation-internationalisation-language-currency-date-rtl-awareness">localisation/internationalisation (language, currency, date, RTL awareness)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>localisation/internationalisation (language, currency, date, RTL awareness)</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,721 words · ~9 min read</div><article><h1 id="localisation-internationalisation-language-currency-date-rtl-awareness">localisation/internationalisation (language, currency, date, RTL awareness)</h1>
 <blockquote>A2. Product sense, design and UX [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Internationalisation (i18n) is engineering a product so it <em>can</em> adapt to different languages and regions without code changes: externalised strings, Unicode, locale-aware formatting. Localisation (l10n) is the actual adaptation for a specific locale: translation, currency, date/number formats, imagery, legal terms, payment methods, support. The abbreviations count the letters between first and last (i + 18 + n). A locale is language plus region — en-IN, hi-IN, ar-AE, pt-BR — because formats and vocabulary differ within one language.</p>
@@ -565,7 +565,24 @@ Money: store minor units + currency code (ISO 4217); format per locale
 Dates in finance: show month names (03 Apr 2026) to kill ambiguity</code></pre>
 <p>Market-entry localisation beyond language: payment methods (UPI in India, Pix in Brazil, iDEAL/Wero in Netherlands — verify current scheme status), KYC documents, tax IDs, consumer-protection disclosures, support hours and channels, and pricing psychology per market.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        [i18n: externalise strings]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[i18n: externalise strings]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[ICU plurals + formatters]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[RTL + layout flex]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Pseudo-localise in CI]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[l10n per market + payments]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[i18n: externalise strings]
             |
             v
         [ICU plurals + formatters]
@@ -577,7 +594,7 @@ Dates in finance: show month names (03 Apr 2026) to kill ambiguity</code></pre>
         [Pseudo-localise in CI]
             |
             v
-        [l10n per market + payments]</code></pre>
+        [l10n per market + payments]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a B2B invoicing product expands from India to UAE and Germany. i18n audit finds 340 hard-coded strings, dates formatted MM/DD/YYYY, amounts with commas assumed Western grouping, and a fixed-width sidebar. Fixes before translation: string externalisation with ICU plurals, locale formatters, flexible layout, pseudo-localisation in CI. Localisation then: ar-AE with full RTL mirroring (navigation flips, invoice tables keep numeric alignment), de-DE with 30% longer labels accommodated, EUR formatting 1.234,56 €, German tax fields and Impressum requirements, UAE VAT fields and Arabic-English bilingual invoices. Launch slips by two weeks for the audit but the second and third markets each take under a month; a competitor's literal translation with broken RTL and US dates loses the first enterprise deal on trust (hypothetical).</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -633,7 +650,7 @@ Dates in finance: show month names (03 Apr 2026) to kill ambiguity</code></pre>
 <p>Fintech localisation is deeper than language: local rails (UPI, Pix, PayNow, SEPA), local licensing and disclosures, tax documents, festival/seasonality patterns, and trust cues (local bank partnerships, local-language support). A Singapore launch from an Indian product, for example, changes identity verification (Singpass/Myinfo), payment rails, regulator (MAS) expectations and customer language mix — the product strategy changes, not just strings.</p>
 <p>Engineering practices PMs should insist on: pseudo-localisation testing (accented, lengthened strings) to expose hard-coded text and layout breakage early; pluralisation rules per language; never concatenate sentence fragments; design with longest-language and RTL variants in Figma before build.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Text-expansion arithmetic: an English button 'Pay now' (7 chars) becomes German 'Jetzt bezahlen' (14) — 2× length; Hindi and Tamil renderings often need more line height. If a layout is designed at 100% English width with no wrap allowance, a 35% expansion breaks it. Budget rule: design containers for $\(1.4\times\\)$ English length, test with pseudo-localisation at +40%, and check number formats: 1,00,000 (Indian grouping) vs 100,000 (international) vs 100.000 (German) — the same amount, three readings, real money at stake.</p>
+<p>Text-expansion arithmetic: an English button 'Pay now' (7 chars) becomes German 'Jetzt bezahlen' (14) — 2× length; Hindi and Tamil renderings often need more line height. If a layout is designed at 100% English width with no wrap allowance, a 35% expansion breaks it. Budget rule: design containers for <span class="math-display">\[1.4\times\]</span> English length, test with pseudo-localisation at +40%, and check number formats: 1,00,000 (Indian grouping) vs 100,000 (international) vs 100.000 (German) — the same amount, three readings, real money at stake.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> locale-level conversion/retention vs home market, translation coverage and defect rate, support contacts by language, local payment-method share. Decision: sequence locales by market size × localisation depth required; do not launch language without local rails, disclosures and support.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

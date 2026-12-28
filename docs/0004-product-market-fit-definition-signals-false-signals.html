@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>product-market fit (definition, signals, false signals)</span></nav><article><h1 id="product-market-fit-definition-signals-false-signals">product-market fit (definition, signals, false signals)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>product-market fit (definition, signals, false signals)</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,787 words · ~9 min read</div><article><h1 id="product-market-fit-definition-signals-false-signals">product-market fit (definition, signals, false signals)</h1>
 <blockquote>A1. Product fundamentals and discovery [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Product-market fit (PMF) is the degree to which a product satisfies a strong, specific market demand: a defined segment of customers repeatedly uses it, retains, pays (or otherwise sustains the business model) and would be genuinely disappointed if it disappeared. Marc Andreessen's 2007 formulation — being in a good market with a product that can satisfy it — emphasises that market quality dominates: in a great market, demand pulls product out of the startup. PMF is not a binary event or a launch milestone; it is segment-specific, degree-based, and can be lost when markets, competitors or platforms shift.</p>
@@ -564,7 +564,24 @@ Retention plateau &gt; 0  =&gt;  a segment finds recurring value
 PMF(segment A) does not imply PMF(segment B)</code></pre>
 <p>Superhuman's published approach segmented the Ellis score by persona and built only for the high-scoring segment, lifting its score from 22% to 58% over iterations — a reminder to measure fit per segment, not blended.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        [Active users retain?]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Active users retain?]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Ellis 'very disappointed']</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Willingness to pay?]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">&lt; Organic pull / word of mouth &gt;</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[PMF signal (segment-level)]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Active users retain?]
             |
             v
         [Ellis 'very disappointed']
@@ -576,7 +593,7 @@ PMF(segment A) does not imply PMF(segment B)</code></pre>
         &lt; Organic pull / word of mouth &gt;
             |
             v
-        [PMF signal (segment-level)]</code></pre>
+        [PMF signal (segment-level)]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an invoicing tool for freelancers surveys 412 weekly-active users; 173 say "very disappointed" if it vanished: 42% Ellis score. Cohort retention: month 1 58%, month 3 41%, month 6 36%, month 9 34% — flattening, suggesting a retained core. But segmenting shows solo freelancers score 51% with flat retention, while small agencies score 19% and churn by month 3. Paid acquisition CAC is ₹1,900, average monthly gross profit per user ₹260, so payback is about 7.3 months against a median lifetime beyond 12 months for the solo segment (all hypothetical). Conclusion: real but narrow PMF. Strategy: double down on solo freelancers, stop building agency multi-seat features, revisit agencies later with a different product motion.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -632,7 +649,7 @@ PMF(segment A) does not imply PMF(segment B)</code></pre>
 <p>False signals are the interview trap. Press coverage, waitlists, downloads, investor enthusiasm, one whale client, growth bought with unsustainable incentives, and engagement from a segment you cannot monetise or serve compliantly. In fintech, add: volume driven by regulatory arbitrage, float income in a high-rate environment, or a partner's distribution that can be switched off. Each looks like fit until the subsidy ends.</p>
 <p>Fit also decays. Competitors copy, platforms change rules, regulation shifts, the early segment saturates and the next segment has different needs. PMs should therefore state fit claims precisely: for whom, for which job, evidenced by which cohort behaviour, at what economics, and what would falsify it. Vague fit claims cannot be managed.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Retention-curve arithmetic (hypothetical): two cohorts of 10,000. Cohort A retains 40%, 25%, 18%, 15%, 14% at months 1–5 — flattening near 13%, suggesting a core who stay. Cohort B retains 40%, 22%, 10%, 4%, 1% — decaying to zero. Same month-1 number, opposite conclusions. If contribution is ₹150/user/month, A's stabilised 1,300 users yield ~₹195,000/month per cohort before costs; B tends to $\(\lim_{t\to\infty} R_t = 0\\)$ and every rupee of acquisition must be re-spent. Always ask for the curve shape, not a single retention point.</p>
+<p>Retention-curve arithmetic (hypothetical): two cohorts of 10,000. Cohort A retains 40%, 25%, 18%, 15%, 14% at months 1–5 — flattening near 13%, suggesting a core who stay. Cohort B retains 40%, 22%, 10%, 4%, 1% — decaying to zero. Same month-1 number, opposite conclusions. If contribution is ₹150/user/month, A's stabilised 1,300 users yield ~₹195,000/month per cohort before costs; B tends to <span class="math-display">\[\lim_{t\to\infty} R_t = 0\]</span> and every rupee of acquisition must be re-spent. Always ask for the curve shape, not a single retention point.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> cohort retention flattening level, very-disappointed share by segment, organic/referral share of new users, net revenue retention (B2B), CAC payback by segment, support burden per retained user. Decision: before scaling spend, require fit evidence in one narrow segment; scaling a false signal just buys churn faster.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

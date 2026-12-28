@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>wireframes and Figma literacy (read, comment, prototype</span></nav><article><h1 id="wireframes-and-figma-literacy-read-comment-prototype">wireframes and Figma literacy (read, comment, prototype</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>wireframes and Figma literacy (read, comment, prototype</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,683 words · ~8 min read</div><article><h1 id="wireframes-and-figma-literacy-read-comment-prototype">wireframes and Figma literacy (read, comment, prototype</h1>
 <blockquote>A2. Product sense, design and UX [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A wireframe is a low-fidelity schematic of a screen or flow: layout, hierarchy, content blocks and interactions, without final visual styling. Figma is the dominant collaborative interface-design tool, where designers build wireframes, high-fidelity UI, design systems and clickable prototypes, and where PMs review, comment and test. Figma literacy for a PM means reading files fluently (pages, frames, components, variants, auto-layout), commenting precisely, linking the right frame in specs, and assembling simple prototypes for tests — not becoming a designer or redrawing screens pixel by pixel.</p>
@@ -561,7 +561,24 @@
 [ ] Open questions as comments     [ ] Frame links pasted into PRD/tickets</code></pre>
 <p>Prototyping for tests: link the 4–8 frames of the core task, use realistic data, add overlays for dialogs, and share a prototype link with a task script. Ten minutes of linking beats a week of debating opinions.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        [Wireframe: structure first]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Wireframe: structure first]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Figma flow: interactions]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Comment: goal + evidence]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Prototype test with users]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Spec states + edge cases]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Wireframe: structure first]
             |
             v
         [Figma flow: interactions]
@@ -573,7 +590,7 @@
         [Prototype test with users]
             |
             v
-        [Spec states + edge cases]</code></pre>
+        [Spec states + edge cases]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: reviewing a merchant settlement-report flow, a PM opens the Figma file and finds only the happy-path desktop frame. Using the checklist she asks for: empty state (no settlements yet), partial-failure state (some payouts failed), mobile frame, and a report with 400 rows and long beneficiary names. Comments are pinned per frame with the user evidence attached. She links six frames into a clickable prototype and runs five moderated tests; three merchants misread "settlement date" as "payout date," prompting a label and tooltip change before engineering starts. The PRD links exact frames per requirement, so engineers never build from a screenshot in a chat thread. Total PM Figma time: about two hours; defects and rework avoided: weeks (hypothetical).</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -629,7 +646,7 @@
 <p>Wireframes sit at the structure end: layout, hierarchy, content priority without visual polish. Their purpose is fast agreement on what is on the screen and in what order, before visual design invests. Reviewing wireframes well means reading them as arguments: is the primary action obvious, is the information order the user's order, what is missing for trust (fees, timelines, reversibility in finance)?</p>
 <p>Handoff quality determines build quality: named components from the design system, states enumerated, copy final or clearly placeholder, edge cases listed, analytics events specified. PMs who treat handoff as designer's problem alone get engineering interpretations they then reject late — the most expensive review loop there is.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Review-loop arithmetic (hypothetical): a flow with 6 states (default, loading, empty, error, partial, success) specified only for default. Engineering guesses the other five; QA/design review catches mismatches after build, costing 3 rework cycles × 2 days = 6 engineer-days. Enumerating states in Figma comments and the spec costs ~2 hours of trio time. $\(\text{ROI} = \frac{\text{rework avoided}}{\text{specification time}} \approx \frac{48\text{ h}}{2\text{ h}} = 24\times\\)$ — state enumeration is among the highest-return PM habits.</p>
+<p>Review-loop arithmetic (hypothetical): a flow with 6 states (default, loading, empty, error, partial, success) specified only for default. Engineering guesses the other five; QA/design review catches mismatches after build, costing 3 rework cycles × 2 days = 6 engineer-days. Enumerating states in Figma comments and the spec costs ~2 hours of trio time. <span class="math-display">\[\text{ROI} = \frac{\text{rework avoided}}{\text{specification time}} \approx \frac{48\text{ h}}{2\text{ h}} = 24\times\]</span> — state enumeration is among the highest-return PM habits.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> design-review cycle count, built-vs-designed defects, states specified per flow, time from design-ready to build-ready. Decision: PM reviews for problem/content/states; designer owns visual system; tech lead flags feasibility in the file, early.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

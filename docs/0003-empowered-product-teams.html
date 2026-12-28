@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>empowered product teams</span></nav><article><h1 id="empowered-product-teams">Empowered product teams</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>empowered product teams</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,748 words · ~9 min read</div><article><h1 id="empowered-product-teams">Empowered product teams</h1>
 <blockquote>A1. Product fundamentals and discovery [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>An empowered product team is a durable, cross-functional team — typically a product manager, product designer and engineers, often with data, QA or domain specialists — that is given a problem to solve and an outcome to achieve, rather than a list of features to build, and has real authority over how to solve it. The term is associated with Marty Cagan and SVPG; Spotify's squad model, Amazon's two-pizza teams and Team Topologies (stream-aligned teams) describe related shapes. The opposite is a feature team or delivery team: handed a roadmap of predetermined outputs, measured on shipping them on time.</p>
@@ -557,7 +557,24 @@
 If any factor is ~0, empowerment is theatre.</code></pre>
 <p>Team size matters: roughly 5–9 people keeps communication paths manageable (n(n-1)/2 grows fast: 6 people = 15 paths, 12 = 66). Stability matters: research on team performance and DORA findings both favour long-lived teams that own a product area over project-assembled groups that disband at launch, taking domain knowledge with them. Cognitive load (Team Topologies) caps how many domains one team can own well.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        [Leadership: mission + OKR]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Leadership: mission + OKR]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Empowered team: discovery]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Team chooses solution]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Ship + measure outcome]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Learn / re-aim]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Leadership: mission + OKR]
             |
             v
         [Empowered team: discovery]
@@ -569,7 +586,7 @@ If any factor is ~0, empowerment is theatre.</code></pre>
         [Ship + measure outcome]
             |
             v
-        [Learn / re-aim]</code></pre>
+        [Learn / re-aim]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a lending platform's leadership asks for "a pre-approved offers carousel" (feature). Instead, the team is given the outcome: raise offer-to-disbursal conversion from 8% to 11% in one quarter, within credit-policy guardrails. Discovery shows applicants abandon at income-document upload (46% drop, hypothetical), not at offer discovery. The team tests bank-statement fetching via account aggregation, a document checklist with examples, and only then a smaller carousel. Upload completion rises, conversion reaches 10.6%, and engineering effort is half the original carousel estimate. Leadership got the outcome, not the requested feature — and had to accept the carousel shrinking, which is the real test of empowerment.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -624,7 +641,7 @@ If any factor is ~0, empowerment is theatre.</code></pre>
 <p>The contrast is the feature factory: leadership hands down a roadmap of features with dates, teams estimate and execute, success is shipping on time, and nobody owns whether customers care. Feature factories feel controlled and produce local optimisation — every team busy, company outcomes flat. Empowered teams feel riskier to executives because the control point moves from approving solutions to setting outcomes, constraints and evidence standards.</p>
 <p>Empowerment without competence is abdication, so the model pairs autonomy with strong product leadership: clear vision, strategy, objectives, and coaching for PMs, designers and tech leads. It also needs psychological safety to kill ideas — if a team is punished for invalidating a leader's pet feature, discovery becomes theatre within one cycle.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Hypothetical arithmetic of stability: a new team member takes ~3 months to reach full context productivity. If a 7-person team churns 2 members per quarter, roughly $\(\frac{2 \times 3}{7 \times 3} \approx 29\%\\)$ of team capacity is perpetually spent ramping. Empowerment maths therefore starts with retention and stable scope: the same headcount, kept together on one problem area for a year, compounds domain knowledge that no process document replaces.</p>
+<p>Hypothetical arithmetic of stability: a new team member takes ~3 months to reach full context productivity. If a 7-person team churns 2 members per quarter, roughly <span class="math-display">\[\frac{2 \times 3}{7 \times 3} \approx 29\%\]</span> of team capacity is perpetually spent ramping. Empowerment maths therefore starts with retention and stable scope: the same headcount, kept together on one problem area for a year, compounds domain knowledge that no process document replaces.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> outcome attainment per team, discovery-to-delivery ratio, decision latency (days from evidence to call), team stability/attrition, percentage of roadmap items that are outcomes vs pre-specified features. Leaders decide strategy, constraints and funding; teams decide solution and sequencing within them; escalate only cross-team trade-offs.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

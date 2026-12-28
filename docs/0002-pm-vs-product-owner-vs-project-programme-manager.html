@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>PM vs product owner vs project/programme manager</span></nav><article><h1 id="pm-vs-product-owner-vs-project-programme-manager">PM vs product owner vs project/programme manager</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>PM vs product owner vs project/programme manager</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,796 words · ~9 min read</div><article><h1 id="pm-vs-product-owner-vs-project-programme-manager">PM vs product owner vs project/programme manager</h1>
 <blockquote>A1. Product fundamentals and discovery [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Three roles are routinely conflated. A <strong>product manager</strong> owns what to build and why: customer problem, segment, strategy, priorities and outcome metrics, usually across discovery and delivery. A <strong>product owner</strong> is a Scrum accountability: one person who orders the product backlog, clarifies items for a single Scrum team, and maximises the value of that team's work. A <strong>project/programme manager</strong> owns how and when a defined scope lands: schedule, budget, dependencies, risks and status across teams; a programme is a set of related projects with a shared objective, common in banking transformations and regulatory change.</p>
@@ -558,7 +558,21 @@ Proj/Prog: minimise Variance(date, cost, scope) subject to fixed constraints</co
 <p>Scrum Guide (2020) defines the PO as accountable for effective product backlog management, explicitly one person, not a committee. SAFe splits Product Management (programme level, features, roadmap) from Product Owners (team level, stories). Neither framework assigns market discovery, pricing or P&amp;L to the PO by default — that gap is exactly where weak organisations fail: backlogs are tidy, products are unwanted. Conversely, a PM who ignores delivery mechanics becomes a strategist whose roadmap engineering cannot sequence.</p>
 <p>Escalation paths differ too. Scope-versus-date conflict: PO reorders within the team, PM decides whether scope still serves the outcome, programme manager re-plans dependencies and reports variance to a steering committee.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 320" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">PM: problem, market, outcome</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Product Owner: backlog order</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Project/Programme Mgr: dates</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Team: build + evidence</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+------------------------------+
 | PM: problem, market, outcome |
   +------------------------------+
   | Product Owner: backlog order |
@@ -566,7 +580,7 @@ Proj/Prog: minimise Variance(date, cost, scope) subject to fixed constraints</co
     | Project/Programme Mgr: dates |
       +------------------------+
       | Team: build + evidence |
-      +------------------------+</code></pre>
+      +------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a bank must support a new real-time payments rail by a regulator-set date, 9 months away. The programme manager builds a plan across core banking, fraud, mobile and operations, tracks 140 dependencies, and reports red/amber/green weekly. The PM decides the customer proposition: instant transfers for retail users first, merchant bulk files later, pricing at zero for 12 months to drive adoption, success = 15% of eligible transfers on the new rail within 6 months (hypothetical). Two POs run squads: one orders stories for payee verification, the other for limits and notifications, each refining acceptance criteria with engineers. When fraud-vendor integration slips 4 weeks, the programme manager re-sequences testing, the PM cuts scheduled payments from launch scope to protect the date, and POs re-order backlogs. Each role made a different, necessary decision.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -622,7 +636,7 @@ Proj/Prog: minimise Variance(date, cost, scope) subject to fixed constraints</co
 <p>The practical question in any organisation is not the title but four decision rights: who can kill a feature, who can change scope when a date is fixed, who talks to customers, and who is accountable if adoption fails. If the PM cannot kill anything, they are a project manager with a PM title. If the product owner only transcribes stakeholder requests into tickets, discovery is missing somewhere. If a programme manager is asked to judge customer value, governance has swallowed product judgment.</p>
 <p>Regulated fintech genuinely needs programme management: scheme certification, licence conditions, audit remediation and partner launches have hard external dates. The failure mode is letting that cadence colonise discovery work, where dates should attach to learning milestones, not feature promises. Mature organisations run both clocks explicitly and say which clock each initiative is on.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Numerical illustration (hypothetical): a migration programme has 14 dependent workstreams each with 90% on-time probability, assumed independent. Programme on-time probability is $\(P = 0.9^{14} \approx 0.229\\)$ — under one in four. That is why programme managers obsess over dependency reduction and critical path, while PMs should ask whether scope can be cut so fewer workstreams are on the critical path at all. Same arithmetic, different lever: coordination raises each 0.9; product judgment reduces the exponent.</p>
+<p>Numerical illustration (hypothetical): a migration programme has 14 dependent workstreams each with 90% on-time probability, assumed independent. Programme on-time probability is <span class="math-display">\[P = 0.9^{14} \approx 0.229\]</span> — under one in four. That is why programme managers obsess over dependency reduction and critical path, while PMs should ask whether scope can be cut so fewer workstreams are on the critical path at all. Same arithmetic, different lever: coordination raises each 0.9; product judgment reduces the exponent.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> PM — outcome movement, discovery kill rate, forecast accuracy of impact. Product owner — backlog readiness, acceptance-criteria quality, sprint goal hit rate, escaped defects from unclear scope. Programme manager — milestone variance, dependency ageing, risk/issue burn-down. In interviews, name which hat you wore in each story; claiming all three for every project reads as inflation.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

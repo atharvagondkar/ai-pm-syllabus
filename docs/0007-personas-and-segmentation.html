@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>personas and segmentation</span></nav><article><h1 id="personas-and-segmentation">personas and segmentation</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>personas and segmentation</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,674 words · ~8 min read</div><article><h1 id="personas-and-segmentation">personas and segmentation</h1>
 <blockquote>A1. Product fundamentals and discovery [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Segmentation divides a market into groups that differ in needs, behaviour or economics enough to deserve different product, pricing or go-to-market treatment. A persona is a research-grounded archetype representing one segment's goals, context, constraints and behaviours — a communication tool that keeps a specific human in the room during decisions. Alan Cooper popularised personas in <em>The Inmates Are Running the Asylum</em> (1999); modern practice prefers behavioural, data-backed proto-personas that are revised as evidence arrives, over demographic fiction with stock photos and invented hobbies.</p>
@@ -556,7 +556,24 @@
 A segment is useful only if: identifiable + reachable + differently servable</code></pre>
 <p>Persona construction: interview and observe 5–8 people per candidate segment, cluster by goals and behaviours (not age), then write a one-page artefact: name and role, context, top jobs, pains, current workaround, success metric, deal-breakers, and a verbatim quote. Mark evidence level honestly: assumption-based proto-persona vs validated. Cap active personas at about 3–5 per product; beyond that, prioritisation dissolves. In analytics, validate segments by checking that behaviour actually differs — activation, retention and revenue by segment should diverge, else the segmentation is decoration.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        [Behaviour + needs data]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Behaviour + needs data]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Segment by job/economics]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Persona per priority segment]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Product/pricing/GTM choices]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Validate segment response]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Behaviour + needs data]
             |
             v
         [Segment by job/economics]
@@ -568,7 +585,7 @@ A segment is useful only if: identifiable + reachable + differently servable</co
         [Product/pricing/GTM choices]
             |
             v
-        [Validate segment response]</code></pre>
+        [Validate segment response]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a business-banking app has 120,000 accounts. Behavioural analysis finds three segments: (1) Solo operators (52% of accounts) — 6 transactions/month, mobile-only, price-sensitive, churn 4.1%/month; (2) Growing firms (33%) — 85 transactions/month, need multi-user approvals and accounting sync, churn 1.6%; (3) Finance-led firms (15%) — 600 transactions/month, API access, dedicated support, produce 61% of revenue (all hypothetical). One roadmap cannot serve all three first. The team targets growing firms for the next two quarters (largest expansion headroom), builds approvals plus sync, prices a mid-tier plan, and writes the persona "Priya, operations lead at a 40-person logistics firm, closes books in 3 days, fears unauthorised payments." Solo operators get a simpler, cheaper tier later; finance-led firms get API work only after the mid-market motion proves retention.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -624,7 +641,7 @@ A segment is useful only if: identifiable + reachable + differently servable</co
 <p>The failure pattern is demographic personas (Priya, 28, urban) that predict nothing about behaviour, while the variables that matter — cash-flow volatility, approval hierarchy, smartphone quality, language, trust in banks — go unexamined. In Indian and Southeast Asian fintech, segments often split on formality (GST-registered vs cash-based), ticket size, and who actually operates the phone versus who owns the account.</p>
 <p>Validate segments by whether they predict behaviour: if two personas retain, pay and churn identically, merge them. Keep the set small — three to five primary personas — and attach each to metrics so segment performance is reviewed, not assumed.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Hypothetical segment economics: Segment A, 50,000 SMEs, conversion 4%, ARPU ₹900/month, churn 3%/month. Segment B, 400,000 micro-merchants, conversion 1.5%, ARPU ₹120, churn 8%. Expected lifetime value approx $\(LTV \approx \frac{ARPU}{churn}\\)$ gives A: ₹30,000; B: ₹1,500. Expected customers: A 2,000, B 6,000. Gross LTV pool: A ₹6 crore vs B ₹90 lakh. The smaller segment is worth ~6.7× more — segmentation exists to surface exactly this inversion before marketing spend follows headcount.</p>
+<p>Hypothetical segment economics: Segment A, 50,000 SMEs, conversion 4%, ARPU ₹900/month, churn 3%/month. Segment B, 400,000 micro-merchants, conversion 1.5%, ARPU ₹120, churn 8%. Expected lifetime value approx <span class="math-display">\[LTV \approx \frac{ARPU}{churn}\]</span> gives A: ₹30,000; B: ₹1,500. Expected customers: A 2,000, B 6,000. Gross LTV pool: A ₹6 crore vs B ₹90 lakh. The smaller segment is worth ~6.7× more — segmentation exists to surface exactly this inversion before marketing spend follows headcount.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> segment size, reachable share, conversion, ARPU, churn, cost-to-serve and support burden per segment; persona-to-metric linkage reviewed quarterly. Decision: choose a beachhead segment where pain, reachability and economics coincide; explicitly list segments you are not serving yet.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

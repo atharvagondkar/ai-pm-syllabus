@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>opportunity solution trees</span></nav><article><h1 id="opportunity-solution-trees">opportunity solution trees</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>opportunity solution trees</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,648 words · ~8 min read</div><article><h1 id="opportunity-solution-trees">opportunity solution trees</h1>
 <blockquote>A1. Product fundamentals and discovery [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>An opportunity solution tree (OST), from Teresa Torres's <em>Continuous Discovery Habits</em> (2021), is a visual map connecting a desired outcome at the top to customer opportunities (needs, pains, desires) beneath it, then to candidate solutions under each opportunity, and finally to assumption tests under each solution. It is a decision-making artefact: it shows how a team's work ladders to a metric, keeps problem and solution spaces separate, and makes it obvious where evidence is thin.</p>
@@ -567,11 +567,31 @@
      └─ Sub-opportunity ...</code></pre>
 <p>Torres's comparison discipline matters: compare solutions <em>within</em> an opportunity first, and compare opportunities against each other using structured criteria, rather than scoring every idea in one giant list. The tree is a living artefact updated weekly as interviews and tests land; stale trees are wall decoration.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Desired outcome]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Desired outcome]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Opportunities (needs/pains)]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Solutions per opportunity]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Assumption tests]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="374" text-anchor="middle">[Evidence</text>
+<line class="dg-arrow" x1="406" y1="370" x2="454" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="374" text-anchor="middle">prune / pursue]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Desired outcome]
   +-- [Opportunities (needs/pains)]
   +-- [Solutions per opportunity]
   +-- [Assumption tests]
-  +-- [Evidence -&gt; prune / pursue]</code></pre>
+  +-- [Evidence -&gt; prune / pursue]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: outcome — raise 30-day retention of new small-business accounts from 44% to 52%. Opportunities from 14 interviews: "I don't know if my first payout worked" (mentioned by 11), "adding my accountant is scary" (8), "fees surprise me" (6). Under the first, sub-opportunities: no confirmation, unclear timing, failure without reason. Solutions: real-time payout status timeline; proactive SMS/WhatsApp on credit; a "first payout concierge" call; in-app expected-date calculator. Assumption test for the timeline: prototype test with 6 new users — can they state when money arrives and what to do if it does not? Five of six succeed; a fake-door notification test shows 63% opt-in (hypothetical). The team ships status plus notifications, defers the concierge call as unscalable, and retention of the exposed cohort reaches 50% — progress attributed to a branch, not a vague initiative.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -627,7 +647,7 @@
 <p>Working the tree is iterative: interview continuously to grow and refine opportunities, pick a target opportunity using sizing and strategy fit, generate at least three solutions (compare-and-contrast beats evaluate-one), map assumptions, test the riskiest. Opportunities are not features in disguise — needs faster onboarding is an opportunity; add video KYC is a solution. Keeping that linguistic discipline is half the value.</p>
 <p>For AI products, OSTs prevent the default solution (add a chatbot/agent) from swallowing the tree: the opportunity might be analysts cannot find why transactions were flagged, with solutions spanning better explanations, search, workflow redesign or an AI copilot — each with eval-based assumption tests.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Comparing solutions under one opportunity (hypothetical): opportunity = merchants abandon onboarding at document upload (38% drop). Solutions: A guided re-upload with error reasons (impact +6 pts conversion, confidence 70%, effort 2 weeks); B AI document extraction auto-fill (+9 pts, confidence 45%, effort 6 weeks, inference cost); C human-assisted onboarding for large merchants (+4 pts overall, confidence 85%, effort 1 week, ops cost). Expected impact per week of effort: A $\(6\times0.7/2=2.1\\)\(, B \\)\(9\times0.45/6=0.68\\)\(, C \\)\(4\times0.85/1=3.4\\)$. Sequence C and A now, test B's extraction accuracy offline before committing — the tree plus simple maths beats solution advocacy.</p>
+<p>Comparing solutions under one opportunity (hypothetical): opportunity = merchants abandon onboarding at document upload (38% drop). Solutions: A guided re-upload with error reasons (impact +6 pts conversion, confidence 70%, effort 2 weeks); B AI document extraction auto-fill (+9 pts, confidence 45%, effort 6 weeks, inference cost); C human-assisted onboarding for large merchants (+4 pts overall, confidence 85%, effort 1 week, ops cost). Expected impact per week of effort: A <span class="math-display">\[6\times0.7/2=2.1\]</span>, B <span class="math-display">\[9\times0.45/6=0.68\]</span>, C <span class="math-display">\[4\times0.85/1=3.4\]</span>. Sequence C and A now, test B's extraction accuracy offline before committing — the tree plus simple maths beats solution advocacy.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> outcome movement, opportunities backed by fresh evidence, solutions compared per opportunity (target ≥3), assumption tests run and kill rate. Decision cadence: weekly trio review of the tree; prune branches with weak evidence rather than letting the tree become wallpaper.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

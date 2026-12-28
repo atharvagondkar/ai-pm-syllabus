@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>platform vs feature vs product thinking</span></nav><article><h1 id="platform-vs-feature-vs-product-thinking">platform vs feature vs product thinking</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>platform vs feature vs product thinking</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,696 words · ~8 min read</div><article><h1 id="platform-vs-feature-vs-product-thinking">platform vs feature vs product thinking</h1>
 <blockquote>A1. Product fundamentals and discovery [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p><strong>Feature thinking</strong> asks "what shall we add?" and measures shipped output. <strong>Product thinking</strong> asks "what outcome for which customer, and how does the whole experience and business model deliver it?" — connecting problem, solution, pricing, distribution and retention. <strong>Platform thinking</strong> asks "what reusable capability, with what interfaces, lets many products or third parties create value on top?" — a platform is a foundation others build on, with internal or external developers as its customers. Examples: a checkout button is a feature; a merchant payments product is a product; the payment rails, APIs, risk engine and developer ecosystem beneath many such products form a platform.</p>
@@ -561,7 +561,21 @@ Leverage test: does the 2nd/3rd consumer of the capability
 <p>Decision rule: build a feature when one product needs it; extract a product when a distinct segment/job and P&amp;L emerge; invest in platform when at least two or three real consumers exist or are firmly committed, interfaces can be stabilised, and reuse savings beat governance overhead. "Platform" declared before the second consumer is usually premature abstraction — speculative generality that slows the first product.</p>
 <p>Internal platforms have internal customers: measure adoption, developer lead time, reliability and satisfaction, not just uptime. Team Topologies calls these platform teams, whose product is reducing cognitive load for stream-aligned teams.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 320" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Platform: shared capabilities</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Products built on platform</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Features inside products</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Users + ecosystem value</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-------------------------------+
 | Platform: shared capabilities |
   +----------------------------+
   | Products built on platform |
@@ -569,7 +583,7 @@ Leverage test: does the 2nd/3rd consumer of the capability
     | Features inside products |
       +-------------------------+
       | Users + ecosystem value |
-      +-------------------------+</code></pre>
+      +-------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a fintech has three products — merchant checkout, payout service, and a lending app — each with its own KYC flow, document upload and verification vendor integration. Feature thinking adds a fourth copy for a new insurance product. Product thinking asks why merchant onboarding completion is 52% and fixes the journey. Platform thinking notices identity verification is a repeated capability: build one KYC platform service with APIs, consent management, audit trails and vendor abstraction. First consumer migration costs 10 weeks; second and third cost 2 weeks each; verification cost per check falls 28% through volume pricing; a compliance rule change now ships once instead of three times (all hypothetical). The platform bet pays because three committed consumers existed. Had only one product needed KYC, the same build would have been over-engineering.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -623,7 +637,7 @@ Leverage test: does the 2nd/3rd consumer of the capability
 <p>Platforms earn their complexity only with leverage: multiple products or partners reusing identity, payments, risk, data or distribution, with clear interfaces and versioning discipline. Premature platform-building — abstracting for hypothetical future users — is a classic engineering-led trap that delays learning. The sequence that works: solve one product's problem concretely, notice repeated patterns across two or three real consumers, then extract the platform capability with those consumers as design partners.</p>
 <p>In fintech, platform plays include banking-as-a-service, payment orchestration, identity/KYC utilities and risk-signal networks. Their PM work shifts to developer experience, partner economics, compliance boundaries (who holds the licence, who owns the customer), and ecosystem governance — fraud and abuse by partners becomes your risk.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Platform leverage arithmetic (hypothetical): building KYC verification costs ₹60 lakh and ₹18 lakh/year to run. One product using it: full cost borne alone. Four products/partners sharing: cost per consumer falls to ₹15 lakh build share + ₹4.5 lakh run, and each new consumer integrates in 3 weeks instead of building for 4 months. Platform case $\(= (n-1) \times \text{duplicated cost avoided} - \text{abstraction/governance cost}\\)$; with n = 1 it is negative by construction — the maths enforces the sequencing rule.</p>
+<p>Platform leverage arithmetic (hypothetical): building KYC verification costs ₹60 lakh and ₹18 lakh/year to run. One product using it: full cost borne alone. Four products/partners sharing: cost per consumer falls to ₹15 lakh build share + ₹4.5 lakh run, and each new consumer integrates in 3 weeks instead of building for 4 months. Platform case <span class="math-display">\[= (n-1) \times \text{duplicated cost avoided} - \text{abstraction/governance cost}\]</span>; with n = 1 it is negative by construction — the maths enforces the sequencing rule.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> platform adoption (internal/external consumers), integration time, reuse rate, partner-driven volume and revenue, platform reliability and versioning pain. Decision: extract platform capabilities only after repeated real demand; fund governance (docs, SLAs, abuse controls) as part of the platform, not an afterthought.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

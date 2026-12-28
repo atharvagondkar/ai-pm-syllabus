@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>API products and developer experience basics</span></nav><article><h1 id="api-products-and-developer-experience-basics">API products and developer experience basics</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>API products and developer experience basics</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,764 words · ~9 min read</div><article><h1 id="api-products-and-developer-experience-basics">API products and developer experience basics</h1>
 <blockquote>A1. Product fundamentals and discovery [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>An API product is a capability exposed through an application programming interface that other developers integrate into their own software — payments, KYC verification, messaging, maps, credit scoring. The customer is a developer (and the business behind them); the "user interface" is endpoints, authentication, documentation, SDKs, sandbox, error messages, pricing and support. Developer experience (DX) is the total quality of that journey: time to first successful call, clarity of docs, predictability of behaviour, and trust that the API will not break them in production.</p>
@@ -566,7 +566,45 @@ Error budget thinking: reliability is a feature with a price
 Idempotency: same key + same request =&gt; same result, no duplicate charge</code></pre>
 <p>Security and compliance in fintech APIs: PCI DSS scope reduction via tokenisation, PII handling, audit logs, IP allowlisting, webhook signature verification (HMAC), and data-residency options.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>    \------------------- Discover docs / portal -------------------/    
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="38" text-anchor="middle">\</text>
+<line class="dg-arrow" x1="258" y1="34" x2="306" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Discover docs / portal</text>
+<line class="dg-arrow" x1="554" y1="34" x2="602" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="38" text-anchor="middle">/</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="122" text-anchor="middle">\</text>
+<line class="dg-arrow" x1="258" y1="118" x2="306" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Sign up + sandbox keys</text>
+<line class="dg-arrow" x1="554" y1="118" x2="602" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="122" text-anchor="middle">/</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="206" text-anchor="middle">\</text>
+<line class="dg-arrow" x1="258" y1="202" x2="306" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="182" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">First successful call</text>
+<line class="dg-arrow" x1="554" y1="202" x2="602" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="182" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="206" text-anchor="middle">/</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">\-- Integration complete --/</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="374" text-anchor="middle">\ Go live</text>
+<line class="dg-arrow" x1="406" y1="370" x2="454" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="374" text-anchor="middle">scale /</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>\------------------- Discover docs / portal -------------------/    
                                    v                                    
           \------------- Sign up + sandbox keys -------------/          
                                    v                                    
@@ -574,7 +612,7 @@ Idempotency: same key + same request =&gt; same result, no duplicate charge</cod
                                    v                                    
                       \-- Integration complete --/                      
                                    v                                    
-                          \ Go live -&gt; scale /                          </code></pre>
+                          \ Go live -&gt; scale /</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a payouts API has 1,800 signups a month but only 11% make a first successful call; median time-to-first-call is 3.2 days. Funnel analysis shows drop-off at KYC-for-sandbox (requiring full business documents before any test call) and cryptic errors ("ERR_1042"). Fixes: instant sandbox with test money and no documents, live-mode KYC parallel-tracked; human-readable errors with docs links and request IDs; copy-paste quickstart in 4 languages; Postman collection. Within a quarter, first-call rate reaches 34%, median time-to-first-call 26 minutes, and go-live conversion doubles (all hypothetical). No new endpoint was built; DX was the product work.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -633,7 +671,7 @@ Idempotency: same key + same request =&gt; same result, no duplicate charge</cod
 <p>API product management adds concerns UI products lack: backward compatibility as a promise, rate limits and pricing tiers, latency and uptime SLAs, observability for customers (logs, dashboards showing their errors), and migration support when versions change. Breaking changes are trust events; in payments, a silent behaviour change can break a merchant's checkout at peak.</p>
 <p>Metrics follow the developer funnel: docs visit → signup → API key → first call → test transaction → production volume → expansion. Each step's drop-off has a fix — better quickstarts, sample apps, error clarity. For AI APIs add token/cost transparency, eval tooling and model-version pinning, since silent model changes alter customer behaviour.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Funnel arithmetic (hypothetical): 10,000 docs visitors/month → 2,000 signups (20%) → 900 first API call (45%) → 350 test transaction (39%) → 140 production (40%) → average revenue ₹22,000/month at maturity. Improving first-call rate 45% → 60% via a better quickstart yields $\(10{,}000 \times 0.2 \times 0.6 \times 0.39 \times 0.4 \approx 187\\)$ production customers vs 140 — 47 extra customers ≈ ₹10.3 lakh/month mature revenue from documentation work. DX is growth engineering with a measurable funnel.</p>
+<p>Funnel arithmetic (hypothetical): 10,000 docs visitors/month → 2,000 signups (20%) → 900 first API call (45%) → 350 test transaction (39%) → 140 production (40%) → average revenue ₹22,000/month at maturity. Improving first-call rate 45% → 60% via a better quickstart yields <span class="math-display">\[10{,}000 \times 0.2 \times 0.6 \times 0.39 \times 0.4 \approx 187\]</span> production customers vs 140 — 47 extra customers ≈ ₹10.3 lakh/month mature revenue from documentation work. DX is growth engineering with a measurable funnel.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> time-to-first-call, activation funnel conversion, error rates by type, uptime/latency vs SLA, version adoption, support tickets per integration. Decision: treat docs, sandbox and errors as roadmap features with owners and metrics.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

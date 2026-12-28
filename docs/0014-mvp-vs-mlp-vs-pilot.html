@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>MVP vs MLP vs pilot</span></nav><article><h1 id="mvp-vs-mlp-vs-pilot">MVP vs MLP vs pilot</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>MVP vs MLP vs pilot</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,715 words · ~9 min read</div><article><h1 id="mvp-vs-mlp-vs-pilot">MVP vs MLP vs pilot</h1>
 <blockquote>A1. Product fundamentals and discovery [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A <strong>minimum viable product (MVP)</strong>, in Eric Ries's sense, is the smallest version of a product that lets a team collect the maximum validated learning about customers with the least effort. "Viable" is the operative word: it must actually deliver the core value to real users, not be a broken subset. A <strong>minimum lovable product (MLP)</strong> raises the bar: the smallest version users will love enough to adopt, retain and recommend — recognising that in crowded markets, merely viable loses to incumbents. A <strong>pilot</strong> is a time-boxed, limited deployment to a defined set of customers (often B2B) with agreed success criteria, support arrangements and an exit or scale decision at the end.</p>
@@ -559,7 +559,24 @@ Learning per rupee = validated assumptions retired / cost and time spent</code><
 <p>MLP adds an emotional/quality threshold: where competitors set a high bar (consumer apps), users judge against the best experience they know, so the minimum must include the delight drivers discovery identified — speed, clarity, one signature moment. Pilots add commercial and operational structure: named customer(s), duration (often 4–12 weeks in B2B), success metrics agreed upfront, data and exit terms, support model, and a decision meeting scheduled before the pilot starts. Paid pilots signal stronger intent than free ones.</p>
 <p>Sequencing is common: concierge test → MVP with a narrow cohort → pilot with design partners → MLP-quality general launch.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        [Core job end-to-end?]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Core job end-to-end?]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[MVP: learn viability]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[MLP: learn delight]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">&lt; Pilot: learn operations &gt;</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Scale only on evidence]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Core job end-to-end?]
             |
             v
         [MVP: learn viability]
@@ -571,7 +588,7 @@ Learning per rupee = validated assumptions retired / cost and time spent</code><
         &lt; Pilot: learn operations &gt;
             |
             v
-        [Scale only on evidence]</code></pre>
+        [Scale only on evidence]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a team building GST reconciliation for accountants. MVP: upload two CSVs (books vs portal), get a mismatch report; no integrations, no multi-client management; 40 accountants recruited; success = 60% run a second reconciliation within a month. Result: 68% repeat, but interviews show the report's unexplained mismatches erode trust. MLP iteration: every mismatch carries a reason category and suggested fix, one-click client-ready summary; repeat rate rises to 79% and referrals appear (hypothetical). Pilot: three mid-size CA firms, 8 weeks, success criteria — reconciliation time per client down 40%, zero data incidents, at least two firms convert to paid annual plans. Two convert; the third reveals a multi-branch requirement that shapes the enterprise tier. Each stage answered a different question with escalating commitment.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -628,7 +645,7 @@ Learning per rupee = validated assumptions retired / cost and time spent</code><
 <p>Confusing them causes real damage. Calling a pilot an MVP hides contractual commitments and support obligations. Calling a feature-stripped product lovable sets false expectations. Shipping an MVP into a trust-critical finance flow without the lovable/trust elements can poison the brand permanently — users forgive a clunky photo app, not a clunky money app.</p>
 <p>Choose by riskiest uncertainty: demand unknown → MVP; attention/retention in a saturated market → MLP slice; operations/compliance/partner proof → pilot with explicit graduation criteria. In all cases define what is deliberately excluded and what evidence triggers scale, iterate or kill.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Pilot sizing (hypothetical): to detect whether onboarding completion improves from 55% to 65% with 80% power at 5% significance needs roughly $\(n \approx \frac{(1.96+0.84)^2\,[p_1(1-p_1)+p_2(1-p_2)]}{(p_2-p_1)^2} \approx 372\\)$ users per arm. A pilot of 50 friendly merchants cannot statistically prove that lift — it can prove operational readiness and surface qualitative blockers. Matching pilot size to the claim you intend to make prevents both over- and under-powered theatre.</p>
+<p>Pilot sizing (hypothetical): to detect whether onboarding completion improves from 55% to 65% with 80% power at 5% significance needs roughly <span class="math-display">\[n \approx \frac{(1.96+0.84)^2\,[p_1(1-p_1)+p_2(1-p_2)]}{(p_2-p_1)^2} \approx 372\]</span> users per arm. A pilot of 50 friendly merchants cannot statistically prove that lift — it can prove operational readiness and surface qualitative blockers. Matching pilot size to the claim you intend to make prevents both over- and under-powered theatre.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> MVP — hypothesis verdict speed; MLP — retention and referral in the slice; pilot — graduation criteria hit rate, incident/support load, partner sign-off. Decision: name which of the three you are running, its exclusions and its kill/scale thresholds before building.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

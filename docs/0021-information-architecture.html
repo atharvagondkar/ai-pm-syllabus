@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>information architecture</span></nav><article><h1 id="information-architecture">information architecture</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>information architecture</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,714 words · ~9 min read</div><article><h1 id="information-architecture">information architecture</h1>
 <blockquote>A2. Product sense, design and UX [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Information architecture (IA) is how content and functionality are organised, labelled and navigated so users can find what they need and understand where they are. The term comes from Rosenfeld and Morville's <em>Information Architecture for the World Wide Web</em> (1998): organisation systems (how items are grouped), labelling systems (what things are called), navigation systems (how users move), and search systems. IA is the skeleton beneath visual design; a beautiful interface over a confusing structure still fails, because users cannot find the feature that exists.</p>
@@ -560,11 +560,28 @@ Rules of thumb: breadth beats depth for findability;
 <p>Structure types: hierarchical (tree), sequential (wizard/checkout), matrix (faceted browse, e-commerce filters), and hub-and-spoke. Cross-linking, breadcrumbs, consistent placement and search as a safety net complete the system. IA must also handle growth: a structure that works for 20 features collapses at 200 unless grouping principles and governance (who may add a top-level item?) are explicit.</p>
 <p>In fintech, IA carries trust and compliance load: statements, fees, grievance redressal and regulatory disclosures must be findable, not buried; burying them is both a dark pattern and a regulatory risk.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>[Top-level sections (strategy)]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Top-level sections (strategy)]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Grouped tasks / content]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Labels in user language]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Navigation + search]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Findability tested]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Top-level sections (strategy)]
   +-- [Grouped tasks / content]
   +-- [Labels in user language]
   +-- [Navigation + search]
-  +-- [Findability tested]</code></pre>
+  +-- [Findability tested]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a banking app's features grew to 140; support tickets show "where is my statement?" and feature adoption is low. Card sorting with 24 customers produces groups named "My money", "Pay someone", "Borrow", "Help" — not the bank's department names. A proposed tree is tree-tested: task "download last month's statement" success rises from 41% (current structure) to 86% (new), median time from 52s to 18s (hypothetical). Navigation shrinks from 9 top-level items to 5, search gets synonym handling ("statement", "passbook", "history"), and rarely used features move under contextual entry points. Post-launch, statement-related tickets fall 57% and two buried features (auto-pay, tax reports) see adoption double without any feature change.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -620,7 +637,7 @@ Rules of thumb: breadth beats depth for findability;
 <p>Finance products accumulate IA debt as features bolt on: twelve menu items, three places to see transactions, settings split between profile and business tabs. Symptoms are measurable — search usage for navigational queries, support tickets asking where things are, low feature discovery despite demand. The fix is rarely a visual redesign; it is re-grouping around user tasks (get paid, pay out, reconcile, borrow, prove compliance) rather than internal org structure (the Conway's-law menu).</p>
 <p>For AI assistants, IA becomes capability architecture: what the assistant can do, how users discover it, and how answers cite sources. An assistant that can do everything but reveals nothing has the same findability failure as a buried menu item.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Tree-test arithmetic (hypothetical): 80 participants asked to find 'download last month's settlement report'. Success 46/80 = 57.5%, directness (no backtracking) 40%. After regrouping under Reports with user-language labels, success 71/80 = 88.8%. Support tickets on this topic were 900/month at ₹220 handling cost = ₹1.98 lakh/month; if findability improvement halves tickets, saving ~₹99,000/month. IA work pays in support deflection and feature adoption, both measurable before any visual redesign: $\(\text{saving} = \text{tickets} \times \text{cost/ticket} \times \text{deflection rate}\\)$.</p>
+<p>Tree-test arithmetic (hypothetical): 80 participants asked to find 'download last month's settlement report'. Success 46/80 = 57.5%, directness (no backtracking) 40%. After regrouping under Reports with user-language labels, success 71/80 = 88.8%. Support tickets on this topic were 900/month at ₹220 handling cost = ₹1.98 lakh/month; if findability improvement halves tickets, saving ~₹99,000/month. IA work pays in support deflection and feature adoption, both measurable before any visual redesign: <span class="math-display">\[\text{saving} = \text{tickets} \times \text{cost/ticket} \times \text{deflection rate}\]</span>.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> tree-test success/directness, search-vs-browse ratio, navigational support tickets, feature discovery rate. Decision: test IA with tree tests before visual design; label with user language from interviews and search logs.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

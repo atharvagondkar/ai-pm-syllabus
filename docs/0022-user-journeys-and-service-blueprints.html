@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>user journeys and service blueprints</span></nav><article><h1 id="user-journeys-and-service-blueprints">user journeys and service blueprints</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>user journeys and service blueprints</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,720 words · ~9 min read</div><article><h1 id="user-journeys-and-service-blueprints">user journeys and service blueprints</h1>
 <blockquote>A2. Product sense, design and UX [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A user journey map visualises the end-to-end experience of a persona pursuing a goal over time: stages, actions, touchpoints, thoughts, emotions, pain points and moments of truth. A service blueprint extends the map below the surface: beneath the customer's visible actions it layers frontstage employee/system interactions, backstage processes, and support systems, separated by the line of visibility. Blueprints come from service design (Shostack, 1984; developed by Bitner and others) and are essential where the product is partly human and operational — banking, insurance, healthcare, logistics.</p>
@@ -564,7 +564,27 @@ Blueprint layers:
 Failure point = any handoff where time, errors or silence accumulate</code></pre>
 <p>Use the artefacts to prioritise: fix the stage with the worst combination of drop-off, emotion and volume; design recovery for inevitable failures; align teams that each own one slice of a journey nobody owns whole.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        [Persona goal + stages]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Persona goal + stages]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Actions + touchpoints]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Frontstage experience]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Backstage processes/systems]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="374" text-anchor="middle">[Pain points</text>
+<line class="dg-arrow" x1="406" y1="370" x2="454" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="374" text-anchor="middle">fixes]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Persona goal + stages]
             |
             v
         [Actions + touchpoints]
@@ -576,7 +596,7 @@ Failure point = any handoff where time, errors or silence accumulate</code></pre
         [Backstage processes/systems]
             |
             v
-        [Pain points -&gt; fixes]</code></pre>
+        [Pain points -&gt; fixes]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: journey mapping a small-business loan application shows emotion crashing not at interest rate disclosure but during a 6-day silent gap after document submission. Blueprinting reveals why: documents land in a shared inbox, a credit analyst re-keys data into a legacy system, verification calls happen in batches twice a week, and no system event triggers customer updates. Quantified: median decision time 9.4 days, 31% of applicants call support at least twice, 22% abandon (hypothetical). Fixes sequenced by blueprint layer: status tracker with honest stage names (frontstage), document OCR to kill re-keying (backstage), daily verification batches and SLA alerts (support process). Decision time falls to 3.1 days, support calls halve, completion rises 14 points. The app screens barely changed; the service beneath them did.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -632,7 +652,7 @@ Failure point = any handoff where time, errors or silence accumulate</code></pre
 <p>The PM value is locating leverage: the stage where emotion craters and drop-off concentrates is usually not where teams are polishing. Journey maps built from workshop opinion are fiction; ground them in funnel data, support contacts, call recordings and interviews, and annotate each pain point with volume and cost. Blueprints then assign owners to backstage failures that no UI change can fix — the honest conversation about ops and partner dependencies.</p>
 <p>AI journeys add new stages: delegation (user hands a task to an agent), supervision (checking its work), exception handling and accountability when it errs. Blueprint those explicitly or the first failure has no owner.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Journey economics (hypothetical): onboarding funnel 100,000 starts → KYC complete 62,000 → first transaction 41,000 → second transaction in 30 days 24,000. The KYC→first-transaction step loses 21,000 users (34% of KYC completers). If a guided first-transaction flow recovers one-third, +7,000 activated users; at contribution ₹1,800/year each, $\(7{,}000 \times 1{,}800 = ₹1.26\text{ crore/year}\\)$ — dwarfing gains from polishing the already-strong top of funnel. Journey mapping plus funnel maths directs effort to the leakiest stage.</p>
+<p>Journey economics (hypothetical): onboarding funnel 100,000 starts → KYC complete 62,000 → first transaction 41,000 → second transaction in 30 days 24,000. The KYC→first-transaction step loses 21,000 users (34% of KYC completers). If a guided first-transaction flow recovers one-third, +7,000 activated users; at contribution ₹1,800/year each, <span class="math-display">\[7{,}000 \times 1{,}800 = ₹1.26\text{ crore/year}\]</span> — dwarfing gains from polishing the already-strong top of funnel. Journey mapping plus funnel maths directs effort to the leakiest stage.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> stage conversion and time-in-stage, emotion/pain evidence per stage, support contacts per journey stage, backstage failure rates (partner latency, manual review queues). Decision: fund fixes at the highest-volume pain point, including backstage/ops fixes, not only UI.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

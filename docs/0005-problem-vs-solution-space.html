@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>problem vs solution space</span></nav><article><h1 id="problem-vs-solution-space">problem vs solution space</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>problem vs solution space</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,748 words · ~9 min read</div><article><h1 id="problem-vs-solution-space">problem vs solution space</h1>
 <blockquote>A1. Product fundamentals and discovery [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>The problem space is everything about the customer's world before your product enters it: who they are, what job they are trying to get done, where it hurts, how often, what it costs them, and what they do today instead. The solution space is everything you might build in response: features, workflows, pricing, channels, partnerships. Dan Olsen's product-market fit pyramid puts target customer and underserved needs (problem space) below value proposition, feature set and UX (solution space). The discipline is to explore and validate the problem space first, and to keep solution ideas explicitly labelled as hypotheses until evidence connects them.</p>
@@ -558,7 +558,24 @@ Problem worth = frequency x severity x segment size x willingness to pay</code><
 <p>Work the spaces in order: (1) define segment and job; (2) map current workarounds and their costs in time, money and anxiety; (3) rank pains by frequency × severity, evidenced by behaviour, not opinions; (4) only then diverge on solutions, ideally three or more genuinely different options; (5) test the riskiest assumption of the leading option. Teresa Torres's opportunity solution tree enforces this ordering visually: outcome at top, opportunities (problems) below, solutions under opportunities, tests under solutions.</p>
 <p>The "five whys" and asking "what did you do last time this happened?" pull conversations from solution requests back to problem facts. A customer asking for "export to Excel" may reveal the real problem: "my auditor only trusts files she can re-sort" — which might be solved better by an auditor view with immutable logs.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        [Problem space: job + pains]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Problem space: job + pains]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Evidence: frequency x severity]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Opportunity ranking]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Solution space: 3+ options]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Test cheapest assumption]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Problem space: job + pains]
             |
             v
         [Evidence: frequency x severity]
@@ -570,7 +587,7 @@ Problem worth = frequency x severity x segment size x willingness to pay</code><
         [Solution space: 3+ options]
             |
             v
-        [Test cheapest assumption]</code></pre>
+        [Test cheapest assumption]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a B2B payments team hears "we need WhatsApp payment links" from 9 of 12 interviewed clinics. Problem-space digging shows the job is collecting advance deposits before appointments; no-shows cost each clinic roughly ₹38,000 a month (hypothetical), staff currently chase by phone, and patients ignore links from unknown numbers. Frequency: 60–90 deposits a week. Severity is high, but trust in the sender is the blocker, not the link mechanism. Solutions considered: WhatsApp links from the clinic's verified number, UPI collect requests inside the appointment reminder, and card pre-authorisation. A two-week test of reminder-embedded collect requests lifts deposit completion from 34% to 57% (hypothetical) with no new channel build. The requested solution would have shipped; the problem framing shipped something better and cheaper.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -626,7 +643,7 @@ Problem worth = frequency x severity x segment size x willingness to pay</code><
 <p>A practical technique is the problem statement template: for [segment], when [situation], they struggle to [job], currently using [workaround], which costs [time/money/risk]; success looks like [measurable outcome]. If you cannot fill the cost and outcome slots, you do not yet have a problem, you have a topic. Conversely, endless problem exploration is its own trap; the exit criterion is enough evidence to rank this problem against others and to design a cheap solution test.</p>
 <p>Jobs-to-be-done language helps because it separates the stable job (get paid by overseas clients without anxiety) from changing solutions (wire transfer, fintech app, stablecoin). Interviewers listen for whether candidates ask about the job and workaround before sketching screens. In AI products the same split applies: the problem is rarely needs a chatbot; it is reconciliation takes finance teams six hours, or fraud analysts drown in false positives.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Sizing a problem before solutions (hypothetical): 20,000 SME exporters each lose 5 hours/month reconciling foreign receipts; loaded cost ₹600/hour. Annual problem cost $\(= 20{,}000 \times 5 \times 600 \times 12 = ₹720{,}000{,}000\\)$ (₹72 crore). Capturing even 10% of that value as fees implies ₹7.2 crore revenue potential — now solution options (auto-matching rules, LLM document extraction, bank-feed integration) can be compared against a sized prize instead of opinions.</p>
+<p>Sizing a problem before solutions (hypothetical): 20,000 SME exporters each lose 5 hours/month reconciling foreign receipts; loaded cost ₹600/hour. Annual problem cost <span class="math-display">\[= 20{,}000 \times 5 \times 600 \times 12 = ₹720{,}000{,}000\]</span> (₹72 crore). Capturing even 10% of that value as fees implies ₹7.2 crore revenue potential — now solution options (auto-matching rules, LLM document extraction, bank-feed integration) can be compared against a sized prize instead of opinions.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> problem frequency × severity × segment size, workaround cost, evidence count per problem (interviews, tickets, data), number of solution options considered before commitment. Decision rule: no solution enters the roadmap without a sized problem statement and at least two alternatives considered, including do-nothing.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

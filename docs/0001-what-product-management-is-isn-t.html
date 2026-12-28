@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>What product management is/isn’t</span></nav><article><h1 id="what-product-management-is-isn-t">What product management is/isn’t</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>What product management is/isn’t</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,921 words · ~10 min read</div><article><h1 id="what-product-management-is-isn-t">What product management is/isn’t</h1>
 <blockquote>A1. Product fundamentals and discovery [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Product management is the discipline of deciding which customer problem to solve, for whom, in what order, and how success will be recognised — then working with engineering, design, data, sales, legal and operations so that a valuable, usable, feasible and viable product reaches the market and keeps improving. Marty Cagan's four risks summarise the job: value (will customers choose it?), usability (can they figure it out?), feasibility (can we build it in reasonable time?) and business viability (does it work for sales, pricing, legal, support and the P&amp;L?). A product manager is accountable for outcomes — adoption, retention, revenue, cost-to-serve, risk — not for shipping a list of features.</p>
@@ -557,7 +557,24 @@
 PM leverage = quality of decisions x speed of learning x alignment</code></pre>
 <p>Authority is deliberately weak: typically 0 direct reports, but decision rights over roadmap priorities, scope cuts and launch readiness. Seniority scales with scope and ambiguity: an Associate PM owns a feature area with a defined metric; a Group PM owns a portfolio and other PMs; a VP Product owns strategy and organisation design. Interviewers test whether you talk about customers and numbers before solutions, and whether you can say no with reasoning a sales leader can repeat.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        [Customer problem]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Customer problem]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Segment + outcome metric]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Discovery: 4 risks]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Delivery with triad]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Adoption / retention / P&amp;L]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Customer problem]
             |
             v
         [Segment + outcome metric]
@@ -569,7 +586,7 @@ PM leverage = quality of decisions x speed of learning x alignment</code></pre>
         [Delivery with triad]
             |
             v
-        [Adoption / retention / P&amp;L]</code></pre>
+        [Adoption / retention / P&amp;L]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a payments app has 2,000,000 monthly users, 38% make a second payment within 30 days, and support costs ₹41 per active user per month (all hypothetical). A stakeholder asks for a rewards-points feature. A feature-order-taker estimates points, badges and expiry rules. A PM asks which segment churns: data show first-time bill-payers aged 25–34 retain at 22%, while repeat P2P users retain at 61%. Interviews reveal bill-payers fear failed payments and unclear refunds. The PM instead prioritises payment-status transparency and instant refund tracking, sets a target of lifting that cohort's 30-day repeat rate from 22% to 27% (about 40,000 extra retained users on 800,000 first-time bill-payers, hypothetical), and parks rewards. Same team, different decision, measurable outcome.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -621,7 +638,7 @@ PM leverage = quality of decisions x speed of learning x alignment</code></pre>
 <p>Decision rights matter more than title. In a healthy setup the PM decides (with the triad) which problem and segment to pursue, the order of bets, scope cuts, pricing/packaging input and launch/kill calls; engineering decides architecture and technical sequencing; design decides interaction model within agreed constraints; executives decide company strategy, funding envelope and risk appetite. When those rights are fuzzy, every roadmap review becomes a renegotiation of authority. Senior PMs therefore write decisions down: context, options considered, evidence, decision, owner, revisit trigger. That artefact, not charisma, is influence without authority made durable.</p>
 <p>For AI PM roles specifically, the same job gains a fifth risk on top of Cagan's four: <strong>model risk</strong> — the output is probabilistic, can be confidently wrong, drifts with data, and costs money per inference. Value, usability, feasibility and viability remain, but feasibility now includes data availability and eval quality, and viability includes unit cost per successful task, abuse, regulation and human-review operations. Interviewers probe exactly this extension.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Worked numerical check (hypothetical): a team can fund one quarter of work. Option A, rewards: expected retained users +12,000, contribution ₹180/user/year, confidence 40%. Option B, refund transparency: +40,000 retained, ₹180, confidence 65%. Expected annual contribution is $\(E = \text{users} \times \text{contribution} \times P(\text{success})\\)$ so A gives 12,000 × 180 × 0.40 = ₹864,000; B gives 40,000 × 180 × 0.65 = ₹4,680,000. Even if B costs twice the engineering, it dominates. The PM lesson is not false precision — it is forcing segment, effect size, confidence and value into one comparable frame, then updating confidence with discovery evidence rather than stakeholder volume.</p>
+<p>Worked numerical check (hypothetical): a team can fund one quarter of work. Option A, rewards: expected retained users +12,000, contribution ₹180/user/year, confidence 40%. Option B, refund transparency: +40,000 retained, ₹180, confidence 65%. Expected annual contribution is <span class="math-display">\[E = \text{users} \times \text{contribution} \times P(\text{success})\]</span> so A gives 12,000 × 180 × 0.40 = ₹864,000; B gives 40,000 × 180 × 0.65 = ₹4,680,000. Even if B costs twice the engineering, it dominates. The PM lesson is not false precision — it is forcing segment, effect size, confidence and value into one comparable frame, then updating confidence with discovery evidence rather than stakeholder volume.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> North Star tied to customer value (e.g. weekly successful payments by retained users), input metrics the team can move (activation, success rate, repeat rate), guardrails (fraud bps, complaints, latency, cost-to-serve). Decision cadence: weekly outcome review, monthly bet review with kill/pivot/scale calls, quarterly strategy reset. If a metric cannot change a decision, remove it from the review.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

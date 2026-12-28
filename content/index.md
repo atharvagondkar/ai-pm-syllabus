@@ -7,12 +7,12 @@ order: 0
 
 AI Product Manager syllabus: product sense, ML/LLM fluency, evals, agents, strategy and forward-deployed PM — topic-by-topic lessons.
 
-**437 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**510 lesson pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Sections
 
 - **TRACK A — Product Management Core (fundamentals, no gaps)** — 80 pages
-- **TRACK B — AI Product Management (core to frontier)** — 143 pages
+- **TRACK B — AI Product Management (core to frontier)** — 216 pages
 - **TRACK C — AI Engineering (builder track: your technical stand-out)** — 3 pages
 - **TRACK D — Fintech Domain and Regional Depth** — 31 pages
 - **TRACK E — Interview and Career Execution** — 31 pages

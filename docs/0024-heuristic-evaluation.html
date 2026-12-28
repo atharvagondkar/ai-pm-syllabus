@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>heuristic evaluation</span></nav><article><h1 id="heuristic-evaluation">heuristic evaluation</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>heuristic evaluation</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,707 words · ~9 min read</div><article><h1 id="heuristic-evaluation">heuristic evaluation</h1>
 <blockquote>A2. Product sense, design and UX [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Heuristic evaluation is an expert inspection method in which evaluators examine an interface against a set of recognised usability principles — most famously Jakob Nielsen's 10 heuristics (1994, refined since) — and log violations with severity ratings. It is fast, cheap and catches glaring problems before user testing, but it is not a substitute for observing real users: experts find principle violations, users reveal actual behaviour, comprehension and motivation.</p>
@@ -559,7 +559,24 @@ Output: prioritised issue list with heuristic, evidence, severity, fix sketch</c
 <p>Apply heuristics with domain additions: in fintech, add trust and transparency checks — fees visible before commitment, confirmation of amount and payee, reversibility or clear irreversibility, receipt and reference number, session timeout warnings. Accessibility heuristics (contrast, target size, focus visibility) overlap with WCAG and should be inspected alongside.</p>
 <p>PM use: run a heuristic pass on your own product quarterly and on competitors before teardowns; bring the severity-ranked list to design critique; verify fixes in the next pass. Keep it evidence-based: "violates visibility of status — no progress indicator during 8-second verification" beats "feels clunky."</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        [Pick flows + heuristics]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Pick flows + heuristics]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Evaluators inspect solo]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Log violations + severity]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Merge + prioritise fixes]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Re-test worst issues]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Pick flows + heuristics]
             |
             v
         [Evaluators inspect solo]
@@ -571,7 +588,7 @@ Output: prioritised issue list with heuristic, evidence, severity, fix sketch</c
         [Merge + prioritise fixes]
             |
             v
-        [Re-test worst issues]</code></pre>
+        [Re-test worst issues]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: three evaluators inspect a loan-application flow in half a day and log 27 issues, 9 rated major or worse. Highlights: no progress indicator across a 14-step form (visibility of status, severity 3); error message "Invalid input" without saying which field or why (error recovery, 4); session timeout discarding entered data without warning (user control, 4); inconsistent terms — "EMI", "monthly instalment", "repayment amount" for one concept (consistency, 3); no way back from the final review to edit income (control and freedom, 3). Fixes are sequenced into two sprints. A follow-up usability test with 6 users then focuses on comprehension of fees and eligibility — questions heuristics cannot answer — instead of rediscovering the timeout bug. Application completion rises from 34% to 47% over the following month (hypothetical).</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -627,7 +644,7 @@ Output: prioritised issue list with heuristic, evidence, severity, fix sketch</c
 <p>Its limits matter: evaluators are not users, so it misses domain misunderstandings, content problems and emotional/trust issues; severity ratings are judgment, not data; and it cannot tell you whether anyone wants the feature. Pair it with usability testing for behaviour and analytics for volume. In finance, add domain heuristics: money movement must show amount, fees, recipient and reversibility before commitment; status must never be ambiguous about whether funds moved.</p>
 <p>For AI features, extend the list: the system should show confidence and sources, make override/undo obvious, disclose automation, and fail gracefully to human help. Evaluating an AI copilot with only classic heuristics misses its characteristic risks.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Evaluator arithmetic: Nielsen's research found a single evaluator catches roughly 35% of usability problems; the cumulative detection follows $\(1-(1-0.35)^n\\)$ approximately — 3 evaluators ~73%, 5 evaluators ~88%. Beyond five, returns diminish; spend instead on user testing. Severity triage example: an error message users hit daily that blocks payment (severity 4) outranks a cosmetic inconsistency (severity 1) even if the latter is easier to fix — rank by severity × frequency, then by fix cost.</p>
+<p>Evaluator arithmetic: Nielsen's research found a single evaluator catches roughly 35% of usability problems; the cumulative detection follows <span class="math-display">\[1-(1-0.35)^n\]</span> approximately — 3 evaluators ~73%, 5 evaluators ~88%. Beyond five, returns diminish; spend instead on user testing. Severity triage example: an error message users hit daily that blocks payment (severity 4) outranks a cosmetic inconsistency (severity 1) even if the latter is easier to fix — rank by severity × frequency, then by fix cost.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> issues found by severity, fix rate for severity 3–4, repeat-issue rate across releases, evaluator count. Decision: run heuristic evaluation before user testing to remove obvious issues cheaply; never present it as a substitute for observing users.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

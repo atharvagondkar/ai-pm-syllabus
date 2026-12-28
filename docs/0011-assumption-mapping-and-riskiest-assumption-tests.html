@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>assumption mapping and riskiest-assumption tests</span></nav><article><h1 id="assumption-mapping-and-riskiest-assumption-tests">assumption mapping and riskiest-assumption tests</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>assumption mapping and riskiest-assumption tests</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,717 words · ~9 min read</div><article><h1 id="assumption-mapping-and-riskiest-assumption-tests">assumption mapping and riskiest-assumption tests</h1>
 <blockquote>A1. Product fundamentals and discovery [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Assumption mapping is the practice of listing everything that must be true for a product idea to succeed, then sorting those assumptions by importance and evidence so the team tests the riskiest one first. David Bland and Alexander Osterwalder's <em>Testing Business Ideas</em> (2019) and Teresa Torres's assumption-testing approach share the core move: an idea is a bundle of hypotheses across desirability (customers want it), feasibility (we can build/deliver it) and viability (the business model works) — plus usability and ethical/regulatory assumptions in fintech. A riskiest-assumption test (RAT) is the smallest, fastest experiment that could falsify the assumption whose failure would kill the idea.</p>
@@ -558,7 +558,24 @@ Experiment card: hypothesis | test | metric | threshold | decision if pass/fail<
 <p>Test types by assumption: desirability — landing-page/fake-door, concierge pilot, pre-orders, letters of intent; usability — prototype task tests with 5 users; feasibility — technical spike, vendor sandbox, data-quality audit; viability — pricing tests, unit-economics model with sensitivity ranges, sales-cycle pilots; regulatory — counsel review, regulator sandbox, compliance mapping. Strength of evidence scales with skin in the game: a signed paid pilot outweighs 200 survey yeses.</p>
 <p>Set thresholds before running: "at least 25% of 200 targeted merchants book a demo" is a test; "see how it goes" is an anecdote generator. Also estimate value of information: if a test costs more than the decision it informs, just decide.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        [List assumptions]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[List assumptions]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Map importance x uncertainty]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Riskiest assumption]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">&lt; Smallest falsifying test &gt;</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Kill / pivot / proceed]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[List assumptions]
             |
             v
         [Map importance x uncertainty]
@@ -570,7 +587,7 @@ Experiment card: hypothesis | test | metric | threshold | decision if pass/fail<
         &lt; Smallest falsifying test &gt;
             |
             v
-        [Kill / pivot / proceed]</code></pre>
+        [Kill / pivot / proceed]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: idea — "instant salary advance for gig workers, fee ₹99 per advance." Assumptions: workers want advances mid-cycle (desirability); they trust an app with bank details (desirability/trust); we can verify earnings from platform data (feasibility); default rate stays under 3% so fees cover losses and funding cost (viability); the product is not classified as unlicensed lending in target states (regulatory). Mapping shows regulatory classification and default rate are highest-risk: both fatal, both unproven. Tests: (1) external counsel opinion plus a regulator-sandbox enquiry — two weeks, modest cost; (2) concierge pilot with 120 workers (hypothetical), manual verification, real money, measuring repayment: 94.2% repay on time, 5.8% default — above the 3% viability line. Decision: do not build the app; redesign with employer/platform deduction at source, which changes the default assumption, then retest. The team spent weeks, not two quarters, learning the fatal fact.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -627,7 +644,7 @@ Experiment card: hypothesis | test | metric | threshold | decision if pass/fail<
 <p>The discipline is in decomposition. 'Merchants want instant settlement' decomposes into: cash-flow pain is acute at current settlement times; they will pay a fee for speed; our treasury can fund intraday liquidity; fraud risk at instant payout is manageable; the bank partner's rails support it. Each has a different test: interviews plus data on borrowing behaviour, a pricing landing page or concierge offer, treasury modelling, fraud-team review, partner API spike. Testing the bundle as one MVP wastes months learning what a week of targeted tests reveals.</p>
 <p>Evidence standards should match stakes: a landing-page click test may suffice for a feature, not for a lending product. State in advance what result kills, pivots or proceeds — pre-registered thresholds prevent rationalising weak results. For AI features, riskiest assumptions are often data quality and eval pass rates, testable offline on historical samples before any user sees a model.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Hypothetical RAT economics: building instant settlement fully costs 4 engineer-months (~₹40 lakh loaded). Riskiest assumption: merchants will pay 0.8% for T+0. Test: concierge offer to 60 merchants, manually settling same-day for two weeks, ops cost ~₹1.5 lakh. If 25 of 60 (42%) opt in and repeat, willingness is evidenced; if 4 opt in, you saved ~₹38 lakh and a quarter. Expected value of the test $\(= P(\text{assumption false}) \times \text{build cost avoided} - \text{test cost}\\)$; at even 30% false probability, 0.3 × 40 − 1.5 = ₹10.5 lakh positive. Cheap falsification is almost always underpriced.</p>
+<p>Hypothetical RAT economics: building instant settlement fully costs 4 engineer-months (~₹40 lakh loaded). Riskiest assumption: merchants will pay 0.8% for T+0. Test: concierge offer to 60 merchants, manually settling same-day for two weeks, ops cost ~₹1.5 lakh. If 25 of 60 (42%) opt in and repeat, willingness is evidenced; if 4 opt in, you saved ~₹38 lakh and a quarter. Expected value of the test <span class="math-display">\[= P(\text{assumption false}) \times \text{build cost avoided} - \text{test cost}\]</span>; at even 30% false probability, 0.3 × 40 − 1.5 = ₹10.5 lakh positive. Cheap falsification is almost always underpriced.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> assumptions mapped per initiative, tests run in the dangerous quadrant, kill/pivot rate from tests, cost per validated assumption, time from idea to first falsifiable test. Decision: no build commitment while a kill-the-idea assumption remains untested when a cheaper test exists.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

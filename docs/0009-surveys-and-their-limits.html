@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>surveys and their limits</span></nav><article><h1 id="surveys-and-their-limits">surveys and their limits</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>surveys and their limits</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,711 words · ~9 min read</div><article><h1 id="surveys-and-their-limits">surveys and their limits</h1>
 <blockquote>A1. Product fundamentals and discovery [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A survey is a standardised questionnaire administered to a sample to estimate how common a behaviour, attitude or characteristic is in a population. Surveys answer "how many / how much" questions that interviews cannot: segment sizes, satisfaction trends, feature-usage prevalence, price sensitivity ranges. Their limits are fundamental: they measure stated responses, not behaviour; they inherit sampling and non-response bias; and small wording changes move results. A survey is a measuring instrument that must be designed, piloted and interpreted with its error bars visible.</p>
@@ -552,13 +552,50 @@
 <p>Interviews are a microscope; surveys are a census form. A census tells you how many households have a car, not why they drive or whether they will buy yours. Asking people to predict their own future behaviour ("would you pay ₹499?") is like asking the weather in their imagination — the answer reflects politeness and optimism, not the purchase they will make when money is real.</p>
 <h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
 <p>Design sequence: define the decision and population; write neutral, single-idea questions with balanced scales; order from general to specific; pilot with 5–10 respondents thinking aloud; sample representatively; report margins of error.</p>
-<pre><code>Margin of error (95% confidence, p=0.5) ≈ 1.96 x sqrt(0.25 / n)
+<figure class="diagram"><svg viewBox="0 0 860 236" role="img" aria-label="How it works / Formal theory" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Margin of error (95% confidence, p=0.5) ≈ 1.96 x sqrt(0.25 / n)</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="166" height="40" rx="10"/>
+<text class="dg-text" x="97" y="122" text-anchor="middle">n=100</text>
+<line class="dg-arrow" x1="184" y1="118" x2="232" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="236" y="98" width="166" height="40" rx="10"/>
+<text class="dg-text" x="319" y="122" text-anchor="middle">±9.8 pts | n=400</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="166" height="40" rx="10"/>
+<text class="dg-text" x="541" y="122" text-anchor="middle">±4.9 pts | n=1000</text>
+<line class="dg-arrow" x1="628" y1="118" x2="676" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="680" y="98" width="166" height="40" rx="10"/>
+<text class="dg-text" x="763" y="122" text-anchor="middle">±3.1 pts</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">NPS = % promoters (9-10) - % detractors (0-6) [range -100..+100]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Margin of error (95% confidence, p=0.5) ≈ 1.96 x sqrt(0.25 / n)
 n=100  -&gt; ±9.8 pts | n=400 -&gt; ±4.9 pts | n=1000 -&gt; ±3.1 pts
-NPS = % promoters (9-10) - % detractors (0-6)   [range -100..+100]</code></pre>
+NPS = % promoters (9-10) - % detractors (0-6)   [range -100..+100]</code></pre></details></figure>
 <p>Question craft rules: no leading adjectives ("our fast new checkout"), no double-barrelled items ("easy and affordable?"), include "don't know / not applicable" where honest, keep scales consistent (5 or 7 points), randomise option order where order bias matters, and ask behaviour recall with bounded windows ("in the last 7 days, how many times…") rather than vague frequency ("often"). Response rates for email surveys commonly run 5–20%; in-product intercepts do better but oversample engaged users. Non-response bias means the angry and the delighted reply more than the indifferent middle — exactly the group whose churn you most need to understand.</p>
 <p>Analysis discipline: segment before concluding, show n and confidence intervals, distrust differences smaller than the margin of error, and never compare NPS across industries or survey modes as if it were a physical constant.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        [Define population + question]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Define population + question]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Sample (watch bias)]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Field survey, track n]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[CI + segment cuts]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Decision within margin of error]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Define population + question]
             |
             v
         [Sample (watch bias)]
@@ -570,7 +607,7 @@ NPS = % promoters (9-10) - % detractors (0-6)   [range -100..+100]</code></pre>
         [CI + segment cuts]
             |
             v
-        [Decision within margin of error]</code></pre>
+        [Decision within margin of error]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a team surveys 2,000 users about a proposed premium tier at ₹299/month; 640 respond (32%), and 41% say they would "definitely or probably" pay. Naive maths projects 820 subscribers per 2,000 users. The PM discounts stated intent heavily — research on purchase-intent translation suggests only a fraction of "probably" converts — and instead runs a fake-door test: 5,000 users see the premium page, 310 click "upgrade" (6.2%), and of those offered a real checkout in a follow-up pilot, 38% complete payment (all hypothetical). Realistic conversion is nearer 2–3%, an order of magnitude below the survey headline. The survey was still useful: it ranked which premium features mattered (priority support first, reports last), a relative judgement surveys handle better than absolute demand prediction.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -628,7 +665,7 @@ NPS = % promoters (9-10) - % detractors (0-6)   [range -100..+100]</code></pre>
 <p>Design craft: one idea per question, neutral wording, balanced scales, behaviourally anchored options (in the last 30 days, how many times…), randomised option order where sensible, pilot with five respondents thinking aloud, and predefine what decision each question informs — if no decision, cut the question. Report margins of error and response rates; a 62% approval from 3% response rate is a statement about enthusiasts, not the market.</p>
 <p>In fintech, surveys also face social-desirability bias on borrowing, fraud victimhood and income; indirect and range-based questions, plus anonymity assurances, improve honesty. For AI features, survey trust separately from observed override behaviour — people say they distrust automation while accepting its defaults.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Sample-size arithmetic: margin of error at 95% confidence for a proportion is $\(MoE \approx 1.96\sqrt{\frac{p(1-p)}{n}}\\)$ At p = 0.5, n = 100 gives ±9.8 points; n = 400 gives ±4.9; n = 1,000 gives ±3.1. So a survey of 120 users reporting 58% vs 52% preference between two options has not distinguished them. PMs who quote survey percentages without n and MoE are presenting noise as signal — interviewers test this.</p>
+<p>Sample-size arithmetic: margin of error at 95% confidence for a proportion is <span class="math-display">\[MoE \approx 1.96\sqrt{\frac{p(1-p)}{n}}\]</span> At p = 0.5, n = 100 gives ±9.8 points; n = 400 gives ±4.9; n = 1,000 gives ±3.1. So a survey of 120 users reporting 58% vs 52% preference between two options has not distinguished them. PMs who quote survey percentages without n and MoE are presenting noise as signal — interviewers test this.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> response rate and respondent-vs-population skew, completion rate, margin of error per reported figure, survey-vs-behaviour divergence (stated vs observed). Decision rule: surveys rank and screen; behavioural tests (pricing pages, pilots, A/B) commit resources.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

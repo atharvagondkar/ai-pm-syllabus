@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>product lifecycle stages</span></nav><article><h1 id="product-lifecycle-stages">product lifecycle stages</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>product lifecycle stages</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,726 words · ~9 min read</div><article><h1 id="product-lifecycle-stages">product lifecycle stages</h1>
 <blockquote>A1. Product fundamentals and discovery [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>The product lifecycle describes the stages a product passes through in its market: introduction, growth, maturity and decline — a model rooted in marketing theory (Levitt, 1965) and related to Geoffrey Moore's technology adoption lifecycle (innovators, early adopters, early majority, late majority, laggards) and his "chasm" between early adopters and the pragmatic majority. Each stage changes what customers want, what competitors do, which metrics matter, and therefore what the PM should prioritise.</p>
@@ -561,7 +561,24 @@ Cash profile: introduction negative, growth reinvested,
   maturity cash-generative, decline harvested</code></pre>
 <p>The BCG growth-share matrix overlays portfolio choices: stars (growth), cash cows (maturity) fund question marks (introduction); dogs (decline, low share) get divested or sunset.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        [Introduction: find PMF]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Introduction: find PMF]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Growth: scale distribution]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Maturity: defend + expand]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Decline: harvest / sunset]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Reinvest in next curve]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Introduction: find PMF]
             |
             v
         [Growth: scale distribution]
@@ -573,7 +590,7 @@ Cash profile: introduction negative, growth reinvested,
         [Decline: harvest / sunset]
             |
             v
-        [Reinvest in next curve]</code></pre>
+        [Reinvest in next curve]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a card-management platform for banks. Introduction (years 1–2): 3 pilot banks, PM lives on-site, success = first bank live and renewing. Growth (years 3–5): 40 banks, competitors appear; PM invests in migration tooling, compliance certifications and a partner ecosystem to cross to conservative banks; CAC payback tracked per segment. Maturity (years 6–9): growth 8% yearly, win rates decided on price and service; PM shifts roadmap to fraud analytics upsell (net revenue retention 112%, hypothetical), automation cutting support cost per bank by 30%, and API platform plays. Decline (year 10+): real-time account-to-account rails erode card volumes in one segment; PM stops new features for that segment, offers migration to the company's A2A product, and manages a 24-month sunset with contractual notice. Same product, four different PM jobs.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -628,7 +645,7 @@ Cash profile: introduction negative, growth reinvested,
 <p>The S-curve view prevents two errors: applying maturity tactics (cost-cutting, feature parity) to an introduction product that needs evangelism, and applying growth spending to a mature product whose market is saturated. Portfolio management overlays lifecycles: mature products fund introduction bets; the PM question is always which curve each product is on and what evidence says so.</p>
 <p>Technology shifts reset lifecycles: a mature rules-based fraud product faces a new S-curve from ML/AI approaches; the incumbent's distribution and data are advantages only if the organisation lets the new curve cannibalise the old. Lifecycle thinking in interviews signals you can match strategy to stage rather than reciting growth tactics universally.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Hypothetical stage diagnosis: market growth 4%/year, your share flat at 22%, acquisition cost rising 15%/year, feature requests mostly parity, churn stable. That is maturity: incremental CAC now buys share from competitors at rising prices. If contribution per user is ₹1,200/year and CAC has risen ₹800 → ₹1,400, payback $\(= 1400/(1200/12) = 14 \text{ months}\\)$ versus 8 months before — shift spend to retention, pricing and cost-to-serve, and fund the next S-curve from margin.</p>
+<p>Hypothetical stage diagnosis: market growth 4%/year, your share flat at 22%, acquisition cost rising 15%/year, feature requests mostly parity, churn stable. That is maturity: incremental CAC now buys share from competitors at rising prices. If contribution per user is ₹1,200/year and CAC has risen ₹800 → ₹1,400, payback <span class="math-display">\[= 1400/(1200/12) = 14 \text{ months}\]</span> versus 8 months before — shift spend to retention, pricing and cost-to-serve, and fund the next S-curve from margin.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> market growth vs your growth, share trend, CAC trend, retention and pricing power by stage. Decision: match investment type to stage; review portfolio balance so mature cash cows fund introduction bets without starving either.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

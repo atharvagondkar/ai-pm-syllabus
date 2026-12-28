@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>build-measure-learn</span></nav><article><h1 id="build-measure-learn">build-measure-learn</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>build-measure-learn</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,697 words · ~8 min read</div><article><h1 id="build-measure-learn">build-measure-learn</h1>
 <blockquote>A1. Product fundamentals and discovery [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Build–measure–learn is the feedback loop at the heart of Eric Ries's <em>The Lean Startup</em> (2011): turn ideas into products (build), measure how customers respond (measure), and learn whether to persevere, pivot or stop (learn) — then repeat. The loop's purpose is validated learning: evidence about what customers actually do, obtained as fast and cheaply as possible. Although drawn as build first, Ries insists the planning runs in reverse: decide what you need to learn, then what to measure, then what to build.</p>
@@ -559,7 +559,27 @@ Hypothesis: [segment] + [change] -&gt; [metric] moves [from -&gt; to] by [date],
 <p>Measurement quality decides loop quality. Vanity metrics (total signups, page views) always rise and teach nothing; actionable metrics are cohort-based, per-unit and tied to the hypothesis (activation rate of this week's cohort, revenue per active merchant). Innovation accounting (Ries) tracks whether iterations move the drivers of the business model toward viability, rather than celebrating activity. Statistical discipline matters when running A/B tests: predefine sample size and duration, avoid peeking-and-stopping, and remember that small samples only detect large effects.</p>
 <p>The loop also has a direction: learning accumulates into strategy. Repeated cycles either strengthen conviction (persevere, invest more) or reveal the model is wrong (pivot — change segment, problem, channel or revenue model while keeping what was learned).</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        [Build smallest test]
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Build smallest test]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Measure customer behaviour]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Learn: persevere/pivot/stop]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Update riskiest assumption]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Build next cycle]</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">repeat (with updated evidence/state)</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Build smallest test]
             |
             v
         [Measure customer behaviour]
@@ -573,7 +593,7 @@ Hypothesis: [segment] + [change] -&gt; [metric] moves [from -&gt; to] by [date],
             v
         [Build next cycle]
             ^
-            +---- repeat (with updated evidence/state)</code></pre>
+            +---- repeat (with updated evidence/state)</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a savings app hypothesises that round-up investing prompts after each UPI payment will activate dormant users. Build: flagged release to 5% of dormant users, prompt after payments above ₹200. Measure: 14 days, activation defined as first investment; guardrails — prompt dismissal rate, app uninstalls, support complaints. Result: activation 4.8% in test vs 1.9% control; dismissal 71% by the third prompt; uninstalls flat. Learn: the mechanic works but frequency fatigues. Next cycle: cap prompts at two per week, test amounts (₹10 vs round-up), and segment by payment frequency. Each cycle is two to three weeks; after three cycles activation reaches 6.1% with dismissal under 40% (all hypothetical). Contrast with building a full gamified savings suite for a quarter on the same untested belief.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -629,7 +649,7 @@ Hypothesis: [segment] + [change] -&gt; [metric] moves [from -&gt; to] by [date],
 <p>The loop's speed is the strategy: validated learning per unit time compounds. That requires instrumentation before launch, pre-registered metrics and thresholds, and small batch sizes. It also requires honest accounting of what was learned when results are null — a well-run test that kills an idea has produced value equal to the build cost avoided.</p>
 <p>In AI products the loop gains an offline inner cycle: build (prompt/model change), measure (eval set, golden cases, cost/latency), learn (failure clusters), then an outer online cycle with shadow/canary exposure and business metrics. PMs who only run the outer loop ship regressions; those who only run the inner loop optimise evals that may not matter to users.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Hypothetical loop maths: Team A runs 2 big releases/quarter, each with 50% chance of moving the metric; expected successes = 1, learning events = 2. Team B runs 12 small tests/quarter, each 30% success; expected successes = 3.6, learning events = 12. Even at lower hit rate, $\(E[\text{successes}] = n \times p\\)$ favours cadence when tests are cheap and independent. The constraint is measurement quality: underpowered tests produce noise, so batch size must stay above the detectable-effect floor.</p>
+<p>Hypothetical loop maths: Team A runs 2 big releases/quarter, each with 50% chance of moving the metric; expected successes = 1, learning events = 2. Team B runs 12 small tests/quarter, each 30% success; expected successes = 3.6, learning events = 12. Even at lower hit rate, <span class="math-display">\[E[\text{successes}] = n \times p\]</span> favours cadence when tests are cheap and independent. The constraint is measurement quality: underpowered tests produce noise, so batch size must stay above the detectable-effect floor.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> cycle time idea→verdict, tests per quarter, hypothesis pre-registration rate, kill rate, metric movement per test. Decision: fund loop speed (instrumentation, feature flags, eval sets) as infrastructure, not overhead.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

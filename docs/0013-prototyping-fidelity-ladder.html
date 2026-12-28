@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>prototyping fidelity ladder</span></nav><article><h1 id="prototyping-fidelity-ladder">prototyping fidelity ladder</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>prototyping fidelity ladder</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,704 words · ~9 min read</div><article><h1 id="prototyping-fidelity-ladder">prototyping fidelity ladder</h1>
 <blockquote>A1. Product fundamentals and discovery [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Prototyping is building a representation of a solution to learn before committing to the real thing. The fidelity ladder describes increasing realism — and cost — across dimensions: visual polish, interactivity, data realism, breadth of flows covered, and technical depth. Low-fidelity prototypes (sketches, paper, wireframes) test concepts and comprehension; mid-fidelity (clickable Figma flows) test usability and task completion; high-fidelity (coded front-end, functional prototype with real data) tests desirability, performance and feasibility. Marty Cagan distinguishes user prototypes, live-data prototypes and feasibility prototypes by the risk they retire.</p>
@@ -565,7 +565,24 @@ that makes user behaviour in the test resemble real behaviour.</code></pre>
 <p>Practical ladder: (1) narrative/storyboard — minutes; (2) sketch/paper — an hour; (3) wireframe flow — hours; (4) clickable Figma with real copy/data — a day or two; (5) coded prototype with live data — days to weeks; (6) thin production slice behind a flag — the real thing, limited audience. Each rung should answer a question the previous rung could not.</p>
 <p>Test protocol matters as much as fidelity: give tasks, not tours ("you need to pay this supplier before Friday — show me how"), stay silent, probe expectations ("what do you expect to happen?"), and record behaviour before opinions.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Sketch / paper: concept</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Wireframe: comprehension</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Clickable Figma: usability</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Coded + live data: feasibility</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Production build</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-------------------------+
 | Sketch / paper: concept |
   +--------------------------+
   | Wireframe: comprehension |
@@ -575,7 +592,7 @@ that makes user behaviour in the test resemble real behaviour.</code></pre>
       | Coded + live data: feasibility |
         +------------------+
         | Production build |
-        +------------------+</code></pre>
+        +------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a team designing invoice financing for small suppliers. Rung 1, storyboard test with 6 suppliers: concept understood, but "who sees my invoices?" emerges as the trust blocker. Rung 2, clickable Figma with realistic invoice data and a data-sharing consent screen: 5 of 6 complete the flow, two hesitate at consent wording. Rung 3, feasibility prototype pulling real (consented) accounting data: 18% of invoices lack buyer GST details needed for underwriting (hypothetical), changing the data model. Rung 4, concierge pilot: manual underwriting for 15 suppliers, real disbursals, measuring acceptance rate and repayment. Each rung killed or reshaped something cheaply; total elapsed time five weeks, versus an estimated four months to build the full product blind.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -631,7 +648,7 @@ that makes user behaviour in the test resemble real behaviour.</code></pre>
 <p>Each rung has characteristic lies. Sketches hide data-density problems. Clickable prototypes hide latency, error states and empty states. Wizard-of-Oz prototypes hide model quality. Production pilots hide scale and abuse. Naming what your prototype cannot prove is expert behaviour; stakeholders otherwise treat prototype applause as validation.</p>
 <p>Fidelity also has a social effect: high-fidelity work creates sunk-cost attachment and executive anchoring ('just ship what I saw'). Sequence deliberately — diverge cheaply, converge expensively — and keep throwaway prototypes visibly throwaway.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Cost-of-learning ladder (hypothetical): sketch test, 1 day, answers 'do users understand the concept?' Clickable prototype, 1 week, answers 'can they complete the flow?' Functional pilot with real rails, 6 weeks, answers 'does it work with real money and partners?' If concept comprehension fails 50% of the time at sketch stage, expected spend to a validated concept via ladder is $\(1\text{d} + 0.5\times5\text{d} + 0.5\times0.7\times30\text{d} \approx 14\text{ days}\\)$ versus jumping to pilot at 30 days with full failure risk. Fidelity sequencing is expected-value management.</p>
+<p>Cost-of-learning ladder (hypothetical): sketch test, 1 day, answers 'do users understand the concept?' Clickable prototype, 1 week, answers 'can they complete the flow?' Functional pilot with real rails, 6 weeks, answers 'does it work with real money and partners?' If concept comprehension fails 50% of the time at sketch stage, expected spend to a validated concept via ladder is <span class="math-display">\[1\text{d} + 0.5\times5\text{d} + 0.5\times0.7\times30\text{d} \approx 14\text{ days}\]</span> versus jumping to pilot at 30 days with full failure risk. Fidelity sequencing is expected-value management.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> task success and comprehension per prototype round, time/cost per validated assumption, fidelity chosen vs assumption tested, prototype-to-production surprises. Decision: increase fidelity only when the open question requires it; kill at the cheapest rung possible.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

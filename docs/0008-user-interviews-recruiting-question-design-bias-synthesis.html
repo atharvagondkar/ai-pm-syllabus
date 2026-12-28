@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>user interviews (recruiting, question design, bias, synthesis)</span></nav><article><h1 id="user-interviews-recruiting-question-design-bias-synthesis">user interviews (recruiting, question design, bias, synthesis)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>user interviews (recruiting, question design, bias, synthesis)</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,718 words · ~9 min read</div><article><h1 id="user-interviews-recruiting-question-design-bias-synthesis">user interviews (recruiting, question design, bias, synthesis)</h1>
 <blockquote>A1. Product fundamentals and discovery [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A user interview is a structured conversation to understand a person's past behaviour, context, motivations and constraints around a job — not a pitch, demo or opinion poll. Rob Fitzpatrick's <em>The Mom Test</em> (2013) codifies the core rule: ask about specific past behaviour and facts, because people lie politely about future intentions. Teresa Torres's continuous discovery habit recommends weekly touchpoints with customers by the product triad. Interviews generate hypotheses and explain the "why" behind metrics; they do not, alone, prove demand or estimate market size.</p>
@@ -559,7 +559,24 @@
                    &gt;  opinions about your concept  &gt;  compliments
 Saturation check: last 2-3 interviews add no new themes =&gt; stop or switch segment</code></pre>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        [Recruit by recent behaviour]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[Recruit by recent behaviour]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Ask past behaviour (Mom Test)]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Probe specifics + workarounds]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Synthesise themes + quotes]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Decision / next test]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[Recruit by recent behaviour]
             |
             v
         [Ask past behaviour (Mom Test)]
@@ -571,7 +588,7 @@ Saturation check: last 2-3 interviews add no new themes =&gt; stop or switch seg
         [Synthesise themes + quotes]
             |
             v
-        [Decision / next test]</code></pre>
+        [Decision / next test]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a team exploring merchant credit interviews 8 kirana-store owners who borrowed in the last 6 months. Instead of "would you take a digital loan?", they ask about the last borrowing episode. Six describe borrowing from a distributor at effectively 3–4% monthly, repaid in daily cash; four fear bank paperwork because a previous application took 5 weeks; seven keep a paper ledger the lender photographs. Synthesis: the pain is speed and certainty, not headline interest; trust comes from the distributor relationship. The riskiest assumption becomes "merchants will share ledger photos and accept digital repayment," testable with a concierge pilot — a far better output than eight polite yeses to a loan app.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -628,7 +645,7 @@ Saturation check: last 2-3 interviews add no new themes =&gt; stop or switch seg
 <p>Cadence beats volume: Teresa Torres's continuous discovery habit — weekly touchpoints with customers by the product trio — catches drift early, whereas a 30-interview project once a year produces a report nobody acts on. For AI products, add interviews about trust calibration: when did they last distrust an automated decision, what evidence would change that, where must a human stay in control.</p>
 <p>Interview evidence is strongest for understanding problems and language, weakest for sizing and pricing. Pair it with behavioural data before committing roadmap quarters.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>How many interviews? For pattern discovery within one homogeneous segment, research (Nielsen) suggests ~5 users surface most usability issues, but problem discovery needs more diversity. Hypothetical planning: 3 segments × 6 interviews = 18 sessions; at 45 minutes plus 30 minutes synthesis each, $\(18 \times 1.25\text{ h} = 22.5\text{ hours}\\)$ of trio time over two weeks. That budget framing — cost per pattern found — is how you defend discovery time to leadership: cheap relative to one engineer-quarter building the wrong thing (~₹15–25 lakh fully loaded, hypothetical).</p>
+<p>How many interviews? For pattern discovery within one homogeneous segment, research (Nielsen) suggests ~5 users surface most usability issues, but problem discovery needs more diversity. Hypothetical planning: 3 segments × 6 interviews = 18 sessions; at 45 minutes plus 30 minutes synthesis each, <span class="math-display">\[18 \times 1.25\text{ h} = 22.5\text{ hours}\]</span> of trio time over two weeks. That budget framing — cost per pattern found — is how you defend discovery time to leadership: cheap relative to one engineer-quarter building the wrong thing (~₹15–25 lakh fully loaded, hypothetical).</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> interviews per segment per month, share of roadmap items backed by recent customer evidence, assumption tests generated per synthesis, time from insight to decision. Decision: stop interviewing a segment when new sessions stop changing decisions (saturation), not at an arbitrary count.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>

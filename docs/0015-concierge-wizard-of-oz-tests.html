@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>concierge/Wizard-of-Oz tests</span></nav><article><h1 id="concierge-wizard-of-oz-tests">concierge/Wizard-of-Oz tests</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>concierge/Wizard-of-Oz tests</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 1,752 words · ~9 min read</div><article><h1 id="concierge-wizard-of-oz-tests">concierge/Wizard-of-Oz tests</h1>
 <blockquote>A1. Product fundamentals and discovery [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A <strong>concierge test</strong> delivers the product's value manually and transparently: the customer knows a human is helping, and the team performs the service by hand to learn what the product must do. A <strong>Wizard-of-Oz test</strong> hides the human: the customer believes they are using an automated system, while people behind the curtain simulate its behaviour — named for the man behind the curtain in <em>The Wizard of Oz</em>. Both are assumption tests that trade scalability for learning speed, validating desirability and operational reality before automation is built.</p>
@@ -559,7 +559,24 @@ Break-even check: price users paid vs projected automated cost to serve</code></
 <p>Wizard-of-Oz adds an ethics and validity layer: participants should be debriefed, no real harm or financial commitment should rest on the deception, and in regulated finance you must never simulate a licensed capability (advice, credit approval, insurance cover) as if it were real. Concierge tests, being transparent, suit trust-heavy contexts; Wizard tests suit interface and AI-behaviour questions where knowing a human is present would change behaviour.</p>
 <p>Watch the Hawthorne effect: concierge users may stay for the lovely human service, not the product concept. Test whether they remain when service becomes self-serve, and track which manual touches users actually valued.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        [User sees real offer]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[User sees real offer]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Human runs backstage]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Measure demand + willingness]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Log manual cost per case]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">[Automate what repeats]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>[User sees real offer]
             |
             v
         [Human runs backstage]
@@ -571,7 +588,7 @@ Break-even check: price users paid vs projected automated cost to serve</code></
         [Log manual cost per case]
             |
             v
-        [Automate what repeats]</code></pre>
+        [Automate what repeats]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a team wants to offer AI-assisted expense categorisation for small firms. Wizard-of-Oz test: 30 firms upload receipts through a simple web form believing an AI categorises them; two analysts categorise manually within 2 hours, mimicking plausible AI errors by flagging low-confidence items for review. Over 4 weeks, firms upload 1,140 receipts; 87% of categorisations accepted without edit; 24 of 30 firms upload again in week 4; 19 agree to pay ₹999/month when offered continuation (all hypothetical). The edge-case log shows handwritten bills and fuel receipts cause most corrections — exactly where model investment should go. Manual cost was ₹210 per firm per month at pilot scale, comfortably under price, suggesting viable automation economics. Decision: build, starting with the two problem categories.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -628,7 +645,7 @@ Break-even check: price users paid vs projected automated cost to serve</code></
 <p>Ethics and regulation bound the technique: deceiving users about automation in financial advice, credit decisions or money movement can breach consumer-protection and disclosure duties. Keep the human role honest where decisions affect money or rights, obtain consent where required, and never fake regulatory approvals or fund safety. The test is of demand, not of your willingness to mislead.</p>
 <p>Design the manual operation as research instrumentation: log every request type, time per task, error and escalation. That log becomes the automation spec and the eval set. Exit criteria: repeat usage without prompting, willingness to pay, and a task distribution concentrated enough that automating the top intents covers most volume.</p>
 <h2 id="second-worked-example-numerical">Second worked example (numerical)</h2>
-<p>Hypothetical concierge economics: 40 merchants, analyst spends 25 minutes/day each on reconciliation help = 16.7 hours/day ≈ 2.2 FTE, costing ~₹1.8 lakh/month. Merchants pay ₹2,999/month; 28 of 40 convert = ₹84,000/month — manual delivery loses money, as expected. The test's value is the intent log: if 70% of tasks are three repeatable match types, automation targeting those cuts analyst time to ~5 hours/day, and unit economics flip. $\(\text{Automation case} = \text{task concentration} \times \text{volume} \times \text{time saved}\\)$ — concierge tests measure the first term honestly.</p>
+<p>Hypothetical concierge economics: 40 merchants, analyst spends 25 minutes/day each on reconciliation help = 16.7 hours/day ≈ 2.2 FTE, costing ~₹1.8 lakh/month. Merchants pay ₹2,999/month; 28 of 40 convert = ₹84,000/month — manual delivery loses money, as expected. The test's value is the intent log: if 70% of tasks are three repeatable match types, automation targeting those cuts analyst time to ~5 hours/day, and unit economics flip. <span class="math-display">\[\text{Automation case} = \text{task concentration} \times \text{volume} \times \text{time saved}\]</span> — concierge tests measure the first term honestly.</p>
 <h2 id="pm-metrics-and-decisions">PM metrics and decisions</h2>
 <p><strong>Metrics and decisions:</strong> repeat usage unprompted, conversion to paid, task-type concentration, minutes per task, error/escalation rate, user trust feedback. Decision: automate only when demand repeats and tasks concentrate; if every request is bespoke, you have a services business — price it as one or stop.</p>
 <h2 id="practice-questions-with-solutions">Practice questions with solutions</h2>
