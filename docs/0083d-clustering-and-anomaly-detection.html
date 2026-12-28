@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Clustering &amp; Anomaly Detection — Complete Deep Dive</span></nav><article><h1 id="clustering-anomaly-detection-complete-deep-dive">Clustering &amp; Anomaly Detection — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Clustering &amp; Anomaly Detection — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,691 words · ~13 min read</div><article><h1 id="clustering-anomaly-detection-complete-deep-dive">Clustering &amp; Anomaly Detection — Complete Deep Dive</h1>
 <p>Clustering groups similar items; anomaly detection flags items that fit no group well. Together they are the discovery engine of ML products: user segments, merchant cohorts, novel fraud patterns, failing devices, data-quality breaks. Recommendation — the seventh task in the original bundle — gets its own deep dive in lesson 0107 because ranking plus feedback loops deserve separate treatment. Here the focus is operational: choosing distance and density assumptions, setting alert thresholds against investigation capacity, evaluating without ground truth, and converting discoveries into supervised labels. The mathematics overlaps lesson 0082b; this lesson stresses task framing, metrics like precision@alert-budget, and failure modes when structure is weak or adversaries adapt.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -565,11 +565,11 @@
 <div class="math-display">\[s(x)=-\log p(x) \quad\text{or}\quad s(x)=\|x-\hat{x}\|^2 \ \text{(reconstruction)}\]</div>
 <p>Anomaly score as negative log-likelihood under normality model, or autoencoder reconstruction error. Threshold converts score to alert; threshold is capacity/cost decision.</p>
 <div class="math-display">\[\text{Isolation score: } s(x)=2^{-E[h(x)]/c(n)}\]</div>
-<p>Isolation forest: anomalies isolate in few random splits, so average path length \(E[h(x)]\\) is short. No density estimation; scales well; feature relevance diluted in high dimensions.</p>
+<p>Isolation forest: anomalies isolate in few random splits, so average path length \(E[h(x)]\) is short. No density estimation; scales well; feature relevance diluted in high dimensions.</p>
 <div class="math-display">\[\text{Precision@}B=\frac{\text{true anomalies in top }B\text{ alerts}}{B}\]</div>
-<p>Operational metric: with investigation budget \(B\\) alerts/day, precision in top \(B\\) matters, not global AUC. Recall@B similarly bounded by budget.</p>
+<p>Operational metric: with investigation budget \(B\) alerts/day, precision in top \(B\) matters, not global AUC. Recall@B similarly bounded by budget.</p>
 <div class="math-display">\[\text{Silhouette}(i)=\frac{b(i)-a(i)}{\max(a(i),b(i))}\]</div>
-<p>\(a\\) = mean distance within cluster, \(b\\) = mean distance to nearest other cluster. Near 1: well clustered; near 0: overlapping; negative: likely misassigned.</p>
+<p>\(a\) = mean distance within cluster, \(b\) = mean distance to nearest other cluster. Near 1: well clustered; near 0: overlapping; negative: likely misassigned.</p>
 <h3 id="derivation-step-by-step-reasoning">Derivation / step-by-step reasoning</h3>
 <ol>
 <li>Choose representation and distance from decision semantics; scale features so distance reflects importance, document weights.</li>
@@ -607,7 +607,7 @@
 <h2 id="4-worked-numerical-example">4. Worked numerical example</h2>
 <p>Anomaly system: 1M events/day, true incident rate 0.01% (100/day). Investigation budget 200 alerts/day. Model top-200 alerts contain 60 true incidents.</p>
 <ol>
-<li>Precision@200 \(=60/200=30\\%\\); recall@200 \(=60/100=60\\%\\). Analysts waste 140 investigations/day; 40 incidents missed.</li>
+<li>Precision@200 \(=60/200=30\%\); recall@200 \(=60/100=60\%\). Analysts waste 140 investigations/day; 40 incidents missed.</li>
 <li>If threshold lowered to 1,000 alerts capturing 85 incidents: precision 8.5%, recall 85% — needs 5x staffing. Budget, not model, binds.</li>
 <li>Random alerting precision = base rate 0.01%; model lift = 30%/0.01% = 3000x. Report lift and absolute precision together.</li>
 <li>Cluster stability check: bootstrap ARI 0.85 = stable segments; ARI 0.3 = artefacts. Do not build playbooks on ARI 0.3 clusters.</li>
@@ -689,7 +689,7 @@ km = KMeans(n_clusters=6, n_init=10, random_state=42).fit(Xs)
 <h2 id="11-cheat-sheet">11. Cheat sheet</h2>
 <div class='table-wrap'><table><thead><tr><th>Concept</th><th>Rule / formula</th></tr></thead><tbody>
 <tr><td>Distance</td><td>Representation + scaling = product choice</td></tr>
-<tr><td>Anomaly score</td><td>\(-\log p(x)\\) or reconstruction error</td></tr>
+<tr><td>Anomaly score</td><td>\(-\log p(x)\) or reconstruction error</td></tr>
 <tr><td>Metric</td><td>Precision@alert-budget</td></tr>
 <tr><td>Cluster validity</td><td>Stability + downstream lift</td></tr>
 <tr><td>Types</td><td>Point/contextual/collective</td></tr>

@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,8 +543,8 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>ML Task Taxonomy — Overview &amp; Map</span></nav><article><h1 id="ml-task-taxonomy-overview-map">ML Task Taxonomy — Overview &amp; Map</h1>
-<p>Classification, regression, ranking, clustering, forecasting, recommendation and anomaly detection are distinct task framings with distinct losses, metrics and failure modes. Bundled topics are split into dedicated deep dives below; recommendation systems continue in lesson 0107a/b.</p>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>ML Task Taxonomy — Overview &amp; Map</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 1,845 words · ~9 min read</div><article><h1 id="ml-task-taxonomy-overview-map">ML Task Taxonomy — Overview &amp; Map</h1>
+<p>Classification, regression, ranking, clustering, forecasting, recommendation and anomaly detection are distinct task framings with distinct losses, metrics and failure modes. Bundled topics are split into dedicated deep dives below; recommendation systems continue in lesson 0107a/b. This hub explains how to frame a product problem as the right task — often the highest-leverage decision an AI PM makes, because framing determines what data you collect, what loss you optimise, and how success is measured.</p>
 <h2 id="the-map">The map</h2>
 <div class='table-wrap'><table><thead><tr><th>Sub-topic</th><th>Dedicated page</th><th>One-line essence</th></tr></thead><tbody>
 <tr><td>Classification</td><td><a href="0083a-classification.html">Classification</a></td><td>Scores vs decisions, calibration, cost thresholds</td></tr>
@@ -554,15 +554,87 @@
 <tr><td>Recommender Systems I</td><td><a href="0107a-recommender-systems-collaborative-content-hybrid.html">Recommender Systems I</a></td><td>Collaborative/content/hybrid foundations</td></tr>
 <tr><td>Recommender Systems II</td><td><a href="0107b-recommender-ranking-cold-start-evaluation.html">Recommender Systems II</a></td><td>Ranking, cold start, evaluation</td></tr>
 </tbody></table></div>
+<h2 id="definitions-framing-by-decision-output">Definitions: framing by decision output</h2>
+<p><strong>Classification</strong> predicts a discrete category or its probability: fraud or legitimate, churn or stay, merchant category. The model output should usually be a calibrated probability \(p(y=1 \mid x)\); the decision (block, review, allow) is a separate threshold chosen from costs.</p>
+<p><strong>Regression</strong> predicts a continuous quantity: expected spend, credit limit utilisation, delivery time. <strong>Forecasting</strong> is regression over time, predicting future values of a series where order, seasonality, trend and leakage rules are special — you may only use information available at forecast time.</p>
+<p><strong>Ranking</strong> orders items by relevance or value: search results, feed posts, leads for a sales team. Only relative order matters, especially near the top, so a model can be excellent at ranking while its scores are meaningless as probabilities.</p>
+<p><strong>Clustering</strong> groups similar entities without labels: customer segments, merchant types, document topics. <strong>Anomaly detection</strong> flags rare, deviating cases: unusual transactions, system failures, account takeover signals. Both are usually unsupervised or semi-supervised, and both are judged by usefulness under an operational budget.</p>
+<p><strong>Recommendation</strong> is personalised ranking under sparsity: for each user, order items they have not consumed by predicted preference, using collaborative signals (users like you), content features, or hybrids. It inherits ranking's metrics and adds cold start, feedback loops and diversity concerns.</p>
+<h2 id="intuition-same-data-different-questions">Intuition: same data, different questions</h2>
+<p>Consider one payments dataset. Ask "is this transaction fraud?" and you have classification. Ask "how much will this user spend next month?" and you have regression. Ask "which 10 offers should this user see first?" and you have ranking/recommendation. Ask "what natural spending segments exist?" and you have clustering. Ask "what will total transaction volume be on Diwali week?" and you have forecasting. Ask "which accounts behave unlike anything seen before?" and you have anomaly detection.</p>
+<p>The data did not change; the question did. Each framing implies a different label, loss, metric, error cost and user experience. A PM who asks engineering for "an AI model for offers" without specifying framing has delegated the most important product decision by accident.</p>
+<h2 id="formal-theory">Formal theory</h2>
+<h3 id="losses-encode-what-errors-cost">Losses encode what errors cost</h3>
+<p>Classification with cross-entropy for predicted probability \(p\) and label \(y \in \{0,1\}\):</p>
+<div class="math-display">\[\mathcal{L}_{\text{CE}} = -\left[y \log p + (1-y)\log(1-p)\right]\]</div>
+<p>Regression with squared error \(\mathcal{L} = (y - \hat{y})^2\) targets the conditional mean \(\mathbb{E}[y \mid x]\); absolute error \(|y - \hat{y}|\) targets the median and resists outliers; quantile (pinball) loss at level \(\tau\):</p>
+<div class="math-display">\[\mathcal{L}_{\tau}(y, \hat{y}) = \max\left(\tau (y - \hat{y}), (\tau - 1)(y - \hat{y})\right)\]</div>
+<p>targets the \(\tau\)-quantile, which is what capacity planning usually needs — a P90 forecast, not a mean.</p>
+<p>Ranking losses optimise order: pairwise losses penalise inverted pairs, listwise losses such as LambdaRank weight pairs by how much swapping them changes NDCG,</p>
+<div class="math-display">\[\mathrm{DCG@k} = \sum_{i=1}^{k} \frac{2^{\mathrm{rel}_i} - 1}{\log_2(i+1)}, \qquad \mathrm{NDCG@k} = \frac{\mathrm{DCG@k}}{\mathrm{IDCG@k}}\]</div>
+<p>where \(\mathrm{rel}_i\) is relevance at position \(i\) and IDCG is the ideal ordering's DCG.</p>
+<p>Clustering (k-means) minimises within-cluster squared distance \(\sum_k \sum_{x_i \in C_k} \|x_i - \mu_k\|^2\). Anomaly detection often scores by negative log-likelihood or reconstruction error, \(s(x) = -\log p_\theta(x)\), flagging the highest scores up to an alert budget. Recommendation commonly factorises a user–item matrix, \(\hat{r}_{ui} = p_u^\top q_i + b_u + b_i\), learning user and item embeddings \(p_u, q_i\) from observed interactions only — the missing entries are the prediction target, not zeros.</p>
+<h3 id="metrics-must-match-the-decision">Metrics must match the decision</h3>
+<p>Accuracy misleads under class imbalance; precision, recall, PR-AUC and calibration matter for fraud. Regression needs error in business units (MAE in rupees) plus interval coverage. Ranking needs NDCG@k or precision@k at the \(k\) users actually see. Anomaly detection needs precision at the alert budget analysts can process. Forecasting needs rolling-origin evaluation: train on the past, test on the next window, roll forward — never random splits, which leak the future.</p>
+<h2 id="worked-example-hypothetical-one-fraud-problem-three-framings">Worked example (hypothetical): one fraud problem, three framings</h2>
+<p><em>All numbers in this section are hypothetical and illustrative.</em></p>
+<p>A payments platform processes 1,000,000 transactions daily; 0.1% (1,000) are fraud, average fraud loss ₹2,000, so daily fraud exposure is \(1{,}000 \times 2{,}000 = ₹2{,}000{,}000\). Blocking a legitimate transaction costs ₹50 in lost margin and support.</p>
+<p><strong>As classification.</strong> A model scores every transaction; at a chosen threshold it blocks 800 of 1,000 frauds (recall 80%) and 4,000 legitimate transactions. Net daily benefit versus blocking nothing: fraud prevented \(800 \times 2{,}000 = ₹1{,}600{,}000\), minus false-block cost \(4{,}000 \times 50 = ₹200{,}000\), equals ₹1,400,000. Precision is \(800 / 4{,}800 \approx 16.7\%\) — low, yet economically excellent, which is why accuracy (\(99.58\%\) here) is a useless headline.</p>
+<p><strong>As ranking.</strong> Analysts can review only 500 cases daily. Rank by expected loss, \(p(\text{fraud}) \times \text{amount}\), not probability alone: a 10% chance on ₹50,000 (expected ₹5,000) outranks a 90% chance on ₹100 (expected ₹90). If the top 500 contain 350 frauds averaging ₹3,000, review prevents \(350 \times 3{,}000 = ₹1{,}050{,}000\) before analyst cost — precision@500 is 70%, the metric that matches capacity.</p>
+<p><strong>As anomaly detection.</strong> For a new fraud pattern with no labels, anomaly scores flag the 500 strangest transactions; suppose 60 are the new fraud type. Precision@budget is only 12%, but these labels seed tomorrow's supervised model. The framing trades precision for discovery.</p>
+<p>Same platform, three framings, three metrics, three staffing implications. Choosing among them — or sequencing anomaly discovery → supervised classification → ranked review queue — is the PM's job.</p>
+<h2 id="comparison">Comparison</h2>
+<div class='table-wrap'><table><thead><tr><th>Task</th><th>Output</th><th>Typical loss</th><th>Headline metric</th><th>Signature failure</th></tr></thead><tbody>
+<tr><td>Classification</td><td>Probability / category</td><td>Cross-entropy</td><td>PR-AUC, calibration, cost at threshold</td><td>Threshold set without costs</td></tr>
+<tr><td>Regression</td><td>Continuous value</td><td>Squared / absolute / quantile</td><td>MAE, quantile coverage</td><td>Mean forecast for capacity decisions</td></tr>
+<tr><td>Forecasting</td><td>Future series + intervals</td><td>Quantile / sMAPE-style</td><td>Rolling-origin error, coverage</td><td>Random-split leakage</td></tr>
+<tr><td>Ranking</td><td>Ordered list</td><td>Pairwise / listwise</td><td>NDCG@k, precision@k</td><td>Optimising beyond visible \(k\)</td></tr>
+<tr><td>Clustering</td><td>Groups</td><td>Within-cluster distance</td><td>Downstream lift, stability</td><td>Pretty, useless segments</td></tr>
+<tr><td>Anomaly detection</td><td>Rarity score / alerts</td><td>Likelihood / reconstruction</td><td>Precision@alert budget</td><td>Alert volume beyond team capacity</td></tr>
+<tr><td>Recommendation</td><td>Personalised ordered items</td><td>BPR / cross-entropy on interactions</td><td>NDCG, recall@k, online lift</td><td>Feedback loops, cold start</td></tr>
+</tbody></table></div>
 <h2 id="how-to-choose-and-sequence">How to choose and sequence</h2>
 <p>Frame task from decision output: category, quantity/path, order, groups/alerts, personalised items. Framing errors cost more than algorithm choice; each page derives losses/metrics and worked economics.</p>
+<p>Work backwards from the decision. Who acts on the output, how many items can they act on, what does each error type cost, and how quickly is feedback observed? If a human reviews a fixed queue, it is ranking under a budget. If an automatic action triggers, it is classification with a cost-derived threshold. If planning needs a range, forecast quantiles. If nobody can state the decision, clustering or anomaly detection may be exploration — label it as such, with a downstream test planned.</p>
+<p>Sequence framings as the product matures: anomaly detection discovers new patterns, labels accumulate, supervised classification automates the known cases, ranking allocates scarce human attention, and recommendation personalises what each user sees. Revisit framing when costs, capacity or behaviour change; a threshold or queue size set for last year's volumes silently becomes wrong.</p>
+<h2 id="failure-modes">Failure modes</h2>
+<ul>
+<li><strong>Framing mismatch.</strong> Treating a ranking problem as classification (predicting click probability, ignoring position bias and top-\(k\)), or a capacity problem as mean regression.</li>
+<li><strong>Metric gaming.</strong> Accuracy under imbalance, AUC without calibration when thresholds drive money, NDCG at \(k=100\) when users see 5.</li>
+<li><strong>Leakage.</strong> Features recorded after the outcome; random splits in forecasting; target encoding computed on full data.</li>
+<li><strong>Feedback loops.</strong> Recommendations narrow exposure, generating data that confirms the model; fraud blocks prevent labels for blocked segments.</li>
+<li><strong>Cold start and sparsity.</strong> New users/items have no history; popularity fallbacks and content features must be designed, not improvised.</li>
+<li><strong>Unstable structure.</strong> Clusters that reshuffle weekly break downstream campaigns and reporting built on segment identity.</li>
+<li><strong>Alert fatigue.</strong> Anomaly systems tuned for recall overwhelm analysts, who then ignore alerts — effective recall falls to near zero.</li>
+<li><strong>Distribution shift.</strong> Seasonality, festivals, policy changes and adversaries move \(P(x,y)\); every framing needs drift monitoring tied to its metric.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>1. Classification or ranking for a review queue?</strong></p>
+<p>Ranking by expected value under the queue budget. Classification scores are inputs; the decision is which \(k\) cases humans see, so precision@k and expected loss prevented are the metrics.</p>
+<p><strong>2. Why forecast quantiles instead of the mean?</strong></p>
+<p>Capacity and risk decisions are asymmetric: understaffing costs more than overstaffing, or vice versa. A P90 forecast with checked coverage supports that trade-off; a mean hides it.</p>
+<p><strong>3. How do you evaluate clustering or anomaly detection without labels?</strong></p>
+<p>Downstream lift and precision at the operational budget, plus stability over time. Internal geometry metrics are diagnostics, not evidence of business value.</p>
+<p><strong>4. What makes recommendation harder than generic ranking?</strong></p>
+<p>Extreme sparsity, cold start, position and popularity bias in logged interactions, and feedback loops where the system shapes its own training data. Offline metrics must be paired with online experiments.</p>
+<p><strong>5. When is anomaly detection the wrong framing?</strong></p>
+<p>When labelled examples of the target event exist in quantity — supervised classification will be far more precise. Anomaly detection earns its place for novel, rare, or unlabelled failure modes.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Frame from the decision: category → classification; quantity → regression; future path → forecasting; order → ranking; groups → clustering; rarity → anomaly; personalised order → recommendation.</li>
+<li>Loss and metric must encode error costs and capacity, not convenience.</li>
+<li>Scores are not decisions: thresholds, queue sizes and alert budgets are product choices.</li>
+<li>Evaluate as deployed: time-based splits, visible \(k\), real alert budget, calibrated probabilities.</li>
+<li>Sequence: discover (anomaly/clustering) → automate (classification) → allocate attention (ranking) → personalise (recommendation).</li>
+</ul>
 <h2 id="sources">Sources</h2>
 <ul>
 <li>Hastie et al., Elements of Statistical Learning: <a href="https://hastie.su.domains/ElemStatLearn/">https://hastie.su.domains/ElemStatLearn/</a></li>
 <li>scikit-learn user guide: <a href="https://scikit-learn.org/stable/user_guide.html">https://scikit-learn.org/stable/user_guide.html</a></li>
+<li>Hyndman &amp; Athanasopoulos, Forecasting: Principles and Practice: <a href="https://otexts.com/fpp3/">https://otexts.com/fpp3/</a></li>
 </ul></article><nav class='pager'><a href='0082c-reinforcement-learning-and-bandits.html'>&larr; Reinforcement Learning &amp; Bandits — Complete Deep Dive</a><a class='next' href='0083a-classification.html'>Classification — Complete Deep Dive &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#the-map'>The map</a><a class='toc-2' href='#how-to-choose-and-sequence'>How to choose and sequence</a><a class='toc-2' href='#sources'>Sources</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#the-map'>The map</a><a class='toc-2' href='#definitions-framing-by-decision-output'>Definitions: framing by decision output</a><a class='toc-2' href='#intuition-same-data-different-questions'>Intuition: same data, different questions</a><a class='toc-2' href='#formal-theory'>Formal theory</a><a class='toc-3' href='#losses-encode-what-errors-cost'>Losses encode what errors cost</a><a class='toc-3' href='#metrics-must-match-the-decision'>Metrics must match the decision</a><a class='toc-2' href='#worked-example-hypothetical-one-fraud-problem-three-framings'>Worked example (hypothetical): one fraud problem, three framings</a><a class='toc-2' href='#comparison'>Comparison</a><a class='toc-2' href='#how-to-choose-and-sequence'>How to choose and sequence</a><a class='toc-2' href='#failure-modes'>Failure modes</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#sources'>Sources</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

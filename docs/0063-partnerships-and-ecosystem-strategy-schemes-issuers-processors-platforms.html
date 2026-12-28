@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>partnerships and ecosystem strategy (schemes, issuers, processors, platforms)</span></nav><article><h1 id="partnerships-and-ecosystem-strategy-schemes-issuers-processors-platforms">partnerships and ecosystem strategy (schemes, issuers, processors, platforms)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK A — Product Management Core (fundamentals, no gaps) &rsaquo; <span>partnerships and ecosystem strategy (schemes, issuers, processors, platforms)</span></nav><div class='page-meta'>TRACK A — Product Management Core (fundamentals, no gaps) · 2,064 words · ~10 min read</div><article><h1 id="partnerships-and-ecosystem-strategy-schemes-issuers-processors-platforms">partnerships and ecosystem strategy (schemes, issuers, processors, platforms)</h1>
 <h2 id="definition">Definition</h2>
 <p>Partnerships and ecosystem strategy concern building value through other firms' distribution, infrastructure, licences, and customer relationships rather than owning every layer. In payments the ecosystem is explicit: card schemes set rules and interchange, issuing banks provide cards and credit, acquirers and processors move transactions, gateways and platforms embed acceptance, and software providers own merchant workflow. Each participant captures a slice of economics and controls a gate others must pass.</p>
 <h2 id="intuition-why-this-decides-outcomes">Intuition — why this decides outcomes</h2>
@@ -563,8 +563,6 @@
 <p>Source, evaluate strategic fit, negotiate economics and liability, integrate and certify, launch, then govern with shared metrics and QBRs. Most partnership value is lost in governance neglect after launch, not in negotiation.</p>
 <h2 id="formal-model-and-formulas">Formal model and formulas</h2>
 <p>Map the value chain and each actor's incentives:</p>
-<div class="math-display">\[\text{Partner value} = \text{distribution} \times \text{conversion} \times \text{margin share} - \text{integration and compliance cost}\]</div>
-<svg viewBox="0 0 640 175" width="100%" height="auto" role="img" aria-label="Ecosystem partnership as gated distribution" style="max-width:640px;display:block;margin:1rem auto;color:inherit"><rect x="20" y="55" width="129" height="66" rx="8" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="84" y="81" text-anchor="middle" fill="currentColor" font-size="12.5"><tspan x="84" dy="0">Map ecosystem</tspan><tspan x="84" dy="15">gates</tspan></text><line x1="152" y1="88" x2="172" y2="88" stroke="currentColor" stroke-width="1.6"/><path d="M172 88 l-7 -4 v8 z" fill="currentColor"/><rect x="177" y="55" width="129" height="66" rx="8" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="241" y="88" text-anchor="middle" fill="currentColor" font-size="12.5"><tspan x="241" dy="0">Align incentives</tspan></text><line x1="309" y1="88" x2="329" y2="88" stroke="currentColor" stroke-width="1.6"/><path d="M329 88 l-7 -4 v8 z" fill="currentColor"/><rect x="334" y="55" width="129" height="66" rx="8" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="398" y="81" text-anchor="middle" fill="currentColor" font-size="12.5"><tspan x="398" dy="0">Integrate and</tspan><tspan x="398" dy="15">certify</tspan></text><line x1="466" y1="88" x2="486" y2="88" stroke="currentColor" stroke-width="1.6"/><path d="M486 88 l-7 -4 v8 z" fill="currentColor"/><rect x="491" y="55" width="129" height="66" rx="8" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="555" y="81" text-anchor="middle" fill="currentColor" font-size="12.5"><tspan x="555" dy="0">Govern with</tspan><tspan x="555" dy="15">metrics</tspan></text><text x="320" y="155" text-anchor="middle" fill="currentColor" font-size="12" opacity="0.75">Ecosystem partnership as gated distribution</text></svg>
 <pre><code>Consumer 
 - Single-partner dependence with no portability, discovered when terms change or the partner competes.
 
@@ -578,11 +576,15 @@
 
 The governing relationship, in KaTeX form, is:
 
+$$
+\text{Partner value} = \text{distribution} \times \text{conversion} \times \text{margin share} - \text{integration and compliance cost}
+$$
 
 A partner with huge distribution but low conversion for your segment, or margin share that leaves you negative after compliance cost, destroys value. Evaluate the full product of terms, not the headline reach.
 
 ## Diagram
 
+&lt;svg viewBox="0 0 640 175" width="100%" height="auto" role="img" aria-label="Ecosystem partnership as gated distribution" style="max-width:640px;display:block;margin:1rem auto;color:inherit"&gt;&lt;rect x="20" y="55" width="129" height="66" rx="8" fill="none" stroke="currentColor" stroke-width="1.6"/&gt;&lt;text x="84" y="81" text-anchor="middle" fill="currentColor" font-size="12.5"&gt;&lt;tspan x="84" dy="0"&gt;Map ecosystem&lt;/tspan&gt;&lt;tspan x="84" dy="15"&gt;gates&lt;/tspan&gt;&lt;/text&gt;&lt;line x1="152" y1="88" x2="172" y2="88" stroke="currentColor" stroke-width="1.6"/&gt;&lt;path d="M172 88 l-7 -4 v8 z" fill="currentColor"/&gt;&lt;rect x="177" y="55" width="129" height="66" rx="8" fill="none" stroke="currentColor" stroke-width="1.6"/&gt;&lt;text x="241" y="88" text-anchor="middle" fill="currentColor" font-size="12.5"&gt;&lt;tspan x="241" dy="0"&gt;Align incentives&lt;/tspan&gt;&lt;/text&gt;&lt;line x1="309" y1="88" x2="329" y2="88" stroke="currentColor" stroke-width="1.6"/&gt;&lt;path d="M329 88 l-7 -4 v8 z" fill="currentColor"/&gt;&lt;rect x="334" y="55" width="129" height="66" rx="8" fill="none" stroke="currentColor" stroke-width="1.6"/&gt;&lt;text x="398" y="81" text-anchor="middle" fill="currentColor" font-size="12.5"&gt;&lt;tspan x="398" dy="0"&gt;Integrate and&lt;/tspan&gt;&lt;tspan x="398" dy="15"&gt;certify&lt;/tspan&gt;&lt;/text&gt;&lt;line x1="466" y1="88" x2="486" y2="88" stroke="currentColor" stroke-width="1.6"/&gt;&lt;path d="M486 88 l-7 -4 v8 z" fill="currentColor"/&gt;&lt;rect x="491" y="55" width="129" height="66" rx="8" fill="none" stroke="currentColor" stroke-width="1.6"/&gt;&lt;text x="555" y="81" text-anchor="middle" fill="currentColor" font-size="12.5"&gt;&lt;tspan x="555" dy="0"&gt;Govern with&lt;/tspan&gt;&lt;tspan x="555" dy="15"&gt;metrics&lt;/tspan&gt;&lt;/text&gt;&lt;text x="320" y="155" text-anchor="middle" fill="currentColor" font-size="12" opacity="0.75"&gt;Ecosystem partnership as gated distribution&lt;/text&gt;&lt;/svg&gt;
 
 *Figure: Ecosystem partnership as gated distribution. Read left to right; each box is a decision or state the PM can inspect, and each arrow is where evidence, delay, or risk enters.*
 

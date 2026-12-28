@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Overfitting, Underfitting &amp; Bias–Variance — Complete Deep Dive</span></nav><article><h1 id="overfitting-underfitting-bias-variance-complete-deep-dive">Overfitting, Underfitting &amp; Bias–Variance — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Overfitting, Underfitting &amp; Bias–Variance — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,763 words · ~14 min read</div><article><h1 id="overfitting-underfitting-bias-variance-complete-deep-dive">Overfitting, Underfitting &amp; Bias–Variance — Complete Deep Dive</h1>
 <p>Overfitting is learning the training data's noise as if it were signal; underfitting is failing to learn signal at all. Bias–variance decomposition formalises the trade-off and, more importantly, tells you which remedy applies: more data, simpler model, stronger regularisation, better features, or early stopping. Modern deep learning complicates the classical U-curve — huge models can interpolate training data yet generalise (double descent), and implicit regularisation from SGD/architecture matters — but the PM diagnostics remain: training vs validation gap, learning curves, capacity sweeps. This lesson derives the decomposition, works the numbers, and maps symptoms to interventions across classical ML and deep nets.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -561,27 +561,27 @@
 <p><em>Figure 1: The working flow for overfitting, underfitting and bias–variance — Capacity &amp; data → Fit training data → Generalisation gap → Regularise / gather data. Keep this chain in mind: most production failures are a break in one link, not a mysterious property of the model.</em></p>
 <h2 id="2-formal-core-and-derivations">2. Formal core and derivations</h2>
 <div class="math-display">\[\mathbb{E}[(y-\hat{f}(x))^2]=\underbrace{(\mathbb{E}\hat{f}(x)-f(x))^2}_{\text{bias}^2}+\underbrace{\mathrm{Var}(\hat{f}(x))}_{\text{variance}}+\sigma^2\]</div>
-<p>Bias–variance decomposition at a point \(x\\), expectation over training sets. Irreducible noise \(\sigma^2\\) floors achievable error — know your ceiling before promising accuracy.</p>
+<p>Bias–variance decomposition at a point \(x\), expectation over training sets. Irreducible noise \(\sigma^2\) floors achievable error — know your ceiling before promising accuracy.</p>
 <div class="math-display">\[\text{Generalisation gap}=\hat{R}_{\text{val}}-\hat{R}_{\text{train}}\]</div>
 <p>Gap grows with capacity/data ratio and tuning intensity. Small gap + high error = underfit; large gap = overfit. Track both errors, not gap alone.</p>
 <div class="math-display">\[\min_\theta \hat{R}(\theta)+\lambda\Omega(\theta), \qquad \lambda\uparrow \Rightarrow \text{bias}\uparrow,\ \text{variance}\downarrow\]</div>
 <p>Regularisation as explicit trade-off dial: Ridge/Lasso penalties, weight decay, dropout, early stopping, data augmentation, ensembling (variance reduction via averaging).</p>
 <div class="math-display">\[\mathrm{Var}\left(\frac{1}{M}\sum_m \hat{f}_m\right)=\rho\sigma^2+\frac{1-\rho}{M}\sigma^2\]</div>
-<p>Ensemble variance: averaging \(M\\) models with pairwise correlation \(\rho\\). Bagging/random forests reduce variance; decorrelation (feature subsampling) is as valuable as more trees.</p>
+<p>Ensemble variance: averaging \(M\) models with pairwise correlation \(\rho\). Bagging/random forests reduce variance; decorrelation (feature subsampling) is as valuable as more trees.</p>
 <div class="math-display">\[\text{Effective capacity} \approx \frac{\text{parameters / flexibility}}{\text{effective sample size}}\]</div>
 <p>Heuristic ratio governing overfit risk. Effective sample size shrinks with correlated rows, rare classes, label noise — 1M rows may be 10k independent signals.</p>
 <h3 id="derivation-step-by-step-reasoning">Derivation / step-by-step reasoning</h3>
 <ol>
-<li>Decomposition: write \(y=f(x)+\\varepsilon\\), expand \(E[(y-\\hat{f})^2]\\), cross terms vanish under independence, leaving bias²+variance+noise.</li>
+<li>Decomposition: write \(y=f(x)+\varepsilon\), expand \(E[(y-\hat{f})^2]\), cross terms vanish under independence, leaving bias²+variance+noise.</li>
 <li>Capacity sweep: as flexibility rises, bias falls monotonically, variance rises; total test error U-shaped classically — optimum where marginal bias reduction equals variance increase.</li>
-<li>Regularisation path: penalised objective equivalent to Bayesian prior; \(\\lambda\\) chosen by validation; scaling features first so penalty treats them comparably.</li>
-<li>Bagging derivation: bootstrap resampling + averaging cuts variance term \((1-\\rho)/M\\); random forests also cut \(\\rho\\) via feature subsampling.</li>
+<li>Regularisation path: penalised objective equivalent to Bayesian prior; \(\lambda\) chosen by validation; scaling features first so penalty treats them comparably.</li>
+<li>Bagging derivation: bootstrap resampling + averaging cuts variance term \((1-\rho)/M\); random forests also cut \(\rho\) via feature subsampling.</li>
 <li>Double descent: at interpolation threshold variance peaks, then implicit regularisation (min-norm solutions, SGD bias) can reduce error again — regime-dependent, validate empirically.</li>
 </ol>
 <p>Notice what the derivation buys you as a PM. It tells you which quantities are estimated from data, which are chosen by you (thresholds, costs, hyperparameters, label definitions), and which are assumptions you are silently making about the world. In model reviews, separate those three buckets explicitly: arguments about data are settled with diagnostics, arguments about choices are settled with costs and strategy, and arguments about assumptions are settled with experiments or monitoring. Conflating them is how teams talk past each other for weeks.</p>
 <h2 id="3-mechanism-in-depth">3. Mechanism in depth</h2>
 <h3 id="diagnosing-with-learning-curves">Diagnosing with learning curves</h3>
-<p>Plot train/validation error vs training size and vs capacity. Converging high errors → bias/features/labels. Diverging → variance/data/regularisation. Curve slope at current \(n\\) prices more data.</p>
+<p>Plot train/validation error vs training size and vs capacity. Converging high errors → bias/features/labels. Diverging → variance/data/regularisation. Curve slope at current \(n\) prices more data.</p>
 <p><strong>Product implication.</strong> Fund remedy matching diagnosis; more data won't fix bias, bigger model won't fix variance.</p>
 <p><strong>Watch out.</strong> Treating every disappointment as 'need bigger model / more data' without curve evidence.</p>
 <h3 id="regularisation-toolkit">Regularisation toolkit</h3>

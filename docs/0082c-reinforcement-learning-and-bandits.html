@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Reinforcement Learning &amp; Bandits — Complete Deep Dive</span></nav><article><h1 id="reinforcement-learning-bandits-complete-deep-dive">Reinforcement Learning &amp; Bandits — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Reinforcement Learning &amp; Bandits — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 3,149 words · ~16 min read</div><article><h1 id="reinforcement-learning-bandits-complete-deep-dive">Reinforcement Learning &amp; Bandits — Complete Deep Dive</h1>
 <p>Reinforcement learning (RL) learns by acting: an agent takes actions, receives rewards, and improves a policy to maximise long-term return. Multi-armed bandits are its one-step special case and the workhorse behind recommendation exploration, pricing tests and notification optimisation. RL matters to PMs because many products are sequential decision problems — what to show next, when to nudge, how to route — where today's action changes tomorrow's data. It is also the most over-sold paradigm in product decks: most 'RL' problems are actually supervised learning or simple bandits, and full RL brings sample inefficiency, reward hacking and safety risks that must be priced. This lesson derives returns, value functions, Bellman equations, exploration bonuses and policy gradients, then gives the PM decision rule for when RL earns its complexity.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -561,21 +561,21 @@
 <p><em>Figure 1: The working flow for reinforcement learning and bandits — State &amp; action → Reward signal → Explore vs exploit → Policy improves. Keep this chain in mind: most production failures are a break in one link, not a mysterious property of the model.</em></p>
 <h2 id="2-formal-core-and-derivations">2. Formal core and derivations</h2>
 <div class="math-display">\[G_t = \sum_{k=0}^{\infty} \gamma^k R_{t+k+1}, \qquad 0 \le \gamma &lt; 1\]</div>
-<p>Discounted return: future rewards weighted by \(\gamma^k\\). \(\gamma\\) encodes horizon — \(\gamma=0\\) is myopic (bandit-like), \(\gamma\\to1\\) values the long term but makes learning harder and variance higher.</p>
+<p>Discounted return: future rewards weighted by \(\gamma^k\). \(\gamma\) encodes horizon — \(\gamma=0\) is myopic (bandit-like), \(\gamma\to1\) values the long term but makes learning harder and variance higher.</p>
 <div class="math-display">\[V^\pi(s) = \mathbb{E}_\pi[G_t \mid S_t=s], \qquad Q^\pi(s,a) = \mathbb{E}_\pi[G_t \mid S_t=s, A_t=a]\]</div>
-<p>Value functions: expected return from a state, or state-action pair, under policy \(\pi\\). Almost all RL algorithms estimate values, policies, or both.</p>
+<p>Value functions: expected return from a state, or state-action pair, under policy \(\pi\). Almost all RL algorithms estimate values, policies, or both.</p>
 <div class="math-display">\[Q^*(s,a) = \mathbb{E}\left[R + \gamma \max_{a'} Q^*(S',a') \mid s,a\right]\]</div>
 <p>Bellman optimality equation: optimal value equals immediate reward plus discounted optimal future value. Q-learning is stochastic approximation of this fixed point.</p>
 <div class="math-display">\[\text{UCB: } a_t = \arg\max_a \left[\hat{\mu}_a + c\sqrt{\frac{\ln t}{N_a}}\right]\]</div>
-<p>Upper confidence bound for bandits: estimated mean plus optimism bonus shrinking with pulls \(N_a\\). Optimism in the face of uncertainty yields near-optimal regret guarantees.</p>
+<p>Upper confidence bound for bandits: estimated mean plus optimism bonus shrinking with pulls \(N_a\). Optimism in the face of uncertainty yields near-optimal regret guarantees.</p>
 <div class="math-display">\[\nabla_\theta J(\theta) = \mathbb{E}_\pi\left[\nabla_\theta \log \pi_\theta(a\mid s) \, G_t\right]\]</div>
 <p>Policy gradient (REINFORCE): increase probability of actions that preceded high return. Foundation of PPO and of RLHF for LLMs, where reward comes from a learned preference model.</p>
 <h3 id="derivation-step-by-step-reasoning">Derivation / step-by-step reasoning</h3>
 <ol>
 <li>Model the problem as an MDP: states, actions, transition probabilities, rewards, discount. If transitions don't depend on actions, it is a bandit; if rewards are known labels, it is supervised.</li>
 <li>Value of a policy satisfies Bellman expectation equations — linear system in tabular case, approximated by neural nets (DQN) at scale.</li>
-<li>Optimality replaces expectation over next actions with max, giving Q-learning update: \(Q \\leftarrow Q + \\alpha[R + \\gamma\\max_{a'}Q(S',a') - Q]\\).</li>
-<li>Bandit regret analysis: UCB/Thompson sampling achieve \(O(\\log T)\\) regret vs \(O(T)\\) for fixed exploration — exploration must decay intelligently.</li>
+<li>Optimality replaces expectation over next actions with max, giving Q-learning update: \(Q \leftarrow Q + \alpha[R + \gamma\max_{a'}Q(S',a') - Q]\).</li>
+<li>Bandit regret analysis: UCB/Thompson sampling achieve \(O(\log T)\) regret vs \(O(T)\) for fixed exploration — exploration must decay intelligently.</li>
 <li>Policy gradients differentiate expected return via log-derivative trick; baselines/advantage reduce variance; PPO clips updates for stability — the recipe behind RLHF.</li>
 </ol>
 <p>Notice what the derivation buys you as a PM. It tells you which quantities are estimated from data, which are chosen by you (thresholds, costs, hyperparameters, label definitions), and which are assumptions you are silently making about the world. In model reviews, separate those three buckets explicitly: arguments about data are settled with diagnostics, arguments about choices are settled with costs and strategy, and arguments about assumptions are settled with experiments or monitoring. Conflating them is how teams talk past each other for weeks.</p>
@@ -605,12 +605,12 @@
 <p><strong>Product implication.</strong> Choose horizon matching decision cadence; if reward arrives quarterly, RL will not save a weekly roadmap.</p>
 <p><strong>Watch out.</strong> Discount factor chosen by default, silently encoding strategy nobody approved.</p>
 <h2 id="4-worked-numerical-example">4. Worked numerical example</h2>
-<p>Bandit: two headlines, unknown CTRs. After 100 pulls each: A clicked 12 (12%), B clicked 8 (8%). Total pulls \(t=200\\), UCB constant \(c=1\\).</p>
+<p>Bandit: two headlines, unknown CTRs. After 100 pulls each: A clicked 12 (12%), B clicked 8 (8%). Total pulls \(t=200\), UCB constant \(c=1\).</p>
 <ol>
-<li>Bonus each: \(\\sqrt{\\ln 200/100} = \\sqrt{5.30/100} = 0.230\\). UCB A \(=0.12+0.23=0.35\\); B \(=0.08+0.23=0.31\\). Pull A next — but bonus dominates because \(c=1\\) is large relative to CTR scale; in practice scale \(c\\) to reward range.</li>
-<li>Greedy would pull A forever and never learn if B is actually better for a segment; epsilon-greedy (10% random) wastes 10% of traffic forever, regret linear in \(T\\).</li>
-<li>If true CTRs are A=10%, B=12%: greedy locking onto A loses 2% of clicks indefinitely. UCB's bonus for B grows as \(\\ln t\\) while A's shrinks with pulls, forcing re-exploration until evidence resolves.</li>
-<li>Regret framing: each pull of suboptimal arm costs \(\\Delta=0.02\\) expected clicks; good algorithms keep total regret \(O(\\log T)\\), i.e. exploration cost grows slowly while exploitation dominates.</li>
+<li>Bonus each: \(\sqrt{\ln 200/100} = \sqrt{5.30/100} = 0.230\). UCB A \(=0.12+0.23=0.35\); B \(=0.08+0.23=0.31\). Pull A next — but bonus dominates because \(c=1\) is large relative to CTR scale; in practice scale \(c\) to reward range.</li>
+<li>Greedy would pull A forever and never learn if B is actually better for a segment; epsilon-greedy (10% random) wastes 10% of traffic forever, regret linear in \(T\).</li>
+<li>If true CTRs are A=10%, B=12%: greedy locking onto A loses 2% of clicks indefinitely. UCB's bonus for B grows as \(\ln t\) while A's shrinks with pulls, forcing re-exploration until evidence resolves.</li>
+<li>Regret framing: each pull of suboptimal arm costs \(\Delta=0.02\) expected clicks; good algorithms keep total regret \(O(\log T)\), i.e. exploration cost grows slowly while exploitation dominates.</li>
 </ol>
 <p><strong>Interpretation.</strong> Bandits formalise a universal PM trade-off: information has value, exploration has cost, and optimal exploration decays with evidence. Fixed 50/50 A/B tests and pure greedy personalisation are both special cases — usually suboptimal ones.</p>
 <p>Redo this calculation with the numbers changed by roughly twenty percent in each direction. If your decision flips under small perturbations, the honest output is not a point answer but a sensitivity statement: here is the range over which the decision holds, and here is the measurement that would narrow it. That habit — reporting the stability of a conclusion, not just the conclusion — is what separates expert product judgment from dashboard reading.</p>
@@ -679,19 +679,19 @@ print("pulls", counts, "estimated CTR", (rewards/counts).round(3))
 <p><strong>Problem 1.</strong> Arm A: 30/200 clicks, B: 20/100, t=300, c=1. UCB choice?</p>
 <p><strong>Solution.</strong> A: 0.15+sqrt(ln300/200)=0.15+0.169=0.319. B: 0.20+sqrt(ln300/100)=0.20+0.239=0.439. Pull B (less explored).</p>
 <p><strong>Problem 2.</strong> Return with rewards 10 now, 10 next step, gamma=0.9?</p>
-<p><strong>Solution.</strong> \(10+0.9\times10=19\\).</p>
+<p><strong>Solution.</strong> \(10+0.9\times10=19\).</p>
 <p><strong>Problem 3.</strong> Epsilon-greedy 5% forever: regret growth?</p>
-<p><strong>Solution.</strong> Linear in \(T\\): 5% of pulls random indefinitely, including suboptimal arms. Decaying exploration achieves logarithmic regret.</p>
+<p><strong>Solution.</strong> Linear in \(T\): 5% of pulls random indefinitely, including suboptimal arms. Decaying exploration achieves logarithmic regret.</p>
 <p><strong>Problem 4.</strong> Reward = clicks for news ranking. Hack?</p>
 <p><strong>Solution.</strong> Clickbait, outrage, curiosity gaps. Add dwell/return-visit/satisfaction terms and monitor trust metrics outside reward.</p>
 <p><strong>Problem 5.</strong> Why log propensities?</p>
 <p><strong>Solution.</strong> Off-policy evaluation needs probability logging policy chose each action to reweight rewards; without it, offline policy comparison is biased.</p>
 <h2 id="11-cheat-sheet">11. Cheat sheet</h2>
 <div class='table-wrap'><table><thead><tr><th>Concept</th><th>Rule / formula</th></tr></thead><tbody>
-<tr><td>Return</td><td>\(G_t=\sum \gamma^k R_{t+k+1}\\)</td></tr>
-<tr><td>Bellman</td><td>\(Q^<em>=R+\gamma\max_{a'}Q^</em>(S',a')\\)</td></tr>
-<tr><td>UCB</td><td>Mean + \(c\sqrt{\ln t/N_a}\\)</td></tr>
-<tr><td>Policy gradient</td><td>\(\nabla J=E[\nabla\log\pi \cdot G]\\)</td></tr>
+<tr><td>Return</td><td>\(G_t=\sum \gamma^k R_{t+k+1}\)</td></tr>
+<tr><td>Bellman</td><td>\(Q^*=R+\gamma\max_{a'}Q^*(S',a')\)</td></tr>
+<tr><td>UCB</td><td>Mean + \(c\sqrt{\ln t/N_a}\)</td></tr>
+<tr><td>Policy gradient</td><td>\(\nabla J=E[\nabla\log\pi \cdot G]\)</td></tr>
 <tr><td>Ladder</td><td>Rules→supervised→bandit→RL</td></tr>
 <tr><td>Golden rule</td><td>Reward spec is product spec; red-team it</td></tr>
 </tbody></table></div>

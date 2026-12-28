@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Regression &amp; Forecasting — Complete Deep Dive</span></nav><article><h1 id="regression-forecasting-complete-deep-dive">Regression &amp; Forecasting — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Regression &amp; Forecasting — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,735 words · ~14 min read</div><article><h1 id="regression-forecasting-complete-deep-dive">Regression &amp; Forecasting — Complete Deep Dive</h1>
 <p>Regression predicts quantities: revenue, loss amount, latency, demand, price. Forecasting is regression with time as the organising principle — the future must be predicted from the past without peeking, seasonality and trend dominate, and uncertainty grows with horizon. Both are judged not by point accuracy alone but by decision quality under asymmetric costs: over-forecast inventory and you hold stock; under-forecast and you stock out. This lesson derives least squares and quantile regression, time-series decomposition, forecast evaluation (including why MAPE misleads), prediction intervals, and the PM discipline of baselines, horizons and scenario planning. Linear regression mechanics are derived in lesson 0089a; here the focus is the task framing across model families and time.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -563,16 +563,16 @@
 <div class="math-display">\[\hat{y}=f(x), \qquad \min_f \mathbb{E}[(y-f(x))^2] \Rightarrow f^*(x)=\mathbb{E}[y\mid x]\]</div>
 <p>Squared loss is minimised by conditional mean — derivation: expand expectation, derivative zero at mean. Absolute loss gives conditional median. Loss choice chooses the summary.</p>
 <div class="math-display">\[\rho_\tau(u)=u(\tau-\mathbf{1}[u&lt;0]), \qquad \hat{q}_\tau(x)=\arg\min_q \mathbb{E}[\rho_\tau(y-q)]\]</div>
-<p>Pinball loss for quantile regression: minimiser is conditional \(\tau\\)-quantile. Asymmetric costs (stockout vs overstock) map directly to optimal \(\tau\\) — newsvendor logic.</p>
+<p>Pinball loss for quantile regression: minimiser is conditional \(\tau\)-quantile. Asymmetric costs (stockout vs overstock) map directly to optimal \(\tau\) — newsvendor logic.</p>
 <div class="math-display">\[y_t = T_t + S_t + R_t \qquad \text{or} \qquad y_t = T_t \times S_t \times R_t\]</div>
 <p>Decomposition: trend + seasonality + remainder (additive or multiplicative). STL/Prophet-style models formalise this; deep forecasters learn it implicitly. Diagnose components before modelling.</p>
 <div class="math-display">\[\text{RMSE}=\sqrt{\tfrac{1}{n}\sum e_i^2},\quad \text{MAE}=\tfrac{1}{n}\sum|e_i|,\quad \text{MAPE}=\tfrac{100}{n}\sum\left|\tfrac{e_i}{y_i}\right|\]</div>
 <p>Metric trio with traps: RMSE punishes large errors; MAE robust; MAPE explodes near zero and asymmetrically penalises over-forecasts. Prefer MAE/RMSE in business units, sMAPE/MASE for scale-free comparison.</p>
 <div class="math-display">\[\tau^*=\frac{C_u}{C_u+C_o}\]</div>
-<p>Newsvendor critical fractile: underage cost \(C_u\\) (stockout) vs overage \(C_o\\) (leftover). Forecast the \(\tau^*\\)-quantile, not the mean, when costs are asymmetric.</p>
+<p>Newsvendor critical fractile: underage cost \(C_u\) (stockout) vs overage \(C_o\) (leftover). Forecast the \(\tau^*\)-quantile, not the mean, when costs are asymmetric.</p>
 <h3 id="derivation-step-by-step-reasoning">Derivation / step-by-step reasoning</h3>
 <ol>
-<li>Mean optimality: \(E[(y-c)^2]\\) derivative \(-2E[y-c]=0\\Rightarrow c=E[y]\\); conditional version gives regression function.</li>
+<li>Mean optimality: \(E[(y-c)^2]\) derivative \(-2E[y-c]=0\Rightarrow c=E[y]\); conditional version gives regression function.</li>
 <li>Median/quantile optimality via subgradients of absolute/pinball loss; hence quantile regression needs no distributional assumption.</li>
 <li>Time-series validation: rolling-origin evaluation — train on past, test on next horizon, roll forward. Random splits leak future into training and flatter scores.</li>
 <li>Interval calibration: nominal 80% intervals should contain ~80% of outcomes, by horizon and segment; conformal prediction gives distribution-free coverage guarantees under exchangeability (careful with time dependence).</li>
@@ -605,12 +605,12 @@
 <p><strong>Product implication.</strong> Label forecasts 'if nothing changes' vs scenario forecasts under planned actions.</p>
 <p><strong>Watch out.</strong> Using trend forecast to evaluate the promotion that breaks the trend.</p>
 <h2 id="4-worked-numerical-example">4. Worked numerical example</h2>
-<p>Weekly demand forecast: actuals \([100,120,110,130]\\), forecasts \([95,125,105,120]\\). Stockout cost USD 9/unit, overstock cost USD 1/unit.</p>
+<p>Weekly demand forecast: actuals \([100,120,110,130]\), forecasts \([95,125,105,120]\). Stockout cost USD 9/unit, overstock cost USD 1/unit.</p>
 <ol>
-<li>Errors \(e=y-\\hat{y}=[5,-5,5,10]\\). MAE \(=(5+5+5+10)/4=6.25\\). RMSE \(=\\sqrt{(25+25+25+100)/4}=\\sqrt{43.75}=6.61\\). Bias \(=(5-5+5+10)/4=+3.75\\) (systematic under-forecast).</li>
-<li>MAPE \(=\\frac{100}{4}(5/100+5/120+5/110+10/130)=\\frac{100}{4}(0.050+0.042+0.045+0.077)=5.35\\%\\).</li>
-<li>Critical fractile \(\\tau^*=9/(9+1)=0.90\\): stock to 90th percentile of demand distribution, well above mean forecast. If demand ~ Normal(mean 120, sd 15), \(q_{0.9}\\approx120+1.28\\times15=139\\).</li>
-<li>Seasonal-naive baseline check: if last-week actuals were \([98,115,108,125]\\), its MAE \(=(2+5+2+5)/4=3.5\\) beats model MAE 6.25 — model destroys value; fix or discard.</li>
+<li>Errors \(e=y-\hat{y}=[5,-5,5,10]\). MAE \(=(5+5+5+10)/4=6.25\). RMSE \(=\sqrt{(25+25+25+100)/4}=\sqrt{43.75}=6.61\). Bias \(=(5-5+5+10)/4=+3.75\) (systematic under-forecast).</li>
+<li>MAPE \(=\frac{100}{4}(5/100+5/120+5/110+10/130)=\frac{100}{4}(0.050+0.042+0.045+0.077)=5.35\%\).</li>
+<li>Critical fractile \(\tau^*=9/(9+1)=0.90\): stock to 90th percentile of demand distribution, well above mean forecast. If demand ~ Normal(mean 120, sd 15), \(q_{0.9}\approx120+1.28\times15=139\).</li>
+<li>Seasonal-naive baseline check: if last-week actuals were \([98,115,108,125]\), its MAE \(=(2+5+2+5)/4=3.5\) beats model MAE 6.25 — model destroys value; fix or discard.</li>
 </ol>
 <p><strong>Interpretation.</strong> Regression/forecasting quality = error metric in business units + bias + interval coverage + baseline comparison + cost-optimal quantile. Report all five.</p>
 <p>Redo this calculation with the numbers changed by roughly twenty percent in each direction. If your decision flips under small perturbations, the honest output is not a point answer but a sensitivity statement: here is the range over which the decision holds, and here is the measurement that would narrow it. That habit — reporting the stability of a conclusion, not just the conclusion — is what separates expert product judgment from dashboard reading.</p>
@@ -691,7 +691,7 @@ qr = QuantileRegressor(quantile=0.9, alpha=0.1, solver="highs")</code></pre>
 <div class='table-wrap'><table><thead><tr><th>Concept</th><th>Rule / formula</th></tr></thead><tbody>
 <tr><td>Squared loss</td><td>Mean</td></tr>
 <tr><td>Absolute/pinball</td><td>Median/quantile</td></tr>
-<tr><td>Critical fractile</td><td>\(\tau^*=C_u/(C_u+C_o)\\)</td></tr>
+<tr><td>Critical fractile</td><td>\(\tau^*=C_u/(C_u+C_o)\)</td></tr>
 <tr><td>Validation</td><td>Rolling origin, never random</td></tr>
 <tr><td>Baselines</td><td>Naive, seasonal naive; report FVA</td></tr>
 <tr><td>Metrics</td><td>MAE/RMSE + bias + coverage; distrust MAPE</td></tr>

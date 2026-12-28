@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Train / Validation / Test &amp; Cross-Validation — Complete Deep Dive</span></nav><article><h1 id="train-validation-test-cross-validation-complete-deep-dive">Train / Validation / Test &amp; Cross-Validation — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Train / Validation / Test &amp; Cross-Validation — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,887 words · ~14 min read</div><article><h1 id="train-validation-test-cross-validation-complete-deep-dive">Train / Validation / Test &amp; Cross-Validation — Complete Deep Dive</h1>
 <p>Every ML number you will ever be shown depends on how data was split. Training data fits parameters; validation data chooses hyperparameters, thresholds and model family; test data estimates final performance — once, honestly, on data that influenced nothing. Cross-validation rotates these roles to use data efficiently. Get splitting wrong and you get leakage: inflated scores, failed launches, and teams arguing about whose number is real. The split must mimic deployment: future data for forecasting, new users for personalisation, new merchants for fraud, later label windows for credit. This lesson derives why test-set reuse biases estimates, k-fold and nested CV, time/group/purged splits, stratification, and the PM audit questions that expose dishonest evaluation in minutes.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -607,8 +607,8 @@
 <h2 id="4-worked-numerical-example">4. Worked numerical example</h2>
 <p>Churn model: 100,000 users, 5% churn. Team tries 200 configurations on validation set with 1,000 churners; best validation AUC 0.84 vs typical 0.81. Locked test AUC of winner: 0.805.</p>
 <ol>
-<li>Selection bias: max of 200 noisy estimates (SE≈0.01) expected optimism ≈ \(0.01\\times\\sqrt{2\\ln 200}\\approx0.01\\times3.25=0.033\\) — matches observed 0.84 vs true ~0.81.</li>
-<li>Recall estimate uncertainty: with 1,000 positives and recall 0.6, SE \(=\\sqrt{0.6\\times0.4/1000}=0.0155\\), 95% CI ±3 points. Differences under 3 points are noise at this size.</li>
+<li>Selection bias: max of 200 noisy estimates (SE≈0.01) expected optimism ≈ \(0.01\times\sqrt{2\ln 200}\approx0.01\times3.25=0.033\) — matches observed 0.84 vs true ~0.81.</li>
+<li>Recall estimate uncertainty: with 1,000 positives and recall 0.6, SE \(=\sqrt{0.6\times0.4/1000}=0.0155\), 95% CI ±3 points. Differences under 3 points are noise at this size.</li>
 <li>Random split gave AUC 0.87; user-group split 0.82; time split (train Jan–Jun, test Jul–Sep) 0.80. Deployment resembles time+new-user: honest estimate ≈0.79–0.80, not 0.87.</li>
 <li>Decision: report test 0.805 with CI, choose simpler model within noise of winner, invest in features/labels rather than 200-configuration search.</li>
 </ol>

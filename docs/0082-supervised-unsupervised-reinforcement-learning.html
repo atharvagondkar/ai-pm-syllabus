@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Supervised, Unsupervised &amp; Reinforcement Learning — Overview &amp; Map</span></nav><article><h1 id="supervised-unsupervised-reinforcement-learning-overview-map">Supervised, Unsupervised &amp; Reinforcement Learning — Overview &amp; Map</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Supervised, Unsupervised &amp; Reinforcement Learning — Overview &amp; Map</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 1,863 words · ~9 min read</div><article><h1 id="supervised-unsupervised-reinforcement-learning-overview-map">Supervised, Unsupervised &amp; Reinforcement Learning — Overview &amp; Map</h1>
 <p>Three learning paradigms, three feedback types: labelled examples, unlabelled structure, rewards from actions. Each now has a dedicated deep-dive page with derivations, worked numbers, code, failure modes, PM decisions, interview answers and practice solutions. Start here for the map, then study each page to mastery.</p>
 <h2 id="the-map">The map</h2>
 <div class='table-wrap'><table><thead><tr><th>Sub-topic</th><th>Dedicated page</th><th>One-line essence</th></tr></thead><tbody>
@@ -551,15 +551,81 @@
 <tr><td>Unsupervised &amp; Self-Supervised</td><td><a href="0082b-unsupervised-and-self-supervised-learning.html">Unsupervised &amp; Self-Supervised</a></td><td>Clusters, PCA, contrastive/masked pretraining</td></tr>
 <tr><td>Reinforcement Learning &amp; Bandits</td><td><a href="0082c-reinforcement-learning-and-bandits.html">Reinforcement Learning &amp; Bandits</a></td><td>Rewards, explore–exploit, Bellman, RLHF</td></tr>
 </tbody></table></div>
+<h2 id="definitions-what-feedback-defines-each-paradigm">Definitions: what feedback defines each paradigm?</h2>
+<p><strong>Supervised learning</strong> learns a mapping from inputs \(x\) to a target \(y\) using labelled examples \((x_i, y_i)\). The label is the definition of the task: "fraud within 30 days", "will churn next month", "merchant category is groceries". Change the label definition and you have changed the product, even if the model architecture is identical. Outputs are typically a class probability, a continuous value, or a ranking score.</p>
+<p><strong>Unsupervised learning</strong> finds structure in unlabelled inputs \(x_i\) alone: groups (clustering), low-dimensional structure (PCA, embeddings), density, or anomalies. There is no ground-truth target, so "correct" is defined by a chosen objective — compact clusters, preserved variance, high likelihood — and ultimately by whether the structure is useful downstream. <strong>Self-supervised learning</strong> is its modern descendant: labels are manufactured from the data itself, for example predicting masked words, the next token, or whether two augmented views of an image match.</p>
+<p><strong>Reinforcement learning (RL)</strong> learns a policy for choosing actions \(a\) in states \(s\) to maximise cumulative reward \(r\) over time. Feedback is evaluative, not instructive: the system is told how good an outcome was, not what the correct action would have been. Actions also change future states, so today's decision shapes tomorrow's data. <strong>Multi-armed bandits</strong> are the simpler special case — one-step decisions, no evolving state — and are usually the right first step in a product.</p>
+<h2 id="intuition-three-kinds-of-teacher">Intuition: three kinds of teacher</h2>
+<p>Think of three teachers. The supervised teacher shows worked examples with answers: "these 10,000 transactions were fraud, these were not — learn the pattern." Learning is fast and measurable, but someone must pay for answers, and answers arrive late, noisily, or biased by past policy. The unsupervised teacher hands over a warehouse of unlabelled material and says "find the natural groupings": cheap and abundant, but the groupings found may reflect logging artefacts rather than anything a customer cares about. The RL teacher only scores outcomes: "that offer sequence earned ₹400, that one earned ₹0." It can optimise what you truly care about, including long-term effects, but it must explore — deliberately trying actions that may be worse — and exploration in a payments product has real cost and risk.</p>
+<h2 id="formal-theory">Formal theory</h2>
+<h3 id="supervised-empirical-risk-minimisation">Supervised: empirical risk minimisation</h3>
+<p>Given data \(\mathcal{D} = \{(x_i, y_i)\}_{i=1}^{n}\) drawn from a distribution \(P(x, y)\), we choose parameters \(\theta\) to minimise expected loss (risk), approximated by the empirical average plus regularisation:</p>
+<div class="math-display">\[\hat{\theta} = \arg\min_{\theta} \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}(f_\theta(x_i), y_i) + \lambda \Omega(\theta)\]</div>
+<p>For binary classification with predicted probability \(p = f_\theta(x)\), cross-entropy \(\mathcal{L} = -[y \log p + (1-y)\log(1-p)]\) rewards calibrated probabilities, not just correct rankings. Generalisation depends on the gap between training and future data: if \(P\) shifts, or labels encode yesterday's policy, minimising this objective faithfully optimises the wrong thing.</p>
+<h3 id="unsupervised-structure-objectives">Unsupervised: structure objectives</h3>
+<p>Clustering (k-means) minimises within-cluster squared distance to centroids \(\mu_k\):</p>
+<div class="math-display">\[\min_{\{C_k\}, \mu_k} \sum_{k=1}^{K} \sum_{x_i \in C_k} \|x_i - \mu_k\|^2\]</div>
+<p>PCA finds directions \(w\) of maximum variance, \(\max_w w^\top \Sigma w\) subject to \(\|w\| = 1\), where \(\Sigma\) is the covariance matrix. Density models maximise likelihood \(\sum_i \log p_\theta(x_i)\). Self-supervised contrastive learning pulls representations \(z_i, z_i^{+}\) of two views of the same item together and pushes other items apart, as in the InfoNCE objective:</p>
+<div class="math-display">\[\mathcal{L}_i = -\log \frac{\exp(\mathrm{sim}(z_i, z_i^{+})/\tau)}{\sum_{j} \exp(\mathrm{sim}(z_i, z_j)/\tau)}\]</div>
+<h3 id="reinforcement-learning-maximising-return">Reinforcement learning: maximising return</h3>
+<p>An agent follows policy \(\pi(a \mid s)\) in a Markov decision process. It maximises expected discounted return \(G_t = \sum_{k=0}^{\infty} \gamma^k r_{t+k+1}\), where discount \(\gamma \in [0, 1)\) weights near-term reward. The value of a state satisfies the Bellman equation:</p>
+<div class="math-display">\[V^\pi(s) = \sum_a \pi(a \mid s) \sum_{s', r} P(s', r \mid s, a)\left[r + \gamma V^\pi(s')\right]\]</div>
+<p>Bandits drop the state transition: each arm \(a\) has unknown mean reward \(\mu_a\), and algorithms such as UCB pick \(\arg\max_a \left[\hat{\mu}_a + c\sqrt{\frac{\ln t}{N_a(t)}}\right]\), explicitly balancing the estimated value against uncertainty \(N_a(t)\). That exploration bonus is the formal heart of explore–exploit.</p>
+<h2 id="worked-example-hypothetical-choosing-feedback-for-a-fintech-offers-product">Worked example (hypothetical): choosing feedback for a fintech offers product</h2>
+<p><em>All numbers in this section are hypothetical and illustrative.</em></p>
+<p>A payments app wants to show one of 4 cashback offers to 100,000 users per day. Baseline conversion is 2.0% and each conversion contributes ₹150 margin, so baseline daily margin is \(100{,}000 \times 0.02 \times 150 = ₹300{,}000\).</p>
+<p><strong>Supervised framing.</strong> Train a model predicting conversion probability per offer from historical logs. Problem: history only shows the offer each user was actually shown, chosen by an old rules engine that gave the best offer to already-engaged users. The model learns "engaged users convert", not "this offer causes conversion" — selection bias, because counterfactual labels do not exist.</p>
+<p><strong>Unsupervised framing.</strong> Cluster users by spending patterns into, say, 12 segments, then hand-assign offers per segment. Cheap and interpretable, but clusters describe similarity, not offer responsiveness; two users in one segment may respond oppositely to the same offer.</p>
+<p><strong>Bandit framing.</strong> Randomly explore offers for a small traffic slice, then exploit. Suppose true conversion rates are 2.0%, 2.2%, 1.8% and 2.6%. Always showing the best gives \(100{,}000 \times 0.026 \times 150 = ₹390{,}000\) per day, a ₹90,000 daily gain over baseline. If exploration costs an average 0.3 percentage points of conversion on 5% of traffic for 14 days, the exploration cost is \(100{,}000 \times 0.05 \times 0.003 \times 150 \times 14 = ₹31{,}500\) — repaid in under a day of the ₹90,000 gain once learned. The arithmetic shows why bandits suit this decision: feedback (conversion) is fast, actions are reversible, and exploration cost is bounded and quantifiable. Full RL would only be justified if today's offer materially changed long-term state — for example, training users to wait for cashback, eroding margin over months — which would need evidence, a longer reward horizon, and guardrails.</p>
+<h2 id="comparison">Comparison</h2>
+<div class='table-wrap'><table><thead><tr><th>Dimension</th><th>Supervised</th><th>Unsupervised / self-supervised</th><th>Bandits / RL</th></tr></thead><tbody>
+<tr><td>Feedback</td><td>Label per example</td><td>None, or manufactured from data</td><td>Reward per action</td></tr>
+<tr><td>Objective</td><td>Minimise prediction loss</td><td>Compactness, variance, likelihood, representation quality</td><td>Maximise cumulative reward</td></tr>
+<tr><td>Data cost</td><td>Labelling, delay, label bias</td><td>Cheap, abundant raw data</td><td>Exploration cost, safety risk</td></tr>
+<tr><td>Evaluation</td><td>Held-out loss, calibration, AUC</td><td>Downstream task lift, stability</td><td>Online reward, regret, A/B vs policy</td></tr>
+<tr><td>Typical product use</td><td>Fraud, churn, credit, categorisation</td><td>Segments, embeddings, search, pretraining</td><td>Offers, ranking tweaks, pricing, dialogue</td></tr>
+<tr><td>Key risk</td><td>Label/policy bias, leakage, drift</td><td>Meaningless or unstable structure</td><td>Reward hacking, unsafe exploration</td></tr>
+</tbody></table></div>
 <h2 id="how-to-choose-and-sequence">How to choose and sequence</h2>
 <p>Choose by feedback available: labels exist → supervised; structure discovery/representations → unsupervised/self-supervised; sequential decisions with rewards → bandits first, full RL only with evidence. Most products combine all three: self-supervised representations, supervised heads, bandit exploration.</p>
+<p>A common production stack makes this concrete. A foundation model pretrained self-supervised on text or transactions produces embeddings. A supervised head on those embeddings predicts fraud or churn, trained on labelled outcomes with calibrated probabilities and a cost-based threshold. A bandit layer then decides, for borderline cases, which intervention to show — step-up authentication, a nudge, or nothing — learning from realised outcomes while respecting risk caps. Each layer is evaluated differently, and confusing their metrics (celebrating cluster purity when fraud loss is unchanged, or offline AUC when the bandit is losing money) is a classic PM error.</p>
+<h2 id="failure-modes">Failure modes</h2>
+<ul>
+<li><strong>Label bias and leakage (supervised).</strong> Labels generated by past rules teach the model to imitate those rules; features recorded after the outcome (chargeback flags, agent notes) inflate offline scores and collapse in production.</li>
+<li><strong>Feedback loops.</strong> A fraud model blocks a segment, so no labels are ever observed for it, so it stays blocked. Selective labels require exploration or reject inference, handled carefully.</li>
+<li><strong>Pretty but useless clusters (unsupervised).</strong> Segments that are stable and well-separated yet predict nothing about behaviour or value; or clusters driven by missing-value patterns and app version rather than customers.</li>
+<li><strong>Reward hacking (RL/bandits).</strong> Optimising clicks produces clickbait; optimising short-term conversion trains discount-seeking. The reward function is a product specification — misspecify it and optimisation succeeds at the wrong goal.</li>
+<li><strong>Unsafe or unlogged exploration.</strong> Exploring on high-value or vulnerable users, or failing to log the probability with which each action was chosen, makes results unmeasurable and indefensible.</li>
+<li><strong>Offline–online mismatch.</strong> Supervised models evaluated on logged data cannot tell you the value of a new policy; that needs counterfactual methods or an online experiment.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>1. When would you not use supervised learning even if labels exist?</strong></p>
+<p>When labels are biased by past policy, arrive too late, or define a proxy rather than the real decision — for example, predicting clicks when the goal is long-term retention. Then consider bandits, causal methods, or redefining the label, and validate online.</p>
+<p><strong>2. How do you evaluate unsupervised learning with no ground truth?</strong></p>
+<p>By downstream utility and stability: does segmentation improve campaign lift, do embeddings improve retrieval or supervised AUC, are clusters stable across time windows and seeds? Internal metrics like silhouette score are diagnostics, not proof of value.</p>
+<p><strong>3. Bandit or full RL for personalised offers?</strong></p>
+<p>Bandit first: the decision is largely one-step, reward is fast, and exploration cost is bounded. Move to RL only with evidence that actions change future state materially, plus a reward design and safety constraints that justify the complexity.</p>
+<p><strong>4. Why does self-supervised pretraining help supervised tasks?</strong></p>
+<p>It learns reusable representations from abundant unlabelled data, so the supervised head needs fewer labels and generalises better. The gain must still be verified on the target task, especially where exact numeric detail matters.</p>
+<p><strong>5. How do the three paradigms combine in one product?</strong></p>
+<p>Self-supervised embeddings as features, a supervised calibrated predictor for the core risk or propensity, and a bandit for choosing among interventions — each with its own metric, guardrails and rollback.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Supervised = labelled examples, minimise loss; watch label definition, leakage, calibration, drift.</li>
+<li>Unsupervised = structure without labels; self-supervised = labels manufactured from data; prove value downstream.</li>
+<li>Bandits = one-step reward, explore–exploit; RL = sequential state and cumulative reward, Bellman optimality.</li>
+<li>Choose by feedback cost, delay, bias and reversibility — not by fashion.</li>
+<li>Combine: representations → supervised head → bandit policy, evaluated separately.</li>
+</ul>
 <h2 id="sources">Sources</h2>
 <ul>
 <li>Hastie et al., Elements of Statistical Learning: <a href="https://hastie.su.domains/ElemStatLearn/">https://hastie.su.domains/ElemStatLearn/</a></li>
 <li>Sutton &amp; Barto, Reinforcement Learning: <a href="http://incompleteideas.net/book/the-book-2nd.html">http://incompleteideas.net/book/the-book-2nd.html</a></li>
+<li>Chen et al., SimCLR (self-supervised contrastive learning): <a href="https://arxiv.org/abs/2002.05709">https://arxiv.org/abs/2002.05709</a></li>
+<li>Murphy, Probabilistic Machine Learning: <a href="https://probml.github.io/pml-book/">https://probml.github.io/pml-book/</a></li>
 </ul></article><nav class='pager'><a href='0081-ai-vs-ml-vs-deep-learning-vs-genai.html'>&larr; AI vs ML vs Deep Learning vs GenAI — Complete Deep Dive</a><a class='next' href='0082a-supervised-learning.html'>Supervised Learning — Complete Deep Dive &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#the-map'>The map</a><a class='toc-2' href='#how-to-choose-and-sequence'>How to choose and sequence</a><a class='toc-2' href='#sources'>Sources</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#the-map'>The map</a><a class='toc-2' href='#definitions-what-feedback-defines-each-paradigm'>Definitions: what feedback defines each paradigm?</a><a class='toc-2' href='#intuition-three-kinds-of-teacher'>Intuition: three kinds of teacher</a><a class='toc-2' href='#formal-theory'>Formal theory</a><a class='toc-3' href='#supervised-empirical-risk-minimisation'>Supervised: empirical risk minimisation</a><a class='toc-3' href='#unsupervised-structure-objectives'>Unsupervised: structure objectives</a><a class='toc-3' href='#reinforcement-learning-maximising-return'>Reinforcement learning: maximising return</a><a class='toc-2' href='#worked-example-hypothetical-choosing-feedback-for-a-fintech-offers-product'>Worked example (hypothetical): choosing feedback for a fintech offers product</a><a class='toc-2' href='#comparison'>Comparison</a><a class='toc-2' href='#how-to-choose-and-sequence'>How to choose and sequence</a><a class='toc-2' href='#failure-modes'>Failure modes</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#sources'>Sources</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

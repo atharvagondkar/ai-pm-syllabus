@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>AI vs ML vs Deep Learning vs GenAI — Complete Deep Dive</span></nav><article><h1 id="ai-vs-ml-vs-deep-learning-vs-genai-complete-deep-dive">AI vs ML vs Deep Learning vs GenAI — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>AI vs ML vs Deep Learning vs GenAI — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 2,563 words · ~13 min read</div><article><h1 id="ai-vs-ml-vs-deep-learning-vs-genai-complete-deep-dive">AI vs ML vs Deep Learning vs GenAI — Complete Deep Dive</h1>
 <p>Artificial intelligence is the umbrella: any system that perceives, reasons, decides or acts in ways we would call intelligent if a human did them. Machine learning is the subset that improves behaviour from data rather than from hand-written rules. Deep learning is the subset of ML built on multi-layer neural networks that learn their own representations. Generative AI is defined not by architecture but by output: systems that produce new content — text, images, audio, code, actions — by modelling a distribution and sampling or decoding from it. These four labels answer four different questions, and confusing them is the root of most bad vendor claims, bad roadmaps and bad interview answers. A fraud rule engine is AI but not ML. A gradient-boosted credit model is ML but not deep learning. A BERT classifier is deep learning but not generative. A diffusion image model is both deep and generative. An LLM agent is generative, deep, ML and AI at once. Precision here is not pedantry: each layer implies different data needs, failure modes, evaluation methods, costs and regulatory exposure.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -563,7 +563,7 @@
 <div class="math-display">\[\text{AI} \supset \text{ML} \supset \text{Deep Learning}, \qquad \text{GenAI} \cap \text{DL} \neq \emptyset,\ \text{GenAI} \not\subset \text{DL}\]</div>
 <p>Set relations first: the first three nest; GenAI overlaps. Any claim of the form 'we use AI, not ML' or 'GenAI replaces ML' should be translated into this picture before it is believed.</p>
 <div class="math-display">\[\hat{y} = f_\theta(x), \qquad \theta^* = \arg\min_\theta \frac{1}{n}\sum_{i=1}^{n} \mathcal{L}(f_\theta(x_i), y_i) + \lambda \Omega(\theta)\]</div>
-<p>The ML contract: a parametrised function \(f_\theta\\), a loss \(\mathcal{L}\\) measuring error on examples, and regularisation \(\Omega\\) expressing prior preference. Rules-based AI has no \(\theta^*\\) estimated from data; deep learning is the case where \(f_\theta\\) is a deep composition; GenAI changes the target from predicting \(y\\) given \(x\\) to modelling \(p(x)\\) or \(p(y \mid x)\\) richly enough to sample new \(y\\).</p>
+<p>The ML contract: a parametrised function \(f_\theta\), a loss \(\mathcal{L}\) measuring error on examples, and regularisation \(\Omega\) expressing prior preference. Rules-based AI has no \(\theta^*\) estimated from data; deep learning is the case where \(f_\theta\) is a deep composition; GenAI changes the target from predicting \(y\) given \(x\) to modelling \(p(x)\) or \(p(y \mid x)\) richly enough to sample new \(y\).</p>
 <div class="math-display">\[p_\theta(x_1,\dots,x_T) = \prod_{t=1}^{T} p_\theta(x_t \mid x_{&lt;t})\]</div>
 <p>Autoregressive generation factorises a sequence into next-token conditionals. This one equation explains LLM fluency, hallucination (sampling a plausible continuation, not retrieving a fact), temperature, and why generation cost scales with output length.</p>
 <div class="math-display">\[\text{Total cost} \approx C_{\text{data}} + C_{\text{train}} + N_{\text{queries}} \cdot c_{\text{infer}} + C_{\text{eval+ops}}\]</div>
@@ -584,7 +584,7 @@
 <p><strong>Product implication.</strong> Use rules for hard constraints, compliance boundaries and guardrails around ML, even inside GenAI products. A hybrid is usually the correct architecture, not a compromise.</p>
 <p><strong>Watch out.</strong> Rule sprawl: hundreds of interacting rules nobody fully understands, silently overriding the model. Version, test and expire rules like code.</p>
 <h3 id="machine-learning">Machine learning</h3>
-<p>ML estimates \(f_\theta\\) from examples. Its power is capturing patterns too complex to hand-specify; its price is dependence on data representativeness. Every ML claim is implicitly 'on data like the training data, under conditions like the training conditions'. Distribution shift, leakage and label definition errors are therefore first-class product risks, not engineering footnotes.</p>
+<p>ML estimates \(f_\theta\) from examples. Its power is capturing patterns too complex to hand-specify; its price is dependence on data representativeness. Every ML claim is implicitly 'on data like the training data, under conditions like the training conditions'. Distribution shift, leakage and label definition errors are therefore first-class product risks, not engineering footnotes.</p>
 <p><strong>Product implication.</strong> Budget for data and evaluation before model choice. The model is often the cheapest part; labels, pipelines and monitoring dominate lifetime cost.</p>
 <p><strong>Watch out.</strong> Treating offline accuracy as product value. A model can improve AUC and still lose money if the decision threshold, workflow or user trust is wrong.</p>
 <h3 id="deep-learning">Deep learning</h3>
@@ -596,7 +596,7 @@
 <p><strong>Product implication.</strong> Design for verification: citations, previews, undo, approval gates. Fluency is not evidence; make checking cheaper than trusting blindly.</p>
 <p><strong>Watch out.</strong> Hallucination presented with confidence, plus prompt-injection and data-leakage surfaces that discriminative models never had.</p>
 <h3 id="discriminative-vs-generative-the-technical-axis">Discriminative vs generative (the technical axis)</h3>
-<p>Discriminative models learn \(p(y\mid x)\\) or a boundary; generative models learn \(p(x,y)\\) or \(p(x)\\). Logistic regression is discriminative; naive Bayes and LLMs are generative in this technical sense. The distinction predicts data efficiency, calibration behaviour and what the model can do with unlabelled data.</p>
+<p>Discriminative models learn \(p(y\mid x)\) or a boundary; generative models learn \(p(x,y)\) or \(p(x)\). Logistic regression is discriminative; naive Bayes and LLMs are generative in this technical sense. The distinction predicts data efficiency, calibration behaviour and what the model can do with unlabelled data.</p>
 <p><strong>Product implication.</strong> When labelled data is scarce but unlabelled data is abundant, generative/pretraining approaches have a structural advantage worth pricing.</p>
 <p><strong>Watch out.</strong> Using 'generative' loosely in vendor discussions. Pin down: generates what, conditioned on what, evaluated how?</p>
 <h3 id="foundation-models-and-platforms">Foundation models and platforms</h3>
@@ -692,11 +692,11 @@ for f in features:
 <h2 id="11-cheat-sheet">11. Cheat sheet</h2>
 <div class='table-wrap'><table><thead><tr><th>Concept</th><th>Rule / formula</th></tr></thead><tbody>
 <tr><td>AI</td><td>Umbrella: perception, reasoning, decision, action</td></tr>
-<tr><td>ML</td><td>\(\theta^*\\) fit from examples by minimising loss</td></tr>
+<tr><td>ML</td><td>\(\theta^*\) fit from examples by minimising loss</td></tr>
 <tr><td>Deep learning</td><td>ML with learned multi-layer representations</td></tr>
 <tr><td>GenAI</td><td>Samples new content from learned distribution</td></tr>
-<tr><td>Discriminative</td><td>Models \(p(y\mid x)\\) / boundary</td></tr>
-<tr><td>Generative</td><td>Models \(p(x)\\) or \(p(x,y)\\); can sample</td></tr>
+<tr><td>Discriminative</td><td>Models \(p(y\mid x)\) / boundary</td></tr>
+<tr><td>Generative</td><td>Models \(p(x)\) or \(p(x,y)\); can sample</td></tr>
 <tr><td>Cost identity</td><td>Data + train + queries×infer + eval/ops</td></tr>
 <tr><td>Golden rule</td><td>Simplest layer that meets bar; hybridise deliberately</td></tr>
 </tbody></table></div>

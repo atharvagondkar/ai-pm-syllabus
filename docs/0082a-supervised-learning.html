@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,11 +543,11 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Supervised Learning — Complete Deep Dive</span></nav><article><h1 id="supervised-learning-complete-deep-dive">Supervised Learning — Complete Deep Dive</h1>
-<p>Supervised learning is learning a mapping from inputs to known outputs: given examples \((x_i, y_i)\\), fit \(f\\) so \(f(x)\\) predicts \(y\\) for new \(x\\). Classification predicts categories, regression predicts numbers, ranking predicts order — but the contract is identical: labels define the task, loss defines 'good', and held-out data defines whether you actually learned anything. Almost every money-making ML system in fintech — fraud, credit, churn, propensity, document extraction with known fields — is supervised. Its superpower is measurability; its Achilles heel is that you get exactly what your labels measure, including their biases, delays and blind spots. This lesson derives the objective, the generalisation problem, and the product discipline around labels, splits and thresholds.</p>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Supervised Learning — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 3,324 words · ~17 min read</div><article><h1 id="supervised-learning-complete-deep-dive">Supervised Learning — Complete Deep Dive</h1>
+<p>Supervised learning is learning a mapping from inputs to known outputs: given examples \((x_i, y_i)\), fit \(f\) so \(f(x)\) predicts \(y\) for new \(x\). Classification predicts categories, regression predicts numbers, ranking predicts order — but the contract is identical: labels define the task, loss defines 'good', and held-out data defines whether you actually learned anything. Almost every money-making ML system in fintech — fraud, credit, churn, propensity, document extraction with known fields — is supervised. Its superpower is measurability; its Achilles heel is that you get exactly what your labels measure, including their biases, delays and blind spots. This lesson derives the objective, the generalisation problem, and the product discipline around labels, splits and thresholds.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
-<p>Imagine teaching with an answer key. The model studies worked examples, is tested on unseen questions, and must generalise rather than memorise. Two failure extremes: memorising the textbook (overfitting) and learning only 'the answer is usually C' (underfitting). Everything in supervised learning — regularisation, validation, early stopping, feature design — is machinery for landing between them. The PM translation: your label definition is your product definition. 'Fraud' meaning confirmed chargebacks within 90 days is a different product from 'fraud' meaning analyst suspicion, and no algorithm can rescue a misdefined \(y\\).</p>
+<p>Imagine teaching with an answer key. The model studies worked examples, is tested on unseen questions, and must generalise rather than memorise. Two failure extremes: memorising the textbook (overfitting) and learning only 'the answer is usually C' (underfitting). Everything in supervised learning — regularisation, validation, early stopping, feature design — is machinery for landing between them. The PM translation: your label definition is your product definition. 'Fraud' meaning confirmed chargebacks within 90 days is a different product from 'fraud' meaning analyst suspicion, and no algorithm can rescue a misdefined \(y\).</p>
 <svg viewBox="0 0 640 170" width="100%" height="auto" role="img" aria-label="Flow diagram: Labelled examples to Fit f(x) to y to Validate honestly to Decide with threshold" style="max-width:640px;display:block;margin:1rem auto;color:inherit">
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="currentColor"/></marker></defs>
 <rect x="20" y="45" width="130" height="70" rx="10" fill="none" stroke="currentColor" stroke-width="1.6"/><text x="85" y="70" text-anchor="middle" fill="currentColor" font-size="13"><tspan x="85" dy="0">Labelled</tspan><tspan x="85" dy="16">examples</tspan></text>
@@ -561,9 +561,9 @@
 <p><em>Figure 1: The working flow for supervised learning — Labelled examples → Fit f(x) to y → Validate honestly → Decide with threshold. Keep this chain in mind: most production failures are a break in one link, not a mysterious property of the model.</em></p>
 <h2 id="2-formal-core-and-derivations">2. Formal core and derivations</h2>
 <div class="math-display">\[\mathcal{D} = \{(x_i, y_i)\}_{i=1}^{n}, \qquad \hat{f} = \arg\min_{f \in \mathcal{F}} \frac{1}{n}\sum_i \mathcal{L}(f(x_i), y_i) + \lambda\Omega(f)\]</div>
-<p>Empirical risk minimisation: minimise average loss on training data plus a complexity penalty. \(\mathcal{F}\\) is the model family (linear, trees, networks); choosing it is choosing what patterns are learnable at all.</p>
+<p>Empirical risk minimisation: minimise average loss on training data plus a complexity penalty. \(\mathcal{F}\) is the model family (linear, trees, networks); choosing it is choosing what patterns are learnable at all.</p>
 <div class="math-display">\[R(f) = \mathbb{E}_{(x,y)\sim P}[\mathcal{L}(f(x), y)], \qquad \hat{R}(f) = \frac{1}{n}\sum_i \mathcal{L}(f(x_i),y_i)\]</div>
-<p>True risk \(R\\) is expected loss under the real distribution \(P\\); empirical risk \(\hat{R}\\) is its sample estimate. Generalisation is the gap between them, and it grows with model capacity relative to data.</p>
+<p>True risk \(R\) is expected loss under the real distribution \(P\); empirical risk \(\hat{R}\) is its sample estimate. Generalisation is the gap between them, and it grows with model capacity relative to data.</p>
 <div class="math-display">\[\mathbb{E}[(y-\hat{f}(x))^2] = \text{Bias}^2 + \text{Variance} + \sigma^2_{\text{noise}}\]</div>
 <p>Bias–variance decomposition for squared loss: systematic error from wrong assumptions, sensitivity to the particular training sample, and irreducible noise. Every modelling choice trades bias against variance.</p>
 <div class="math-display">\[P(y=1\mid x) = \sigma(w^\top x + b), \qquad \mathcal{L} = -[y\log p + (1-y)\log(1-p)]\]</div>
@@ -572,11 +572,11 @@
 <p>Threshold from costs: act when expected benefit exceeds expected cost. The model outputs probability; the business chooses the threshold. Conflating the two is a category error.</p>
 <h3 id="derivation-step-by-step-reasoning">Derivation / step-by-step reasoning</h3>
 <ol>
-<li>Assume examples drawn i.i.d. from \(P\\); we want low true risk but can only compute empirical risk.</li>
-<li>Minimising empirical risk alone overfits as capacity grows, so add regularisation or constrain \(\mathcal{F}\\) — equivalent to a prior favouring simpler explanations.</li>
+<li>Assume examples drawn i.i.d. from \(P\); we want low true risk but can only compute empirical risk.</li>
+<li>Minimising empirical risk alone overfits as capacity grows, so add regularisation or constrain \(\mathcal{F}\) — equivalent to a prior favouring simpler explanations.</li>
 <li>Estimate true risk honestly with data the model never saw: validation for choices, test for final reporting, time/group splits when production has time/group structure.</li>
-<li>For classification, separate scoring (estimating \(p\\)) from deciding (thresholding by costs); evaluate both: ranking/calibration for the score, business outcome for the decision.</li>
-<li>Monitor after launch because \(P\\) drifts: the derivation's i.i.d. assumption is a loan production eventually calls in.</li>
+<li>For classification, separate scoring (estimating \(p\)) from deciding (thresholding by costs); evaluate both: ranking/calibration for the score, business outcome for the decision.</li>
+<li>Monitor after launch because \(P\) drifts: the derivation's i.i.d. assumption is a loan production eventually calls in.</li>
 </ol>
 <p>Notice what the derivation buys you as a PM. It tells you which quantities are estimated from data, which are chosen by you (thresholds, costs, hyperparameters, label definitions), and which are assumptions you are silently making about the world. In model reviews, separate those three buckets explicitly: arguments about data are settled with diagnostics, arguments about choices are settled with costs and strategy, and arguments about assumptions are settled with experiments or monitoring. Conflating them is how teams talk past each other for weeks.</p>
 <h2 id="3-mechanism-in-depth">3. Mechanism in depth</h2>
@@ -585,7 +585,7 @@
 <p><strong>Product implication.</strong> Write the label spec like a PRD: definition, window, source of truth, known biases, owner. Review it with risk/ops who generate the labels.</p>
 <p><strong>Watch out.</strong> Proxy labels: optimising clicks when you wanted purchases, analyst flags when you wanted confirmed fraud. The model faithfully learns the proxy, including its politics.</p>
 <h3 id="features-and-representation">Features and representation</h3>
-<p>Features \(x\\) are what the model may know at decision time. Good features encode domain structure (velocity counts, ratios, recency); leakage features encode the future (refund status predicting a label defined by refunds). Representation learning (embeddings, deep nets) automates feature construction for raw data but not for business logic.</p>
+<p>Features \(x\) are what the model may know at decision time. Good features encode domain structure (velocity counts, ratios, recency); leakage features encode the future (refund status predicting a label defined by refunds). Representation learning (embeddings, deep nets) automates feature construction for raw data but not for business logic.</p>
 <p><strong>Product implication.</strong> Demand a feature list with timestamps and availability-at-decision proof. Leakage audits are PM work, not just engineering hygiene.</p>
 <p><strong>Watch out.</strong> Training-serving skew: feature computed differently offline vs online. Same name, different meaning, silent performance collapse.</p>
 <h3 id="loss-functions-encode-values">Loss functions encode values</h3>
@@ -593,7 +593,7 @@
 <p><strong>Product implication.</strong> Ask 'what does this loss assume about error costs?' and check alignment with business asymmetry before tuning anything.</p>
 <p><strong>Watch out.</strong> Optimising accuracy on imbalanced data: predicting 'never fraud' scores 99.9% and catches nothing.</p>
 <h3 id="capacity-regularisation-data-size">Capacity, regularisation, data size</h3>
-<p>More capacity fits training data better and generalises worse past a point; regularisation, early stopping, ensembling and more data push the point outward. Learning curves (performance vs \(n\\)) tell you whether to buy data, features or model complexity.</p>
+<p>More capacity fits training data better and generalises worse past a point; regularisation, early stopping, ensembling and more data push the point outward. Learning curves (performance vs \(n\)) tell you whether to buy data, features or model complexity.</p>
 <p><strong>Product implication.</strong> Fund the binding constraint: if the learning curve is still rising steeply, data/labelling beats architecture search.</p>
 <p><strong>Watch out.</strong> Comparing models on training performance, or tuning on the test set until it becomes training data in effect.</p>
 <h3 id="class-imbalance">Class imbalance</h3>
@@ -611,10 +611,10 @@
 <h2 id="4-worked-numerical-example">4. Worked numerical example</h2>
 <p>Fraud model: 1,000,000 transactions, base rate 0.1% (1,000 fraud). At chosen threshold: catches 800 fraud (TP), misses 200 (FN), flags 4,000 good transactions (FP). Average fraud loss prevented USD 200; review cost per flag USD 5; friction cost per false flag USD 2.</p>
 <ol>
-<li>Precision \(= 800/(800+4000) = 16.7\%\\). Recall \(= 800/1000 = 80\%\\). Accuracy \(= (800+995{,}000)/1{,}000{,}000 = 99.58\%\\) — impressive and useless.</li>
-<li>Benefit: \(800 \times USD 200 = USD 160{,}000\\). Costs: reviews \(4{,}800 \times USD 5 = USD 24{,}000\\); friction \(4{,}000 \\times USD 2 = USD 8{,}000\\). Net \(= USD 128{,}000\\) per period before model ops.</li>
-<li>Threshold check via costs: act if \(p &gt; C/(B+C)\\) with \(B=200\\), \(C\\approx7\\) → \(p &gt; 3.4\%\\). Flagging low-probability cases is rational because fraud is expensive relative to review.</li>
-<li>If base rate halves to 0.05% with same TPR/FPR: TP=400, FP≈4,000, precision falls to 9.1%, net \(=80{,}000-20{,}000-8{,}000=USD 52{,}000\\). Same model, different economics — prevalence is a product variable.</li>
+<li>Precision \(= 800/(800+4000) = 16.7\%\). Recall \(= 800/1000 = 80\%\). Accuracy \(= (800+995{,}000)/1{,}000{,}000 = 99.58\%\) — impressive and useless.</li>
+<li>Benefit: \(800 \times USD 200 = USD 160{,}000\). Costs: reviews \(4{,}800 \times USD 5 = USD 24{,}000\); friction \(4{,}000 \times USD 2 = USD 8{,}000\). Net \(= USD 128{,}000\) per period before model ops.</li>
+<li>Threshold check via costs: act if \(p &gt; C/(B+C)\) with \(B=200\), \(C\approx7\) → \(p &gt; 3.4\%\). Flagging low-probability cases is rational because fraud is expensive relative to review.</li>
+<li>If base rate halves to 0.05% with same TPR/FPR: TP=400, FP≈4,000, precision falls to 9.1%, net \(=80{,}000-20{,}000-8{,}000=USD 52{,}000\). Same model, different economics — prevalence is a product variable.</li>
 </ol>
 <p><strong>Interpretation.</strong> Supervised learning success is a joint property of model, threshold, base rate and costs. Report all four together; any subset misleads.</p>
 <p>Redo this calculation with the numbers changed by roughly twenty percent in each direction. If your decision flips under small perturbations, the honest output is not a point answer but a sensitivity statement: here is the range over which the decision holds, and here is the measurement that would narrow it. That habit — reporting the stability of a conclusion, not just the conclusion — is what separates expert product judgment from dashboard reading.</p>
@@ -645,7 +645,7 @@ for thr in [0.03, 0.1, 0.3, 0.5]:
 <tr><td>Loss</td><td>MSE / MAE / cross-entropy / asymmetric</td><td>Which errors hurt most</td><td>Do loss weights match money costs?</td></tr>
 <tr><td>Split</td><td>Random / time / group</td><td>Flattering vs honest estimate</td><td>What deployment question are we mimicking?</td></tr>
 <tr><td>Threshold</td><td>Fixed 0.5 / cost-derived / capacity-derived</td><td>Precision vs recall vs queue size</td><td>Who staffs the false positives?</td></tr>
-<tr><td>Labels</td><td>Confirmed / proxy / weak</td><td>Purity vs volume vs delay</td><td>What exactly does \(y\\) mean?</td></tr>
+<tr><td>Labels</td><td>Confirmed / proxy / weak</td><td>Purity vs volume vs delay</td><td>What exactly does \(y\) mean?</td></tr>
 </tbody></table></div>
 <p>Supervised learning is a chain: label definition → features available at decision time → loss aligned to costs → honest split → calibrated score → cost-derived threshold → monitored deployment. Optimising any link while ignoring the others produces models that demo well and disappoint in production.</p>
 <h3 id="diagnostics-checklist">Diagnostics checklist</h3>
@@ -683,7 +683,7 @@ for thr in [0.03, 0.1, 0.3, 0.5]:
 <p><strong>Problem 1.</strong> TP=90, FP=30, FN=10, TN=870. Precision, recall, accuracy?</p>
 <p><strong>Solution.</strong> Precision 90/120=75%. Recall 90/100=90%. Accuracy 960/1000=96%.</p>
 <p><strong>Problem 2.</strong> Benefit of acting USD 50, cost of false action USD 10. Optimal threshold?</p>
-<p><strong>Solution.</strong> \(p &gt; 10/(50+10)=16.7\%\\).</p>
+<p><strong>Solution.</strong> \(p &gt; 10/(50+10)=16.7\%\).</p>
 <p><strong>Problem 3.</strong> Training AUC 0.99, validation 0.78. Diagnosis and remedies?</p>
 <p><strong>Solution.</strong> Overfitting or leakage. Check leakage first; then regularise, simplify, add data, early stop, ensemble.</p>
 <p><strong>Problem 4.</strong> Why does resampling break calibration?</p>
@@ -694,8 +694,8 @@ for thr in [0.03, 0.1, 0.3, 0.5]:
 <div class='table-wrap'><table><thead><tr><th>Concept</th><th>Rule / formula</th></tr></thead><tbody>
 <tr><td>Objective</td><td>Empirical risk + regularisation</td></tr>
 <tr><td>Generalisation</td><td>True risk minus empirical risk</td></tr>
-<tr><td>Bias–variance</td><td>\(\text{Bias}^2+\text{Variance}+\text{noise}\\)</td></tr>
-<tr><td>Threshold</td><td>Act if \(p&gt;C/(B+C)\\)</td></tr>
+<tr><td>Bias–variance</td><td>\(\text{Bias}^2+\text{Variance}+\text{noise}\)</td></tr>
+<tr><td>Threshold</td><td>Act if \(p&gt;C/(B+C)\)</td></tr>
 <tr><td>Imbalance</td><td>PR metrics, cost threshold, calibration check</td></tr>
 <tr><td>Split rule</td><td>Mimic deployment: time/group when relevant</td></tr>
 <tr><td>Golden rule</td><td>Labels define the task; loss defines values</td></tr>

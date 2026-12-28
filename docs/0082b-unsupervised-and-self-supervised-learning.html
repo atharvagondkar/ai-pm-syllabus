@@ -6,7 +6,7 @@
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'\\[',right:'\\]',display:true},{left:'\\(',right:'\\)',display:false}],throwOnError:false})"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -543,7 +543,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Unsupervised &amp; Self-Supervised Learning — Complete Deep Dive</span></nav><article><h1 id="unsupervised-self-supervised-learning-complete-deep-dive">Unsupervised &amp; Self-Supervised Learning — Complete Deep Dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI Product Management (core to frontier) &rsaquo; <span>Unsupervised &amp; Self-Supervised Learning — Complete Deep Dive</span></nav><div class='page-meta'>TRACK B — AI Product Management (core to frontier) · 3,008 words · ~15 min read</div><article><h1 id="unsupervised-self-supervised-learning-complete-deep-dive">Unsupervised &amp; Self-Supervised Learning — Complete Deep Dive</h1>
 <p>Unsupervised learning finds structure without labels: clusters, components, anomalies, densities. Self-supervised learning manufactures labels from the data itself — predict the masked word, the next token, the rotated image, the other view of the same photo — and in doing so created modern foundation models. For a PM, these methods matter wherever labels are expensive, delayed or undefined: segmenting users, detecting novel fraud, compressing documents into embeddings, pretraining on your own corpus. Their shared trap is evaluation: with no ground truth, 'the clusters look nice' is not evidence. This lesson derives the core objectives (k-means, PCA, mixture models, contrastive and masked prediction), works the numbers, and shows how to validate structure by downstream value rather than aesthetics.</p>
 <p>This lesson is written to expert depth for an AI product manager: intuition first, then the formal core with derivations in KaTeX, a fully worked numerical example, runnable-style code, comparisons, failure modes, product decisions, interview questions with model answers, practice problems with solutions, and a cheat sheet. Read it actively — recompute every number, and for each formula ask what decision it changes, what assumption it hides, and what breaks when that assumption fails in production data.</p>
 <h2 id="1-intuition-and-mental-model">1. Intuition and mental model</h2>
@@ -561,19 +561,19 @@
 <p><em>Figure 1: The working flow for unsupervised and self-supervised learning — Unlabelled data → Find structure → Represent / cluster → Validate downstream. Keep this chain in mind: most production failures are a break in one link, not a mysterious property of the model.</em></p>
 <h2 id="2-formal-core-and-derivations">2. Formal core and derivations</h2>
 <div class="math-display">\[\min_{\{\mu_k\},\,c_i} \sum_{i=1}^{n} \|x_i - \mu_{c_i}\|^2\]</div>
-<p>k-means objective: assign each point to a cluster centre \(\mu_k\\), minimise within-cluster squared distance. Alternating assignment and mean-update decreases the objective monotonically but can land in local optima — hence multiple restarts (k-means++ seeding).</p>
+<p>k-means objective: assign each point to a cluster centre \(\mu_k\), minimise within-cluster squared distance. Alternating assignment and mean-update decreases the objective monotonically but can land in local optima — hence multiple restarts (k-means++ seeding).</p>
 <div class="math-display">\[\max_{w:\|w\|=1} \mathrm{Var}(Xw) = w^\top \Sigma w \;\Rightarrow\; \Sigma w = \lambda w\]</div>
-<p>PCA: the direction of maximum variance is the top eigenvector of covariance \(\Sigma\\); eigenvalue \(\lambda\\) is variance explained. Derivation via Lagrange multipliers. PCA is optimal linear compression in squared-error sense — and blind to class relevance.</p>
+<p>PCA: the direction of maximum variance is the top eigenvector of covariance \(\Sigma\); eigenvalue \(\lambda\) is variance explained. Derivation via Lagrange multipliers. PCA is optimal linear compression in squared-error sense — and blind to class relevance.</p>
 <div class="math-display">\[p(x) = \sum_{k=1}^{K} \pi_k \, \mathcal{N}(x \mid \mu_k, \Sigma_k), \qquad \sum_k \pi_k = 1\]</div>
 <p>Gaussian mixture: soft clustering with probabilities. EM alternates responsibilities (E-step) and parameter updates (M-step), increasing likelihood each iteration. Soft assignments suit overlapping segments better than hard k-means labels.</p>
 <div class="math-display">\[\mathcal{L}_{\text{InfoNCE}} = -\log \frac{\exp(\mathrm{sim}(z_i, z_i^+)/\tau)}{\sum_j \exp(\mathrm{sim}(z_i, z_j)/\tau)}\]</div>
-<p>Contrastive learning: pull positive pairs together, push negatives apart, temperature \(\tau\\) controls sharpness. This objective built modern image/text embeddings (SimCLR, CLIP).</p>
+<p>Contrastive learning: pull positive pairs together, push negatives apart, temperature \(\tau\) controls sharpness. This objective built modern image/text embeddings (SimCLR, CLIP).</p>
 <div class="math-display">\[\mathcal{L}_{\text{masked}} = -\sum_{t \in \mathcal{M}} \log p_\theta(x_t \mid x_{\setminus \mathcal{M}})\]</div>
 <p>Masked prediction (BERT-style): reconstruct hidden tokens from context. Next-token prediction is the causal cousin. Both turn unlabelled corpora into supervision at scale.</p>
 <h3 id="derivation-step-by-step-reasoning">Derivation / step-by-step reasoning</h3>
 <ol>
 <li>k-means: fix centres, optimal assignment is nearest centre; fix assignments, optimal centre is the mean (set gradient of squared distance to zero). Alternate until convergence.</li>
-<li>PCA: maximise \(w^\\top\\Sigma w\\) subject to \(\\|w\\|=1\\); Lagrange condition gives eigenvector equation; sort by eigenvalue for components.</li>
+<li>PCA: maximise \(w^\top\Sigma w\) subject to \(\\|w\\|=1\); Lagrange condition gives eigenvector equation; sort by eigenvalue for components.</li>
 <li>Mixtures: likelihood is intractable to maximise directly due to latent assignments; EM lower-bounds it and monotonically improves it.</li>
 <li>Contrastive: InfoNCE lower-bounds mutual information between views; minimising it maximises shared information while discarding view-specific noise.</li>
 <li>Evaluation derivation: no labels means no accuracy; validate by stability (bootstrap clusters), held-out likelihood, or downstream task lift — in increasing order of persuasiveness.</li>
@@ -581,9 +581,9 @@
 <p>Notice what the derivation buys you as a PM. It tells you which quantities are estimated from data, which are chosen by you (thresholds, costs, hyperparameters, label definitions), and which are assumptions you are silently making about the world. In model reviews, separate those three buckets explicitly: arguments about data are settled with diagnostics, arguments about choices are settled with costs and strategy, and arguments about assumptions are settled with experiments or monitoring. Conflating them is how teams talk past each other for weeks.</p>
 <h2 id="3-mechanism-in-depth">3. Mechanism in depth</h2>
 <h3 id="clustering-k-means-hierarchical-dbscan">Clustering (k-means, hierarchical, DBSCAN)</h3>
-<p>K-means assumes spherical, similar-sized clusters and needs \(K\\) chosen; hierarchical clustering shows nested structure; DBSCAN finds density shapes and labels noise as outliers. Scaling features changes clusters entirely — distance is a modelling choice, not a fact.</p>
+<p>K-means assumes spherical, similar-sized clusters and needs \(K\) chosen; hierarchical clustering shows nested structure; DBSCAN finds density shapes and labels noise as outliers. Scaling features changes clusters entirely — distance is a modelling choice, not a fact.</p>
 <p><strong>Product implication.</strong> Use clusters for hypothesis generation and operations (segment playbooks), then A/B test segment-specific treatment. A segment that changes no decision is decoration.</p>
-<p><strong>Watch out.</strong> Reifying clusters: naming them ('power users') and forgetting boundaries are artefacts of scaling and \(K\\). Report stability and overlap.</p>
+<p><strong>Watch out.</strong> Reifying clusters: naming them ('power users') and forgetting boundaries are artefacts of scaling and \(K\). Report stability and overlap.</p>
 <h3 id="dimensionality-reduction-pca-umap-autoencoders">Dimensionality reduction (PCA, UMAP, autoencoders)</h3>
 <p>PCA is linear, interpretable, variance-based. UMAP/t-SNE preserve local neighbourhoods for visualisation but distort global distances — gaps and cluster sizes in t-SNE plots are not quantitative. Autoencoders learn nonlinear compression; reconstruction error doubles as anomaly score.</p>
 <p><strong>Product implication.</strong> Use PCA for compression/denoising with variance-explained reporting; UMAP for exploration only, never as evidence of segment separation.</p>
@@ -603,14 +603,14 @@
 <h3 id="choosing-k-and-validating-structure">Choosing K and validating structure</h3>
 <p>Elbow, silhouette, BIC, gap statistic — all heuristics. The decisive test is downstream: do clusters predict churn, respond differently to treatment, or compress operations? Stability under bootstrap/resampling separates structure from noise.</p>
 <p><strong>Product implication.</strong> Pre-register the downstream decision clusters must improve, and the metric, before clustering.</p>
-<p><strong>Watch out.</strong> Tuning \(K\\) until clusters match the org chart, then calling it discovery.</p>
+<p><strong>Watch out.</strong> Tuning \(K\) until clusters match the org chart, then calling it discovery.</p>
 <h2 id="4-worked-numerical-example">4. Worked numerical example</h2>
-<p>K-means by hand: points \((0,0),(0,2),(8,8),(10,8)\\), \(K=2\\), initial centres \(\mu_1=(0,0)\\), \(\mu_2=(10,8)\\).</p>
+<p>K-means by hand: points \((0,0),(0,2),(8,8),(10,8)\), \(K=2\), initial centres \(\mu_1=(0,0)\), \(\mu_2=(10,8)\).</p>
 <ol>
-<li>Assign: \((0,0)\\to\\mu_1\\) (d=0), \((0,2)\\to\\mu_1\\) (d=2 vs 11.7), \((8,8)\\to\\mu_2\\) (d=2), \((10,8)\\to\\mu_2\\) (d=0).</li>
-<li>Update: \(\mu_1=(0,1)\\), \(\mu_2=(9,8)\\). Objective \(=1+1+1+1=4\\).</li>
-<li>Reassign: no point switches; converged. Within-cluster SSE fell from initial \(0+4+4+0=8\\) to \(4\\).</li>
-<li>PCA check: if covariance eigenvalues are \(\\lambda_1=9, \\lambda_2=1\\), PC1 explains \(9/10=90\\%\\) of variance; compressing 2D→1D keeps 90% of variance but may discard the discriminative direction entirely.</li>
+<li>Assign: \((0,0)\to\mu_1\) (d=0), \((0,2)\to\mu_1\) (d=2 vs 11.7), \((8,8)\to\mu_2\) (d=2), \((10,8)\to\mu_2\) (d=0).</li>
+<li>Update: \(\mu_1=(0,1)\), \(\mu_2=(9,8)\). Objective \(=1+1+1+1=4\).</li>
+<li>Reassign: no point switches; converged. Within-cluster SSE fell from initial \(0+4+4+0=8\) to \(4\).</li>
+<li>PCA check: if covariance eigenvalues are \(\lambda_1=9, \lambda_2=1\), PC1 explains \(9/10=90\%\) of variance; compressing 2D→1D keeps 90% of variance but may discard the discriminative direction entirely.</li>
 </ol>
 <p><strong>Interpretation.</strong> Both methods optimise exactly what their objective says — compactness, variance — which may or may not be business structure. State the objective in the product review and defend its alignment.</p>
 <p>Redo this calculation with the numbers changed by roughly twenty percent in each direction. If your decision flips under small perturbations, the honest output is not a point answer but a sensitivity statement: here is the range over which the decision holds, and here is the measurement that would narrow it. That habit — reporting the stability of a conclusion, not just the conclusion — is what separates expert product judgment from dashboard reading.</p>
@@ -630,7 +630,7 @@ print("variance explained:", pca.explained_variance_ratio_.round(3))
 # Validate downstream: do clusters differ on a held-out outcome?</code></pre>
 <ul>
 <li>StandardScaler before k-means: unscaled features with large units dominate distance. Document the scaling as a product decision.</li>
-<li>Silhouette and inertia guide \(K\\); downstream lift decides. Always check cluster stability across seeds and bootstraps.</li>
+<li>Silhouette and inertia guide \(K\); downstream lift decides. Always check cluster stability across seeds and bootstraps.</li>
 <li>For embeddings, contrastive/masked pretraining replaces manual features — evaluate by retrieval/downstream tasks, not loss alone.</li>
 </ul>
 <p>Treat the code as a specification, not a demo. Every line encodes a decision a PM should be able to defend: what data is allowed in, what is held out, what metric is computed, and what would be logged in production so the same calculation can be repeated after launch. If a prototype cannot be re-run on next month's data with the same semantics, it is not evidence yet — it is an anecdote with syntax.</p>
@@ -665,13 +665,13 @@ print("variance explained:", pca.explained_variance_ratio_.round(3))
 <p>Roll out in stages that generate evidence: shadow mode (score without acting, compare against current policy), canary (small traffic share, guardrails watched), then gradual ramp with pre-committed rollback triggers. At each stage, compare realised outcomes against the offline estimate and explain the gap before proceeding — the gap is where leakage, shift, workflow friction and user adaptation reveal themselves. Budget for the unglamorous assets that make this possible: decision logging with model version and inputs, label pipelines with maturity tracking, dashboards sliced by segment, and an owner for weekly quality review. Products fail less from weak algorithms than from missing feedback infrastructure, and that infrastructure is a PM deliverable as much as an engineering one.</p>
 <h2 id="9-interview-questions-with-model-answers">9. Interview questions with model answers</h2>
 <p><strong>Q1. How do you choose K?</strong></p>
-<p>Heuristics (elbow, silhouette, BIC) narrow candidates; downstream value and stability decide. If no \(K\\) changes a decision, clustering is not earning its keep.</p>
+<p>Heuristics (elbow, silhouette, BIC) narrow candidates; downstream value and stability decide. If no \(K\) changes a decision, clustering is not earning its keep.</p>
 <p><strong>Q2. PCA vs feature selection?</strong></p>
 <p>PCA creates new uncorrelated components maximising variance, losing interpretability; selection keeps original features. Choose PCA for compression/denoising, selection for explanation/regulation.</p>
 <p><strong>Q3. Why does self-supervised learning work?</strong></p>
 <p>Pretext tasks (mask, contrast, predict next) force learning of structure — syntax, semantics, invariances — that transfers. Scale of unlabelled data substitutes for labels.</p>
 <p><strong>Q4. Clusters look great but churn prediction doesn't improve. Ship segments?</strong></p>
-<p>No — structure without downstream consequence is decoration. Investigate whether features, scaling or \(K\\) are wrong, or whether segments need treatment-response validation via experiment.</p>
+<p>No — structure without downstream consequence is decoration. Investigate whether features, scaling or \(K\) are wrong, or whether segments need treatment-response validation via experiment.</p>
 <p><strong>Q5. Unsupervised anomaly vs supervised fraud model?</strong></p>
 <p>Supervised catches known patterns precisely; anomaly catches novel patterns noisily. Layer them: supervised for precision, anomaly for discovery, feedback converts discoveries into labels.</p>
 <h2 id="10-practice-problems-with-solutions">10. Practice problems with solutions</h2>
@@ -680,7 +680,7 @@ print("variance explained:", pca.explained_variance_ratio_.round(3))
 <p><strong>Problem 2.</strong> Eigenvalues 16,4,1,1. Variance explained by top 2 PCs?</p>
 <p><strong>Solution.</strong> (16+4)/22=90.9%.</p>
 <p><strong>Problem 3.</strong> Silhouette near 0 means?</p>
-<p><strong>Solution.</strong> Points are as close to neighbouring clusters as their own — weak/no structure at this \(K\\) or scaling.</p>
+<p><strong>Solution.</strong> Points are as close to neighbouring clusters as their own — weak/no structure at this \(K\) or scaling.</p>
 <p><strong>Problem 4.</strong> Why can PCA hurt classification?</p>
 <p><strong>Solution.</strong> Low-variance directions can be the discriminative ones; variance is not relevance. Supervised reduction (LDA) or keeping components by downstream validation helps.</p>
 <p><strong>Problem 5.</strong> Pseudo-labelling risk and mitigation?</p>
