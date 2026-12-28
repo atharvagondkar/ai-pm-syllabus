@@ -33,3 +33,8 @@ Start here for the architecture behind every LLM — Q/K/V derivation, scaled do
 - Hypothetical numbers are labelled as teaching data.
 - Interview questions are tagged reported vs practice-style; practice items carry no company attribution and nothing here is leaked.
 - Lesson and case pages are topic-specific study material with definitions, worked examples/calculations, diagrams, comparisons, traps and follow-up answers. Current vendor/protocol claims cite primary sources where included; re-verify fast-changing names, limits and pricing before relying on them.
+
+<!-- creators-directory-link -->
+## LinkedIn creators directory
+
+Creators worth following for interview prep and study, with profile and representative-post links: [LinkedIn creators directory](creators-directory.html)
