@@ -7,7 +7,7 @@ order: 0
 
 AI Product Manager syllabus: product sense, ML/LLM fluency, evals, agents, strategy and forward-deployed PM — topic-by-topic lessons.
 
-**574 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**576 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Featured: How Transformers Work
 
@@ -110,3 +110,11 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- mcp-2027-bumped -->
+
+## New — ontology pillars (Dec 2026)
+
+- [Certified terms and competency questions: collapsing synonyms (sales/turnover/income) into one owned definition agents may use — and refusing when no certified term matches](0501-certified-terms-and-competency-questions-collapsing-synonyms-sales-turnover-income-into-on.html)
+- [Ontology change governance as a product: deprecate-never-delete, versioned releases, notifying agents and consumers, and breaking-change policy](0502-ontology-change-governance-as-a-product-deprecate-never-delete-versioned-releases-notifyin.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- ontology-pillars-bumped -->
