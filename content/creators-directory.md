@@ -9,7 +9,7 @@ LinkedIn creators worth following for interview preparation and study, researche
 
 > Honesty notes: profile links are given only where the exact profile URL appeared in a source; otherwise only the verified post link is shown and no profile URL was guessed from a post slug. `reported` means the author claims a question was asked — that claim is the author's, not independently verified. `curated` is the author's own list/framework; `practice` is a mock or worked example. Company attributions are author claims. Dates are search-index labels from 2026-12-28 unless a publish date was shown. Questions are paraphrased, not copied; nothing here is leaked material, and no creator is affiliated with this site.
 
-**164 creators** in this directory (AI PM: 56, PM: 34, FDPM / FDE: 29; a creator can appear in more than one category).
+**169 creators** in this directory (AI PM: 56, PM: 34, FDPM / FDE: 34; a creator can appear in more than one category).
 
 ## Seed authors first
 
@@ -413,3 +413,24 @@ Added 2026-12-29 from the ontology-pillars sweep (seed author Anurag Karuparti, 
 
 - **tc-antony (slug-derived)** — Semantic layer vs ontology vs context layer distinction for enterprise AI. Slug-derived name only — display name not verified in dossier; snippet mixes multiple posts/comments, verify on open before quoting. Author claims unverified.
   [Semantic layer vs ontology vs context layer (slug-derived author)](https://www.linkedin.com/posts/tc-antony-94a65b126_one-of-the-biggest-challenges-in-enterprise-activity-7488829194366255104-eF8Q) · AI PM · study · study; slug-derived name, labelled
+
+## Dec 2026 agent-engineer-course creators (5 new)
+
+Added 2026-12-29 from the agent-engineer-course sweep (seed author Hossein Hashemi, 2026-12-28, https://lnkd.in/p/dBBcBPmF; exact seed wording unverified). Attribution note: *Agent Engineer* is Addy Osmani's personal free open-source (Apache-2.0) 19-lesson course on a Google ADK/Vertex stack (addyosmani.com/agents, github.com/addyosmani/agent-engineer, created 2026-03-19). The author is now a Member of Technical Staff at Anthropic working on Claude Code (ex-Google Cloud AI director) — it is **not an Anthropic course**, and ADK is Google's. The FDE / business-value angle in seed posts is the poster's framing, not the course's: the course targets software engineers building and shipping agents and has no customer-discovery, pilot, adoption or value module. Do not confuse it with Osmani's separate *agent-skills* pack (the other "19"). Seed post exact wording is unverified in public search. Profile URLs are shown only where verified in a source; for these new creators no profile URL was verified, so only verified post links are given and no profile URL was guessed from a post slug. Author claims are unverified; questions derived from these sources are practice-style, not claimed as asked anywhere.
+
+- **Hossein Hashemi** (seed author) — Seed author: Agent Engineer course share with FDE/business-value framing; LangChain production-grade agents; FDE career framing. Seed post 2026-12-28 via shortlink (exact wording unverified in public search). Correct attribution: course is Addy Osmani's personal open-source Google-ADK course, not Anthropic's; FDE/business-value angle is poster framing — course has no discovery/pilot/adoption module. Other verified posts: LangChain Foundations production-grade framing; FDE week/career framing (claims unverified).
+  [Seed: Agent Engineer course share (2026-12-28, shortlink; wording unverified)](https://lnkd.in/p/dBBcBPmF) · FDPM/FDE · seed · seed author (agent-engineer-course sweep); seed wording unverified, attribution corrected
+  [LangChain Foundations, production-grade framing](https://www.linkedin.com/posts/hossein-ai_for-those-interested-in-production-grade-activity-7407512077524701184-Au8D) · FDPM/FDE · seed · seed author (agent-engineer-course sweep); seed wording unverified, attribution corrected
+  [FDE career framing](https://www.linkedin.com/posts/hossein-ai_fde-forwarddeployedengineering-careergrowth-activity-7537214727958032384-7Jeg) · FDPM/FDE · seed · seed author (agent-engineer-course sweep); seed wording unverified, attribution corrected
+
+- **Hao Hoang** — Anthropic FDE path breakdown: Core/Building/Delivering, partner-only delivery courses. Delivery layer the Osmani course lacks. Path corroborated secondary (partner registration, ~9.5h, not a certification); pay/posting stats in similar posts are LinkedIn-claims, unverified.
+  [Anthropic Forward Deployed Engineer path](https://www.linkedin.com/posts/hoang-van-hao_anthropic-now-has-a-forward-deployed-engineer-activity-7530415124105478144-IggS) · FDPM/FDE · study · study; partner-path claims labelled
+
+- **Shrey Shah** — Anthropic FDE path + 8 free Claude Academy building blocks with links. Post 2026-12-13. Useful free-equivalents route to discovery/pilot/adoption material; verify links/access before teaching.
+  [Anthropic FDE path + free building blocks (2026-12-13)](https://www.linkedin.com/posts/shreyshahh_anthropic-added-a-forward-deployed-engineer-activity-7537667776220508160-31O4) · FDPM/FDE · study · study; verified post
+
+- **Hari Prasad Renganathan** — Self-made 8-week FDE roadmap: engineering, discovery, data, integrations, applied AI/evals, reliability, deployment, pilot/impact. Post 2026-12-19. Self-made roadmap (author framing, not an official curriculum); pilot/impact week is the business-value layer missing from build-only courses.
+  [8-week FDE roadmap (2026-12-19)](https://www.linkedin.com/posts/hariprasad20_forward-deployed-engineer-roadmap-2027-i-activity-7540058930534600706-cTFP) · FDPM/FDE · study · study; self-made roadmap labelled
+
+- **Aiswarya Venkitesh** — 6-stage FDE roadmap: discovery, data/APIs/MCP, rapid prototyping, agentic systems, deployment/security, adoption/scale. Author roadmap framing, unverified as official curriculum; adoption/scale stage complements build-only agent courses.
+  [Forward Deployed Engineer roadmap explained](https://www.linkedin.com/posts/aiswarya-venkitesh_the-forward-deployed-engineer-roadmap-explained-activity-7531768396850348033-phaO) · FDPM/FDE · study · study; author roadmap labelled

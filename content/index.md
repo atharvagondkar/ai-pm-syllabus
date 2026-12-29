@@ -7,7 +7,7 @@ order: 0
 
 AI Product Manager syllabus: product sense, ML/LLM fluency, evals, agents, strategy and forward-deployed PM — topic-by-topic lessons.
 
-**577 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**579 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Featured: How Transformers Work
 
@@ -20,7 +20,7 @@ Start here for the architecture behind every LLM — Q/K/V derivation, scaled do
 - **TRACK C — AI Engineering (builder track: your technical stand-out)** — 3 pages
 - **TRACK D — Fintech Domain and Regional Depth** — 33 pages
 - **TRACK E — Interview and Career Execution** — 39 pages
-- **Latest — Dec 2026 update** — 182 pages
+- **Latest — Dec 2026 update** — 184 pages
 
 ## How to use this
 
@@ -125,3 +125,11 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- rag-latency-bumped -->
+
+## New — Agent Engineer course (Dec 2026)
+
+- [Evaluating agent frameworks as a product decision: ADK vs LangGraph vs OpenAI Agents SDK vs Microsoft Agent Framework — primitives, prototype speed vs production control, exit cost](0504-evaluating-agent-frameworks-as-a-product-decision-adk-vs-langgraph-vs-openai-agents-sdk-vs.html)
+- [MCP vs CLI tools for PMs: when a bash/CLI tool beats an MCP server — token cost, security surface, governance trade-off](0505-mcp-vs-cli-tools-for-pms-when-a-bash-cli-tool-beats-an-mcp-server-token-cost-security-surf.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- agent-engineer-course-bumped -->
