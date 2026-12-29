@@ -7,7 +7,7 @@ order: 0
 
 AI Product Manager syllabus: product sense, ML/LLM fluency, evals, agents, strategy and forward-deployed PM — topic-by-topic lessons.
 
-**567 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**571 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Featured: How Transformers Work
 
@@ -19,7 +19,7 @@ Start here for the architecture behind every LLM — Q/K/V derivation, scaled do
 - **TRACK B — AI Product Management (core to frontier)** — 230 pages
 - **TRACK C — AI Engineering (builder track: your technical stand-out)** — 3 pages
 - **TRACK D — Fintech Domain and Regional Depth** — 33 pages
-- **TRACK E — Interview and Career Execution** — 35 pages
+- **TRACK E — Interview and Career Execution** — 39 pages
 - **Latest — Dec 2026 update** — 178 pages
 
 ## How to use this
@@ -91,3 +91,13 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- dreamdata-b2b-journey-bumped -->
+
+## New — PM to AI PM roadmap (Dec 2026)
+
+- [PM to AI PM transition roadmap: the 18-step, three-tier sequence — prerequisites, order and exit criteria](0497-pm-to-ai-pm-transition-roadmap-the-18-step-three-tier-sequence-prerequisites-order-and-exi.html)
+- [Skill-gap diagnostic for PMs moving into AI: self-assessment rubric, evidence tests, skill anchor and depth calibration](0498-skill-gap-diagnostic-for-pms-moving-into-ai-self-assessment-rubric-evidence-tests-skill-an.html)
+- [Entry points by background for AI PM: what to skip, what to double, and choosing your AI PM type](0499-entry-points-by-background-for-ai-pm-what-to-skip-what-to-double-and-choosing-your-ai-pm-t.html)
+- [Tier-gated proof and transition execution: portfolio artefacts, interview gates, 90-day plan and application funnel](0500-tier-gated-proof-and-transition-execution-portfolio-artefacts-interview-gates-90-day-plan.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- pm-to-ai-roadmap-bumped -->
