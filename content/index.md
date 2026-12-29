@@ -7,7 +7,7 @@ order: 0
 
 AI Product Manager syllabus: product sense, ML/LLM fluency, evals, agents, strategy and forward-deployed PM — topic-by-topic lessons.
 
-**581 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**588 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Featured: How Transformers Work
 
@@ -19,8 +19,8 @@ Start here for the architecture behind every LLM — Q/K/V derivation, scaled do
 - **TRACK B — AI Product Management (core to frontier)** — 230 pages
 - **TRACK C — AI Engineering (builder track: your technical stand-out)** — 3 pages
 - **TRACK D — Fintech Domain and Regional Depth** — 33 pages
-- **TRACK E — Interview and Career Execution** — 35 pages
-- **Latest — Dec 2026 update** — 195 pages
+- **TRACK E — Interview and Career Execution** — 39 pages
+- **Latest — Dec 2026 update** — 198 pages
 
 ## How to use this
 
@@ -147,3 +147,34 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- advanced-rag-hybrid-bumped -->
+
+## New — AI PM 2027 JD analysis (Dec 2026)
+
+- [AI PM JD analysis as a method: sampling postings with denominators, coding must-haves vs wish-list, and stratifying by role family before deciding what to learn](0508-ai-pm-jd-analysis-as-a-method-sampling-postings-with-denominators-coding-must-haves-vs-wish-list-and-stratifyi.html)
+- [Overseas AI PM JD requirements: separating eligibility signals (work rights, location, language, level) from skill signals in a posting, and verifying each before applying](0509-overseas-ai-pm-jd-requirements-separating-eligibility-signals-work-rights-location-language-level-from-skill-s.html)
+- [Python and SQL for AI PMs by segment: a decision guide for when each is a gate, a differentiator, or a distraction — and the honest fluency bar for each](0510-python-and-sql-for-ai-pms-by-segment-a-decision-guide-for-when-each-is-a-gate-a-differentiator-or-a-distractio.html)
+- [The portfolio four questions as a proof rubric: what and why, prototype-and-validate, does it actually work, and does it make economic sense to scale](0511-the-portfolio-four-questions-as-a-proof-rubric-what-and-why-prototype-and-validate-does-it-actually-work-and-d.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- ai-pm-2027-jd-bumped -->
+
+## New — Claude Code guidance: approval fatigue, instruction hygiene, verification loops (Dec 2026)
+
+- [Approval fatigue is measurable: human catch rates, auto-mode classifiers and the autonomy dial as a product decision](0512-approval-fatigue-is-measurable-human-catch-rates-auto-mode-classifiers-and-the-autonomy-dial-as-a-product-deci.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- claude-code-guidance-bumped -->
+
+## New — AI feature marble run (Dec 2026)
+
+- [Whole-task metric tree for AI features: decomposing verified completions into volume, adoption, completion, quality, cost and guardrails](0513-whole-task-metric-tree-for-ai-features-decomposing-verified-completions-into-volume-adoption-completion-qualit.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- ai-feature-marble-run-bumped -->
+
+## New — Agent test cassettes: record/replay (Dec 2026)
+
+- [Deterministic agent tests as a product decision: record/replay cassettes, strict-miss failures, and when green is false confidence](0514-deterministic-agent-tests-as-a-product-decision-record-replay-cassettes-strict-miss-failures-and-when-green-is.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- agent-test-cassettes-bumped -->
