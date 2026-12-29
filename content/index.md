@@ -7,7 +7,7 @@ order: 0
 
 AI Product Manager syllabus: product sense, ML/LLM fluency, evals, agents, strategy and forward-deployed PM — topic-by-topic lessons.
 
-**571 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**574 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Featured: How Transformers Work
 
@@ -20,7 +20,7 @@ Start here for the architecture behind every LLM — Q/K/V derivation, scaled do
 - **TRACK C — AI Engineering (builder track: your technical stand-out)** — 3 pages
 - **TRACK D — Fintech Domain and Regional Depth** — 33 pages
 - **TRACK E — Interview and Career Execution** — 39 pages
-- **Latest — Dec 2026 update** — 178 pages
+- **Latest — Dec 2026 update** — 181 pages
 
 ## How to use this
 
@@ -101,3 +101,12 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- pm-to-ai-roadmap-bumped -->
+
+## New — MCP 2027 (Dec 2026)
+
+- [MCP Events as a product surface: trigger taxonomy, consent, noise budgets and beta risk](0494-mcp-events-as-a-product-surface-trigger-taxonomy-consent-noise-budgets-and-beta-risk.html)
+- [MCP Tasks for PMs: long-lived background work, progress and cancellation UX, and pricing async agents](0495-mcp-tasks-for-pms-long-lived-background-work-progress-and-cancellation-ux-and-pricing-asyn.html)
+- [Multiplayer and multi-surface agents: shared sessions, identity attribution, presence and handoff](0496-multiplayer-and-multi-surface-agents-shared-sessions-identity-attribution-presence-and-han.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- mcp-2027-bumped -->
