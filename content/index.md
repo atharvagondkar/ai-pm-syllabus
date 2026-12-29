@@ -7,7 +7,7 @@ order: 0
 
 AI Product Manager syllabus: product sense, ML/LLM fluency, evals, agents, strategy and forward-deployed PM — topic-by-topic lessons.
 
-**565 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**567 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Featured: How Transformers Work
 
@@ -20,7 +20,7 @@ Start here for the architecture behind every LLM — Q/K/V derivation, scaled do
 - **TRACK C — AI Engineering (builder track: your technical stand-out)** — 3 pages
 - **TRACK D — Fintech Domain and Regional Depth** — 33 pages
 - **TRACK E — Interview and Career Execution** — 35 pages
-- **Latest — Dec 2026 update** — 176 pages
+- **Latest — Dec 2026 update** — 178 pages
 
 ## How to use this
 
@@ -83,3 +83,11 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- agent-whole-system-bumped -->
+
+## New — Dreamdata B2B buyer journey (Dec 2026)
+
+- [B2B buyer journey & buying windows: dark funnel, strategic-priority cycles, shortlist-before-pipeline, pilot timing](0492-b2b-buyer-journey-buying-windows-dark-funnel-strategic-priority-cycles-shortlist-before-pi.html)
+- [LinkedIn ads & thought-leadership attribution without ROAS theatre: multi-touch vs self-reported vs holdouts, account-level lag](0493-linkedin-ads-thought-leadership-attribution-without-roas-theatre-multi-touch-vs-self-repor.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- dreamdata-b2b-journey-bumped -->
