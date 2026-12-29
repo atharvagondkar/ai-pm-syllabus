@@ -9,7 +9,7 @@ LinkedIn creators worth following for interview preparation and study, researche
 
 > Honesty notes: profile links are given only where the exact profile URL appeared in a source; otherwise only the verified post link is shown and no profile URL was guessed from a post slug. `reported` means the author claims a question was asked — that claim is the author's, not independently verified. `curated` is the author's own list/framework; `practice` is a mock or worked example. Company attributions are author claims. Dates are search-index labels from 2026-12-28 unless a publish date was shown. Questions are paraphrased, not copied; nothing here is leaked material, and no creator is affiliated with this site.
 
-**131 creators** in this directory (AI PM: 34, PM: 34, FDPM / FDE: 26; a creator can appear in more than one category).
+**139 creators** in this directory (AI PM: 34, PM: 34, FDPM / FDE: 26; a creator can appear in more than one category).
 
 ## Seed authors first
 
@@ -320,3 +320,24 @@ Added 2026-12-29 from the incident-agent sweep (seed author Khushal Kumar, expla
 
 - **Vijay Shankar** — Atomicwork Atom ITSM-layer incident agent; ticket as system of record, war-room sync, postmortem generation. MTTR 3 hours to 22 minutes for an ANZ e-commerce customer, author-reported; AI triage in under 10 seconds, Slack war room auto-created with dependent owners, ticket and channel synced bidirectionally, AI-written RCA on resolve. Argument: investigation alone is not enough without ITSM governance, change records and audit. 21,750 followers shown on opened page.
   [Representative post: AI SRE meets ITSM: Atomicwork Atom (2026-04-28)](https://www.linkedin.com/posts/vshankar90_ai-sre-itsm-activity-7454854526957670400-08cm) · AI PM · study · study; post opened and verified
+
+## Dec 2026 AI analytics platform creators (8 new)
+
+Added 2026-12-29 from the AI analytics platform sweep (seed author Sajjad M Khan, 2026-12-27). Concepts are paraphrased from public posts; author claims are unverified and vendor/self-reported accuracy figures are directional only. Profile URLs are shown only where verified in a source; otherwise only verified post links are given and no profile URL was guessed from a post slug. Questions derived from these sources are practice-style, not claimed as asked anywhere.
+
+- **Sajjad M Khan** — Seed post (2026-12-27): an AI-powered analytics platform is not LLM + database — governed data foundation, semantic/metrics layer, validated queries, stats/anomaly/forecast with observed-vs-causal discipline, RBAC/row-level/tenant isolation, evidence/definitions/freshness grounding, query + analytical correctness evals, monitoring and human oversight. Author claims unverified.
+  [Seed post: AI analytics platform architecture (2026-12-27)](https://lnkd.in/p/dGPHwT6d) · AI PM / AI Eng / SD / FDE · study; update 2026-12-29
+- **Benoit Perigaud** — dbt Semantic Layer vs text-to-SQL benchmark (2026-04-09): text-to-SQL improves with better models but fails silently; semantic layer scores near-perfect on a small vendor-run question set and fails loudly. Directional only — small sample, vendor-run. Author claims unverified.
+  [Semantic layer vs text-to-SQL benchmark (2026-04-09)](https://www.linkedin.com/posts/benoit-perigaud_in-2023-we-asked-gpt-4-to-answer-the-same-activity-7447951597831090176-NR-V) · AI PM / AI Eng · study; update 2026-12-29
+- **Sagar Rathkanthiwar** — Text-to-SQL cliff synthesis: benchmark gaps between Spider versions, vendor semantic-layer results, and the argument that model choice matters less than whether a semantic layer exists — the model picks metrics/dimensions, the layer compiles joins deterministically. Author claims unverified.
+  [The text-to-SQL cliff](https://www.linkedin.com/posts/sagar-rathkanthiwar-b5537110_text-to-sql-cliff-activity-7501281708994899968-0poq) · AI PM / AI Eng · study; update 2026-12-29
+- **Dr. Peter Scheinsohn** — openFDA ELT with a semantic layer exposed over MCP: staging models as semantic models, reusable measures, agent queries through MCP, and an explicit causal caveat that drug/reaction counts do not imply causation or incidence. Author claims unverified.
+  [Semantic layer + MCP, causal caveat](https://www.linkedin.com/posts/peter-scheinsohn_analyticsengineering-dataengineering-semanticlayer-activity-7495387784027947008-a0_6) · AI Eng / FDE · study; update 2026-12-29
+- **Saqlain Tahir** — Databricks Genie ontology (2026-05-22): Unity Catalog, business semantics/metric views and compound AI in a five-tier stack, so dashboards and agents share the same definitions. Author claims unverified.
+  [Databricks Genie ontology (2026-05-22)](https://www.linkedin.com/pulse/databricks-genie-ontology-saqlain-tahir-0hv8e) · SD / AI PM · study; update 2026-12-29
+- **Kay Iversen** — Two strategies for a trusted semantic layer: build semantics over the warehouse/lakehouse (semantic/metric views, AI-assisted modelling) versus map to a pre-built governed ontology — a build-vs-buy decision frame. Author claims unverified.
+  [Build semantics vs governed ontology](https://www.linkedin.com/posts/kay-iversen-a0ba4a_ai-agents-need-a-trusted-semantic-layer-to-activity-7478442110787047425-IXy-) · AI PM / FDE · study; update 2026-12-29
+- **Narendran Poyyamozhi** — Metric fragmentation across teams (different revenue numbers per function): audit top KPIs, build a governed metric layer before scaling AI access, treat the semantic layer as AI infrastructure. Author claims unverified.
+  [Metric fragmentation and governed KPIs](https://www.linkedin.com/posts/narendranpoyyamozhi_your-ai-analytics-tool-just-told-marketing-activity-7453046271696650240-Y23w) · AI PM · study; update 2026-12-29
+- **Mohan Krishna M.** — Beyond governed data: validity, authority, confidence/staleness, materiality and action limits — what an agent may conclude or do; prompt-only rules are not governance, and removing the analyst removes human judgement unless designed back in. Author claims unverified.
+  [Validity, authority and action limits](https://www.linkedin.com/posts/mohankrishnamannava_semanticlayer-agenticai-aianalytics-activity-7528527776019230721-2abG) · AI PM / SD · study; update 2026-12-29
