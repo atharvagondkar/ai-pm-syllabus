@@ -7,7 +7,7 @@ order: 0
 
 AI Product Manager syllabus: product sense, ML/LLM fluency, evals, agents, strategy and forward-deployed PM — topic-by-topic lessons.
 
-**559 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**561 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Featured: How Transformers Work
 
@@ -20,7 +20,7 @@ Start here for the architecture behind every LLM — Q/K/V derivation, scaled do
 - **TRACK C — AI Engineering (builder track: your technical stand-out)** — 3 pages
 - **TRACK D — Fintech Domain and Regional Depth** — 33 pages
 - **TRACK E — Interview and Career Execution** — 35 pages
-- **Latest — Dec 2026 update** — 173 pages
+- **Latest — Dec 2026 update** — 175 pages
 
 ## How to use this
 
@@ -64,3 +64,11 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- incident-agent-bumped -->
+
+## New — RAG context assembly (Dec 2026)
+
+- [Green retrieval dashboard, failing turn-8 users: context-assembly product metrics and packing policy as a product decision](0486-green-retrieval-dashboard-failing-turn-8-users-context-assembly-product-metrics-and-packin.html)
+- [Reorder-then-trim deletes rank 1: budget-cut interaction and admitted-vs-skipped as a launch gate](0487-reorder-then-trim-deletes-rank-1-budget-cut-interaction-and-admitted-vs-skipped-as-a-launc.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- rag-context-assembly-bumped -->
