@@ -9,7 +9,7 @@ LinkedIn creators worth following for interview preparation and study, researche
 
 > Honesty notes: profile links are given only where the exact profile URL appeared in a source; otherwise only the verified post link is shown and no profile URL was guessed from a post slug. `reported` means the author claims a question was asked — that claim is the author's, not independently verified. `curated` is the author's own list/framework; `practice` is a mock or worked example. Company attributions are author claims. Dates are search-index labels from 2026-12-28 unless a publish date was shown. Questions are paraphrased, not copied; nothing here is leaked material, and no creator is affiliated with this site.
 
-**169 creators** in this directory (AI PM: 56, PM: 34, FDPM / FDE: 34; a creator can appear in more than one category).
+**170 creators** in this directory (AI PM: 57, PM: 34, FDPM / FDE: 34; a creator can appear in more than one category).
 
 ## Seed authors first
 
@@ -434,3 +434,10 @@ Added 2026-12-29 from the agent-engineer-course sweep (seed author Hossein Hashe
 
 - **Aiswarya Venkitesh** — 6-stage FDE roadmap: discovery, data/APIs/MCP, rapid prototyping, agentic systems, deployment/security, adoption/scale. Author roadmap framing, unverified as official curriculum; adoption/scale stage complements build-only agent courses.
   [Forward Deployed Engineer roadmap explained](https://www.linkedin.com/posts/aiswarya-venkitesh_the-forward-deployed-engineer-roadmap-explained-activity-7531768396850348033-phaO) · FDPM/FDE · study · study; author roadmap labelled
+
+## Dec 2026 agent-token-cost creators (1 new)
+
+Added 2026-12-29 from the agent-token-cost sweep (seed author Olivier St-Amand, 2026-12-28, https://lnkd.in/p/dQHnbNnY). Profile URLs are shown only where verified in a source; otherwise only verified post links are given and no profile URL was guessed from a post slug. Slug-derived and handle-only names are labelled. All figures (85% fewer tokens, QA loop 145K to 22K, single-pass -80%, $1.50 to $0.01, tokens -64% but bill +5%) are author-reported, unverified — teach the audit method and eval gate, not the percentages.
+
+- **startify-company (handle-only)** — Counterpoint creator (company handle, not an individual): tokens down 64% but bill up 5% — removed tokens were cheap cache reads and routing shifted work to a larger model; what worked was batching sub-tasks into one call and reusing gathered context (author-reported). Agent-token-cost sweep (2026-12-29): essential counterpoint to token-count optimisation — 20.8M to 7.4M tokens (-64%) yet cost +5%, because removed tokens were cheap cache reads; batching sub-tasks into one call (-39-48%) and reusing gathered context ($0.67 to $0.07 per step) did work. All figures author-reported, unverified. Handle-only company account; no individual identity asserted.
+  [We cut tokens by 64%, the bill went up: cache-read mix and call batching (handle-only; author-reported, unverified)](https://www.linkedin.com/posts/startify-company_we-cut-tokens-by-64-the-bill-went-up-activity-7506607697463758848-5i7E) · AI PM · study · study; handle-only company account, labelled; author-reported figures, unverified

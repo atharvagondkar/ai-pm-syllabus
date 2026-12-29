@@ -7,7 +7,7 @@ order: 0
 
 AI Product Manager syllabus: product sense, ML/LLM fluency, evals, agents, strategy and forward-deployed PM — topic-by-topic lessons.
 
-**579 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**580 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Featured: How Transformers Work
 
@@ -19,8 +19,8 @@ Start here for the architecture behind every LLM — Q/K/V derivation, scaled do
 - **TRACK B — AI Product Management (core to frontier)** — 230 pages
 - **TRACK C — AI Engineering (builder track: your technical stand-out)** — 3 pages
 - **TRACK D — Fintech Domain and Regional Depth** — 33 pages
-- **TRACK E — Interview and Career Execution** — 39 pages
-- **Latest — Dec 2026 update** — 184 pages
+- **TRACK E — Interview and Career Execution** — 35 pages
+- **Latest — Dec 2026 update** — 194 pages
 
 ## How to use this
 
@@ -133,3 +133,10 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- agent-engineer-course-bumped -->
+
+## New — agent token cost / step economics (Dec 2026)
+
+- [Agent step economics for PMs: a tool call costs two model calls — budgeting steps, discovery loops and retry snowballs before you price the feature](0506-agent-step-economics-for-pms-a-tool-call-costs-two-model-calls-budgeting-steps-discovery-l.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- agent-token-cost-bumped -->
