@@ -9,7 +9,7 @@ LinkedIn creators worth following for interview preparation and study, researche
 
 > Honesty notes: profile links are given only where the exact profile URL appeared in a source; otherwise only the verified post link is shown and no profile URL was guessed from a post slug. `reported` means the author claims a question was asked — that claim is the author's, not independently verified. `curated` is the author's own list/framework; `practice` is a mock or worked example. Company attributions are author claims. Dates are search-index labels from 2026-12-28 unless a publish date was shown. Questions are paraphrased, not copied; nothing here is leaked material, and no creator is affiliated with this site.
 
-**130 creators** in this directory (AI PM: 33, PM: 34, FDPM / FDE: 26; a creator can appear in more than one category).
+**131 creators** in this directory (AI PM: 34, PM: 34, FDPM / FDE: 26; a creator can appear in more than one category).
 
 ## Seed authors first
 
@@ -313,3 +313,10 @@ Added 2026-12-29 from the agent-harness-components sweep (seed author Sarveshwar
   [Seed post: Seed post: agent harness components (2026-12-24)](https://lnkd.in/p/dPgjRdrr) · [Profile](https://in.linkedin.com/in/sarveshwaran-rajagopal?trk=public_post-text) · [Representative post: Top 5 AI Agent Frameworks in 2026 (2026-08-26)](https://www.linkedin.com/posts/sarveshwaran-rajagopal_generativeai-aiagents-langgraph-activity-7498252603160604672-LuXU) · AI PM · seed · study; post opened and verified
 - **Orlando Agostinho** — Coding-agent product controls: sandbox vs approval in Codex. Sandbox is not an approval: sandbox sets the boundary (files/network), approval decides when it asks before crossing; workspace-write plus on-request default as described, network as a separate decision, one-off escalation is not leaving network on. 2,319 followers shown on opened page.
   [Representative post: A sandbox is not an approval (2026-09-13)](https://www.linkedin.com/posts/oagostinho_a-sandbox-is-not-an-approval-one-sets-the-activity-7504821309399441408-XKFq) · AI PM · study · study; post opened and verified
+
+## Dec 2026 incident-agent creators (1 new)
+
+Added 2026-12-29 from the incident-agent sweep (seed author Khushal Kumar, explaining Meesho Khoj.AI; primary source is the Meesho engineering blog). Profile URLs are shown only where verified in a source; otherwise only verified post links are given and no profile URL was guessed from a post slug. Follower counts are as shown on opened public pages. Accuracy, MTTR and hours-saved figures are author/vendor-reported and not comparable across systems. Questions derived from these sources are practice-style, not claimed as asked anywhere.
+
+- **Vijay Shankar** — Atomicwork Atom ITSM-layer incident agent; ticket as system of record, war-room sync, postmortem generation. MTTR 3 hours to 22 minutes for an ANZ e-commerce customer, author-reported; AI triage in under 10 seconds, Slack war room auto-created with dependent owners, ticket and channel synced bidirectionally, AI-written RCA on resolve. Argument: investigation alone is not enough without ITSM governance, change records and audit. 21,750 followers shown on opened page.
+  [Representative post: AI SRE meets ITSM: Atomicwork Atom (2026-04-28)](https://www.linkedin.com/posts/vshankar90_ai-sre-itsm-activity-7454854526957670400-08cm) · AI PM · study · study; post opened and verified
