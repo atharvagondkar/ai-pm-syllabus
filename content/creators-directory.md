@@ -9,7 +9,7 @@ LinkedIn creators worth following for interview preparation and study, researche
 
 > Honesty notes: profile links are given only where the exact profile URL appeared in a source; otherwise only the verified post link is shown and no profile URL was guessed from a post slug. `reported` means the author claims a question was asked — that claim is the author's, not independently verified. `curated` is the author's own list/framework; `practice` is a mock or worked example. Company attributions are author claims. Dates are search-index labels from 2026-12-28 unless a publish date was shown. Questions are paraphrased, not copied; nothing here is leaked material, and no creator is affiliated with this site.
 
-**170 creators** in this directory (AI PM: 57, PM: 34, FDPM / FDE: 34; a creator can appear in more than one category).
+**171 creators** in this directory (AI PM: 58, PM: 34, FDPM / FDE: 34; a creator can appear in more than one category).
 
 ## Seed authors first
 
@@ -441,3 +441,10 @@ Added 2026-12-29 from the agent-token-cost sweep (seed author Olivier St-Amand, 
 
 - **startify-company (handle-only)** — Counterpoint creator (company handle, not an individual): tokens down 64% but bill up 5% — removed tokens were cheap cache reads and routing shifted work to a larger model; what worked was batching sub-tasks into one call and reusing gathered context (author-reported). Agent-token-cost sweep (2026-12-29): essential counterpoint to token-count optimisation — 20.8M to 7.4M tokens (-64%) yet cost +5%, because removed tokens were cheap cache reads; batching sub-tasks into one call (-39-48%) and reusing gathered context ($0.67 to $0.07 per step) did work. All figures author-reported, unverified. Handle-only company account; no individual identity asserted.
   [We cut tokens by 64%, the bill went up: cache-read mix and call batching (handle-only; author-reported, unverified)](https://www.linkedin.com/posts/startify-company_we-cut-tokens-by-64-the-bill-went-up-activity-7506607697463758848-5i7E) · AI PM · study · study; handle-only company account, labelled; author-reported figures, unverified
+
+## Dec 2026 advanced-rag-hybrid creators (1 new)
+
+Added 2026-12-29 from the advanced RAG hybrid-search sweep (seed Sujan Kumar Reddy Vuyyuru, 2026-12-27, https://lnkd.in/p/duFyEhSJ). Profile URLs are shown only where verified in a source; for these new creators no profile URL was verified, so only verified post links are given and no profile URL was guessed from a post slug. Slug-derived, handle-only and company names are labelled. Author claims are unverified; questions derived from these sources are practice-style, not claimed as asked anywhere.
+
+- **WeaveAI Labs (company page)** — Refusal as designed output: verify every citation in code after generation, strip unverifiable, refuse with next step. Advanced-rag-hybrid sweep: retrieve -> generate only from retrieved -> check citations against passages in code; if nothing verifiable survives the answer does not ship; refusal names sources checked and why. Product claims author-claimed/unverified.
+  [Citation-checked refusal UX: no verifiable citation, no answer (author-claimed)](https://www.linkedin.com/posts/weaveai-labs_rag-groundedai-aiengineering-activity-7510588517719257088--Z6t) · AI PM · study · study; author-claimed/unverified
