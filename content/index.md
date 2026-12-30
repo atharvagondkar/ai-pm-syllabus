@@ -7,7 +7,7 @@ order: 0
 
 AI Product Manager syllabus: product sense, ML/LLM fluency, evals, agents, strategy and forward-deployed PM — topic-by-topic lessons.
 
-**588 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**595 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Featured: How Transformers Work
 
@@ -20,7 +20,7 @@ Start here for the architecture behind every LLM — Q/K/V derivation, scaled do
 - **TRACK C — AI Engineering (builder track: your technical stand-out)** — 3 pages
 - **TRACK D — Fintech Domain and Regional Depth** — 33 pages
 - **TRACK E — Interview and Career Execution** — 39 pages
-- **Latest — Dec 2026 update** — 198 pages
+- **Latest — Dec 2026 update** — 205 pages
 
 ## How to use this
 
@@ -178,3 +178,47 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- agent-test-cassettes-bumped -->
+
+## New — Sub-agent modes: mode selection and shared-task-list coordination (Dec 2026)
+
+- [Sub-agent mode selection as a product decision: plain, isolated, background, adversarial and team modes across coding-agent vendors](0515-sub-agent-mode-selection-as-a-product-decision-plain-isolated-background-adversarial-and-team-modes-across-cod.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- subagent-modes-bumped -->
+
+## New — RAG how it works: triad as launch evidence, citation audit, chunking evaluation (Dec 2026)
+
+- [RAG triad as launch evidence: context relevance, groundedness and answer relevance are reference-free — what they cannot certify, and when to pay for context recall + correctness](0516-rag-triad-as-launch-evidence-context-relevance-groundedness-and-answer-relevance-are-reference-free-what-they.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- rag-how-it-works-bumped -->
+
+## New — PM frameworks: HEART/GSM metrics choice, RICE/Kano override defence (Dec 2026)
+
+- [HEART and Goals–Signals–Metrics: choosing a metrics framework when the North Star won't move — feature-level success, guardrails and when AARRR/funnel framing misleads](0517-heart-and-goals-signals-metrics-choosing-a-metrics-framework-when-the-north-star-won-t-move-feature-level-succ.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- pm-frameworks-bumped -->
+
+## New — Product sense: building it deliberately, 90-day practice system, intuition vs A/B test (Dec 2026)
+
+- [Building product sense deliberately: targeted reps, feedback validity and a scored prediction journal — why hours and teardowns alone don't compound](0518-building-product-sense-deliberately-targeted-reps-feedback-validity-and-a-scored-prediction-journal-why-hours.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- product-sense-bumped -->
+
+## New — Applied-AI study list: answer-engine product, AlphaEvolve discovery products, network-signal fraud (Dec 2026)
+
+- [Answer engines as a product: Perplexity-style search-grounded synthesis — citation fidelity, freshness economics, publisher tension and when not to answer](0519-answer-engines-as-a-product-perplexity-style-search-grounded-synthesis-citation-fidelity-freshness-economics-pu.html)
+- [AlphaEvolve-style discovery products: verifier-guided search as the product — evaluator moats, claims diligence and where discovery positioning breaks](0520-alphaevolve-style-discovery-products-verifier-guided-search-as-the-product-evaluator-moats-claims-diligence-a.html)
+- [Network-signal fraud products: Stripe Radar, payments foundation models, false-positive economics and label delay](0521-network-signal-fraud-products-stripe-radar-payments-foundation-models-false-positive-economics-and-label-dela.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- applied-ai-study-list-bumped -->
+
+## New — Reranker threshold: empty retrieval as a product failure (Dec 2026)
+
+- [Empty retrieval as a product failure: separating context retention from the answer decision — empty-on-answerable metrics, completeness vs noise and calibrated-score diligence](0522-empty-retrieval-as-a-product-failure-separating-context-retention-from-the-answer-decision-empty-on-answerable.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- reranker-threshold-bumped -->
