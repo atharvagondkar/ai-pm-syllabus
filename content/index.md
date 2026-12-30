@@ -7,7 +7,7 @@ order: 0
 
 AI Product Manager syllabus: product sense, ML/LLM fluency, evals, agents, strategy and forward-deployed PM — topic-by-topic lessons.
 
-**595 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**596 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Featured: How Transformers Work
 
@@ -222,3 +222,10 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- reranker-threshold-bumped -->
+
+## New — Agent substrate: idle-agent multiplexing economics (Dec 2026)
+
+- [Idle-agent multiplexing economics: oversubscription, wake latency and claim diligence — what 100 agents on 20 workers does and does not prove](0523-idle-agent-multiplexing-economics-oversubscription-wake-latency-and-claim-diligence.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- agent-substrate-bumped -->
