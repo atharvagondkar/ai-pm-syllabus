@@ -7,7 +7,7 @@ order: 0
 
 AI Product Manager syllabus: product sense, ML/LLM fluency, evals, agents, strategy and forward-deployed PM — topic-by-topic lessons.
 
-**596 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**598 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Featured: How Transformers Work
 
@@ -20,7 +20,7 @@ Start here for the architecture behind every LLM — Q/K/V derivation, scaled do
 - **TRACK C — AI Engineering (builder track: your technical stand-out)** — 3 pages
 - **TRACK D — Fintech Domain and Regional Depth** — 33 pages
 - **TRACK E — Interview and Career Execution** — 39 pages
-- **Latest — Dec 2026 update** — 205 pages
+- **Latest — Dec 2026 update** — 206 pages
 
 ## How to use this
 
@@ -229,3 +229,53 @@ Creators from this sweep are in the [creators directory](creators-directory.html
 
 Creators from this sweep are in the [creators directory](creators-directory.html).
 <!-- agent-substrate-bumped -->
+
+## New — Embedding migration: migration as a product decision (Dec 2026)
+
+- [Embedding model migration as a product decision: re-embedding cost, dual-index rollout, quality gates and rollback](0524-embedding-model-migration-as-a-product-decision-re-embedding-cost-dual-index-rollout-quality-gates-and-rollback.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- embedding-migration-bumped -->
+
+## New — Grading methods: 0 new pages, saturated - existing eval pages cross-linked (Dec 2026)
+
+Grading-methods sweep (2026-12-30, seed Anurag Karuparti): 0 new pages/questions — saturated. Exact/deterministic-first grading, judge-bias catalogue, pairwise order-swap with flip-rate reporting, trajectory grading and human-gold kappa calibration are already taught on the existing pages below; page count unchanged.
+
+- [Offline evals (exact match, rubric scoring, pairwise comparison)](0170-offline-evals-exact-match-rubric-scoring-pairwise-comparison.html)
+- [LLM-as-judge (design, calibration against human labels, biases)](0171-llm-as-judge-design-calibration-against-human-labels-biases.html)
+- [LLM-as-judge calibration: agreement with humans, biases, judge model selection](0371-llm-as-judge-calibration-agreement-with-humans-biases-judge-model-selection.html)
+- [Golden sets, rubrics, human eval ops, inter-rater agreement, LLM-as-judge calibration and biases](0309-golden-sets-rubrics-human-eval-ops-inter-rater-agreement-llm-as-judge-calibratio.html)
+- [Trajectory & tool-call evals deep dive: plan quality, step efficiency, side effects](0372-trajectory-tool-call-evals-deep-dive-plan-quality-step-efficiency-side-effects.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- grading-methods-bumped -->
+
+## New — Agent sprawl: front-door orchestrator vs one agent with loaded skills (Dec 2026)
+
+Agent-sprawl sweep (2026-12-30, seed Patrick Combe): sprawl as a consolidation decision — who bears the guessing cost when employees must guess which departmental agent to ask. Patterns 1–2 of the seed image are not reconstructed; Slack's 10x line is a vendor claim, Vercel's V is internal, and Sierra's Pinecone is its internal agent, not the vector database.
+
+- [Agent sprawl as a product decision: front-door orchestrator vs one agent with loaded skills — who bears the guessing cost?](0525-agent-sprawl-as-a-product-decision-front-door-orchestrator-vs-one-agent-with-loaded-skills.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- agent-sprawl-bumped -->
+
+## New — Admission waist: code cheap, proof expensive (Dec 2026)
+
+- [The admission waist as a product decision: intent, generation, admission and running — verification capacity, no-review tiers, signed approval and paying only for admitted outcomes](0526-the-admission-waist-as-a-product-decision-intent-generation-admission-and-running-verification-capacity-no-review.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- admission-waist-bumped -->
+
+## New — AWS AI stack: choosing inside AWS by layer and user (Dec 2026)
+
+AWS AI stack sweep (2026-12-30, seed Alok Sharan): Bedrock, SageMaker AI, AgentCore, AWS Quick and Kiro are layers for different users that compose, not substitutes — with lifecycle traps (Agents Classic, Q Business, Q Developer IDE, Model Monitor) and corrected names.
+
+- [Choosing inside AWS: Bedrock vs SageMaker AI vs AgentCore vs AWS Quick vs Kiro — layer, user and composition decision for AI PMs](0527-choosing-inside-aws-bedrock-vs-sagemaker-ai-vs-agentcore-vs-aws-quick-vs-kiro-layer-user-and-composition.html)
+<!-- aws-ai-stack-bumped -->
+
+## New — Microsoft Foundry: choosing inside Microsoft, governance as a product decision (Dec 2026)
+
+Microsoft Foundry sweep (2026-12-31, seed Anurag Karuparti): Foundry is a GA core plus a preview shell, Foundry governance is the developer fleet while Agent 365 is the enterprise registry, audit is not deny, and the 11k catalogue is not the router pool — platform-first only with diligence.
+
+- [Choosing inside Microsoft: Foundry governance as a product decision — GA core vs preview shell, Agent 365 vs Foundry governance, audit vs deny for AI PMs](0528-choosing-inside-microsoft-foundry-governance-as-a-product-decision-ga-core-vs-preview-shell-agent-365.html)
+<!-- microsoft-foundry-bumped -->
