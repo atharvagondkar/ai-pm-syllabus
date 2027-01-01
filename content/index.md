@@ -279,3 +279,32 @@ Microsoft Foundry sweep (2026-12-31, seed Anurag Karuparti): Foundry is a GA cor
 
 - [Choosing inside Microsoft: Foundry governance as a product decision — GA core vs preview shell, Agent 365 vs Foundry governance, audit vs deny for AI PMs](0528-choosing-inside-microsoft-foundry-governance-as-a-product-decision-ga-core-vs-preview-shell-agent-365.html)
 <!-- microsoft-foundry-bumped -->
+
+## New — Adapter economics: how small can adaptation get (Dec 2026)
+
+TinyLoRA sweep (2026-12-31, seed Lan Chu): adapter economics as a product decision — tiny-adapter claim diligence (RL elicitation vs SFT knowledge), per-tenant cost maths by variant, QLoRA as a training-infrastructure lever, lock-in/exit, and when data/eval is the real bottleneck. Mechanism and counts stay in the AI Engineering companion.
+
+- [Adapter economics as a product decision: how small can adaptation get (LoRA to QLoRA to tiny shared adapters), per-tenant cost and lock-in, and when tiny-adapter claims matter less than data and eval](0529-adapter-economics-as-a-product-decision-how-small-can-adaptation-get-per-tenant-cost-lock-in.html)
+<!-- tinylora-bumped -->
+
+## New — FDPM portfolio proof (Dec 2026)
+
+- [FDPM portfolio proof: the evidence pack behind a forward-deployed story — pilot metrics, eval gates, adoption and honest limits](0530-fdpm-portfolio-proof-evidence-pack.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- fde-instagram-bumped -->
+
+## New — RAG pattern selection & composition as a product decision (Dec 2026)
+
+RAG patterns sweep (2026-12-31, seed Palanisamy Ramasamy): pattern selection and composition as one product decision — complexity budget, escalation triggers, when NOT to add agentic/GraphRAG/memory, and the why-this-source trust surface. Honesty: seed list is a recycled template ending in a LuMay AI promotion; only Self-RAG, Adaptive-RAG and CRAG are canonical methods, and cost/explainable are cross-cutting constraints, not peer patterns. Each pattern's mechanism stays on its existing page (0353-0367).
+
+- [RAG pattern selection & composition as a product decision: complexity budget, escalation triggers, and when NOT to add agentic, GraphRAG or memory](0531-rag-pattern-selection-composition-as-a-product-decision-complexity-budget-escalation-when-not.html)
+<!-- rag-patterns-bumped -->
+
+## New — Voice guide from your own corpus; disclosure, mimicry and corpus consent (Jan 2027)
+
+AI voice blind-test sweep (2027-01-01, seed Veer Adyani): building a personal content system on your own corpus (guide artefact, approve/skip, scheduled publish) and the disclosure/voice-mimicry/corpus-consent policy around it. Honesty: seed 3/12 blind test is chance-compatible and proves no indistinguishability; bulk scraping other creators via treg/aggregators sits against LinkedIn/X terms; publish only as yourself.
+
+- [Voice guide from your own corpus: building a personal content system (corpus → style guide → approve/skip pipeline → scheduled publish)](0532-voice-guide-from-your-own-corpus-personal-content-system-approve-skip-scheduled-publish.html)
+- [AI-generated content disclosure, voice mimicry and corpus consent: labelling, impersonation limits, scraping/ToS as product policy](0533-ai-generated-content-disclosure-voice-mimicry-corpus-consent-labelling-impersonation-scraping-tos.html)
+<!-- ai-voice-blind-test-bumped -->
